@@ -23,6 +23,7 @@ import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type 
 import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types';
 import WardBulk, { type BulkPt } from '../WardBulk';
 import GroupRec from './GroupRec';
+import CommBoard from './CommBoard';
 
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
@@ -58,6 +59,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'futsch', label: '환자향후일정조회' },
   { id: 'sticker', label: '스티커 출력' },
   { id: 'cmnreq', label: '공통업무지원 의뢰' },
+  { id: 'comm', label: '간호의사소통' },
   { id: 'dcplan', label: '퇴원후 건강계획' },
   { id: 'usage', label: '용법코드 조회' },
   { id: 'unauth', label: '미인증기록' },
@@ -67,7 +69,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
   { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir'] },
-  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff'] },
+  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
   { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret'] },
@@ -264,6 +266,7 @@ export default function EhrNurse({
   const [date, setDate] = useState(() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; });
   const [ward, setWard] = useState(i.ward || '');
   const [maxed, setMaxed] = useState(false);
+  useEffect(() => { try { const w0 = sessionStorage.getItem('nw.openWin'); if (w0) { sessionStorage.removeItem('nw.openWin'); openMenu(w0); } } catch { /* 저장 불가 */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { if (caseId && !skillMode) localStorage.setItem('ehr.lastPt', String(caseId)); } catch { /* 저장 불가 */ } }, [caseId]);
   const [team, setTeam] = useState(() => teamOf(i.bed || ''));
   const [dmsg, setDmsg] = useState('');
@@ -349,9 +352,10 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
+  const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
   const [tabs, setTabs] = useState<string[]>([]);
@@ -618,18 +622,19 @@ export default function EhrNurse({
   const sendDoc = () => addMemo('진료메모', dmsg, () => setDmsg(''), dcat);
   const ck = (label: string) => (i[`ck:${label}`] === '1') || (label.endsWith('/금식') && i.npo === '1' && i[`ck:${label}`] !== '0');
   const toggle = (label: string) => setData(d => ({ ...d, info: { ...d.info, [`ck:${label}`]: ck(label) ? '0' : '1' } }));
-  const find = () => {
-    const t = q.trim();
+  const find = (qq?: string, w?: string) => {
+    const t = (qq ?? q).trim();
+    const go = (id: string) => { if (w) { try { sessionStorage.setItem('nw.openWin', w); } catch { /* 저장 불가 */ } } router.push(`/ehr/${id}`); };
     if (!t) return;
     const hit = roster.find(r => (r.ptNo || '').includes(t)) || roster.find(r => (r.name || '').includes(t));
-    if (hit) { router.push(`/ehr/${hit.id}`); return; }
+    if (hit) { go(hit.id); return; }
     // 병원 전체 검색: 아직 열어 본 적 없는 환자(샘플)도 찾아서 차트를 만들어 연다
     const sp = SMP.find(x => (x.data.info.ptNo || '').includes(t)) || SMP.find(x => (x.data.info.name || '').includes(t));
     if (!sp) { setQMsg('없는 환자예요'); return; }
     setQMsg('차트 여는 중…');
     fetch('/api/ehr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: sp.title, subject: sp.subject, data: shiftChart(migrate(sp.data)) }) })
       .then(r => r.json().catch(() => ({})))
-      .then((j: { id?: string }) => { if (j.id) router.push(`/ehr/${j.id}`); else setQMsg('열 수 없어요'); })
+      .then((j: { id?: string }) => { if (j.id) go(j.id); else setQMsg('열 수 없어요'); })
       .catch(() => setQMsg('열 수 없어요'));
   };
 
@@ -714,7 +719,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className="ns-otn"><b>{r.name}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className="ns-otn" onContextMenu={e => { e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.name}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         <td>{r.dose ? `${r.dose}${r.unit || ''}` : ''}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td><td>{r.cnt}</td>
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨 · 확인</button>}</td>
@@ -782,7 +787,7 @@ export default function EhrNurse({
           <div className="ns-qs">
             <div className="ns-nsr">
               <input value={q} onChange={e => { setQ(e.target.value); setQMsg(''); }} onKeyDown={e => e.key === 'Enter' && find()} aria-label="환자 검색 (병원 전체)" placeholder="환자번호·이름 (병원 전체)" />
-              <button type="button" onClick={find}>검색</button>
+              <button type="button" onClick={() => find()}>검색</button>
             </div>
             {qMsg && <p className="ns-nerr ns-qerr" role="status">{qMsg}</p>}
           </div>
@@ -952,6 +957,12 @@ export default function EhrNurse({
           {ordMsg && <p className="ns-nerr">{ordMsg}</p>}
           {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨 · 확인&apos;을 눌러 주세요.</p>}
           {ocs()}
+          {dctx && (<>
+                  <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
+                  <div className="ns-fl-m" style={{ left: dctx.x, top: dctx.y, position: 'fixed', zIndex: 41 }}>
+                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; window.open(`https://www.google.com/search?q=${encodeURIComponent(`site:kimsonline.co.kr ${nm}`)}`, '_blank', 'noopener'); setDctx(null); }}>상세조회 (KIMS)</button>
+                  </div>
+                </>)}
         </main>
 
         <aside className={`ns-nr ${rOpen ? '' : 'ns-nrc'}`}>
@@ -1446,6 +1457,8 @@ export default function EhrNurse({
               <FutureSched data={data} onClose={onClose} />
             ) : w === 'sticker' ? (
               <Sticker data={data} onClose={onClose} />
+            ) : w === 'comm' ? (
+              <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
               <CommonReq data={data} setData={setData} userName={userName} onMat={() => openMenu('mat')} onClose={onClose} />
             ) : w === 'dcplan' ? (
