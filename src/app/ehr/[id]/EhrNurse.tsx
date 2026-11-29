@@ -787,7 +787,7 @@ export default function EhrNurse({
           <div className="ns-qs">
             <div className="ns-nsr">
               <input value={q} onChange={e => { setQ(e.target.value); setQMsg(''); }} onKeyDown={e => e.key === 'Enter' && find()} aria-label="환자 검색 (병원 전체)" placeholder="환자번호·이름 (병원 전체)" />
-              <button type="button" onClick={find}>검색</button>
+              <button type="button" onClick={() => find()}>검색</button>
             </div>
             {qMsg && <p className="ns-nerr ns-qerr" role="status">{qMsg}</p>}
           </div>
