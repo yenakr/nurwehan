@@ -18,7 +18,8 @@ export default async function PdaPage({ searchParams }: { searchParams: Promise<
   if (!sp.mode) {
     const sk = (await listCases(user.id, 'skill')).filter(c => !c.discharged && !c.submitted);
     if (sk.length === 0) redirect('/ehr/pda?mode=free');
-    return <PdaPick items={sk.map(c => ({ id: c.id, title: c.title, who: [c.ward, c.bed, c.name].filter(Boolean).join(' '), exam: /^\[시험\]/.test(c.title) }))} />;
+    const fmt = (d: Date) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+    return <PdaPick items={sk.map(c => ({ id: c.id, title: c.title.replace(/^\[(술기|시험)\]\s*/, '').replace(/\s*·\s*[^·]*$/, '') || c.title, who: [c.ward, c.bed, c.name].filter(Boolean).join(' '), when: `${fmt(new Date(c.updatedAt))} 수정`, exam: /^\[시험\]/.test(c.title) }))} />;
   }
   const cases = (await listCases(user.id, skill ? 'skill' : 'free')).filter(c => !c.discharged && (!sp.only || c.id === sp.only));
   const roster = cases.map(c => ({ id: c.id, ward: c.ward || '', bed: c.bed || '', name: c.name || '', ptNo: c.ptNo || '' })).sort((a, b) => `${a.ward}${a.bed}`.localeCompare(`${b.ward}${b.bed}`));

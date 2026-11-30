@@ -46,7 +46,6 @@ export function applyPda(d0: ChartData, ev: Row): ChartData {
     } else if (ev.type === 'blood') {
       const base = { blood: ev.name, bno: ev.bno, bp: '', pr: '', rr: '', bt: '' };
       out.transfusion = [...d.transfusion, { time: at, step: '확인', ...base, note: `2인 확인 완료: ${ev.by}, ${ev.cosign} (PDA)` }, { time: at, step: '시작', ...base, note: '' }];
-      out.notes = [...d.notes, { time: at, focus: '수혈', text: `D)\n${ev.name} (${ev.bno}) 수혈 시작함. 2인 확인(${ev.by}, ${ev.cosign}).\n(PDA 바코드 확인)`, author: ev.by, shift: ev.duty }];
     } else {
       const bp = ev.sbp && ev.dbp ? `${ev.sbp}/${ev.dbp}` : '';
       out.vitals = [...d.vitals, { time: nearHour(ev.date, ev.time), at, bp, sbp: ev.sbp || '', dbp: ev.dbp || '', hr: ev.hr || '', rr: ev.rr || '', bt: ev.bt || '', spo2: ev.spo2 || '', pain: '', auth: '미인증', by: ev.by }];
@@ -70,6 +69,5 @@ export function applyPda(d0: ChartData, ev: Row): ChartData {
     const rest = d.memos.filter(m => m !== cur);
     out.memos = [...rest, { type: 'flow', date: ev.date, item: 'IV (mL)', hour: hh, text: String((Number(cur?.text) || 0) + ml), author: ev.by }];
   }
-  out.notes = [...d.notes, { time: `${ev.date} ${ev.time}`, focus: '투약', text: `${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} 투약함\n(PDA 바코드 확인: 환자·약·용량·경로·시간${ev.cosign ? `, 마약 2인 확인: ${ev.by}, ${ev.cosign}` : ''})`, author: ev.by, shift: ev.duty }];
   return out;
 }

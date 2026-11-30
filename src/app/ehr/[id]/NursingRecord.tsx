@@ -211,6 +211,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
       const ts = Object.keys(o).filter(k => /^t\d+$/.test(k) && o[k]).map(k => o[k].split(' ')[0]);
       if (ts.length && o.name) out.push({ key: `o${i}`, text: `${ts.join(', ')} ${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} ${o.dose ? '투약함' : '수행함'}` });
     });
+    data.transfusion.filter(t => t.step === '시작' && t.blood).forEach((t, i) => out.push({ key: `t${i}`, text: `${(t.time || '').slice(11, 16)} ${t.blood}${t.bno ? ` (${t.bno})` : ''} 수혈 시작함` }));
     const v = [...data.vitals].filter(x => x.time).pop();
     if (v) out.push({ key: 'v', text: `V/S ${v.time} BP ${v.sbp || '-'}/${v.dbp || '-'}mmHg, HR ${v.hr || '-'}, RR ${v.rr || '-'}, BT ${v.bt || '-'}℃, SpO2 ${v.spo2 || '-'}%${v.pain ? `, 통증 NRS ${v.pain}` : ''}` });
     return out;
