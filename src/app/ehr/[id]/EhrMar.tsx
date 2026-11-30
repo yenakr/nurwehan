@@ -19,7 +19,7 @@ const allergyHit = (allergy: string | undefined, drug: string) => {
   return toks.find(t => drug.toLowerCase().includes(t.toLowerCase())) || '';
 };
 
-const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|미다졸람|항암|vincristine|cisplatin|digoxin|디곡신|warfarin|와파린|propofol|케타민|ketamine|마약)/i;
+const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|미다졸람|항암|vincristine|cisplatin|digoxin|디곡신|warfarin|와파린|propofol|케타민|ketamine|마약)/i;
 const REASONS = ['환자 거부', '금식', '검사 중', '처방 변경', '기타'];
 const lateMin = (slot: string) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(slot);

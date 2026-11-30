@@ -26,7 +26,7 @@ export function ivMlOf(r: Row): number {
 }
 
 // ev: { id, type:'give', idx, name, date:'YYYY-MM-DD', time:'HH:MM', duty, by }
-export const isBloodName = (n: string) => /prbc|packed|ffp|platelet|\bplt\b|혈소판|적혈구|혈장|수혈|whole blood/i.test(n);
+export const isBloodName = (n: string) => /prbc|f-rbc|packed|ffp|platelet|\bplt\b|혈소판|적혈구|혈장|수혈|whole blood/i.test(n);
 const nearHour = (date: string, time: string) => {
   const m = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
   const h = Math.round(m / 60);

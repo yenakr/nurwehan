@@ -73,9 +73,9 @@ const PREOP: Record<string, string[]> = {
   women: ['NPO after midnight (수술 전 금식)', 'Skin prep (복부)', 'Pre-op 확인표 점검'],
 };
 const POSTOP: Record<string, RegExp> = {
-  os: /cefazolin|acetaminophen|hemovac|neurovascular|거상|CPM|walker|elastic|enoxaparin|ketorolac|tramadol|morphine|celecoxib|prbc|knee x-ray/i,
-  women: /cefazolin|acetaminophen|docusate|fundal|early ambul|foley catheter rem|oxytocin|ketorolac|tramadol|rooming/i,
-  gs: /cefazolin|acetaminophen|op site|early ambul|incentive|ketorolac|tramadol/i,
+  os: /cefazolin|acetaminophen|hemovac|neurovascular|거상|CPM|walker|elastic|enoxaparin|clexane|ketorolac|keromin|tramadol|tridol|morphine|celecoxib|celebrex|prbc|f-rbc|setopen|knee x-ray/i,
+  women: /cefazolin|acetaminophen|docusate|dulcolax|setopen|fundal|early ambul|foley catheter rem|oxytocin|ketorolac|keromin|tramadol|tridol|rooming/i,
+  gs: /cefazolin|acetaminophen|op site|early ambul|incentive|ketorolac|keromin|tramadol|tridol|setopen/i,
 };
 
 export function buildHistory(h: HistIn): HistOut {
