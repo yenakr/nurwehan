@@ -5,19 +5,22 @@ import { qrSvg } from './qr';
 
 const esc = (t: string) => (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function show(title: string, body: string, css = '') {
+function show(title: string, body: string, css = '', auto = true) {
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
 @page { size: A4; margin: 10mm; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: 'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif; color: #000; font-size: 12px; }
 ${css}
-</style></head><body>${body}</body></html>`;
+@media print { .pbar { display: none; } }
+.pbar { position: sticky; top: 0; background: #f3f6fa; border-bottom: 1px solid #ccd; padding: 8px 12px; display: flex; gap: 8px; align-items: center; }
+.pbar button { font: inherit; padding: 6px 16px; border: 1px solid #1d4e89; background: #1d4e89; color: #fff; border-radius: 4px; cursor: pointer; }
+</style></head><body>${auto ? '' : '<div class="pbar"><button onclick="window.print()">인쇄</button></div>'}${body}</body></html>`;
   const w = window.open('', '_blank');
   if (!w) return;
   w.document.open();
   w.document.write(html);
   w.document.close();
-  setTimeout(() => w.print(), 400);
+  if (auto) setTimeout(() => w.print(), 400);
 }
 
 // 네임지(명패): 병상 앞에 붙이는 카드. 가상 환자 정보만 쓴다.
@@ -43,12 +46,12 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   const meds = d.orders.filter(r => r.kind !== 'sec' && r.kind !== 'memo' && r.pri !== 'D/C' && r.st !== '취소' && (r.dose || r.route) && (kind === '전체' || kindOf(r) === kind));
   const i = d.info;
   const cards = meds.map(r => `<div class="tk">
-${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, d.orders.indexOf(r), r.name || ''), 130)}</div>` : ''}
-<div class="h"><b>${esc(i.name || '')}</b> ${esc(`${i.ward || ''} ${i.bed || ''}`.trim())} · ${esc(i.ptNo || '')}</div>
+${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, d.orders.indexOf(r), r.name || ''), 170)}</div>` : ''}
+<div class="h"><b>${esc(i.name || '')}</b> ${esc(i.ageSex || '')}<br>${esc(`${i.ward || ''} ${i.bed || ''}`.trim())} · ${esc(i.ptNo || '')}</div>
 <div class="n">${esc(r.name || '')}</div>
-<div>${esc([r.dose && `${r.dose}${r.unit || ''}`, r.route, [freqCode(r), r.cnt && `(1일 ${(r.cnt || '').replace(/[^0-9]/g, '')}회)`].filter(Boolean).join(' '), r.pri].filter(Boolean).join(' · '))}</div>
+<div class="d">${esc([r.dose && `${r.dose}${r.unit || ''}`, r.route, [freqCode(r), r.cnt && `(1일 ${(r.cnt || '').replace(/[^0-9]/g, '')}회)`].filter(Boolean).join(' '), r.pri].filter(Boolean).join(' · '))}</div>
 <div class="s">${esc(i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `알러지 ${i.allergy}` : '')}</div>
 </div>`).join('');
   show(`${kind} 티켓`, `<h2>${kind} 티켓 (${meds.length})</h2><div class="g">${cards || '<p>출력할 처방이 없어요.</p>'}</div>`,
-    `.qr{float:right;margin:0 0 4px 8px;padding:6px;background:#fff}h2{font-size:14px;margin:0 0 8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tk{border:1px dashed #000;padding:6px 8px;break-inside:avoid}.h{font-size:11px;margin-bottom:3px}.n{font-size:14px;font-weight:700}.s{color:#c00;font-weight:700;font-size:11px}`);
+    `h2{font-size:14px;margin:8px 12px}.g{display:grid;grid-template-columns:repeat(auto-fill,82mm);gap:6mm;padding:0 12px 12px}.tk{width:82mm;aspect-ratio:1/1;border:1px dashed #000;padding:4mm;break-inside:avoid;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2mm;overflow:hidden}.qr{background:#fff;line-height:0}.h{font-size:13px}.n{font-size:17px;font-weight:800;line-height:1.25}.d{font-size:13px}.s{color:#c00;font-weight:700;font-size:12px}`, false);
 }
