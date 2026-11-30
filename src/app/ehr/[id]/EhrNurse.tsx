@@ -844,14 +844,13 @@ export default function EhrNurse({
             <dl className="ns-nkv">
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
               {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(' · ')}</button></dd></>}
-              {i.doctor && <><dt>지정의</dt><dd>{i.doctor}</dd></>}
-              {i.attending && <><dt>주치의</dt><dd>{i.attending}</dd></>}
+              {(i.doctor || i.attending) && <div className="ns-two">{i.doctor && <span><i>지정의</i><b>{i.doctor}</b></span>}{i.attending && <span><i>주치의</i><b>{i.attending}</b></span>}</div>}
               {dd(i.admit) && !visit && <><dt>입원일</dt><dd>{dd(i.admit)}{dayN(i.admit) && <em>HD#{dayN(i.admit).replace('일째', '')}</em>}</dd></>}
               {dd(i.admit) && visit && <><dt>{i.ward === '응급실' ? '내원일' : '진료일'}</dt><dd>{dd(i.admit)}</dd></>}
               {dd(i.admit) && !visit && <><dt>재원기간</dt><dd>{dd(i.admit).replace(/-/g, '.')}~{dd(i.disDate) ? dd(i.disDate).replace(/-/g, '.') : ''}</dd></>}
               {dd(i.disDate) && !visit && <><dt>퇴원예정</dt><dd>{dd(i.disDate)}</dd></>}
               {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일</dt><dd>{dd(data.surgery[0].date)}{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date)}</em>}</dd></>}
-              {(dxMain || i.dx) && <><dt>진단명</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
+              {(dxMain || i.dx) && <><hr className="ns-dv" /><dt>진단명</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
             </dl>
             <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('g0')}>구분<em>{fold.g0 ? '▸' : '▾'}</em></button>{!fold.g0 && <div className="ns-nlinks ns-one">
               {(() => {
@@ -1625,6 +1624,12 @@ export default function EhrNurse({
         .ns-nkv dt { color: var(--sub-text); font-size: 12px; white-space: nowrap; }
         .ns-nkv dd { margin: 0; font-weight: 600; }
         .ns-nkv dd em { font-style: normal; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--primary); }
+        .ns-nkv { background: #eef3fa; }
+        .ns-nkv .ns-two { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+        .ns-nkv .ns-two span { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+        .ns-nkv .ns-two i { font-style: normal; color: var(--sub-text); font-size: 12px; }
+        .ns-nkv .ns-two b { font-size: 13px; font-weight: 600; color: var(--text); }
+        .ns-nkv .ns-dv { grid-column: 1 / -1; width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #cfdbec; }
         .ns-lnk { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
         .ns-npt .ns-nflags { padding: 0 12px 10px; margin-top: 0; }
         .ns-mr { padding: 10px 12px; }
