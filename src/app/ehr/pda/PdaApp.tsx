@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ChartData, Row } from '../types';
 import { group, slotsOf, timesFor, viewOrders, rollover, type Item } from '../ordday';
 import { bagNo, isBloodName, parseQr } from '../pda';
-import { usageOf } from '../usage';
+import { freqCode } from '../usage';
 import { offsetOf, setVOffset, vnow } from '../vclock';
 import Scanner from './Scanner';
 
@@ -16,7 +16,7 @@ const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getD
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
-const freqOf = (r: Row) => { const u = usageOf(r); return [u, r.cnt && `(1일 ${r.cnt}회)`].filter(Boolean).join(' '); };
+const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(1일 ${r.cnt}회)`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
@@ -140,10 +140,14 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           {prn ? <span className="pd-chip prn">PRN</span> : chip(it)}
         </div>
         <div className="pd-ms">{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
+        {!prn && (() => {
+          const ts = timesFor(it.r, 'med'); const n = slotsOf(it.r).length;
+          return ts.length > 0 && <div className="pd-tm">{ts.map((t, k) => <span key={t} className={k < n ? 'ok' : k === n ? 'now' : ''}>{k < n ? '✓ ' : ''}{t}</span>)}</div>;
+        })()}
       </div>
     );
   };
-  const scanBtn = <button type="button" className="pd-scanbtn" onClick={() => { setMsg(null); setMode('scan'); }}><CamIcon />QR코드 스캔</button>;
+  const scanBtn = (cls = '') => <button type="button" className={`pd-scanbtn ${cls}`} onClick={() => { setMsg(null); setMode('scan'); }}><CamIcon />QR코드 스캔</button>;
   const rowsOf = (list: [string, string, string][]) => (
     <table className="pd-tb"><tbody>{list.map(([k, st, t]) => <tr key={k} className={st}><th>{k}</th><td>{t}</td><td className="st"><i>{st === 'ok' ? '✓' : st === 'bad' ? '✕' : '!'}</i></td></tr>)}</tbody></table>
   );
@@ -168,7 +172,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       </div>
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
-      {mode === 'home' && <section className="pd-sec pd-home">{scanBtn}</section>}
+      {mode === 'home' && <section className="pd-sec pd-home">{scanBtn()}</section>}
       {help && (
         <div className="pd-dlg" role="dialog" aria-modal="true" onClick={() => setHelp(false)}>
           <div className="pd-dc" onClick={e => e.stopPropagation()} style={{ alignItems: 'stretch' }}>
@@ -196,7 +200,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
       {chart && mode === 'patient' && (
         <section className="pd-sec">
-          {scanBtn}
+          {scanBtn('sm')}
           <div className="pd-tabs" role="tablist" aria-label="처방 종류">
             {([['med', '투약'], ['spec', '검체'], ['blood', '수혈'], ['vit', '임상관찰']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
           </div>
@@ -375,6 +379,8 @@ const CSS = `
 .pd-big { width: 110px; height: 110px; border-radius: 50%; background: #16a34a; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px #dcfce7; } .pd-big svg { width: 64px; height: 64px; }
 .pd-dt { font-size: 1.4rem; text-align: center; } .pd-dc .pd-tb { width: 100%; } .pd-dc .pd-go { width: 100%; flex: none; }
 .pd-scanbtn { display: flex; align-items: center; justify-content: center; gap: 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; font-size: 1.25rem; font-weight: 800; padding: 22px; box-shadow: 0 4px 6px -1px rgba(56,189,248,.3); cursor: pointer; }
+.pd-scanbtn.sm { width: 100% !important; height: 64px !important; flex-direction: row !important; gap: 12px !important; font-size: 1.1rem !important; border-radius: 8px !important; } .pd-scanbtn.sm svg { width: 30px; height: 30px; }
+.pd-tm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; } .pd-tm span { font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-variant-numeric: tabular-nums; } .pd-tm span.ok { background: #dcfce7; color: #166534; } .pd-tm span.now { background: var(--primary); color: #fff; }
 .pd-scanbtn:hover { background: var(--accent-hover); }
 .pd-ghost { flex: 1; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 4px; font: inherit; font-weight: 600; font-size: .9375rem; padding: 12px; cursor: pointer; }
 .pd-ghost:hover { background: var(--muted-background); border-color: var(--sub-text); }

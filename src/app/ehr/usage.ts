@@ -328,3 +328,16 @@ export function usageOf(r: Record<string, string | undefined>): string {
   }
   return route;
 }
+
+// 투약 빈도 약어: 1일 횟수 → QD/BID/TID/QID, 그 외는 용법코드
+export function freqCode(r: Record<string, string | undefined>): string {
+  const route = (r.route || '').trim();
+  if (!route) return '';
+  if (r.pri === 'PRN') return 'PRN';
+  if (r.pri === 'STAT') return 'STAT';
+  if (r.pri === 'UD') return 'UD';
+  const q = /q\s*\[?\s*(\d+)\s*\]?\s*hr/i.exec(r.name || '');
+  if (q) return `q${q[1]}h`;
+  const n = Number((r.cnt || '').replace(/[^0-9]/g, '')) || 0;
+  return ({ 1: 'QD', 2: 'BID', 3: 'TID', 4: 'QID' } as Record<number, string>)[n] || usageOf(r);
+}

@@ -1,4 +1,5 @@
 import type { ChartData, Row } from './types';
+import { freqCode } from './usage';
 import { medQr, patientQr } from './pda';
 import { qrSvg } from './qr';
 
@@ -45,7 +46,7 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
 ${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, d.orders.indexOf(r), r.name || ''), 130)}</div>` : ''}
 <div class="h"><b>${esc(i.name || '')}</b> ${esc(`${i.ward || ''} ${i.bed || ''}`.trim())} · ${esc(i.ptNo || '')}</div>
 <div class="n">${esc(r.name || '')}</div>
-<div>${esc([r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `(1일 ${r.cnt}회)`, r.pri].filter(Boolean).join(' · '))}</div>
+<div>${esc([r.dose && `${r.dose}${r.unit || ''}`, r.route, [freqCode(r), r.cnt && `(1일 ${(r.cnt || '').replace(/[^0-9]/g, '')}회)`].filter(Boolean).join(' '), r.pri].filter(Boolean).join(' · '))}</div>
 <div class="s">${esc(i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `알러지 ${i.allergy}` : '')}</div>
 </div>`).join('');
   show(`${kind} 티켓`, `<h2>${kind} 티켓 (${meds.length})</h2><div class="g">${cards || '<p>출력할 처방이 없어요.</p>'}</div>`,
