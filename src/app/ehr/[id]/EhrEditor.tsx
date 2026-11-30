@@ -729,6 +729,7 @@ export default function EhrEditor({
   const [aiOn, setAiOn] = useState(true);
   const [fb, setFb] = useState('');
   const [fbBusy, setFbBusy] = useState(false);
+  const [aiDlg, setAiDlg] = useState(false);
   const [fbLeft, setFbLeft] = useState(aiLeft ?? 0);
   useEffect(() => {
     try { setAiOn(localStorage.getItem('ehr:ai') !== '0'); } catch {}
@@ -1257,7 +1258,7 @@ export default function EhrEditor({
     <>
           <VClock base={info.vbase} onSet={setClock} />
           <span className={`st ${status}`}>{status === 'saved' ? '저장됨' : status === 'saving' ? '저장 중…' : '저장 실패'}</span>
-          {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={askFb} disabled={fbBusy || fbLeft <= 0}><AiMark size={14} />{fbBusy ? '살펴보는 중' : `AI 피드백 ${fbLeft}회`}</button>}
+          {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={20} /></button>}
           {info.mode !== 'skill' && (locked
             ? (!info.reviewed && <button type="button" className="subm out" onClick={unsubmit}>제출 취소</button>)
             : <button type="button" className="subm" onClick={submit}>제출</button>)}
@@ -1306,6 +1307,19 @@ export default function EhrEditor({
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
       {info.comment && <div className="cmt"><b>의견</b><p>{info.comment}</p></div>}
+      {aiDlg && (
+        <div className="aidk" onClick={() => !fbBusy && setAiDlg(false)}>
+          <div className="aidw" role="dialog" aria-label="AI 피드백" onClick={e => e.stopPropagation()}>
+            <h3><AiMark size={18} />AI 피드백</h3>
+            <p>작성한 간호기록과 간호과정을 살펴보고 보완할 점을 알려줘요.</p>
+            <div className="aidc"><span>남은 횟수</span><b>{fbLeft}회</b></div>
+            <div className="aida">
+              <button type="button" onClick={() => setAiDlg(false)} disabled={fbBusy}>취소</button>
+              <button type="button" className="go" disabled={fbBusy || fbLeft <= 0} onClick={async () => { await askFb(); setAiDlg(false); }}>{fbBusy ? '살펴보는 중' : '실행'}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {fb && <div className="cmt ai"><b style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><AiMark size={14} />AI 피드백</b><button type="button" className="cx" aria-label="닫기" onClick={() => setFb('')}>&times;</button><p>{fb}</p></div>}
 
       <fieldset disabled={locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -1567,6 +1581,13 @@ export default function EhrEditor({
         .ehr .subm { border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-size: 0.75rem; font-weight: 700; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
         .ehr .aib { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--primary); border-radius: 999px; background: none; color: var(--primary); font: inherit; font-size: 0.75rem; font-weight: 700; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
         .ehr .aib:disabled { opacity: .6; }
+        .ehr .aib { padding: 5px 8px; }
+        .ehr .aidk { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; }
+        .ehr .aidw { background: #fff; border-radius: 8px; padding: 18px 20px; width: min(360px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+        .ehr .aidw h3 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 1.0625rem; } .ehr .aidw p { margin: 0; font-size: 14px; color: var(--sub-text); }
+        .ehr .aidc { display: flex; justify-content: space-between; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+        .ehr .aida { display: flex; gap: 8px; } .ehr .aida button { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+        .ehr .aida button.go { background: var(--primary); color: #fff; border-color: var(--primary); } .ehr .aida button:disabled { opacity: .5; cursor: default; }
         .ehr .aisw { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--sub-text); cursor: pointer; }
         .ehr .spk { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; color: #475569; }
         .ehr .spk b { font-size: 13px; color: #1e293b; }
