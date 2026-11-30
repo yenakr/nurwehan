@@ -26,6 +26,9 @@ export default function LabResults({ data, setData, userName }: Props) {
   const [tab, setTab] = useState<'prog' | 'num' | 'ts'>('num');
   const [abn, setAbn] = useState(false);
   const [sel, setSel] = useState('');
+  const [tAbn, setTAbn] = useState(false);
+  const [tCode, setTCode] = useState(false);
+  const [tRef, setTRef] = useState(false);
   const hist = data.memos.filter(m => m.type === 'labhist');
   const done = data.labs.filter(r => r.value);
   const pending = data.labs.filter(r => !r.value);
@@ -65,6 +68,7 @@ export default function LabResults({ data, setData, userName }: Props) {
         .lr .none { text-align: center; color: var(--sub-text); padding: 18px; }
         .lr th.ts, .lr td.ts { text-align: right; }
         .lr td.nm { position: sticky; left: 0; background: #fff; }
+        .lr tbody tr:nth-child(even) td { background: #f7f9fc; } .lr tbody tr:nth-child(even) td.nm { background: #f7f9fc; }
       `}</style>
       <div className="tb">
         {([['prog', '검사진행'], ['num', '검사결과(수치)'], ['ts', '시계열 조회']] as const).map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
@@ -122,25 +126,41 @@ export default function LabResults({ data, setData, userName }: Props) {
         </>
       )}
 
-      {tab === 'ts' && (
-        <div className="sc">
-          <table>
-            <thead><tr><th>검사명</th><th>단위</th>{dates.map(d => <th key={d} className="ts">{d}</th>)}</tr></thead>
-            <tbody>
-              {names.map(n => {
-                const unit = done.find(r => r.name === n)?.unit || '';
-                return (
-                  <tr key={n}>
-                    <td className="nm">{n}</td><td>{unit}</td>
-                    {dates.map(d => { const r = tsAt(n, d); const f = r ? flagOf({ ...done.find(x => x.name === n), ...r } as Row) : ''; return <td key={d} className={`n ts ${f}`}>{r ? `${mark(f)}${r.value}` : ''}</td>; })}
-                  </tr>
-                );
-              })}
-              {names.length === 0 && <tr><td colSpan={2 + dates.length} className="none">No data to display</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {tab === 'ts' && (() => {
+        const info = (n: string) => done.find(r => r.name === n) || hist.find(r => r.name === n);
+        const cell = (n: string, d: string) => { const r = tsAt(n, d); return r ? { r, f: flagOf({ ...info(n), ...r } as Row) } : null; };
+        const shown = names.filter(n => !tAbn || dates.some(d => cell(n, d)?.f));
+        const timeOf = (d: string) => hmOf([...done, ...hist].find(r => md(r.time) === d)?.time) || '';
+        return (
+          <>
+            <div className="op">
+              <label><input type="checkbox" checked={tCode} onChange={e => setTCode(e.target.checked)} />검사코드</label>
+              <label><input type="checkbox" checked={tAbn} onChange={e => setTAbn(e.target.checked)} />Abnormal Only</label>
+              <label><input type="checkbox" checked={tRef} onChange={e => setTRef(e.target.checked)} />정상치</label>
+              <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{shown.length}건 조회</span>
+            </div>
+            <div className="sc">
+              <table>
+                <thead><tr>{tCode && <th>코드</th>}<th>검사명</th><th>단위</th>{tRef && <th>정상치</th>}{dates.map(d => <th key={d} className="ts">{d}<br />{timeOf(d)}</th>)}</tr></thead>
+                <tbody>
+                  {shown.map(n => {
+                    const i0 = info(n);
+                    return (
+                      <tr key={n}>
+                        {tCode && <td>{code(n)}</td>}
+                        <td className="nm">{n}</td><td>{i0?.unit || ''}</td>
+                        {tRef && <td className="n">{i0?.min || i0?.max ? `${i0?.min || ''} ~ ${i0?.max || ''}` : ''}</td>}
+                        {dates.map(d => { const c = cell(n, d); return <td key={d} className={`n ts ${c?.f || ''}`}>{c ? `${mark(c.f)}${c.r.value}` : ''}</td>; })}
+                      </tr>
+                    );
+                  })}
+                  {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="none">No data to display</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </>
+        );
+      })()}
     </div>
   );
 }
