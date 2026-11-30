@@ -25,6 +25,7 @@ import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types'
 import WardBulk, { type BulkPt } from '../WardBulk';
 import GroupRec from './GroupRec';
 import CommBoard, { COMM_CATS } from './CommBoard';
+import DrugInfo from './DrugInfo';
 
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
@@ -50,6 +51,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'adm', label: '입퇴원 예정' },
   { id: 'discharge', label: '퇴원정보/계획' },
   { id: 'dir', label: '원내번호조회' },
+  { id: 'druginfo', label: '약물정보' },
   { id: 'wardpt', label: '병동환자조회' },
   { id: 'staff', label: '의료진 · Notify' },
   { id: 'patinfo', label: '환자정보' },
@@ -70,7 +72,7 @@ const MENUS: { id: string; label: string }[] = [
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
-  { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir'] },
+  { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
@@ -371,10 +373,10 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
-  const [dview, setDview] = useState<{ nm: string; url: string } | null>(null);
+  const [drugQ, setDrugQ] = useState('');
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
@@ -986,22 +988,10 @@ export default function EhrNurse({
           {ordMsg && <p className="ns-nerr">{ordMsg}</p>}
           {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨 · 확인&apos;을 눌러 주세요.</p>}
           {ocs()}
-          {dview && (
-            <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setDview(null)}>
-              <div style={{ background: '#fff', width: 'min(1100px, 94vw)', height: '88vh', borderRadius: 8, display: 'flex', flexDirection: 'column', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderBottom: '1px solid var(--border)' }}>
-                  <b>{dview.nm}</b>
-                  <a href={dview.url} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto', fontSize: 13 }}>새 탭에서 열기</a>
-                  <button type="button" onClick={() => setDview(null)} aria-label="닫기">✕</button>
-                </div>
-                <iframe src={dview.url} title="약품 상세" style={{ flex: 1, border: 0 }} />
-              </div>
-            </div>
-          )}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: dctx.y, position: 'fixed', zIndex: 41 }}>
-                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDview({ nm, url: `https://www.health.kr/searchDrug/result_drug.asp?drug_name=${encodeURIComponent(nm)}` }); setDctx(null); }}>상세조회</button>
+                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
                   </div>
                 </>)}
         </main>
@@ -1526,6 +1516,8 @@ export default function EhrNurse({
                 <style>{`.wp-f { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; } .wp-t { overflow: auto; max-height: 72vh; } .wp .ns-nlist td, .wp .ns-nlist th { white-space: nowrap; text-align: center; } .wp .ns-nlist td.wp-l { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .wp tbody tr:hover td { background: rgba(37,99,235,.08); }`}</style>
               </div>
             ))(wpRowsF())
+            ) : w === 'druginfo' ? (
+              <Fragment key={drugQ}><DrugInfo data={data} initial={drugQ} /></Fragment>
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
