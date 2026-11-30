@@ -8,6 +8,8 @@ import { bagNo, isBloodName, parseQr } from '../pda';
 import { freqCode } from '../usage';
 import { offsetOf, setVOffset, vnow } from '../vclock';
 import Scanner from './Scanner';
+import { SAMPLES } from '../samples';
+import { migrate, shiftChart } from '../types';
 
 type R = { id: string; ward: string; bed: string; name: string; ptNo: string };
 type Res = { idx: number; name: string; patientId: string; k: 'M' | 'S' | 'B' };
@@ -67,10 +69,24 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const raw = text.trim();
-    const byNo = !raw.includes('|') ? roster.find(x => x.ptNo === raw || x.id === raw) : undefined;
-    const s0 = parseQr(text) || (byNo ? { kind: 'P' as const, id: byNo.ptNo || byNo.id } : null);
+    // 아직 열어 본 적 없는 환자(샘플)는 차트를 만들어서 연다
+    const made: Record<string, string> = {};
+    const ensure = async (no: string) => {
+      if (!no || roster.some(x => x.ptNo === no || x.id === no)) return;
+      const sp = SAMPLES.find(x => (x.data.info.ptNo || '') === no);
+      if (!sp) return;
+      try {
+        const r = await fetch('/api/ehr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: sp.title, subject: sp.subject, data: shiftChart(migrate(sp.data)) }) });
+        const j = (await r.json().catch(() => ({}))) as { id?: string };
+        if (j.id) made[no] = j.id;
+      } catch { /* 생성 실패 */ }
+    };
+    const q0 = parseQr(text);
+    await ensure(q0 && q0.kind === 'P' ? q0.id : !raw.includes('|') ? raw : '');
+    const byNo = !raw.includes('|') ? roster.find(x => x.ptNo === raw || x.id === raw) || (made[raw] ? { id: made[raw], ptNo: raw } : undefined) : undefined;
+    const s0 = q0 || (byNo ? { kind: 'P' as const, id: byNo.ptNo || byNo.id } : null);
     // QR에는 환자번호가 들어 있어 차트가 다시 만들어져도 같은 QR로 찍힌다 (예전 QR은 차트 ID)
-    const s = s0 && { ...s0, id: roster.find(x => x.ptNo === s0.id)?.id || s0.id };
+    const s = s0 && { ...s0, id: roster.find(x => x.ptNo === s0.id)?.id || made[s0.id] || s0.id };
     if (!s) { setMsg({ t: !raw.includes('|') && /^\d+$/.test(raw) ? '환자번호를 찾을 수 없어요' : '이 시스템의 QR이 아니에요', ok: false }); back(); return; }
     if (s.kind === 'P') {
       const d = await load(s.id);
@@ -156,7 +172,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
   const allg = info?.allergy && !/^(없음|무|none|-)$/i.test(info.allergy.trim()) ? info.allergy : '';
   return (
-    <div className="pd">
+    <div className={`pd ${mode === 'home' ? 'pd-hv' : ''}`}>
       <style>{CSS}</style>
       <div className="pd-top">
         <div className="pd-bar">
@@ -355,6 +371,7 @@ const CSS = `
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
 .pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
 .pd *, .pd *::before, .pd *::after { box-sizing: border-box; }
+.pd-hv { height: 100dvh; min-height: 0 !important; overflow: hidden !important; padding-bottom: 0 !important; }
 .pd { width: 100%; box-sizing: border-box; overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
