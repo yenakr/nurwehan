@@ -195,12 +195,12 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
                       else { setVi(t.idx[0]); setOpenG(null); }
                     }}
                   >
-                    {active && view.kind === 'ward' ? `${t.label} ${WARDS.find(w => w.name === view.name)?.dept}` : t.label}{multi ? ' ▾' : ''}
+                    {t.label}{multi ? ' ▾' : ''}
                   </button>
                   {multi && openG === t.label && (
                     <div className="dd">
                       {t.idx.map(i => (
-                        <button key={i} type="button" className={vi === i ? 'on' : ''} onClick={() => { setVi(i); setOpenG(null); }}>{VIEWS[i].name} {WARDS.find(w => w.name === VIEWS[i].name)?.dept}</button>
+                        <button key={i} type="button" className={vi === i ? 'on' : ''} onClick={() => { setVi(i); setOpenG(null); }}>{VIEWS[i].name}</button>
                       ))}
                     </div>
                   )}

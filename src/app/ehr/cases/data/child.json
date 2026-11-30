@@ -10,7 +10,7 @@
    "name": "김서준",
    "ageSex": "8M/M",
    "ward": "51병동",
-   "dept": "PD",
+   "dept": "PED",
    "doctor": "박소아",
    "admit": "2026-11-17",
    "orderDate": "2026-11-20",
@@ -53,19 +53,19 @@
   "progress": [
    {
     "time": "2026-11-20 09:20",
-    "dept": "PD",
+    "dept": "PED",
     "text": "S) 밤새 기침은 하나 보채는 것은 줄고 분유 120mL씩 먹음 (평소 150mL).\nO) BT 37.2, HR 138, RR 44, SpO2 96% (room air). 흡기 시 함몰 호전, wheezing 감소. 체중 8.2kg (입원 시 8.0).\nA) RSV 세기관지염, 호전 중 (발병 5일째)\nP) 산소 중단 유지, 수액 감량 후 중단 고려, 내일 퇴원 가능성 평가.",
     "author": "박소아"
    },
    {
     "time": "2026-11-19 10:00",
-    "dept": "PD",
+    "dept": "PED",
     "text": "S) 수유량 아직 적고 밤에 숨이 차 보임.\nO) BT 37.6, HR 152, RR 52, SpO2 93% (0.5L NC). Retraction 경미.\nA) RSV 세기관지염 경과 관찰\nP) 산소 유지, 비강 흡인 q4h 및 PRN, 수액 유지, 수유 소량 자주.",
     "author": "박소아"
    },
    {
     "time": "2026-11-17 19:00",
-    "dept": "PD",
+    "dept": "PED",
     "text": "입원 시 평가: 38.0℃, HR 168, RR 58, SpO2 91% (RA), 함몰·비익 확장 있음. 산소 시작, 수액 유지, 접촉·비말 격리.",
     "author": "유어린"
    }
@@ -618,7 +618,7 @@
    {
     "date": "2026-11-27",
     "time": "10:00",
-    "dept": "PD",
+    "dept": "PED",
     "doc": "박소아",
     "purpose": "퇴원 후 외래 (호흡기 증상 확인)",
     "st": "예약"
@@ -626,7 +626,7 @@
   ],
   "history": [
    {
-    "dept": "PD",
+    "dept": "PED",
     "date": "2026-07-23",
     "dx": "Acute nasopharyngitis",
     "code": "J00",

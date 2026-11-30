@@ -9,7 +9,7 @@
    "name": "강대호",
    "ageSex": "58/M",
    "ward": "외래",
-   "dept": "EN",
+   "dept": "EIM",
    "doctor": "서내분",
    "admit": "2026-11-20",
    "visitTime": "09:30",
@@ -46,7 +46,7 @@
   "progress": [
    {
     "time": "2026-11-20 09:50",
-    "dept": "EN",
+    "dept": "EIM",
     "text": "S) 식후 어지럽고 손에 땀이 난 적이 두 번 있음. 발끝이 저림.\nO) BP 134/84, HR 76, BMI 25.6. 외래 혈당 (식전) 168 mg/dL. 족저 monofilament 감각 저하.\nA) T2DM, 저혈당 의심 증상 + 말초신경병증\nP) HbA1c 등 채혈 후 결과 보고 약 용량 조정. 저혈당 교육. 안과 진료 의뢰.",
     "author": "서내분"
    }
@@ -274,7 +274,7 @@
   "consult": [
    {
     "date": "2026-11-20",
-    "dept": "EN",
+    "dept": "EIM",
     "doc": "서내분",
     "req": "당뇨망막병증 선별 안저검사 의뢰",
     "rdept": "OPH",
@@ -293,7 +293,7 @@
    {
     "date": "2026-12-04",
     "time": "09:30",
-    "dept": "EN",
+    "dept": "EIM",
     "doc": "서내분",
     "purpose": "검사 결과 확인 및 약 조정",
     "st": "예약"
@@ -309,7 +309,7 @@
    {
     "date": "2027-02-18",
     "time": "09:30",
-    "dept": "EN",
+    "dept": "EIM",
     "doc": "서내분",
     "purpose": "3개월 추적",
     "st": "예약"
@@ -326,14 +326,14 @@
   ],
   "history": [
    {
-    "dept": "EN",
+    "dept": "EIM",
     "date": "2026-08-22",
     "dx": "Type 2 diabetes mellitus",
     "code": "E11.9",
     "kind": "외래"
    },
    {
-    "dept": "EN",
+    "dept": "EIM",
     "date": "2026-05-24",
     "dx": "Type 2 diabetes mellitus",
     "code": "E11.9",

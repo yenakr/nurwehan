@@ -10,7 +10,7 @@
    "name": "오병훈",
    "ageSex": "47/M",
    "ward": "71병동",
-   "dept": "GE",
+   "dept": "DIM",
    "doctor": "오소화",
    "admit": "2026-11-18",
    "orderDate": "2026-11-20",
@@ -53,19 +53,19 @@
   "progress": [
    {
     "time": "2026-11-20 09:00",
-    "dept": "GE",
+    "dept": "DIM",
     "text": "S) 어지럼 줄었고 검은 변은 어제 1회, 오늘은 없음. 복통 경미함.\nO) BP 112/70, HR 92, SpO2 98%. Hb 8.4 (어제 pRBC 2 unit 후) → 오늘 05:30 6.8로 저하. 복부 soft, mild epigastric tenderness.\nA) 십이지장 궤양 출혈, Forrest Ib, 지혈술 후 24시간\nP) 금식 유지, PPI 지속 주입, pRBC 1 unit 추가 수혈, 6시간 후 Hb 재검, 재출혈 시 응급 내시경.",
     "author": "오소화"
    },
    {
     "time": "2026-11-19 10:20",
-    "dept": "GE",
+    "dept": "DIM",
     "text": "S) 어제 응급 내시경 후 어지럼 호전. 검은 변 2회.\nO) BP 106/66, HR 100. Hb 8.4 (수혈 후). melena 지속.\nA) UGIB, 재출혈 감시\nP) 금식, PPI infusion, 활력징후 q2h, Hb q6h.",
     "author": "오소화"
    },
    {
     "time": "2026-11-18 17:30",
-    "dept": "GE",
+    "dept": "DIM",
     "text": "응급 내시경: 십이지장 구부 후벽 궤양(1.5cm), Forrest Ib (oozing). Hemoclip 3개 + epinephrine 주입으로 지혈 완료. CLO test 양성.",
     "author": "강위장"
    }
@@ -730,7 +730,7 @@
    {
     "date": "2026-12-04",
     "time": "10:00",
-    "dept": "GE",
+    "dept": "DIM",
     "doc": "오소화",
     "purpose": "퇴원 후 외래 (제균 요법 확인, 빈혈 추적)",
     "st": "예약"
@@ -738,7 +738,7 @@
   ],
   "history": [
    {
-    "dept": "GE",
+    "dept": "DIM",
     "date": "2026-07-23",
     "dx": "Gastritis",
     "code": "K29.7",

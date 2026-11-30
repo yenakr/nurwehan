@@ -20,7 +20,7 @@
    "name": "윤하나",
    "ageSex": "29/F",
    "ward": "41병동",
-   "dept": "OB",
+   "dept": "OB/GY",
    "doctor": "송자궁",
    "admit": "2026-11-18",
    "dx": "Postpartum state after spontaneous vaginal delivery with 2nd degree perineal laceration",
@@ -52,7 +52,7 @@
   "progress": [
    {
     "time": "2026-11-20 08:40",
-    "dept": "OB",
+    "dept": "OB/GY",
     "text": "S) 회음부 통증 있으나 견딜 만함. 모유수유 중.\nO) BP 112/70, HR 78, BT 36.8. Fundus firm U-1, lochia rubra 소량. 회음 봉합부 부종 경미.\nA) 산욕 1일 경과 양호.\nP) 좌욕, 진통제 유지, 내일 퇴원 예정.",
     "author": "송자궁"
    }
@@ -244,5 +244,43 @@
    }
   ]
  },
- "ext": {}
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "O80",
+    "Single spontaneous delivery"
+   ],
+   [
+    "부상병",
+    "O70.1",
+    "Second degree perineal laceration during delivery"
+   ]
+  ],
+  "consult": [
+   [
+    "PED",
+    "신생아 진료 의뢰",
+    "신생아 정상, 수유 교육 권고",
+    "회신완료"
+   ]
+  ],
+  "noti": [
+   [
+    "09:10",
+    "회음부 통증 NRS 3, 진통제 추가 필요 여부 확인 요청",
+    ""
+   ]
+  ],
+  "docreq": [
+   "출생증명서",
+   "1",
+   "원무과 수령"
+  ],
+  "comm": "모유수유 교육 시행, 퇴원 교육 예정.",
+  "diet": [
+   "산욕기 일반식",
+   ""
+  ]
+ }
 }

@@ -20,7 +20,7 @@
    "name": "이하윤",
    "ageSex": "5/F",
    "ward": "51병동",
-   "dept": "PD",
+   "dept": "PED",
    "doctor": "유어린",
    "admit": "2026-11-19",
    "dx": "Acute gastroenteritis with mild dehydration",
@@ -46,7 +46,7 @@
   "progress": [
    {
     "time": "2026-11-20 08:30",
-    "dept": "PD",
+    "dept": "PED",
     "text": "S) 밤새 구토 1회, 설사 2회. 물은 조금씩 마심.\nO) BT 37.4, HR 108, 입술 촉촉해짐, 소변 양호.\nA) 탈수 호전 중.\nP) 수액 유지, ORS 소량씩 증량.",
     "author": "유어린"
    }
@@ -256,5 +256,43 @@
    }
   ]
  },
- "ext": {}
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "A09",
+    "Gastroenteritis and colitis of unspecified origin"
+   ],
+   [
+    "부상병",
+    "E86",
+    "Volume depletion"
+   ]
+  ],
+  "consult": [
+   [
+    "NU",
+    "영양 상담 의뢰",
+    "",
+    "접수"
+   ]
+  ],
+  "noti": [
+   [
+    "08:50",
+    "구토 1회, ORS 섭취량 보고 및 수액 속도 확인 요청",
+    "1"
+   ]
+  ],
+  "docreq": [
+   "입퇴원확인서",
+   "1",
+   "원무과 수령"
+  ],
+  "comm": "접촉주의 격리 중, 보호자 손 위생 교육 시행.",
+  "diet": [
+   "소아 죽식",
+   "급성 위장관염"
+  ]
+ }
 }
