@@ -48,7 +48,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     const j = await r.json() as { data: ChartData };
     if ((j.data.info.mode === 'skill') !== skill) return null; // 자율 EHR과 핵심술기 EHR은 서로 환자가 안 섞인다
     setVOffset(offsetOf(j.data.info, Date.now()));
-    setChart(j.data); setPid(id);
+    setChart(j.data); setPid(prev => { if (prev !== id) setQueue([]); return id; });
     return j.data;
   }, []);
 
@@ -69,6 +69,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [rf, setRf] = useState('');
+  const [queue, setQueue] = useState<{ idx: number; name: string }[]>([]); // 스캔해서 확인된 투약 (한 번에 수행)
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const raw = text.trim();
@@ -98,6 +99,17 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       return;
     }
     if (!pid) { setMsg({ t: '먼저 환자 팔찌를 스캔하세요', ok: false }); setMode('home'); return; }
+    if (s.kind === 'M') {
+      // 약은 여러 개를 연달아 찍어 확인해 두고, 마지막에 한 번에 수행한다
+      const o = view?.orders[s.idx];
+      setKind('med');
+      if (s.id !== pid) setMsg({ t: '환자 불일치 · 다른 환자의 약이에요', ok: false });
+      else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약 · ${s.name}`, ok: false });
+      else if (queue.some(x => x.idx === s.idx)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
+      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name} · 확인됨`, ok: true }); }
+      setMode('patient');
+      return;
+    }
     setConfirmed(false); setCosign('');
     setRes({ idx: s.idx, name: s.name, patientId: s.id, k: s.kind }); setMode('result');
   };
@@ -114,6 +126,23 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return true;
   };
   const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name, ...(narcOf(check?.o?.name) === '마약' ? { cosign: cosign.trim() } : {}) }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
+  const queued = queue.map(q => ({ ...q, o: view?.orders[q.idx] })).filter((q): q is { idx: number; name: string; o: Row } => !!q.o && (q.o.name || '') === q.name);
+  const needCo = queued.some(q => narcOf(q.o.name) === '마약');
+  const coOk = !needCo || (cosign.trim().length >= 2 && cosign.trim() !== userName);
+  const giveAll = async () => {
+    if (!queued.length || !coOk) return;
+    setBusy(true);
+    const t0 = vnow();
+    for (const q of queued) {
+      const ev = { id: crypto.randomUUID(), date: ymd(t0), time: hm(t0), duty: dutyOf(t0), by: userName, type: 'give', idx: String(q.idx), name: q.name, ...(narcOf(q.o.name) === '마약' ? { cosign: cosign.trim() } : {}) };
+      const r = await fetch(`/api/ehr/${pid}/pda`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: ev }) });
+      if (!r.ok) { setBusy(false); setMsg({ t: '저장에 실패했어요. 다시 시도해 주세요', ok: false }); await load(pid); setQueue(qq => qq.filter(x => !queued.slice(0, queued.indexOf(q)).some(y => y.idx === x.idx))); return; }
+    }
+    await load(pid);
+    setBusy(false); setMsg(null); setQueue([]); setCosign('');
+    setDone({ title: '미인증 서명 완료', rows: [['환자', info?.name || ''], ...queued.map(q => [q.o.name || '', [q.o.dose && `${q.o.dose}${q.o.unit || ''}`, q.o.route].filter(Boolean).join(' ')] as [string, string]), ['시각', `${ymd(t0)} ${hm(t0)}`], ['수행자', userName]] });
+    setMode('done');
+  };
   const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
   const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name} · ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
   const saveVit = async () => {
@@ -155,8 +184,8 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
   const medCard = (it: Item, prn = false) => {
     const due = dueOf(it); const late = !prn && due && minOf(hm(now)) > minOf(due) + 30;
     return (
-      <div key={it.i} className={`pd-med ${!prn && !due ? 'done' : ''} ${late ? 'late' : ''}`}>
-        <div className="pd-mt"><b>{it.r.name}</b>{narcOf(it.r.name) && <span className={`pd-narc ${narcOf(it.r.name) === '마약' ? 'n' : 's'}`}>{narcOf(it.r.name)}</span>}</div>
+      <div key={it.i} className={`pd-med ${!prn && !due ? 'done' : ''} ${late ? 'late' : ''} ${queue.some(x => x.idx === it.i) ? 'scanned' : ''}`}>
+        <div className="pd-mt">{queue.some(x => x.idx === it.i) && <button type="button" className="pd-sc" aria-label="확인 취소" onClick={() => setQueue(q => q.filter(x => x.idx !== it.i))}>✓</button>}<b>{it.r.name}</b>{narcOf(it.r.name) && <span className={`pd-narc ${narcOf(it.r.name) === '마약' ? 'n' : 's'}`}>{narcOf(it.r.name)}</span>}</div>
         <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
         <div className="pd-mb">
           {!prn && (() => {
@@ -196,7 +225,15 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           </div>
         )}
       </div>
-      {chart && mode === 'patient' && <div className="pd-sticky">{scanBtn('sm')}</div>}
+      {chart && mode === 'patient' && (
+        <div className="pd-sticky pd-stk2">
+          {needCo && <label className="pd-co"><span>마약류 Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>}
+          <div className="pd-stkr">
+            {scanBtn('sm')}
+            {queued.length > 0 && <button type="button" className="pd-go pd-doall" disabled={busy || !coOk} onClick={giveAll}>{busy ? '저장 중…' : `수행 ${queued.length}`}</button>}
+          </div>
+        </div>
+      )}
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
       {mode === 'home' && <section className="pd-sec pd-home">{scanBtn()}</section>}
@@ -440,6 +477,9 @@ const CSS = `
 .pd-mt { display: block; } .pd-mt b { font-size: 15.5px; overflow-wrap: anywhere; }
 .pd-narc { margin-left: 6px; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: #fff; vertical-align: 2px; } .pd-narc.n { background: #dc2626; } .pd-narc.s { background: #7c3aed; }
 .pd-mb { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.pd-med.scanned { border-color: #16a34a; background: #f0fdf4; } .pd-sc { border: 0; background: #16a34a; color: #fff; width: 22px; height: 22px; border-radius: 50%; font-weight: 700; font-size: 13px; margin-right: 6px; cursor: pointer; padding: 0; flex: none; }
+.pd-stk2 { flex-direction: column; gap: 6px; } .pd-stkr { display: flex; gap: 8px; } .pd-stkr .pd-scanbtn { flex: 1; } .pd-doall { flex: 0 0 38%; font-size: 17px; }
+.pd-co { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--sub-text); } .pd-co input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font: inherit; font-size: 14px; }
 .pd-rf { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; } .pd-rf button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--sub-text); cursor: pointer; } .pd-rf button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pd-ms { color: var(--sub-text); font-size: 13.5px; }
 .pd-chip { flex: none; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: #e8f0f9; color: var(--primary); }
