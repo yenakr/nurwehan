@@ -22,7 +22,7 @@ const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin
 const ROUTE_ORDER = ['PO', 'SL', 'IV 수액', 'IV 주사', 'IV', 'IM', 'SC', 'ID', 'INH', 'TOP'];
 const FLUID = /\/(B|Bag|Btl|Bot)\b|Sod\.? ?Chloride|N\/S|\bD[SW]\b|수액|Ringer|Hartmann|Dextrose|saline|포도당|하트만/i;
 const routeOf = (r: Row) => { const t = (r.route || '').trim().toUpperCase(); return t === 'IV' ? (FLUID.test(r.name || '') ? 'IV 수액' : 'IV 주사') : t; };
-const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
+const freqOf = (r: Row) => { const u0 = freqCode(r); const u = u0 === (r.route || '').trim() ? '' : u0; return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
