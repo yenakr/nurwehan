@@ -188,8 +188,8 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             {allg && <div className="pd-allg">알러지 · {allg}</div>}
           </div>
         )}
-        {chart && mode === 'patient' && <div className="pd-tscan">{scanBtn('sm')}</div>}
       </div>
+      {chart && mode === 'patient' && <div className="pd-sticky">{scanBtn('sm')}</div>}
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
       {mode === 'home' && <section className="pd-sec pd-home">{scanBtn()}</section>}
