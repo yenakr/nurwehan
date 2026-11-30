@@ -61,6 +61,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   }, [items]);
   const pk = new Set(picked);
   const togglePick = (n: string) => setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]));
+  const toggleGroup = (names: string[]) => setPicked(p => (names.every(n => p.includes(n)) ? p.filter(n => !names.includes(n)) : [...new Set([...p, ...names])]));
   const inSel = (n: string) => !picked.length || pk.has(n);
   const cur = sel && dates.includes(sel) ? sel : dates[dates.length - 1] || '';
   const rows = done.filter(r => md(r.time) === cur && inSel(r.name || '') && (!abn || flagOf(r)));
@@ -83,6 +84,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         .lr .lp table { min-width: 0 !important; }
         .lr .lp td.dt { vertical-align: top; font-weight: 700; background: #f3f6fa !important; width: 64px; }
         .lr .lp td.sl { vertical-align: top; width: 76px; background: #f9fafc !important; }
+        .lr .lp td.sl.on { background: #cfe0f5 !important; }
         .lr .lp tr.pk td:not(.dt):not(.sl) { background: #cfe0f5 !important; }
         .lr .lp tr.it { cursor: pointer; }
         .lr .lp .pg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #666; }
@@ -117,8 +119,8 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
           <tbody>
             {grp.map(g => g.slips.map((sl, si) => sl.rows.map((x, ri) => (
               <tr key={`${g.d}${sl.s}${x.n}`} className={`it ${pk.has(x.n) ? 'pk' : ''}`} onClick={() => togglePick(x.n)}>
-                {si === 0 && ri === 0 && <td className="dt" rowSpan={g.slips.reduce((a, b) => a + b.rows.length, 0)}>{g.d}</td>}
-                {ri === 0 && <td className="sl" rowSpan={sl.rows.length}>{sl.s}</td>}
+                {si === 0 && ri === 0 && <td className="dt" rowSpan={g.slips.reduce((a, b) => a + b.rows.length, 0)} onClick={e => { e.stopPropagation(); toggleGroup(g.slips.flatMap(z => z.rows.map(y => y.n))); }} style={{ cursor: 'pointer' }}>{g.d}</td>}
+                {ri === 0 && <td className={`sl ${sl.rows.every(y => pk.has(y.n)) ? 'on' : ''}`} rowSpan={sl.rows.length} onClick={e => { e.stopPropagation(); toggleGroup(sl.rows.map(y => y.n)); }} style={{ cursor: 'pointer' }}>{sl.s}</td>}
                 <td>{x.n}</td><td style={{ textAlign: 'center' }}><span className={`pg ${x.ok ? 'ok' : 'wt'}`} /></td>
               </tr>
             ))))}
