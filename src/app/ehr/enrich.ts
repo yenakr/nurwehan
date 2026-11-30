@@ -8,7 +8,7 @@ import { buildHistory } from './history';
 const ymd = (v?: string) => (v || '').slice(0, 10);
 
 // 샘플 데이터 버전: 올리면 이전 버전으로 저장된 미제출 샘플 차트는 정리되고 새 데이터로 다시 열린다.
-export const SAMPLE_VER = '24';
+export const SAMPLE_VER = '25';
 
 
 export function enrich(s: Sample): Sample {
@@ -141,14 +141,17 @@ export function enrich(s: Sample): Sample {
   if (inpatient) {
     const base = out.orders || orders;
     if (!base.some(r => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || ''))) {
-      const start = ymd(info.admit) || day;
+      const admitD = ymd(info.admit) || day;
+      const surgD = ymd(d.surgery?.[0]?.date);
+      const hasDC = base.some(r => r.pri === 'D/C' && /^(NPO|금식)/i.test(r.name || ''));
+      const startOf = (r: Row) => ymd(r.sd) || (hasDC && r.pri !== 'D/C' ? surgD || ymd((out.info || info).orderDate) || admitD : admitD);
       let inDiet = false;
       const ex: Row[] = [];
       base.forEach(r => {
         if (r.kind === 'sec') { inDiet = /식사/.test(r.name || ''); ex.push(r); return; }
         if (!inDiet || r.kind === 'memo' || !r.name) { ex.push(r); return; }
         const diet = /^NPO$/i.test(r.name.trim()) ? '금식' : r.name;
-        ['조식', '중식', '석식'].forEach(m => ex.push({ ...r, name: `${start} ${m} [환자식] ${diet}   (종료일 : 2999-12-31)` }));
+        ['조식', '중식', '석식'].forEach(m => ex.push({ ...r, name: `${startOf(r)} ${m} [환자식] ${diet}   (종료일 : 2999-12-31)` }));
       });
       out.orders = ex;
     }
