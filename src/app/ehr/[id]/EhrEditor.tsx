@@ -1226,26 +1226,6 @@ export default function EhrEditor({
   );
   const CUSTOM = ['vitals', 'labs', 'care', 'notes', 'consent', 'memos', 'mar', 'rx', 'orders', 'admission', 'discharge', 'nurseinfo'];
   const tabLabel = MENU.flatMap(g => g.items).find(i => i.id === tab)?.label || '';
-  const formCols: Col[] | null = !isForm(tab) && !CUSTOM.includes(tab) && (COLS as Record<string, Col[]>)[tab] ? (COLS as Record<string, Col[]>)[tab].filter(c => c.type !== 'ro') : null;
-  const [inp, setInp] = useState(false);
-  const [draft, setDraft] = useState<Row>({});
-  const blank = (cols: Col[]): Row => {
-    const t = vnow(); const p = (x: number) => String(x).padStart(2, '0');
-    const r: Row = {};
-    cols.forEach(c => {
-      if (c.key === 'by' || c.key === 'author') r[c.key] = userName || '';
-      else if (c.key === 'time' || c.key === 'date' || c.key === 'start') {
-        const ph = c.ph || '';
-        r[c.key] = /^\d{4}-/.test(ph) ? `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}` : /^\d{2}:\d{2}/.test(ph) ? `${p(t.getHours())}:${p(t.getMinutes())}` : c.key === 'time' ? `${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}` : `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
-      } else if (c.type === 'select' && c.opts) r[c.key] = c.opts.find(o => o) && !c.opts[0] ? '' : c.opts[0] || '';
-    });
-    if (tab === 'consult') { r.dept = r.dept || info.dept || ''; r.doc = r.doc || info.doctor || ''; r.st = r.st || '접수'; r.date = r.date || todayYmd(); }
-    if (tab === 'ret') r.st = '반납대기';
-    return r;
-  };
-  const openInput = () => { setDraft(formCols ? blank(formCols) : {}); setInp(true); };
-  const setDraftVal = (k: string, v: string) => setDraft(d => { const n = { ...d, [k]: v }; applyRules(tab, n, k, v, ruleCtx); return n; });
-  const saveDraft = () => { addRow(tab as AnyList, draft); setInp(false); };
 
   const navBtns = (
     <>
@@ -1452,44 +1432,6 @@ export default function EhrEditor({
               />
             )}
             <fieldset className="vw" disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>{tabBody}</fieldset>
-            {inp && (
-              <div className="mdl" role="dialog" aria-label={`${tabLabel} 입력`}>
-                <button type="button" className="mdk" aria-label="닫기" onClick={() => setInp(false)} />
-                <div className="mdb">
-                  <header><b>{tabLabel} 입력</b><button type="button" onClick={() => setInp(false)}>닫기</button></header>
-                  <div className="mdc">
-                    {formCols ? (
-                      <>
-                        <div className="rf">
-                          {formCols.map(c => (
-                            <label key={c.key} className="rfl">
-                              <span>{c.label}</span>
-                              {c.type === 'area' ? (
-                                <textarea rows={4} value={draft[c.key] || ''} onChange={e => setDraftVal(c.key, e.target.value)} />
-                              ) : c.type === 'select' ? (
-                                <select value={draft[c.key] || ''} onChange={e => setDraftVal(c.key, e.target.value)}>
-                                  {c.opts!.map(o => <option key={o} value={o}>{o || '선택'}</option>)}
-                                </select>
-                              ) : (
-                                c.type === 'pick' ? (
-                                <SearchPick items={PICKS[c.list || ''] || []} value={draft[c.key] || ''} onChange={nv => setDraftVal(c.key, nv)} />
-                              ) : (
-                                <input value={draft[c.key] || ''} onChange={e => setDraftVal(c.key, e.target.value)} />
-                              )
-                              )}
-                            </label>
-                          ))}
-                        </div>
-                        <div className="rfa">
-                          <button type="button" onClick={() => setInp(false)}>취소</button>
-                          <button type="button" className="go" disabled={!formCols.some(c => (draft[c.key] || '').trim() && c.key !== 'time' && c.key !== 'by' && c.key !== 'author')} onClick={saveDraft}>저장</button>
-                        </div>
-                      </>
-                    ) : tabBody}
-                  </div>
-                </div>
-              </div>
-            )}
           </section>
         </div>
       </div>
