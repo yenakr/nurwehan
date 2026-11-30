@@ -269,7 +269,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
             {dxList.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>없음</li>}
             <li className="hd">기본 간호</li>
-            {Object.keys(GEN).map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
+            {Object.keys(GEN).filter(d => !dxList.includes(d)).map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
           </ul>
         </div>
         <div>
