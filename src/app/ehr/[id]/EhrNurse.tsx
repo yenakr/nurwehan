@@ -327,7 +327,7 @@ export default function EhrNurse({
   };
   const [wpDept, setWpDept] = useState('');
   const [wpWard, setWpWard] = useState('');
-  const wpRows = (() => {
+  const wpRowsF = () => {
     const wd = wpWard || ward;
     type WR = { bed: string; ptNo: string; name: string; sa: string; admit: string; op: string; dept: string; doctor: string; att: string; dx: string; memo: string; iso: boolean };
     const mk = (d: ChartData | null, r: Roster | null): WR => {
@@ -341,7 +341,7 @@ export default function EhrNurse({
     roster.filter(r => r.ward === wd).forEach(r => { have.add(r.ptNo || ''); rows.push(r.ptNo === i.ptNo ? mk(data, r) : mk((() => { const sp = SMP.find(z => z.data.info.ptNo === r.ptNo); return sp ? migrate(sp.data) : null; })(), r)); });
     SMP.forEach(sp => { if (sp.data.info.ward === wd && !have.has(sp.data.info.ptNo || '')) rows.push(mk(migrate(sp.data), null)); });
     return rows.filter(r => !wpDept || r.dept === wpDept).sort((a, b) => a.bed.localeCompare(b.bed, 'ko', { numeric: true }));
-  })();
+  };
   const visit = i.ward === '외래' || i.ward === '응급실';
   const dd = (v?: string) => (v || '').slice(0, 10);
   const vToday = (() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; })();
@@ -1498,7 +1498,7 @@ export default function EhrNurse({
               <FutureSched data={data} onClose={onClose} />
             ) : w === 'sticker' ? (
               <Sticker data={data} onClose={onClose} />
-            ) : w === 'wardpt' ? (
+            ) : w === 'wardpt' ? ((wpRows => (
               <div className="wp">
                 <div className="wp-f">
                   <label>병동 <select value={wpWard || ward} onChange={e => setWpWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(x => <option key={x}>{x}</option>)}</select></label>
@@ -1525,6 +1525,7 @@ export default function EhrNurse({
                 </div>
                 <style>{`.wp-f { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; } .wp-t { overflow: auto; max-height: 72vh; } .wp .ns-nlist td, .wp .ns-nlist th { white-space: nowrap; text-align: center; } .wp .ns-nlist td.wp-l { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .wp tbody tr:hover td { background: rgba(37,99,235,.08); }`}</style>
               </div>
+            ))(wpRowsF())
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
