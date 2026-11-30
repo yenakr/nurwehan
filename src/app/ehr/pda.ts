@@ -70,6 +70,6 @@ export function applyPda(d0: ChartData, ev: Row): ChartData {
     const rest = d.memos.filter(m => m !== cur);
     out.memos = [...rest, { type: 'flow', date: ev.date, item: 'IV (mL)', hour: hh, text: String((Number(cur?.text) || 0) + ml), author: ev.by }];
   }
-  out.notes = [...d.notes, { time: `${ev.date} ${ev.time}`, focus: '투약', text: `${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} 투약함\n(PDA 바코드 확인: 환자·약·용량·경로·시간)`, author: ev.by, shift: ev.duty }];
+  out.notes = [...d.notes, { time: `${ev.date} ${ev.time}`, focus: '투약', text: `${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} 투약함\n(PDA 바코드 확인: 환자·약·용량·경로·시간${ev.cosign ? `, 마약 2인 확인: ${ev.by}, ${ev.cosign}` : ''})`, author: ev.by, shift: ev.duty }];
   return out;
 }
