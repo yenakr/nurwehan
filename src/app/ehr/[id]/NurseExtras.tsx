@@ -17,7 +17,7 @@ const notiState = (m: Row): { st: string; reply: string } => {
   if (e < 1 * k) return { st: '발송', reply: '' };
   if (e < 3 * k) return { st: '수신 확인', reply: '' };
   const t = m.text || '';
-  const reply = /통증|아프|NRS/i.test(t) ? '진통제 처방 추가했습니다. 확인 바랍니다.' : /열|발열|오한/.test(t) ? 'Fever work-up 오더 내겠습니다. 혈액배양 확인해주세요.' : /혈압|BP|저혈압|고혈압/i.test(t) ? '15분 뒤 재측정 후 다시 노티 부탁드립니다.' : /혈당|BST|저혈당|고혈당/i.test(t) ? 'Insulin 처방 확인해서 조정하겠습니다.' : /구토|오심|메스꺼/.test(t) ? '항구토제 처방 추가했습니다.' : /호흡|산소|SpO2|숨/i.test(t) ? '산소 유지하고 ABGA 오더 내겠습니다. 상태 계속 관찰해주세요.' : '확인했습니다. 오더 확인 바랍니다.';
+  const reply = /통증|아프|NRS/i.test(t) ? '진통제 처방 추가하였습니다. 확인 부탁드립니다.' : /열|발열|오한/.test(t) ? '발열 검사 오더 내겠습니다. 혈액배양 확인 부탁드립니다.' : /혈압|BP|저혈압|고혈압/i.test(t) ? '15분 뒤 재측정 후 다시 노티 부탁드립니다.' : /혈당|BST|저혈당|고혈당/i.test(t) ? 'Insulin 처방 확인 후 조정하겠습니다.' : /구토|오심|메스꺼/.test(t) ? '항구토제 처방 추가하였습니다.' : /호흡|산소|SpO2|숨/i.test(t) ? '산소 유지하시고 ABGA 오더 내겠습니다. 상태 지속 관찰 부탁드립니다.' : '확인하였습니다. 오더 확인 부탁드립니다.';
   return { st: '답변', reply };
 };
 const docState = (m: Row) => { const e = mins(m.time); return e < 2 ? '요청' : e < 5 ? '접수' : e < 10 ? '작성중' : '발급완료 (수령 가능)'; };

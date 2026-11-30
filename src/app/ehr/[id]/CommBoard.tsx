@@ -6,7 +6,7 @@ import type { ChartData, Row } from '../types';
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const d = vnow(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-export const COMM_CATS = ['주요정보', '노티방법', '진료', '검사', '투약', '특수치료', '식이', '보호자', '기타'];
+export const COMM_CATS = ['주요정보', 'Notify', '진료', '검사', '투약', '특수치료', '식이', '보호자', '기타'];
 export const DOC_MEMO_CATS = ['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'];
 
 export default function CommBoard({ data, setData, userName, duty, onJump, jumpMsg, kind = '간호의사소통' }: {
