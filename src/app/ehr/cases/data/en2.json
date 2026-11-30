@@ -119,7 +119,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Metformin 500mg (다이아벡스)",
+    "name": "Glupa 500mg/T (다림바이오텍)",
     "dose": "1",
     "unit": "T",
     "cnt": "2회",
@@ -130,7 +130,7 @@
     "t2": "19:00/"
    },
    {
-    "name": "Amlodipine 5mg (노바스크)",
+    "name": "Norvasc 5mg/T (화이자)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",

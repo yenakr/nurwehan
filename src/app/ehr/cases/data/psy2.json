@@ -117,7 +117,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Diazepam 5mg (바리움)",
+    "name": "Diazepam 5mg/T (삼진)",
     "dose": "1",
     "unit": "T",
     "cnt": "3회",
@@ -129,7 +129,7 @@
     "t3": "21:00/"
    },
    {
-    "name": "Folic acid 1mg (폴산)",
+    "name": "Folic acid 신일 1mg/T (신일)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -139,7 +139,7 @@
     "t1": "09:00/최"
    },
    {
-    "name": "Lorazepam 1mg (아티반)",
+    "name": "Ativan 1mg/T (일동)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -169,7 +169,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "Diazepam 5mg (바리움)",
+    "name": "Diazepam 5mg/T (삼진)",
     "dose": "5mg",
     "route": "PO",
     "slot": "09:00",

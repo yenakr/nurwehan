@@ -57,7 +57,7 @@
     "name": "▶ 처방 ◀"
    },
    {
-    "name": "Metformin 500mg (다이아벡스)",
+    "name": "Glupa 500mg/T (다림바이오텍)",
     "dose": "1",
     "unit": "T",
     "cnt": "2회",
@@ -66,7 +66,7 @@
     "ck": ""
    },
    {
-    "name": "Glimepiride 2mg (아마릴)",
+    "name": "Amaryl 2mg/T (한독)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -79,7 +79,7 @@
     "name": "※ 아침 식전. 식사를 거르면 복용하지 않도록 교육"
    },
    {
-    "name": "Amlodipine 5mg (노바스크)",
+    "name": "Norvasc 5mg/T (화이자)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -88,7 +88,7 @@
     "ck": ""
    },
    {
-    "name": "Atorvastatin 20mg (리피토)",
+    "name": "LipiLOU 20mg/T (종근당)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",

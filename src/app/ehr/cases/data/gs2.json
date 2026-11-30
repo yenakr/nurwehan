@@ -118,7 +118,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1",
     "unit": "g",
     "cnt": "3회",
@@ -130,7 +130,7 @@
     "t3": "22:00/"
    },
    {
-    "name": "Ketorolac 30mg/mL (케토롤)",
+    "name": "Keromin inj 30mg/1ml/A (하나)",
     "dose": "30",
     "unit": "mg",
     "cnt": "2회",
@@ -141,7 +141,7 @@
     "t2": "18:00/"
    },
    {
-    "name": "Ondansetron 4mg/2mL (온단세트론)",
+    "name": "Onseran inj 4mg/2ml/A (유한양행)",
     "dose": "4",
     "unit": "mg",
     "cnt": "1회",
@@ -171,7 +171,7 @@
   "mar": [
    {
     "time": "2026-11-20 06:05",
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1g",
     "route": "IV",
     "slot": "06:00",

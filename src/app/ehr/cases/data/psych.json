@@ -129,7 +129,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Risperidone 2mg (리스페달)",
+    "name": "Risperdal 2mg/T (얀센)",
     "dose": "2",
     "unit": "mg",
     "cnt": "2회",
@@ -144,7 +144,7 @@
     "name": "※ 복용 후 구강 확인 (삼킴 확인)"
    },
    {
-    "name": "Benztropine 1mg (벤즈트로핀)",
+    "name": "Benztropin 1mg/T (환인)",
     "dose": "1",
     "unit": "mg",
     "cnt": "2회",
@@ -155,7 +155,7 @@
     "t2": "21:00/"
    },
    {
-    "name": "Zolpidem 10mg (스틸녹스)",
+    "name": "Stilnox 10mg/T (한독)",
     "dose": "10",
     "unit": "mg",
     "cnt": "1회",
@@ -169,7 +169,7 @@
     "name": "▶ 약주사 PRN ◀"
    },
    {
-    "name": "Haloperidol 5mg/mL (할로페리돌)",
+    "name": "Peridol inj 5mg/1ml/A (환인)",
     "dose": "5",
     "unit": "mg",
     "cnt": "1회",
@@ -183,7 +183,7 @@
     "name": "※ 격앙·공격적 행동으로 안전이 위협될 때. 투여 전 의사 지시 확인, 투여 후 30분 관찰."
    },
    {
-    "name": "Lorazepam 1mg (아티반)",
+    "name": "Ativan 1mg/T (일동)",
     "dose": "1",
     "unit": "mg",
     "cnt": "1회",
@@ -197,7 +197,7 @@
     "name": "※ 불안·초조 시. 하루 최대 3회. 마약류 이중확인"
    },
    {
-    "name": "Olanzapine 5mg",
+    "name": "Zyprexa 5mg/T (릴리)",
     "dose": "5",
     "unit": "mg",
     "cnt": "1회",
@@ -236,7 +236,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "Risperidone 2mg (리스페달)",
+    "name": "Risperdal 2mg/T (얀센)",
     "dose": "2mg",
     "route": "PO",
     "slot": "09:00",
@@ -246,7 +246,7 @@
    },
    {
     "time": "2026-11-20 09:08",
-    "name": "Benztropine 1mg (벤즈트로핀)",
+    "name": "Benztropin 1mg/T (환인)",
     "dose": "1mg",
     "route": "PO",
     "slot": "09:00",
@@ -255,7 +255,7 @@
    },
    {
     "time": "2026-11-18 21:10",
-    "name": "Risperidone 2mg (리스페달)",
+    "name": "Risperdal 2mg/T (얀센)",
     "dose": "2mg",
     "route": "PO",
     "slot": "21:00",
@@ -266,7 +266,7 @@
    },
    {
     "time": "2026-11-17 22:20",
-    "name": "Lorazepam 1mg (아티반)",
+    "name": "Ativan 1mg/T (일동)",
     "dose": "1mg",
     "route": "PO",
     "slot": "PRN",

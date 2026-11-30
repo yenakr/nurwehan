@@ -118,7 +118,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1",
     "unit": "g",
     "cnt": "3회",
@@ -145,7 +145,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Levetiracetam 500mg (케프라)",
+    "name": "Keppra XR 500mg/T (UCB)",
     "dose": "1",
     "unit": "T",
     "cnt": "2회",
@@ -156,7 +156,7 @@
     "t2": "21:00/"
    },
    {
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1",
     "unit": "T",
     "cnt": "3회",
@@ -193,7 +193,7 @@
   "mar": [
    {
     "time": "2026-11-20 06:05",
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1g",
     "route": "IV",
     "slot": "06:00",
@@ -202,7 +202,7 @@
    },
    {
     "time": "2026-11-20 09:05",
-    "name": "Levetiracetam 500mg (케프라)",
+    "name": "Keppra XR 500mg/T (UCB)",
     "dose": "500mg",
     "route": "PO",
     "slot": "09:00",

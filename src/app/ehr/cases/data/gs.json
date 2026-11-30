@@ -142,7 +142,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1",
     "unit": "g",
     "cnt": "3회",
@@ -166,7 +166,7 @@
     "t3": "22:00/"
    },
    {
-    "name": "Ketorolac 30mg/mL (케토롤)",
+    "name": "Keromin inj 30mg/1ml/A (하나)",
     "dose": "30",
     "unit": "mg",
     "cnt": "3회",
@@ -178,7 +178,7 @@
     "t3": "22:00/"
    },
    {
-    "name": "Ondansetron 4mg/2mL (온단세트론)",
+    "name": "Onseran inj 4mg/2ml/A (유한양행)",
     "dose": "4",
     "unit": "mg",
     "cnt": "1회",
@@ -192,7 +192,7 @@
     "name": "※ 구역·구토 시. 최소투여간격 8시간."
    },
    {
-    "name": "Tramadol 50mg/mL (트라마돌)",
+    "name": "Tridol inj 50mg/1ml/A (유한양행)",
     "dose": "50",
     "unit": "mg",
     "cnt": "1회",
@@ -210,7 +210,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1",
     "unit": "T",
     "cnt": "3회",
@@ -238,7 +238,7 @@
   "mar": [
    {
     "time": "2026-11-20 06:05",
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1g",
     "route": "IV",
     "slot": "06:00",
@@ -247,7 +247,7 @@
    },
    {
     "time": "2026-11-20 06:10",
-    "name": "Ketorolac 30mg/mL (케토롤)",
+    "name": "Keromin inj 30mg/1ml/A (하나)",
     "dose": "30mg",
     "route": "IV",
     "slot": "06:00",
@@ -257,7 +257,7 @@
    },
    {
     "time": "2026-11-19 23:30",
-    "name": "Ondansetron 4mg/2mL (온단세트론)",
+    "name": "Onseran inj 4mg/2ml/A (유한양행)",
     "dose": "4mg",
     "route": "IV",
     "slot": "PRN",

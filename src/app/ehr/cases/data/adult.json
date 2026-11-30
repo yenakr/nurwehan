@@ -145,7 +145,7 @@
     "name": "▶ 투 약 ◀"
    },
    {
-    "name": "Furosemide 20mg/2mL (라식스)",
+    "name": "Lasix inj 20mg/2ml/A (한독)",
     "dose": "40",
     "unit": "mg",
     "cnt": "2회",
@@ -161,7 +161,7 @@
     "name": "※ 2일째부터 경구 전환 (D/C)"
    },
    {
-    "name": "Furosemide 40mg (라식스)",
+    "name": "Lasix 40mg/T (한독)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -171,7 +171,7 @@
     "t1": "09:00/박"
    },
    {
-    "name": "Carvedilol 6.25mg (딜라트렌)",
+    "name": "Dilatrend 6.25mg/T (종근당)",
     "dose": "1",
     "unit": "T",
     "cnt": "2회",
@@ -196,7 +196,7 @@
     "t1": "09:00/박"
    },
    {
-    "name": "Spironolactone 25mg (알닥톤)",
+    "name": "Spirodactone 25mg/T (구주)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -206,7 +206,7 @@
     "t1": "09:00/박"
    },
    {
-    "name": "Aspirin 100mg (아스피린프로텍트)",
+    "name": "Aspirin protect 100mg/T (바이엘)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -216,7 +216,7 @@
     "t1": "09:00/박"
    },
    {
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1",
     "unit": "T",
     "cnt": "0회/4회",
@@ -230,7 +230,7 @@
     "name": "※ 두통 또는 통증 호소 시. 최소투여간격 6시간."
    },
    {
-    "name": "Furosemide 20mg/2mL (라식스) (stat)",
+    "name": "Lasix inj 20mg/2ml/A (한독)",
     "dose": "20",
     "unit": "mg",
     "cnt": "1회",
@@ -279,7 +279,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "Furosemide 40mg (라식스)",
+    "name": "Lasix 40mg/T (한독)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -288,7 +288,7 @@
    },
    {
     "time": "2026-11-20 09:05",
-    "name": "Carvedilol 6.25mg (딜라트렌)",
+    "name": "Dilatrend 6.25mg/T (종근당)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -307,7 +307,7 @@
    },
    {
     "time": "2026-11-20 09:10",
-    "name": "Spironolactone 25mg (알닥톤)",
+    "name": "Spirodactone 25mg/T (구주)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -317,7 +317,7 @@
    },
    {
     "time": "2026-11-19 09:10",
-    "name": "Spironolactone 25mg (알닥톤)",
+    "name": "Spirodactone 25mg/T (구주)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -328,7 +328,7 @@
    },
    {
     "time": "2026-11-20 03:45",
-    "name": "Furosemide 20mg/2mL (라식스) (stat)",
+    "name": "Lasix inj 20mg/2ml/A (한독)",
     "dose": "20mg",
     "route": "IV",
     "slot": "STAT",
