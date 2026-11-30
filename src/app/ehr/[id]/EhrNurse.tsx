@@ -470,6 +470,7 @@ export default function EhrNurse({
   const OUT = ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'];
   const hid = (data.memos.find(m => m.type === 'flowhide')?.text || '').split('|').filter(Boolean);
   const setHid = (list: string[]) => setData(d => ({ ...d, memos: [...d.memos.filter(m => m.type !== 'flowhide'), { type: 'flowhide', text: list.join('|'), author: userName }] }));
+  const FLB: Record<string, string> = { 활력징후: 'V/S', '체온 (℃)': 'BT (℃)', 수축기혈압: 'SBP', 이완기혈압: 'DBP', '맥박 (회/분)': 'PR (회/분)', '호흡 (회/분)': 'RR (회/분)' };
   const VMAP: Record<string, string> = { '체온 (℃)': 'bt', '맥박 (회/분)': 'hr', '호흡 (회/분)': 'rr', 'SpO2 (%)': 'spo2' };
   const lastV = [...data.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
   const abn: string[] = (() => {
@@ -1232,7 +1233,7 @@ export default function EhrNurse({
                   onMouseUp={() => { drag.current = null; }} onMouseLeave={() => { drag.current = null; }}>
                   <table>
                     <thead>
-                      <tr><th rowSpan={2} colSpan={2} className="ns-fl-c"><div className="ns-fl-s">{([['all', '24시간'], ['D', 'Day'], ['E', 'Evening'], ['N', 'Night']] as const).map(([k, l]) => <button key={k} type="button" className={fShift === k ? 'ns-on' : ''} onClick={() => setFShift(k)}>{l}</button>)}</div></th>{FDAYS.map(d => <th key={d} colSpan={FR.filter(c => c.d === d).length} className={d === todayS ? 'ns-fl-today' : 'ns-fl-day'}>{d.slice(5).replace('-', '/')} ({'일월화수목금토'[new Date(`${d}T00:00:00`).getDay()]}){d === todayS ? ' · 오늘' : ''}{hdOf(d) > 0 && <span className="ns-hd">HD#{hdOf(d)}</span>}</th>)}</tr>
+                      <tr><th rowSpan={2} colSpan={2} className="ns-fl-c"><div className="ns-fl-s">{([['all', '24H'], ['D', 'D'], ['E', 'E'], ['N', 'N']] as const).map(([k, l]) => <button key={k} type="button" className={fShift === k ? 'ns-on' : ''} onClick={() => setFShift(k)}>{l}</button>)}</div></th>{FDAYS.map(d => <th key={d} colSpan={FR.filter(c => c.d === d).length} className={d === todayS ? 'ns-fl-today' : 'ns-fl-day'}>{d.slice(5).replace('-', '/')} ({'일월화수목금토'[new Date(`${d}T00:00:00`).getDay()]}){d === todayS ? ' · 오늘' : ''}{hdOf(d) > 0 && <span className="ns-hd">HD#{hdOf(d)}</span>}</th>)}</tr>
                       <tr>{FR.map(c => c.sum ? <th key={c.d + c.h + 's'} className="ns-fl-sum">{{ D: 'Day', E: 'Eve', N: 'Night' }[c.sum]}<br />합계</th> : <th key={c.d + c.h} className={c.d === todayS && Number(c.h) === vnow().getHours() ? 'ns-fl-nowh' : ''}>{c.h}시</th>)}</tr>
                     </thead>
                     <tbody>
@@ -1269,7 +1270,7 @@ export default function EhrNurse({
                                 <tr className="ns-fl-g">
                                   <td colSpan={FR.length + 2}>
                                     <span className="ns-fl-gl">
-                                      <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(cat.g) ? c.filter(x => x !== cat.g) : [...c, cat.g]))}>{closed ? '⊕' : '⊖'} {cat.g}</button>
+                                      <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(cat.g) ? c.filter(x => x !== cat.g) : [...c, cat.g]))}>{closed ? '⊕' : '⊖'} {FLB[cat.g] || cat.g}</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => setFHidOpen(fHidOpen === cat.g ? null : cat.g)}>숨김항목{hiddenHere.length ? ` (${hiddenHere.length})` : ''}</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => setFGuide(fGuide === cat.g ? null : cat.g)}>기록지침</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${cat.g}`); }}>그룹기록</button>
@@ -1283,7 +1284,7 @@ export default function EhrNurse({
                                   return its.map((it, ix) => (
                                     <tr key={it}>
                                       {ix === 0 && <th className="ns-fl-g1 ns-fl-sub" rowSpan={its.length}>{sb.s}</th>}
-                                      <th className="ns-fl-c ns-fl-c2">{it}</th>
+                                      <th className="ns-fl-c ns-fl-c2">{FLB[it] || it}</th>
                                       {FR.map(c0 => cellOf(it, c0, false))}
                                     </tr>
                                   ));
@@ -1295,7 +1296,7 @@ export default function EhrNurse({
                         return FG.map(g => {
                           const closed = fColl.includes(g.g);
                           const isIO = g.g === 'I/O Total' || g.items.some(x => IN.includes(x) || OUT.includes(x));
-                          const tog = <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {g.g}</button>;
+                          const tog = <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {FLB[g.g] || g.g}</button>;
                           if (closed) {
                             return (
                               <tr key={g.g}>
@@ -1310,7 +1311,7 @@ export default function EhrNurse({
                               {g.items.map((it, ix) => (
                                 <tr key={it}>
                                   {ix === 0 && <th className="ns-fl-g1" rowSpan={g.items.length}>{tog}</th>}
-                                  <th className="ns-fl-c ns-fl-c2">{it}</th>
+                                  <th className="ns-fl-c ns-fl-c2">{FLB[it] || it}</th>
                                   {FR.map(c0 => cellOf(it, c0, isIO))}
                                 </tr>
                               ))}
