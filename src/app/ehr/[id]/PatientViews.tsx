@@ -38,7 +38,7 @@ export function PatInfo({ data }: { data: ChartData }) {
     ['진료과', dn(i.dept)], ['병실', [i.ward, i.bed].filter(Boolean).join(' ')],
     ['지정의', i.doctor || ''], ['주치의', i.attending || ''],
     ...(i.ward === '외래' || i.ward === '응급실' ? [[i.ward === '응급실' ? '내원일' : '진료일', d10(i.admit)] as [string, string]] : [['입원일', d10(i.admit)] as [string, string], ['퇴원예정일', d10(i.disDate)] as [string, string]]),
-    ['건강보험', '건강보험 (모의 자격 확인)'], ['보호자', i.guardian || ''],
+    ['건강보험', '건강보험'], ['보호자', i.guardian || ''],
     ['알러지', i.allergy || ''], ['격리', i.iso || ''],
   ];
   return (

@@ -880,11 +880,11 @@ export default function EhrNurse({
                 i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? { k: '약물이상반응', c: 'org', t: `알러지: ${i.allergy}` } : { k: '약물이상반응', c: '', t: '등록된 약물이상반응 없음' },
                 ...(i.iso && i.iso !== '해당 없음' && i.iso !== '없음' ? [{ k: i.iso, c: 'org', t: `격리: ${i.iso}` }] : []),
                 ...(i.npo === '1' ? [{ k: '금식', c: 'org', t: '금식 중' }] : []),
-                { k: '건강보험', c: 'blue', t: '건강보험 자격 확인됨 (모의 · 심평원 조회)' },
+                { k: '건강보험', c: 'blue', t: '' },
               ];
               return (
                 <div className="ns-lbw">
-                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => setChip(chip === l.k ? '' : l.k)}>{l.k}</button>)}</div>
+                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => setChip(chip === l.k ? '' : l.k)}>{l.k}</button>)}</div>
                   {chip && <p>{labs.find(x => x.k === chip)?.t}</p>}
                 </div>
               );
@@ -1654,6 +1654,7 @@ export default function EhrNurse({
         .ns-nph .ns-nkind button.on.k병동 { background: #16a34a; } .ns-nph .ns-nkind button.on.k응급 { background: #dc2626; }
         .ns-lbw { padding: 0 12px 10px; }
         .ns-lbs { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ns-lb:disabled { cursor: default; }
         .ns-lb { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
         .ns-lb.red { background: #dc2626; border-color: #dc2626; color: #fff; }
         .ns-lb.org { background: #f97316; border-color: #f97316; color: #fff; }
