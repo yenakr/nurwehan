@@ -14,6 +14,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
   const i = data.info;
   const [no, setNo] = useState('');
   const [cat, setCat] = useState(COMM_CATS[0]);
+  const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [f, setF] = useState('전체');
   const mine = data.memos.map((m, k) => ({ m, k })).filter(x => x.m.type === '간호의사소통');
@@ -21,8 +22,9 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
   const add = () => {
     const t = text.trim();
     if (!t) return;
-    setData(d => ({ ...d, memos: [...d.memos, { type: '간호의사소통', text: t, cat, time: stamp(), author: userName, shift: duty }] }));
+    setData(d => ({ ...d, memos: [...d.memos, { type: '간호의사소통', title: title.trim(), text: t, cat, time: stamp(), author: userName, shift: duty }] }));
     setText('');
+    setTitle('');
   };
   const del = (k: number) => setData(d => ({ ...d, memos: d.memos.filter((_, j) => j !== k) }));
   return (
@@ -42,13 +44,17 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         {rows.map(({ m, k }) => (
           <div key={k} className="cb-p">
             <div><b>[{m.cat || '기타'}]</b><i>{m.time} · {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
+            {m.title && <h4>{m.title}</h4>}
             <p>{m.text}</p>
           </div>
         ))}
       </div>
       <div className="cb-w">
         <select value={cat} onChange={e => setCat(e.target.value)} aria-label="분류">{COMM_CATS.map(c => <option key={c}>{c}</option>)}</select>
-        <textarea value={text} onChange={e => setText(e.target.value)} rows={2} aria-label="내용" />
+        <div className="cb-ti">
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="제목" aria-label="제목" />
+          <textarea value={text} onChange={e => setText(e.target.value)} rows={2} placeholder="내용" aria-label="내용" />
+        </div>
         <button type="button" onClick={add} disabled={!text.trim()}>등록</button>
       </div>
       <style>{`
@@ -68,6 +74,9 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         .cb-p > div button { margin-left: auto; border: 0; background: none; color: #c0392b; cursor: pointer; font-size: 12px; }
         .cb-p p { margin: 4px 0 0; white-space: pre-wrap; font-size: 13px; }
         .cb-w { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; }
+        .cb-ti { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .cb-ti input { font: inherit; font-size: 13px; }
+        .cb-p h4 { margin: 4px 0 0; font-size: 13.5px; }
         .cb-w textarea { font: inherit; font-size: 13px; resize: vertical; }
       `}</style>
     </div>
