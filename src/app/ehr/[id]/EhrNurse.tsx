@@ -295,8 +295,13 @@ export default function EhrNurse({
   const ordNotes = [...g.base, ...g.med, ...g.prn, ...g.lab].flatMap(it => it.notes).filter(n => n.replace('※', '').trim());
   // 날이 바뀌면(가상 시계 포함) 지난 날의 수행 도장을 기록으로 옮기고 새 날을 비운다
   useEffect(() => { if (i.slotDay && i.slotDay < todayStr) setData(d => rollover(d, todayStr)); }, [todayStr, i.slotDay]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wards = Array.from(new Set([...WARDS.map(w => w.name), ...roster.map(r => r.ward).filter((w): w is string => !!w && w !== '외래' && w !== '응급실')]));
+  const wards = Array.from(new Set([...WARDS.map(w => w.name), ...roster.map(r => r.ward).filter((w): w is string => !!w && w !== '외래' && w !== '응급실'), ...(i.ward ? [i.ward] : [])]));
   const list = roster.filter(r => r.ward === ward && (team === '전체' || teamOf(r.bed) === team)).sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'ko', { numeric: true }));
+  const panelRows: { key: string; id: string; ptNo: string; bed: string; name: string; doctor: string; on: boolean }[] = [
+    ...list.map(r => ({ key: r.id, id: r.id, ptNo: r.ptNo || '', bed: r.bed || '', name: r.name || '', doctor: r.doctor || '', on: r.name === i.name && r.ptNo === i.ptNo })),
+    ...SMP.filter(sp => { const x = sp.data.info; return x.ward === ward && !roster.some(r => r.ptNo === x.ptNo) && (team === '전체' || teamOf(x.bed || '') === team); })
+      .map(sp => ({ key: `s${sp.key}`, id: '', ptNo: sp.data.info.ptNo || '', bed: sp.data.info.bed || '', name: sp.data.info.name || '', doctor: sp.data.info.doctor || '', on: false })),
+  ].sort((a, b) => a.bed.localeCompare(b.bed, 'ko', { numeric: true }));
   const flags = Array.from(new Set([...data.acu.map(r => r.risk), ...data.risk.filter(r => /고위험/.test(r.level || '')).map(r => (r.kind || '').split('(')[0])].filter(Boolean)));
   const bulkPts: BulkPt[] = [
     ...list.map(r => ({ self: r.ptNo === i.ptNo, key: r.id, bed: r.bed || '', name: r.name || '', ageSex: r.ageSex || '', id: r.id, make: () => ({ title: '', subject: null, data: {} }) })),
@@ -912,12 +917,12 @@ export default function EhrNurse({
             <table className="ns-nlist">
               <thead><tr><th>병실</th><th>환자명</th><th>환자번호</th><th>주치의</th></tr></thead>
               <tbody>
-                {list.map(r => (
-                  <tr key={r.id} className={r.name === i.name && r.ptNo === i.ptNo ? 'ns-on' : ''} onClick={() => router.push(`/ehr/${r.id}`)}>
+                {panelRows.map(r => (
+                  <tr key={r.key} className={r.on ? 'ns-on' : ''} onClick={() => (r.id ? router.push(`/ehr/${r.id}`) : find(r.ptNo))}>
                     <td>{r.bed}</td><td>{r.name}</td><td>{r.ptNo}</td><td>{r.doctor}</td>
                   </tr>
                 ))}
-                {list.length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                {panelRows.length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
               </tbody>
             </table>
           </div>
