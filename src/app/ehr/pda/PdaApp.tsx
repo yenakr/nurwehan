@@ -45,6 +45,22 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return j.data;
   }, []);
 
+  // 환자를 찍기 전에도 병원(시나리오) 시각을 쓴다: 차트에 저장된 가상 시계를 먼저 읽어 온다
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      for (const r of roster.slice(0, 4)) {
+        try {
+          const res = await fetch(`/api/ehr/${r.id}/pda`, { cache: 'no-store' });
+          if (!res.ok || !alive) continue;
+          const j = await res.json() as { data: ChartData };
+          if (j.data.info.vbase) { setVOffset(offsetOf(j.data.info, Date.now())); tick(n => n + 1); return; }
+        } catch { /* 다음 환자로 */ }
+      }
+    })();
+    return () => { alive = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const s0 = parseQr(text);
