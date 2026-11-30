@@ -6,14 +6,14 @@ import type { ChartData, Row } from '../types';
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const d = vnow(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-const CATS = ['주요정보', '노티방법', '진료', '검사', '투약', '특수치료', '식이', '보호자', '기타'];
+export const COMM_CATS = ['주요정보', '노티방법', '진료', '검사', '투약', '특수치료', '식이', '보호자', '기타'];
 
 export default function CommBoard({ data, setData, userName, duty, onJump, jumpMsg }: {
   data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string; duty: string; onJump: (q: string) => void; jumpMsg: string;
 }) {
   const i = data.info;
   const [no, setNo] = useState('');
-  const [cat, setCat] = useState(CATS[0]);
+  const [cat, setCat] = useState(COMM_CATS[0]);
   const [text, setText] = useState('');
   const [f, setF] = useState('전체');
   const mine = data.memos.map((m, k) => ({ m, k })).filter(x => x.m.type === '간호의사소통');
@@ -36,7 +36,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         {jumpMsg && <em>{jumpMsg}</em>}
       </div>
       <div className="cb-f">
-        {['전체', ...CATS].map(c => <button key={c} type="button" className={f === c ? 'on' : ''} onClick={() => setF(c)}>{c}</button>)}
+        {['전체', ...COMM_CATS].map(c => <button key={c} type="button" className={f === c ? 'on' : ''} onClick={() => setF(c)}>{c}</button>)}
       </div>
       <div className="cb-l">
         {rows.map(({ m, k }) => (
@@ -47,7 +47,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         ))}
       </div>
       <div className="cb-w">
-        <select value={cat} onChange={e => setCat(e.target.value)} aria-label="분류">{CATS.map(c => <option key={c}>{c}</option>)}</select>
+        <select value={cat} onChange={e => setCat(e.target.value)} aria-label="분류">{COMM_CATS.map(c => <option key={c}>{c}</option>)}</select>
         <textarea value={text} onChange={e => setText(e.target.value)} rows={2} aria-label="내용" />
         <button type="button" onClick={add} disabled={!text.trim()}>등록</button>
       </div>
