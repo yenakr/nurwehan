@@ -19,6 +19,7 @@ import { DEPTS, buildDirectory } from '../directory';
 import { confirmDialog } from '@/components/Dialog';
 import { Fragment, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type Groups } from '../ordday';
 import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types';
 import WardBulk, { type BulkPt } from '../WardBulk';
@@ -376,6 +377,7 @@ export default function EhrNurse({
   const [dview, setDview] = useState<{ nm: string; url: string } | null>(null);
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
+  useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
   const [tabs, setTabs] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
@@ -784,14 +786,15 @@ export default function EhrNurse({
           : cat === '출력·퇴원'
             ? [...ms(['qr']).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
             : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } }));
-        return (
+        return createPortal(
           <>
-            <button type="button" className="ns-ddbk" style={{ top: ddPos.top - 2 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
-            <div className="ns-dd" style={{ left: ddPos.left, top: ddPos.top }}>
+            <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
+            <div className="ns-dd" style={{ left: ddPos.left, top: ddPos.top, zIndex: 9999 }}>
               {list.map(x => <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}</button>)}
               {list.length === 0 && <span className="ns-nnone">No data to display</span>}
             </div>
-          </>
+          </>,
+          document.body
         );
       })()}
       {(
