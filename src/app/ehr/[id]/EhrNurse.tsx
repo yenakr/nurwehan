@@ -846,12 +846,13 @@ export default function EhrNurse({
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
               {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(' · ')}</button></dd></>}
               {(i.doctor || i.attending) && <div className="ns-two">{i.doctor && <span><i>지정의</i><b>{i.doctor}</b></span>}{i.attending && <span><i>주치의</i><b>{i.attending}</b></span>}</div>}
-              {dd(i.admit) && !visit && <><dt>입원일</dt><dd>{dd(i.admit)}{dayN(i.admit) && <em>HD#{dayN(i.admit).replace('일째', '')}</em>}</dd></>}
+              {dd(i.admit) && !visit && <><dt>입원일자</dt><dd className="ns-sp"><span>{dd(i.admit)}</span>{dayN(i.admit) && <em>HD {dayN(i.admit).replace('일째', '')}</em>}</dd></>}
               {dd(i.admit) && visit && <><dt>{i.ward === '응급실' ? '내원일' : '진료일'}</dt><dd>{dd(i.admit)}</dd></>}
-              {dd(i.admit) && !visit && <><dt>재원기간</dt><dd>{dd(i.admit).replace(/-/g, '.')}~{dd(i.disDate) ? dd(i.disDate).replace(/-/g, '.') : ''}</dd></>}
               {dd(i.disDate) && !visit && <><dt>퇴원예정</dt><dd>{dd(i.disDate)}</dd></>}
-              {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일</dt><dd>{dd(data.surgery[0].date)}{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date)}</em>}</dd></>}
-              {(dxMain || i.dx) && <><hr className="ns-dv" /><dt>진단명</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
+              {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일자</dt><dd className="ns-sp"><span>{dd(data.surgery[0].date)}</span>{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date).replace('POD#', 'POD ')}</em>}</dd></>}
+              {(dxMain || i.dx || data.surgery[0]?.name) && <hr className="ns-dv" />}
+              {(dxMain || i.dx) && <><dt>임상진단</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
+              {data.surgery[0]?.name && <><dt>수술명</dt><dd>{data.surgery[0].name}</dd></>}
             </dl>
             <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('g0')}>구분<em>{fold.g0 ? '▸' : '▾'}</em></button>{!fold.g0 && <div className="ns-nlinks ns-one">
               {(() => {
@@ -1631,6 +1632,8 @@ export default function EhrNurse({
         .ns-nkv .ns-two i { font-style: normal; color: var(--sub-text); font-size: 12px; }
         .ns-nkv .ns-two b { font-size: 13px; font-weight: 600; color: var(--text); }
         .ns-nkv .ns-dv { grid-column: 1 / -1; width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #cfdbec; }
+        .ns-nkv dd.ns-sp { display: flex; justify-content: space-between; gap: 8px; }
+        .ns-nkv dd.ns-sp em { margin-left: 0; white-space: nowrap; }
         .ns-lnk { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
         .ns-npt .ns-nflags { padding: 0 12px 10px; margin-top: 0; }
         .ns-mr { padding: 10px 12px; }
