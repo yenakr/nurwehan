@@ -77,7 +77,18 @@ export function shiftChart(src: ChartData): ChartData {
   ['vitals', 'notes', 'progress', 'mar', 'nact', 'mat', 'wounds', 'lines', 'iv', 'bst', 'transfusion', 'cpr', 'anes', 'handover', 'memos'].forEach(k => scan((src as unknown as Record<string, unknown>)[k]));
   const at = last < 0 ? 9 * 60 : Math.min(23 * 60 + 55, Math.ceil((last + 10) / 5) * 5);
   const hm = `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
-  return { ...src, info: { ...src.info, vbase: src.info.vbase || `${day} ${hm}`, slotDay: src.info.slotDay || day } };
+  const vb = src.info.vbase || `${day} ${hm}`;
+  const nowMin = Number(vb.slice(11, 13)) * 60 + Number(vb.slice(14, 16));
+  // 시계보다 늦은 시각의 투약 칸은 아직 수행 전이므로 기록을 비운다
+  const orders = (src.orders || []).map(o => {
+    let ch: Row | null = null;
+    for (const [k, v] of Object.entries(o)) {
+      const m = /^t\d+$/.test(k) && /^(\d{2}):(\d{2})/.exec(v || '');
+      if (m && Number(m[1]) * 60 + Number(m[2]) > nowMin) { ch = ch || { ...o }; delete ch[k]; }
+    }
+    return ch || o;
+  });
+  return { ...src, orders, info: { ...src.info, vbase: vb, slotDay: src.info.slotDay || day } };
 }
 
 // 예전 형식으로 저장된 차트도 열리도록 변환
