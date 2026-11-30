@@ -16,7 +16,12 @@ const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getD
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
-const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(1일 ${r.cnt}회)`].filter(Boolean).join(' '); };
+const ROUTE_GROUPS = [
+  { name: '먹는약', re: /^(PO|SL|BUC)/i, last: false },
+  { name: '주사·수액', re: /^(IV|IM|SC|ID|IVF|IVP)/i, last: false },
+  { name: '기타', re: /^$/, last: true },
+];
+const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
@@ -207,7 +212,10 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           {kind === 'med' && (
             <>
               <h2 className="pd-h">투약 <small>{meds.length}건</small></h2>
-              {meds.map(it => medCard(it))}
+              {ROUTE_GROUPS.map(g => {
+                const l = meds.filter(it => g.re.test(it.r.route || '') || (g.last && !ROUTE_GROUPS.some(x => !x.last && x.re.test(it.r.route || ''))));
+                return l.length > 0 && <div key={g.name} className="pd-rgw"><h3 className="pd-rg">{g.name} <small>{l.length}</small></h3>{l.map(it => medCard(it))}</div>;
+              })}
               {meds.length === 0 && <p className="pd-sub">No data to display</p>}
               {prns.length > 0 && <h2 className="pd-h">PRN <small>{prns.length}건</small></h2>}
               {prns.map(it => medCard(it, true))}
@@ -368,6 +376,8 @@ const CSS = `
 .pd-sec { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .pd-h { margin: 6px 0 0; font-size: 1.0625rem; font-weight: 700; border-bottom: 2px solid var(--primary); padding-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; }
 .pd-h small { font-size: 12.5px; font-weight: 600; color: var(--sub-text); }
+.pd-rg { margin: 4px 0 0; font-size: .9375rem; font-weight: 700; color: var(--primary); display: flex; align-items: baseline; gap: 6px; } .pd-rg small { font-size: 12.5px; color: var(--sub-text); font-weight: 600; }
+.pd-rgw { display: flex; flex-direction: column; gap: 10px; }
 .pd-h.sm { font-size: .9375rem; border-bottom-width: 1px; border-bottom-color: var(--border); color: var(--sub-text); }
 .pd-sub { margin: 0; color: var(--sub-text); font-size: 13.5px; line-height: 1.55; }
 .pd-home { min-height: calc(100vh - 140px); justify-content: center; align-items: center; }

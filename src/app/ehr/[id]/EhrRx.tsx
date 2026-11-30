@@ -32,7 +32,7 @@ export default function RxPanel({ data, author, onChange }: { data: ChartData; a
         <div key={i} className={`rxr ${live(r) ? '' : 'x'}`}>
           <div className="rxm">
             <b>{r.name}</b>
-            <span>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `하루 ${r.cnt}회`, r.pri].filter(Boolean).join(' · ')}</span>
+            <span>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `하루 ${r.cnt.replace(/회$/, "")}회`, r.pri].filter(Boolean).join(' · ')}</span>
           </div>
           <span className="rxs">{r.st === '취소' ? '취소' : r.pri === 'D/C' ? 'D/C' : r.ck ? '실행' : '미수행'}</span>
           <div className="rxa">

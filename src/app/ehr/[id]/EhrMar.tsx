@@ -90,7 +90,7 @@ export default function MarPanel({ data, author, onChange }: { data: ChartData; 
         return (
           <div key={med.i} className="md">
             <div className="nm">{name}</div>
-            <div className="sb">{[med.r.dose && `${med.r.dose}${med.r.unit || ''}`, med.r.route, med.r.cnt && `하루 ${med.r.cnt}회`].filter(Boolean).join(' · ')}</div>
+            <div className="sb">{[med.r.dose && `${med.r.dose}${med.r.unit || ''}`, med.r.route, med.r.cnt && `하루 ${med.r.cnt.replace(/회$/, "")}회`].filter(Boolean).join(' · ')}</div>
             <div className="sl">
               {slots.map((s, k) => {
                 const d = done(name, s);
