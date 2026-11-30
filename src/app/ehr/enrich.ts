@@ -29,7 +29,7 @@ export function enrich(s: Sample): Sample {
   if (orders.length && !orders.some(r => r.opt)) {
     out.orders = orders.map(r => {
       if (r.kind === 'sec' || r.kind === 'memo' || !r.name) return r;
-      if (/insulin|KCl|potassium|heparin|morphine|fentanyl|vancomycin/i.test(r.name)) return { ...r, opt: '단독' };
+      if (/insulin|lantus|novorapid|fiasp|pine inj|KCl|potassium|heparin|morphine|fentanyl|vancomycin/i.test(r.name)) return { ...r, opt: '단독' };
       if (/Kabiven|SMOF|Winuf|Omegaven|비타민|vitamin/i.test(r.name)) return { ...r, opt: '비급여' };
       return r;
     });

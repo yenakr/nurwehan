@@ -15,7 +15,7 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
-const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
+const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
 const ROUTE_ORDER = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'INH', 'TOP'];
 const routeOf = (r: Row) => (r.route || '').trim().toUpperCase();
 const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
@@ -141,7 +141,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           <b>{it.r.name}</b>
           {prn ? <span className="pd-chip prn">PRN</span> : chip(it)}
         </div>
-        <div className="pd-ms">{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
+        <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
         {!prn && (() => {
           const ts = timesFor(it.r, 'med'); const n = slotsOf(it.r).length;
           return ts.length > 0 && <div className="pd-tm">{ts.map((t, k) => <span key={t} className={k < n ? 'ok' : k === n ? 'now' : ''}>{k < n ? '✓ ' : ''}{t}</span>)}</div>;

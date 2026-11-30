@@ -81,7 +81,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
                 const diet = d.dietord[d.dietord.length - 1];
                 const drains = [...d.lines.filter(x => x.st !== '제거').map(x => `${x.kind || ''} ${x.site || ''}`), ...d.wounds.map(x => `${x.kind || ''} ${x.site || ''}`)].filter(x => x.trim());
                 const cons = d.consult.filter(x => x.st !== '회신완료').map(x => `${x.dept || ''} ${x.req || ''}`);
-                const meds = d.orders.filter(o => o.pri === 'PRN' || /insulin|heparin|morphine|KCl/i.test(o.name || '')).map(o => o.name).filter(Boolean);
+                const meds = d.orders.filter(o => o.pri === 'PRN' || /insulin|lantus|novorapid|fiasp|pine inj|heparin|morphine|KCl/i.test(o.name || '')).map(o => o.name).filter(Boolean);
                 const labs = d.labs.filter(x => !x.value).map(x => x.name);
                 const row = (lb: string, v: string) => <div><span className="lb">[{lb}]</span> {v || '-'}</div>;
                 return (
