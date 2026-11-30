@@ -16,11 +16,9 @@ const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getD
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
-const ROUTE_GROUPS = [
-  { name: '먹는약', re: /^(PO|SL|BUC)/i, last: false },
-  { name: '주사·수액', re: /^(IV|IM|SC|ID|IVF|IVP)/i, last: false },
-  { name: '기타', re: /^$/, last: true },
-];
+const ROUTE_ORDER = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'INH', 'TOP'];
+const ROUTE_NAME: Record<string, string> = { PO: 'PO 경구', SL: 'SL 설하', IV: 'IV 정맥', IM: 'IM 근육', SC: 'SC 피하', ID: 'ID 피내', INH: 'INH 흡입', TOP: 'TOP 외용' };
+const routeOf = (r: Row) => (r.route || '').trim().toUpperCase();
 const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -212,9 +210,9 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           {kind === 'med' && (
             <>
               <h2 className="pd-h">투약 <small>{meds.length}건</small></h2>
-              {ROUTE_GROUPS.map(g => {
-                const l = meds.filter(it => g.re.test(it.r.route || '') || (g.last && !ROUTE_GROUPS.some(x => !x.last && x.re.test(it.r.route || ''))));
-                return l.length > 0 && <div key={g.name} className="pd-rgw"><h3 className="pd-rg">{g.name} <small>{l.length}</small></h3>{l.map(it => medCard(it))}</div>;
+              {[...new Set(meds.map(it => routeOf(it.r)))].sort((x, y) => (ROUTE_ORDER.indexOf(x) < 0 ? 99 : ROUTE_ORDER.indexOf(x)) - (ROUTE_ORDER.indexOf(y) < 0 ? 99 : ROUTE_ORDER.indexOf(y)) || x.localeCompare(y)).map(rt => {
+                const l = meds.filter(it => routeOf(it.r) === rt);
+                return <div key={rt} className="pd-rgw"><h3 className="pd-rg">{ROUTE_NAME[rt] || rt || '기타'} <small>{l.length}</small></h3>{l.map(it => medCard(it))}</div>;
               })}
               {meds.length === 0 && <p className="pd-sub">No data to display</p>}
               {prns.length > 0 && <h2 className="pd-h">PRN <small>{prns.length}건</small></h2>}
