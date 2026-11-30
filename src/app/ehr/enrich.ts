@@ -8,7 +8,7 @@ import { buildHistory } from './history';
 const ymd = (v?: string) => (v || '').slice(0, 10);
 
 // 샘플 데이터 버전: 올리면 이전 버전으로 저장된 미제출 샘플 차트는 정리되고 새 데이터로 다시 열린다.
-export const SAMPLE_VER = '21';
+export const SAMPLE_VER = '22';
 
 
 export function enrich(s: Sample): Sample {
@@ -35,8 +35,8 @@ export function enrich(s: Sample): Sample {
     });
   }
   // 협진: 의뢰일·회신의·실시일 칸 채움
-  const cons: Row[] = (d.consult || []).map(r => ({ rdoc: r.st === '회신완료' ? '회신의' : '', perf: r.st === '회신완료' ? r.date || day : '', ...r }));
-  if (inpatient && !cons.length && ext.consult) ext.consult.forEach(([rdept, req, reply, st]) => cons.push({ date: day, dept: info.dept || '', doc: info.doctor || '', req, rdept, reply, st, rdoc: st === '회신완료' ? '회신의' : '', perf: st === '회신완료' ? day : '' }));
+  const cons: Row[] = (d.consult || []).map(r => ({ rdoc: r.st === '회신완료' ? residentName(r.rdept || '') : '', perf: r.st === '회신완료' ? r.date || day : '', ...r }));
+  if (inpatient && !cons.length && ext.consult) ext.consult.forEach(([rdept, req, reply, st]) => cons.push({ date: day, dept: info.dept || '', doc: info.doctor || '', req, rdept, reply, st, rdoc: st === '회신완료' ? residentName(rdept) : '', perf: st === '회신완료' ? day : '' }));
   if (cons.length) out.consult = cons;
   // 식이처방이 비었으면 사례별 기본 식이
   if (!d.dietord?.length && !out.dietord && inpatient && ext.diet) out.dietord = [{ start: ymd(info.admit), end: '', type: ext.diet[0], st: '등록', by: info.doctor || '', note: ext.diet[1] }];
