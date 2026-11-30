@@ -66,6 +66,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'sticker', label: '스티커 출력' },
   { id: 'cmnreq', label: '공통업무지원 의뢰' },
   { id: 'comm', label: '간호의사소통' },
+  { id: 'docmemo', label: '진료메모' },
   { id: 'dcplan', label: '퇴원후 건강계획' },
   { id: 'usage', label: '용법코드 조회' },
   { id: 'unauth', label: '미인증기록' },
@@ -75,7 +76,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
   { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
-  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm'] },
+  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
   { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret'] },
@@ -381,7 +382,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -888,16 +889,9 @@ export default function EhrNurse({
           <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('m0')}>메모<em>{fold.m0 ? '▸' : '▾'}</em></button></div>
           {!fold.m0 && <>
           <div className="ns-nbox ns-mbox ns-mdoc">
-            <button type="button" className="ns-gh" onClick={() => tg('m1')}>진료메모<small>{memoOf('진료메모').length}</small><em>{fold.m1 ? '▸' : '▾'}</em></button>
-            {!fold.m1 && <>
-              {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
-              {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
-              <div className="ns-nsr">
-                <select value={dcat} onChange={e => setDcat(e.target.value)} aria-label="진료메모 분류" className="ns-mcs">{DOC_CATS.map(c => <option key={c}>{c}</option>)}</select>
-                <input value={dmsg} onChange={e => setDmsg(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendDoc()} aria-label="진료메모" />
-                <button type="button" onClick={sendDoc} disabled={!dmsg.trim()}>등록</button>
-              </div>
-            </>}
+            <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모<small>{memoOf('진료메모').length}</small></button>
+            {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+            {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통<small>{memoOf('간호의사소통').length}</small></button>
@@ -1528,6 +1522,8 @@ export default function EhrNurse({
             ))(wpRowsF())
             ) : w === 'druginfo' ? (
               <Fragment key={drugQ}><DrugInfo data={data} initial={drugQ} /></Fragment>
+            ) : w === 'docmemo' ? (
+              <CommBoard kind="진료메모" data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'docmemo')} jumpMsg={qMsg} />
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
