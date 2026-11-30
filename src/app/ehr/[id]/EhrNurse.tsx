@@ -12,6 +12,7 @@ import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransf
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
 import TodoList from './TodoList';
+import CursorLoading from './CursorLoading';
 import OrderCompare from './OrderCompare';
 import NursingRecord from './NursingRecord';
 import { labTestsFor, resolveLabs } from '../labref';
@@ -281,6 +282,8 @@ export default function EhrNurse({
   const [duty, setDuty] = useState(dutyNow());
   const [q, setQ] = useState('');
   const [qMsg, setQMsg] = useState('');
+  const [opening, setOpening] = useState(false);
+  useEffect(() => { setOpening(false); }, [caseId]);
   const [cmp, setCmp] = useState(false);
   const [msg, setMsg] = useState('');
   const [dq, setDq] = useState('');
@@ -669,11 +672,11 @@ export default function EhrNurse({
     // 병원 전체 검색: 아직 열어 본 적 없는 환자(샘플)도 찾아서 차트를 만들어 연다
     const sp = SMP.find(x => (x.data.info.ptNo || '').includes(t)) || SMP.find(x => (x.data.info.name || '').includes(t));
     if (!sp) { setQMsg('없는 환자예요'); return; }
-    setQMsg('차트 여는 중…');
+    setQMsg(''); setOpening(true);
     fetch('/api/ehr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: sp.title, subject: sp.subject, data: shiftChart(migrate(sp.data)) }) })
       .then(r => r.json().catch(() => ({})))
-      .then((j: { id?: string }) => { if (j.id) go(j.id); else setQMsg('열 수 없어요'); })
-      .catch(() => setQMsg('열 수 없어요'));
+      .then((j: { id?: string }) => { if (j.id) go(j.id); else { setOpening(false); setQMsg('열 수 없어요'); } })
+      .catch(() => { setOpening(false); setQMsg('열 수 없어요'); });
   };
 
   const isToday = date === `${vnow().getFullYear()}-${pad(vnow().getMonth() + 1)}-${pad(vnow().getDate())}`;
@@ -828,7 +831,8 @@ export default function EhrNurse({
               <input value={q} onChange={e => { setQ(e.target.value); setQMsg(''); }} onKeyDown={e => e.key === 'Enter' && find()} aria-label="환자번호" placeholder="환자번호" />
               <button type="button" onClick={() => find()}>검색</button>
             </div>
-            {qMsg && <p className={`ns-nerr ns-qerr ${qMsg.endsWith('…') ? 'ns-qok' : ''}`} role="status">{qMsg}</p>}
+            {qMsg && <p className="ns-nerr ns-qerr" role="status">{qMsg}</p>}
+            {opening && <CursorLoading />}
           </div>
           <div className="ns-npt">
             <div className="ns-nph">
