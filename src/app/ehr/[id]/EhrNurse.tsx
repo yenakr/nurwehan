@@ -881,7 +881,7 @@ export default function EhrNurse({
           <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => tg('m1')}>진료메모<small>{memoOf('진료메모').length}</small><em>{fold.m1 ? '▸' : '▾'}</em></button>
             {!fold.m1 && <>
-              {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.text}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+              {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
               {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
               <div className="ns-nsr">
                 <select value={dcat} onChange={e => setDcat(e.target.value)} aria-label="진료메모 분류" className="ns-mcs">{DOC_CATS.map(c => <option key={c}>{c}</option>)}</select>
@@ -893,13 +893,8 @@ export default function EhrNurse({
           <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => tg('m2')}>간호의사소통<small>{memoOf('간호의사소통').length}</small><span role="button" tabIndex={0} className="ns-gall" onClick={e => { e.stopPropagation(); openMenu('comm'); }} style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--primary)', cursor: 'pointer' }}>전체</span><em>{fold.m2 ? '▸' : '▾'}</em></button>
             {!fold.m2 && <>
-              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.text}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
-              <div className="ns-nsr">
-                <select value={mcat} onChange={e => setMcat(e.target.value)} aria-label="간호의사소통 분류" className="ns-mcs">{NUR_CATS.map(c => <option key={c}>{c}</option>)}</select>
-                <input value={msg} onChange={e => setMsg(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendMsg()} aria-label="간호의사소통" />
-                <button type="button" onClick={sendMsg} disabled={!msg.trim()}>등록</button>
-              </div>
             </>}
           </div>
           <div className="ns-nbox ns-duty">
@@ -1530,7 +1525,7 @@ export default function EhrNurse({
               <NurseForm kind={w} data={data} setData={setData} userName={userName} />
             ) : drawer}
           </div>
-          <footer className="ns-wst"><span>{SCR[w] || 'MNR000F1'}</span><span className="ok">★ 정상적으로 실행되었습니다.</span><span className="ns-wst-t">{(() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}`; })()}</span></footer>
+          <footer className="ns-wst"><span className="ok">★ 정상적으로 실행되었습니다.</span><span className="ns-wst-t">{(() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}`; })()}</span></footer>
         </div>
       ))}
 
