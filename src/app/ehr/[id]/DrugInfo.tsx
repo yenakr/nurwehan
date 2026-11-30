@@ -54,6 +54,8 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         .di-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #fef3c7; color: #92400e; font-weight: 700; } .di-tag.hot { background: #fee2e2; color: #b91c1c; }
         .di-r table { width: 100%; border-collapse: collapse; } .di-r th { width: 80px; text-align: left; background: #eaf0f7; padding: 6px 8px; border: 1px solid var(--border); vertical-align: top; } .di-r td { padding: 6px 8px; border: 1px solid var(--border); }
         .di-r ul { margin: 0; padding-left: 18px; }
+        .di-ext { align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border: 1px solid var(--primary); border-radius: 4px; color: var(--primary); text-decoration: none; }
+        .di-ext:hover { background: #eaf0f7; }
         @media (max-width: 760px) { .di { grid-template-columns: 1fr; } }
       `}</style>
       <div className="di-l">
@@ -90,6 +92,9 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
                 </table>
               </div>
             ))}
+            {fmRows.length > 0 && (
+              <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원에서 보기 ↗</a>
+            )}
             {fmRows.length > 0 && (
               <div>
                 <h4>원내 약품정보</h4>
