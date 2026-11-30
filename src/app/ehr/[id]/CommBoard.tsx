@@ -57,7 +57,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         ))}
       </div>
       <style>{`
-        .cb { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 980px; box-sizing: border-box; }
+        .cb { display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
         .cb *, .cb *::before, .cb *::after { box-sizing: border-box; }
         .cb-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
         .cb-top span { color: var(--sub-text); font-size: 13px; }
