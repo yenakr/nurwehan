@@ -32,6 +32,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
   const [confirmed, setConfirmed] = useState(false); // 검체: '환자확인' 버튼을 눌렀는지
   const [cosign, setCosign] = useState('');
   const [vf, setVf] = useState({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
+  const [help, setHelp] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 15000); return () => clearInterval(id); }, []);
 
@@ -153,6 +154,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
         <div className="pd-bar">
           <Link href={skill ? '/ehr/skills' : '/ehr?view=list'} className="pd-back">← EHR</Link>
           <div className="pd-ttl"><b>PDA</b></div>
+          <button type="button" className="pd-help" onClick={() => setHelp(true)} aria-label="사용법">사용법</button>
         </div>
         {chart && info && (
           <div className="pd-pc">
@@ -165,6 +167,22 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
       {mode === 'home' && <section className="pd-sec pd-home">{scanBtn}</section>}
+      {help && (
+        <div className="pd-dlg" role="dialog" aria-modal="true" onClick={() => setHelp(false)}>
+          <div className="pd-dc" onClick={e => e.stopPropagation()} style={{ alignItems: 'stretch' }}>
+            <b className="pd-dt">PDA 사용법</b>
+            <ol className="pd-ol">
+              <li><b>환자 확인</b>QR코드 스캔 → 환자 팔찌 QR을 찍으면 환자 화면이 열려요.</li>
+              <li><b>투약</b>약포지 QR을 찍고 확인 항목을 본 뒤 투약 수행을 눌러요.</li>
+              <li><b>검체·수혈</b>해당 탭에서 검체/혈액 QR을 찍어 환자와 일치하는지 확인해요.</li>
+              <li><b>임상관찰</b>활력징후를 입력하고 저장해요.</li>
+              <li><b>다른 환자</b>다른 환자의 팔찌 QR을 찍으면 그 환자로 넘어가요.</li>
+              <li><b>카메라가 안 될 때</b>스캔 화면 아래 수동입력에 QR 값을 넣고 확인을 눌러요.</li>
+            </ol>
+            <button type="button" className="pd-go" onClick={() => setHelp(false)}>닫기</button>
+          </div>
+        </div>
+      )}
       <footer className="pd-foot"><b>{userName}{studentId ? ` (${studentId})` : ''}</b><span>{vParse(now)}</span></footer>
 
       {mode === 'scan' && (
@@ -330,6 +348,8 @@ const CSS = `
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
 .pd-ttl b { font-size: 17px; letter-spacing: .02em; } .pd-ttl span { font-size: 12px; opacity: .8; }
+.pd-help { margin-left: auto; border: 1px solid rgba(255,255,255,.4); background: none; color: #fff; border-radius: 4px; font: inherit; font-size: 13px; font-weight: 600; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.pd-ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: s; } .pd-ol li { counter-increment: s; position: relative; padding-left: 34px; font-size: 14px; line-height: 1.5; } .pd-ol li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; } .pd-ol li b { display: block; }
 .pd-clk { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pd-steps { list-style: none; display: flex; background: #fff; border-bottom: 1px solid var(--border); margin: 0; }
 .pd-steps li { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 4px; font-size: 13px; font-weight: 600; color: var(--sub-text); border-bottom: 3px solid transparent; }
