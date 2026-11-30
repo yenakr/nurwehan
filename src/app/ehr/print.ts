@@ -5,7 +5,7 @@ import { qrSvg } from './qr';
 
 const esc = (t: string) => (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function show(title: string, body: string, css = '', auto = true) {
+function show(title: string, body: string, css = '', auto = false) {
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>
 @page { size: A4; margin: 10mm; }
 * { box-sizing: border-box; }
