@@ -66,6 +66,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return () => { alive = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [rf, setRf] = useState('');
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const raw = text.trim();
@@ -153,15 +154,15 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     const due = dueOf(it); const late = !prn && due && minOf(hm(now)) > minOf(due) + 30;
     return (
       <div key={it.i} className={`pd-med ${!prn && !due ? 'done' : ''} ${late ? 'late' : ''}`}>
-        <div className="pd-mt">
-          <b>{it.r.name}</b>
+        <div className="pd-mt"><b>{it.r.name}</b></div>
+        <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
+        <div className="pd-mb">
+          {!prn && (() => {
+            const ts = timesFor(it.r, 'med'); const n = slotsOf(it.r).length;
+            return ts.length > 0 ? <div className="pd-tm">{ts.map((t, k) => <span key={t} className={k < n ? 'ok' : k === n ? 'now' : ''}>{k < n ? '✓ ' : ''}{t}</span>)}</div> : <span />;
+          })()}
           {prn ? <span className="pd-chip prn">PRN</span> : chip(it)}
         </div>
-        <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
-        {!prn && (() => {
-          const ts = timesFor(it.r, 'med'); const n = slotsOf(it.r).length;
-          return ts.length > 0 && <div className="pd-tm">{ts.map((t, k) => <span key={t} className={k < n ? 'ok' : k === n ? 'now' : ''}>{k < n ? '✓ ' : ''}{t}</span>)}</div>;
-        })()}
       </div>
     );
   };
@@ -224,14 +225,18 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           </div>
           {kind === 'med' && (
             <>
-              <h2 className="pd-h">투약 <small>{meds.length}건</small></h2>
-              {[...new Set(meds.map(it => routeOf(it.r)))].sort((x, y) => (ROUTE_ORDER.indexOf(x) < 0 ? 99 : ROUTE_ORDER.indexOf(x)) - (ROUTE_ORDER.indexOf(y) < 0 ? 99 : ROUTE_ORDER.indexOf(y)) || x.localeCompare(y)).map(rt => {
+              <h2 className="pd-h">투약
+                <span className="pd-rf" role="group" aria-label="경로">
+                  {['', ...[...new Set(meds.map(it => routeOf(it.r)).filter(Boolean))].sort((x, y) => (ROUTE_ORDER.indexOf(x) < 0 ? 99 : ROUTE_ORDER.indexOf(x)) - (ROUTE_ORDER.indexOf(y) < 0 ? 99 : ROUTE_ORDER.indexOf(y)) || x.localeCompare(y))].map(r => <button key={r} type="button" className={rf === r ? 'on' : ''} onClick={() => setRf(r)}>{r || '전체'}</button>)}
+                </span>
+              </h2>
+              {[...new Set(meds.filter(it => !rf || routeOf(it.r) === rf).map(it => routeOf(it.r)))].sort((x, y) => (ROUTE_ORDER.indexOf(x) < 0 ? 99 : ROUTE_ORDER.indexOf(x)) - (ROUTE_ORDER.indexOf(y) < 0 ? 99 : ROUTE_ORDER.indexOf(y)) || x.localeCompare(y)).map(rt => {
                 const l = meds.filter(it => routeOf(it.r) === rt);
                 return <div key={rt} className="pd-rgw"><h3 className="pd-rg">{rt || 'etc'} <small>{l.length}</small></h3>{l.map(it => medCard(it))}</div>;
               })}
               {meds.length === 0 && <p className="pd-sub">No data to display</p>}
               {prns.length > 0 && <h2 className="pd-h">PRN <small>{prns.length}건</small></h2>}
-              {prns.map(it => medCard(it, true))}
+              {prns.filter(it => !rf || routeOf(it.r) === rf).map(it => medCard(it, true))}
             </>
           )}
           {kind === 'spec' && (
@@ -422,7 +427,9 @@ const CSS = `
 .pd-allg { margin-top: 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; padding: 5px 9px; font-weight: 700; font-size: 13px; }
 .pd-med { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
 .pd-med.late { border-left-color: #d97706; background: #fffbeb; } .pd-med.done { border-left-color: #16a34a; opacity: .7; }
-.pd-mt { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; } .pd-mt b { font-size: 15.5px; }
+.pd-mt { display: block; } .pd-mt b { font-size: 15.5px; overflow-wrap: anywhere; }
+.pd-mb { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.pd-rf { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; } .pd-rf button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--sub-text); cursor: pointer; } .pd-rf button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pd-ms { color: var(--sub-text); font-size: 13.5px; }
 .pd-chip { flex: none; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: #e8f0f9; color: var(--primary); }
 .pd-chip.late { background: #fef3c7; color: #92400e; } .pd-chip.done { background: #dcfce7; color: #166534; } .pd-chip.prn { background: #f1f5f9; color: #475569; }
