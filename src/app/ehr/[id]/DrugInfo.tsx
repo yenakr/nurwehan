@@ -22,7 +22,8 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
   const hits = q.trim() ? names.filter(n => n.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30) : [];
   const mine = sel ? data.orders.filter(r => isMed(r) && (r.name || '').toLowerCase().includes(clean(sel).toLowerCase()) && clean(sel)) : [];
   const bm: Beers[] = sel ? beersOf(sel) : [];
-  const url = `https://www.health.kr/searchDrug/result_drug.asp?drug_name=${encodeURIComponent(clean(sel) || sel)}`;
+  // 약학정보원 상세 주소는 제품코드(drug_cd) 기반이라 이름으로 바로 만들 수 없어, 약학정보원 상세 페이지 중 첫 결과로 바로 이동한다
+  const url = `https://www.google.com/search?btnI=1&q=${encodeURIComponent(`site:health.kr/searchDrug/result_drug.asp ${(clean(sel) || sel).replace(/[()]/g, ' ')}`)}`;
 
   return (
     <div className="di">
