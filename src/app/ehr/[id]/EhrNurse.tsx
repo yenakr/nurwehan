@@ -23,7 +23,7 @@ import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type 
 import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types';
 import WardBulk, { type BulkPt } from '../WardBulk';
 import GroupRec from './GroupRec';
-import CommBoard from './CommBoard';
+import CommBoard, { COMM_CATS } from './CommBoard';
 
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
@@ -90,7 +90,7 @@ const ORG = buildDirectory();
 const pad = (n: number) => String(n).padStart(2, '0');
 // 간호메모·간호의사소통 기록 지침(2025.2) 분류
 const DOC_CATS = ['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'];
-const NUR_CATS = ['주요정보', '진료', '검사', '투약', '특수치료', '항암치료', '수혈', '기타'];
+const NUR_CATS = COMM_CATS;
 const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[] = [
   { g: '낙상예방 및 관리', guide: '입원 시 및 상태 변화 시 낙상위험도를 평가하고, 고위험군은 낙상 예방 중재를 시행한 뒤 해당 시간 칸에 기록합니다.', subs: [
     { s: '낙상위험평가', items: ['제외대상(고위험중재 대상)', '낙상 평가 사유', '낙상위험 평가도구(Morse)'] },
@@ -868,7 +868,7 @@ export default function EhrNurse({
             </>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
-            <button type="button" className="ns-gh" onClick={() => tg('m2')}>간호의사소통<small>{memoOf('간호의사소통').length}</small><em>{fold.m2 ? '▸' : '▾'}</em></button>
+            <button type="button" className="ns-gh" onClick={() => tg('m2')}>간호의사소통<small>{memoOf('간호의사소통').length}</small><span role="button" tabIndex={0} className="ns-gall" onClick={e => { e.stopPropagation(); openMenu('comm'); }} style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--primary)', cursor: 'pointer' }}>전체</span><em>{fold.m2 ? '▸' : '▾'}</em></button>
             {!fold.m2 && <>
               {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.text}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
