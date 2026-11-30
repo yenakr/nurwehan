@@ -470,7 +470,7 @@ export default function EhrNurse({
   const OUT = ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'];
   const hid = (data.memos.find(m => m.type === 'flowhide')?.text || '').split('|').filter(Boolean);
   const setHid = (list: string[]) => setData(d => ({ ...d, memos: [...d.memos.filter(m => m.type !== 'flowhide'), { type: 'flowhide', text: list.join('|'), author: userName }] }));
-  const FLB: Record<string, string> = { 활력징후: 'V/S', '체온 (℃)': 'BT (℃)', 수축기혈압: 'SBP', 이완기혈압: 'DBP', '맥박 (회/분)': 'PR (회/분)', '호흡 (회/분)': 'RR (회/분)' };
+  const FLB: Record<string, string> = { 활력징후: 'V/S', '체온 (℃)': 'BT (℃)', 수축기혈압: 'SBP', 이완기혈압: 'DBP', '맥박 (회/분)': 'PR (/min)', '호흡 (회/분)': 'RR (/min)' };
   const VMAP: Record<string, string> = { '체온 (℃)': 'bt', '맥박 (회/분)': 'hr', '호흡 (회/분)': 'rr', 'SpO2 (%)': 'spo2' };
   const lastV = [...data.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
   const abn: string[] = (() => {
