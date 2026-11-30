@@ -20,7 +20,7 @@ export function timesFor(r: Row, kind: 'med' | 'base' | 'lab'): string[] {
   if (q) { const n = Number(q[1]); if (n >= 1 && n <= 24) { const out: string[] = []; for (let h = 6; h < 30; h += n) out.push(hhmm(h)); return out; } }
   if (kind === 'lab') return ['07:00'];
   const c = Number((/(\d+)\s*회/.exec(r.cnt || '') || [])[1] || '1');
-  if (kind === 'base') return /BW|체중|weight/i.test(nm) ? ['07:00'] : ['09:00'];
+  if (kind === 'base') return /BW|체중|weight/i.test(nm) ? ['07:00'] : /조식/.test(nm) ? ['08:00'] : /중식/.test(nm) ? ['12:00'] : /석식/.test(nm) ? ['18:00'] : ['09:00'];
   const map: Record<number, number[]> = { 1: [9], 2: [9, 21], 3: [9, 13, 18], 4: [9, 13, 17, 21] };
   return (map[c] || map[1]).map(hhmm);
 }

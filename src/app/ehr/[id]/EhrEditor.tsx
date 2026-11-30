@@ -771,7 +771,13 @@ export default function EhrEditor({
   const info = data.info;
   const startRef = useRef(realNow());
   setVOffset(offsetOf(info, startRef.current));
-  const setClock = (v: string) => { startRef.current = realNow(); setData(d => ({ ...d, info: { ...d.info, vbase: v, vreal: String(realNow()) } })); };
+  const setClock = (v: string) => {
+    startRef.current = realNow();
+    const vr = String(realNow());
+    setData(d => ({ ...d, info: { ...d.info, vbase: v, vreal: vr } }));
+    // 같은 병동의 다른 차트(PC·PDA)도 같은 시각을 보도록 서버에 알린다
+    if (info.ward && info.mode !== 'skill') fetch('/api/ehr/clock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ward: info.ward, vbase: v.slice(0, 16), vreal: vr }) }).catch(() => {});
+  };
   // 열 때 가상 시계가 오래됐으면 시나리오 시각에서 다시 시작한다 (PDA 등 다른 기기와 같은 시각을 보도록 vreal을 남긴다)
   useEffect(() => { if (info.vbase && !clockFresh(info)) setClock(info.vbase.slice(0, 16)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // PDA에서 수행한 투약을 PC 화면에 반영한다
