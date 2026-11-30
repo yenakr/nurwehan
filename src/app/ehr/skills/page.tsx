@@ -6,6 +6,7 @@ import { isExamUser } from '@/lib/ehr-skill';
 import { studentSkillScns } from '@/lib/ehr-class';
 import { SKILLS } from './scn';
 import { listCases } from '@/lib/ehr';
+import SkillCard from './SkillCard';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '핵심술기별 EHR' };
@@ -40,6 +41,7 @@ export default async function SkillsPage() {
         .sk-t b { font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
         .sk-t small { color: var(--sub-text); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .sk-ing { flex: none; font-size: 11px; font-weight: 700; color: #fff; background: #16a34a; border-radius: 999px; padding: 2px 8px; }
+        .sk-c { cursor: pointer; } .sk-re { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 999px; font: inherit; font-size: 11px; font-weight: 700; padding: 2px 8px; color: var(--sub-text); cursor: pointer; }
         .sk-go { flex: none; color: var(--sub-text); font-size: 18px; }
       `}</style>
       <div className="container" style={{ maxWidth: 860 }}>
@@ -50,11 +52,7 @@ export default async function SkillsPage() {
             <div className="sk-h">{name}<small>{keys.length}</small></div>
             <div className="sk-g">
               {keys.map(k => { const s = SKILLS.find(x => x.key === k); if (!s) return null; const no = SKILLS.indexOf(s) + 1; return (
-                <Link key={s.key} className="sk-c" href={`/ehr/skills/${s.key}`}>
-                  <span className="sk-n">{no}</span>
-                  <span className="sk-t"><b>{s.title}</b><small>{s.goal}</small></span>
-                  {going.has(`sk:${s.key}:def`) || going.has(`sk:${s.key}`) ? <span className="sk-ing">진행 중</span> : <span className="sk-go">›</span>}
-                </Link>
+                <SkillCard key={s.key} startKey={s.key} no={no} title={s.title} goal={s.goal} going={going.has(`sk:${s.key}:def`) || going.has(`sk:${s.key}`)} />
               ); })}
             </div>
           </section>
@@ -64,10 +62,7 @@ export default async function SkillsPage() {
             <div className="sk-h">추가 시나리오<small>{custom.length}</small></div>
             <div className="sk-g">
               {custom.map(c => (
-                <Link key={c.id} className="sk-c" href={`/ehr/skills/${c.id}`}>
-                  <span className="sk-t"><b>{c.data.title}</b></span>
-                  {c.data.exam ? <span className="sk-ing" style={{ background: '#dc2626' }}>시험</span> : <span className="sk-go">›</span>}
-                </Link>
+                <SkillCard key={c.id} startKey={c.id} title={c.data.title} going={[...going].some(k => k.endsWith(`:${c.id}`))} exam={!!c.data.exam} />
               ))}
             </div>
           </section>
