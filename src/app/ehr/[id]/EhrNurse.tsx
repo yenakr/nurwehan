@@ -29,7 +29,7 @@ import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type 
 import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types';
 import WardBulk, { type BulkPt } from '../WardBulk';
 import GroupRec from './GroupRec';
-import CommBoard, { COMM_CATS } from './CommBoard';
+import CommBoard, { COMM_CATS, catOf } from './CommBoard';
 import DrugInfo from './DrugInfo';
 
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
@@ -906,13 +906,13 @@ export default function EhrNurse({
           {!fold.m0 && <>
           <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모<small>{memoOf('진료메모').length}</small></button>
-            {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+            {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
             {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통<small>{memoOf('간호의사소통').length}</small></button>
             {<>
-              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
             </>}
           </div>

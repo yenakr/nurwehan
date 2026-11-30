@@ -6,7 +6,9 @@ import type { ChartData, Row } from '../types';
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const d = vnow(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-export const COMM_CATS = ['주요정보', 'Notify', '진료', '검사', '투약', '특수치료', '식이', '보호자', '기타'];
+export const COMM_CATS = ['주요정보', '진료', '검사', '투약', '특수치료', '항암치료', '기타/외부자료', '수혈', 'Notify'];
+// 지침에 없는 예전 분류는 가까운 분류로 보여 준다
+export const catOf = (c: string | undefined, kind: string = '간호의사소통') => { const L = kind === '진료메모' ? DOC_MEMO_CATS : COMM_CATS; return c && L.includes(c) ? c : (kind === '진료메모' ? '기타' : c === '식이' || c === '보호자' || c === '기타' || !c ? '기타/외부자료' : '주요정보'); };
 export const DOC_MEMO_CATS = ['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'];
 
 export default function CommBoard({ data, setData, userName, duty, onJump, jumpMsg, kind = '간호의사소통' }: {
@@ -20,7 +22,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
   const [text, setText] = useState('');
   const [f, setF] = useState('전체');
   const mine = data.memos.map((m, k) => ({ m, k })).filter(x => x.m.type === kind);
-  const rows = mine.filter(x => f === '전체' || x.m.cat === f).reverse();
+  const rows = mine.filter(x => f === '전체' || catOf(x.m.cat, kind) === f).reverse();
   const add = () => {
     const t = text.trim();
     if (!t) return;
@@ -52,7 +54,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         {rows.length === 0 && <div className="cb-none">No data to display</div>}
         {rows.map(({ m, k }) => (
           <div key={k} className="cb-p">
-            <div><b>[{m.cat || '기타'}]</b><i>{m.time} · {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
+            <div><b>[{catOf(m.cat, kind)}]</b><i>{m.time} · {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
             {m.title && <h4>{m.title}</h4>}
             <p>{m.text}</p>
           </div>
