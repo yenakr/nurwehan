@@ -106,7 +106,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
               <div>
                 <div className="di-fh">
                   <h4>원내 약품정보 <small>{fmRows.length}</small></h4>
-                  <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원 ↗</a>
+                  <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(`${fmRows[0][1].replace(/\[.*?\]/g, '')} ${fmRows[0][2]}`.replace(/\s+/g, ' ').trim())}&search_flag=all`}>약학정보원 ↗</a>
                 </div>
                 <div className="di-fw">
                   <table className="di-fm">
