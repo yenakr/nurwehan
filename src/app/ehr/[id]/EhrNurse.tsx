@@ -1583,7 +1583,7 @@ export default function EhrNurse({
         .ns-nsub button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .ns-ntabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 8px 0; background: #dfe6ee; border-bottom: 1px solid var(--border); position: relative; z-index: 41; height: 34px; box-sizing: border-box; margin-left: 240px; margin-bottom: -34px; overflow-x: auto; }
         .ns-ntabs-e { align-self: center; font-style: normal; font-size: 12px; color: var(--sub-text); }
-        .ns-ngrid > *:not(.ns-nl) { padding-top: 34px; box-sizing: border-box; }
+        .ns-ngrid > *:not(.ns-nl) { padding-top: 46px; box-sizing: border-box; }
         .ns-ntabs span { display: inline-flex; align-items: center; background: #f6f8fb; border: 1px solid var(--border); border-bottom: 0; border-radius: 6px 6px 0 0; }
         .ns-ntabs span.ns-on { background: #fff; font-weight: 700; }
         .ns-ntabs span:not(.ns-on) { opacity: .75; }
