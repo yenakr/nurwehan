@@ -333,9 +333,9 @@ const CSS = `
 .pd-top { position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 6px rgba(15,23,42,.18); }
 .pd-pc { background: #fff; padding: 10px 14px; border-bottom: 3px solid var(--primary); }
 .pd-pc .pd-pn b { font-size: 1.25rem; }
-.pd-tb { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
-.pd-tb th { width: 72px; text-align: left; padding: 12px 12px; background: #eaf0f7; font-size: 14px; border-bottom: 1px solid var(--border); }
-.pd-tb td { padding: 12px; font-size: 15px; border-bottom: 1px solid var(--border); }
+.pd-tb { width: 100%; min-width: 0 !important; table-layout: fixed; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+.pd-tb th { width: 84px; overflow-wrap: anywhere; text-align: left; padding: 12px 12px; background: #eaf0f7; font-size: 14px; border-bottom: 1px solid var(--border); }
+.pd-tb td { overflow-wrap: anywhere; word-break: keep-all; padding: 12px; font-size: 15px; border-bottom: 1px solid var(--border); }
 .pd-tb td.st { width: 44px; text-align: center; }
 .pd-tb td.st i { font-style: normal; display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 16px; }
 .pd-tb tr.ok td.st i { background: #16a34a; } .pd-tb tr.bad td.st i { background: #dc2626; } .pd-tb tr.warn td.st i { background: #d97706; }
