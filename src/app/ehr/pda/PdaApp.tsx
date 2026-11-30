@@ -78,7 +78,7 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
   const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name} · ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
   const saveVit = async () => {
     if (!(Object.values(vf) as string[]).some(x => x.trim())) { setMsg({ t: '입력된 수치가 없어요', ok: false }); return; }
-    const L: Record<string, string> = { sbp: '수축기', dbp: '이완기', hr: '맥박', rr: '호흡', bt: '체온', spo2: 'SpO₂' };
+    const L: Record<string, string> = { sbp: 'SBP', dbp: 'DBP', hr: 'PR', rr: 'RR', bt: 'BT', spo2: 'SpO₂' };
     const rows = (Object.keys(vf) as string[]).filter(k => (vf as Record<string, string>)[k].trim()).map(k => [L[k], (vf as Record<string, string>)[k]] as [string, string]);
     if (await send({ type: 'vit', ...vf }, '미인증 서명 완료', [['환자', info?.name || ''], ...rows])) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
   };
@@ -199,7 +199,7 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
             <>
               <h2 className="pd-h">임상관찰 <small>{hm(now)}</small></h2>
               <div className="pd-vf">
-                {([['sbp', '수축기'], ['dbp', '이완기'], ['hr', '맥박'], ['rr', '호흡'], ['bt', '체온'], ['spo2', 'SpO₂']] as const).map(([k, l], n) => (
+                {([['sbp', 'SBP'], ['dbp', 'DBP'], ['hr', 'PR'], ['rr', 'RR'], ['bt', 'BT'], ['spo2', 'SpO₂']] as const).map(([k, l], n) => (
                   <label key={k}><span>{l}</span><input inputMode="decimal" value={vf[k]} onChange={e => setVf(v => ({ ...v, [k]: e.target.value.replace(/[^0-9.]/g, '') }))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const nx = e.currentTarget.parentElement?.parentElement?.querySelectorAll('input')[n + 1] as HTMLInputElement | undefined; nx?.focus(); } }} /></label>
                 ))}
               </div>
@@ -302,10 +302,10 @@ const CSS = `
 .pd-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
 .pd-tabs button { flex: 1; padding: 10px 4px; border: 0; border-right: 1px solid var(--border); background: #fff; font: inherit; font-weight: 700; color: var(--sub-text); cursor: pointer; }
 .pd-tabs button:last-child { border-right: 0; } .pd-tabs button.on { background: var(--primary); color: #fff; }
-.pd-vf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pd-vf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
-.pd-vf input, .pd-vf1 input { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
-.pd { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 96px; }
+.pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
+.pd { overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 96px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
