@@ -200,7 +200,7 @@
     "name": "※ NRS 5 이상 시. 최소투여간격 6시간."
    },
    {
-    "name": "Morphine 4mg/mL",
+    "name": "Morphine HCl inj 10mg/1ml/A (명문)",
     "dose": "4",
     "unit": "mg",
     "cnt": "1회",
@@ -254,9 +254,9 @@
     "name": "▶ 수혈 ◀"
    },
    {
-    "name": "pRBC 1 unit (LR, filtered)",
+    "name": "F-RBC(400cc)",
     "dose": "1",
-    "unit": "unit",
+    "unit": "UNI",
     "cnt": "1회",
     "route": "IV",
     "st": "집계완료",

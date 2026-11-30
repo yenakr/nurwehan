@@ -709,14 +709,14 @@ export default function EhrNurse({
       { label: '약주사 PRN', items: g.prn, kind: 'prn' }, { label: '진단검사', items: g.lab, kind: 'lab' },
     ];
     const N = Math.min(7, Math.max(3, ...parts.flatMap(pp => pp.items.map(it => slotN(it, pp.kind)))));
-    const COLS = 7 + N;
+    const COLS = 8 + N;
     let seq = 0;
     return (
       <div className="ns-otw ns-ocs">
         <table className="ns-ot">
           <thead>
             <tr>
-              <th style={{ width: 34 }}>순번</th><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th><th>구분</th><th>진행상태</th>
+              <th style={{ width: 34 }}>순번</th><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th><th>구분</th><th>진행상태</th>
               {Array.from({ length: N }, (_, k) => <th key={k} className="ns-ocn">{k + 1}회</th>)}
             </tr>
           </thead>
@@ -761,8 +761,8 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.name}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
-                        <td>{r.dose ? `${r.dose}${r.unit || ''}` : ''}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td><td>{r.cnt}</td>
+                        <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.name}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td>
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨 · 확인</button>}</td>
                         {Array.from({ length: N }, (_, k) => <td key={k} className="ns-ocs-c">{cellFor(k)}</td>)}
@@ -1634,6 +1634,7 @@ export default function EhrNurse({
         .ns-nkv .ns-dv { grid-column: 1 / -1; width: 100%; margin: 3px 0; border: 0; border-top: 1px solid #cfdbec; }
         .ns-nkv dd.ns-sp { display: flex; justify-content: space-between; gap: 8px; }
         .ns-nkv dd.ns-sp em { margin-left: 0; white-space: nowrap; }
+        .ns-ot td.ns-dred { color: #dc2626; font-weight: 700; }
         .ns-lnk { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
         .ns-npt .ns-nflags { padding: 0 12px 10px; margin-top: 0; }
         .ns-mr { padding: 10px 12px; }

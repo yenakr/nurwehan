@@ -108,8 +108,8 @@
     "name": "▶ 약물 ◀"
    },
    {
-    "name": "Ibuprofen 400mg (이부프로펜)",
-    "dose": "1",
+    "name": "Brufen 200mg/T (삼일)",
+    "dose": "2",
     "unit": "T",
     "cnt": "3회",
     "route": "PO",
@@ -153,8 +153,8 @@
   "mar": [
    {
     "time": "2026-11-20 16:00",
-    "name": "Ibuprofen 400mg (이부프로펜)",
-    "dose": "1T",
+    "name": "Brufen 200mg/T (삼일)",
+    "dose": "2T",
     "route": "PO",
     "slot": "16:00",
     "by": "박간호",

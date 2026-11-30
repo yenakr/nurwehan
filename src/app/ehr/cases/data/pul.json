@@ -201,7 +201,7 @@
     "name": "▶ 흡입 ◀"
    },
    {
-    "name": "Ventolin Nebule 2.5mg/A (GSK)",
+    "name": "Ventolin NEBULE 1Pack/5A/Pack (GSK)",
     "dose": "1",
     "unit": "A",
     "cnt": "4회",
@@ -231,8 +231,8 @@
     "name": "※ BT 38.0℃ 이상 시. 최소투여간격 6시간."
    },
    {
-    "name": "Ibuprofen 400mg",
-    "dose": "1",
+    "name": "Brufen 200mg/T (삼일)",
+    "dose": "2",
     "unit": "T",
     "cnt": "",
     "route": "PO",

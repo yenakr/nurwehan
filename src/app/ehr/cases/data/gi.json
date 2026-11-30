@@ -133,7 +133,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Pantoprazole 80mg bolus then 8mg/hr continuous infusion",
+    "name": "Pantoloc inj 40mg/V (SK케미칼)",
     "dose": "8",
     "unit": "mg/hr",
     "cnt": "지속",
@@ -147,7 +147,7 @@
     "name": "※ 고위험 약물: 펌프 설정 이중확인"
    },
    {
-    "name": "0.9% Sod. Chloride 1L (대한약품)",
+    "name": "0.9% Sod. Chloride 1L/B (대한약품)",
     "dose": "1",
     "unit": "L",
     "cnt": "지속",
@@ -189,9 +189,9 @@
     "name": "▶ 수혈 ◀"
    },
    {
-    "name": "pRBC 1 unit",
+    "name": "F-RBC(400cc)",
     "dose": "1",
-    "unit": "unit",
+    "unit": "UNI",
     "cnt": "1회",
     "route": "IV",
     "st": "집계완료",
@@ -243,7 +243,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:10",
-    "name": "Pantoprazole 80mg bolus then 8mg/hr continuous infusion",
+    "name": "Pantoloc inj 40mg/V (SK케미칼)",
     "dose": "8mg/hr",
     "route": "CIV",
     "slot": "09:00",
@@ -254,7 +254,7 @@
    },
    {
     "time": "2026-11-20 10:40",
-    "name": "pRBC 1 unit",
+    "name": "F-RBC(400cc)",
     "dose": "1unit",
     "route": "IV",
     "slot": "STAT",

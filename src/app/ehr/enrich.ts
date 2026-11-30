@@ -8,7 +8,7 @@ import { buildHistory } from './history';
 const ymd = (v?: string) => (v || '').slice(0, 10);
 
 // 샘플 데이터 버전: 올리면 이전 버전으로 저장된 미제출 샘플 차트는 정리되고 새 데이터로 다시 열린다.
-export const SAMPLE_VER = '23';
+export const SAMPLE_VER = '24';
 
 
 export function enrich(s: Sample): Sample {
@@ -136,6 +136,22 @@ export function enrich(s: Sample): Sample {
   if (inpatient) {
     const h = buildHistory({ key, info: out.info || info, orders: out.orders || orders, memos: out.memos || memos, vitals: d.vitals || [], io: d.io || [], notes: d.notes || [], progress: d.progress || [], mar: d.mar || [], surgery: d.surgery || [] });
     Object.assign(out, { orders: h.orders, memos: h.memos, vitals: h.vitals, io: h.io, notes: h.notes, progress: h.progress, mar: h.mar, info: h.info });
+  }
+  // 식사 처방: 끼니별 한 줄 (조식/중식/석식) 형식으로 펼친다
+  if (inpatient) {
+    const base = out.orders || orders;
+    if (!base.some(r => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || ''))) {
+      const start = ymd(info.admit) || day;
+      let inDiet = false;
+      const ex: Row[] = [];
+      base.forEach(r => {
+        if (r.kind === 'sec') { inDiet = /식사/.test(r.name || ''); ex.push(r); return; }
+        if (!inDiet || r.kind === 'memo' || !r.name) { ex.push(r); return; }
+        const diet = /^NPO$/i.test(r.name.trim()) ? '금식' : r.name;
+        ['조식', '중식', '석식'].forEach(m => ex.push({ ...r, name: `${start} ${m} [환자식] ${diet}   (종료일 : 2999-12-31)` }));
+      });
+      out.orders = ex;
+    }
   }
   return Object.keys(out).length ? { ...s, data: { ...d, ...out } } : s;
 }

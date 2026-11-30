@@ -103,7 +103,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Thiamine 100mg/2mL (티아민)",
+    "name": "Thiamine inj 50mg/2ml/A (제일)",
     "dose": "100",
     "unit": "mg",
     "cnt": "1회",
@@ -179,7 +179,7 @@
    },
    {
     "time": "2026-11-20 09:05",
-    "name": "Thiamine 100mg/2mL (티아민)",
+    "name": "Thiamine inj 50mg/2ml/A (제일)",
     "dose": "100mg",
     "route": "IM",
     "slot": "09:00",

@@ -108,8 +108,8 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Ibuprofen 400mg (부루펜)",
-    "dose": "1",
+    "name": "Brufen 200mg/T (삼일)",
+    "dose": "2",
     "unit": "T",
     "cnt": "3회",
     "route": "PO",
@@ -120,7 +120,7 @@
     "t3": "21:00/"
    },
    {
-    "name": "Ferrous sulfate 80mg (훼로바)",
+    "name": "Feroba-YOU SR 256mg/80mg/T (부광)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -146,8 +146,8 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "Ibuprofen 400mg (부루펜)",
-    "dose": "1T",
+    "name": "Brufen 200mg/T (삼일)",
+    "dose": "2T",
     "route": "PO",
     "slot": "09:00",
     "by": "박간호",
