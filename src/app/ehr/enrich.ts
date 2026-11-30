@@ -8,7 +8,7 @@ import { buildHistory } from './history';
 const ymd = (v?: string) => (v || '').slice(0, 10);
 
 // 샘플 데이터 버전: 올리면 이전 버전으로 저장된 미제출 샘플 차트는 정리되고 새 데이터로 다시 열린다.
-export const SAMPLE_VER = '19';
+export const SAMPLE_VER = '20';
 
 
 export function enrich(s: Sample): Sample {
@@ -45,7 +45,7 @@ export function enrich(s: Sample): Sample {
   const add: Row[] = [];
   if (inpatient && !memos.some(m => m.type === '노티')) (ext.noti || []).forEach(([hm, text, u]) => add.push({ type: '노티', text, doctor: info.doctor || '', rank: '주치의', dept: info.dept || '', urgent: u, status: '발송', time: `${day} ${hm}`, author: '박간호', shift: 'D' }));
   if (inpatient && ext.docreq && !memos.some(m => m.type === '서류요청')) add.push({ type: '서류요청', text: ext.docreq[0], copies: ext.docreq[1], how: ext.docreq[2], note: '', status: '요청', time: `${day} 09:20`, author: '박간호', shift: 'D' });
-  if (inpatient && ext.comm && !memos.some(m => m.type === '간호의사소통')) add.push({ type: '간호의사소통', text: ext.comm, time: `${day} 08:00`, author: '박간호', shift: 'D' });
+  if (inpatient && ext.comm && !memos.some(m => m.type === '간호의사소통')) add.push({ type: '간호의사소통', title: ext.commTitle || '', text: ext.comm, time: `${day} 08:00`, author: '박간호', shift: 'D' });
   // 처방 변경 확인 기준(간호가 마지막으로 확인한 처방 내용)
   if (!memos.some(m => m.type === 'ordack')) {
     orders.forEach(o => { if (o.name && o.kind !== 'sec' && o.kind !== 'memo') add.push({ type: 'ordack', name: o.name, sig: [o.dose, o.unit, o.cnt, o.route, o.pri].map(x => x || '').join('|'), text: `${o.dose || ''}${o.unit || ''} ${o.route || ''} ${o.cnt || ''} ${o.pri || ''}`.replace(/\s+/g, ' ').trim() || '-', author: '', time: '' }); });

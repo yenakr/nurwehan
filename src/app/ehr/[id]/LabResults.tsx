@@ -33,6 +33,8 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   const [picked, setPicked] = useState<string[]>([]);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  const [stat, setStat] = useState<'all' | 'wait' | 'ok'>('all');
+  const [slipF, setSlipF] = useState('');
   const hist = data.memos.filter(m => m.type === 'labhist');
   const done = data.labs.filter(r => r.value);
   const pending = data.labs.filter(r => !r.value);
@@ -46,8 +48,8 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   const items = useMemo(() => {
     const m = new Map<string, { d: string; n: string; ok: boolean }>();
     [...pending, ...done, ...hist].forEach(r => { const d = md(r.time) || today; const k = `${d}|${r.name}`; const o = m.get(k); m.set(k, { d, n: r.name || '', ok: !!r.value || !!o?.ok }); });
-    return [...m.values()].filter(x => (!from || x.d >= from.slice(5)) && (!to || x.d <= to.slice(5))).sort((a, b) => b.d.localeCompare(a.d));
-  }, [pending, done, hist, from, to, today]);
+    return [...m.values()].filter(x => (stat === 'all' || (stat === 'ok') === x.ok) && (!slipF || slipOf(x.n) === slipF) && (!from || x.d >= from.slice(5)) && (!to || x.d <= to.slice(5))).sort((a, b) => b.d.localeCompare(a.d));
+  }, [pending, done, hist, from, to, today, stat, slipF]);
   const grp = useMemo(() => {
     const g: { d: string; slips: { s: string; rows: typeof items }[] }[] = [];
     items.forEach(x => {
@@ -86,7 +88,11 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         .lr .lp .pg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #666; }
         .lr .lp .pg.ok { background: radial-gradient(#555 40%, #ddd 45%); } .lr .lp .pg.wt { background: linear-gradient(90deg, #555 50%, #fff 50%); }
         .lr .rp { min-width: 0; }
-        .lr .lp .hd { display: flex; justify-content: space-between; padding: 4px 8px; background: #eaf0f7; font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
+        .lr .lp .fl { display: flex; gap: 4px; padding: 6px 8px; align-items: center; background: #f6f8fb; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 3; }
+        .lr .lp .fl select { flex: 1; min-width: 0; font: inherit; font-size: 12.5px; }
+        .lr .lp .fl button { border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+        .lr .lp .fl button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .lr .lp .hd { display: flex; justify-content: space-between; padding: 4px 8px; background: #eaf0f7; font-size: 12.5px; position: sticky; top: 38px; z-index: 2; }
         .lr .lp .hd button { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
       `}</style>
       <div className="top">
@@ -101,6 +107,10 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{items.length}건 조회</span>
       </div>
       <div className="lp">
+        <div className="fl">
+          <select value={slipF} onChange={e => setSlipF(e.target.value)} aria-label="SLIP"><option value="">SLIP 전체</option>{['일반 혈액', '일반 화학', '응고검사', '심장검사', '일반 소변', '미생물'].map(x => <option key={x}>{x}</option>)}</select>
+          {([['all', '전체'], ['wait', '미진행'], ['ok', '완료']] as const).map(([k, l]) => <button key={k} type="button" className={stat === k ? 'on' : ''} onClick={() => setStat(k)}>{l}</button>)}
+        </div>
         <div className="hd"><span>{picked.length ? `${picked.length}개 선택` : '전체'}</span><button type="button" onClick={() => setPicked([])} disabled={!picked.length}>선택 해제</button></div>
         <table>
           <thead><tr><th>처방일</th><th>SLIP</th><th>처방명</th><th>진행</th></tr></thead>
