@@ -247,3 +247,27 @@ export async function listExamCases(): Promise<ExamRow[]> {
     return [];
   }
 }
+
+// ---- 병동 공통 가상 시각: 같은 병동의 (핵심술기가 아닌) 차트는 같은 시계를 본다 ----
+export async function setWardClock(userId: string, ward: string, vbase: string, vreal: string): Promise<number> {
+  try {
+    return await prisma.$executeRaw`
+      UPDATE "EhrCase" SET "data" = jsonb_set(jsonb_set("data", '{info,vbase}', to_jsonb(${vbase}::text), true), '{info,vreal}', to_jsonb(${vreal}::text), true)
+      WHERE "userId" = ${userId} AND "data"->'info'->>'ward' = ${ward} AND COALESCE("data"->'info'->>'mode', '') <> 'skill' AND "data"->'info'->>'submitted' IS NULL`;
+  } catch {
+    return 0;
+  }
+}
+
+export async function getWardClock(userId: string, ward: string): Promise<{ vbase: string; vreal: string } | null> {
+  try {
+    const rows = await prisma.$queryRaw<Array<{ vbase: string; vreal: string }>>`
+      SELECT "data"->'info'->>'vbase' AS "vbase", "data"->'info'->>'vreal' AS "vreal" FROM "EhrCase"
+      WHERE "userId" = ${userId} AND "data"->'info'->>'ward' = ${ward} AND COALESCE("data"->'info'->>'mode', '') <> 'skill'
+        AND "data"->'info'->>'vbase' IS NOT NULL AND "data"->'info'->>'vreal' ~ '^[0-9]+$'
+      ORDER BY ("data"->'info'->>'vreal')::bigint DESC LIMIT 1`;
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}

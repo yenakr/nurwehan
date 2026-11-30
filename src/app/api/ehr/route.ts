@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { hasEhrAccess } from '@/lib/ehr-access';
-import { createCase, findActiveDuplicate } from '@/lib/ehr';
+import { createCase, findActiveDuplicate, getWardClock } from '@/lib/ehr';
 
 async function approvedUser() {
   const user = await getCurrentUser();
@@ -19,6 +19,12 @@ export async function POST(req: Request) {
   if (JSON.stringify(data).length > 400_000) return NextResponse.json({ error: 'too large' }, { status: 413 });
   const dup = await findActiveDuplicate(user.id, (data as { info?: Record<string, unknown> }).info);
   if (dup) return NextResponse.json({ id: dup });
+  // 같은 병동에 이미 맞춰 둔 가상 시각이 있으면 새 차트도 같은 시각을 쓴다
+  const inf = (data as { info?: Record<string, string> }).info;
+  if (inf?.ward && inf.mode !== 'skill') {
+    const wc = await getWardClock(user.id, inf.ward);
+    if (wc && Date.now() - Number(wc.vreal) < 12 * 3600 * 1000) { inf.vbase = wc.vbase; inf.vreal = wc.vreal; }
+  }
   const id = await createCase(user.id, title, subject, data);
   return id ? NextResponse.json({ id }) : NextResponse.json({ error: 'failed' }, { status: 500 });
 }

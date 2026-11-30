@@ -27,6 +27,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const have = new Set(((data as { pda?: { id: string }[] }).pda || []).map(e => e.id));
     const missing = stored.filter(e => !have.has(e.id));
     if (missing.length) data = missing.reduce((acc: ChartData, e) => applyPda(acc, e), migrate(data));
+    // 병동 공통 시각: 서버에 더 최근에 맞춘 시각이 있으면 오래된 화면이 되돌리지 않는다
+    const si = ((prev.data as { info?: Record<string, string> })?.info) || {};
+    const di = (data as { info?: Record<string, string> }).info;
+    if (di && Number(si.vreal) > Number(di.vreal || 0)) { di.vbase = si.vbase; di.vreal = si.vreal; }
   }
   const ok = await saveCase(user.id, id, title, subject, data);
   return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'failed' }, { status: 500 });
