@@ -859,11 +859,12 @@ export default function EhrNurse({
             <dl className="ns-nkv">
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
               {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(' · ')}</button></dd></>}
-              {(i.doctor || i.attending) && <div className="ns-two">{i.doctor && <span><i>지정의</i><b>{i.doctor}</b></span>}{i.attending && <span><i>주치의</i><b>{i.attending}</b></span>}</div>}
+              {i.doctor && <><dt>지정의</dt><dd>{i.doctor}</dd></>}
+              {i.attending && <><dt>주치의</dt><dd>{i.attending}</dd></>}
               {dd(i.admit) && !visit && <><dt>입원일자</dt><dd className="ns-sp"><span>{dd(i.admit)}</span>{dayN(i.admit) && <em>HD {dayN(i.admit).replace('일째', '')}</em>}</dd></>}
               {dd(i.admit) && visit && <><dt>{i.ward === '응급실' ? '내원일' : '진료일'}</dt><dd>{dd(i.admit)}</dd></>}
-              {dd(i.disDate) && !visit && <><dt>퇴원예정</dt><dd>{dd(i.disDate)}</dd></>}
               {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일자</dt><dd className="ns-sp"><span>{dd(data.surgery[0].date)}</span>{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date).replace('POD#', 'POD ')}</em>}</dd></>}
+              {dd(i.disDate) && !visit && <><dt>퇴원예정</dt><dd>{dd(i.disDate)}</dd></>}
               {(dxMain || i.dx || data.surgery[0]?.name) && <hr className="ns-dv" />}
               {(dxMain || i.dx) && <><dt>임상진단</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
               {data.surgery[0]?.name && <><dt>수술명</dt><dd>{data.surgery[0].name}</dd></>}
@@ -896,11 +897,6 @@ export default function EhrNurse({
                 <button type="button" onClick={() => { setNotifyDraft(`활력징후 이상 보고: ${abn.join(', ')}. 확인 부탁드립니다.`); openMenu('staff'); }}>Notify 작성</button>
               </div>
             )}
-            <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('g3')}>출력<em>{fold.g3 ? '▸' : '▾'}</em></button>{!fold.g3 && <div className="ns-nlinks ns-nprt">
-              <button type="button" onClick={printOrders}>처방출력</button>
-              <button type="button" onClick={printBed}>침상카드</button>
-              <button type="button" onClick={printWarn}>주의라벨</button>
-            </div>}</div>
           </div>
           <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('m0')}>메모<em>{fold.m0 ? '▸' : '▾'}</em></button></div>
           {!fold.m0 && <>

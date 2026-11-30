@@ -1245,9 +1245,7 @@ export default function EhrEditor({
           <VClock base={info.vbase} onSet={setClock} />
           <span className={`st ${status}`}>{status === 'saved' ? '저장됨' : status === 'saving' ? '저장 중…' : '저장 실패'}</span>
           {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={20} /></button>}
-          {info.mode !== 'skill' && (locked
-            ? (!info.reviewed && <button type="button" className="subm out" onClick={unsubmit}>제출 취소</button>)
-            : <button type="button" className="subm" onClick={submit}>제출</button>)}
+          {info.mode !== 'skill' && locked && !info.reviewed && <button type="button" className="subm out" onClick={unsubmit}>제출 취소</button>}
           <div className="more">
             <button type="button" className="mbtn" aria-label="더보기" onClick={() => setMoreOpen(o => !o)}>&middot;&middot;&middot;</button>
             {moreOpen && (
