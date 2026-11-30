@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { ChartData, Row } from '../types';
 import { group, slotsOf, timesFor, viewOrders, rollover, type Item } from '../ordday';
 import { bagNo, isBloodName, parseQr } from '../pda';
+import { narcOf } from '../narc';
 import { freqCode } from '../usage';
 import { offsetOf, setVOffset, vnow } from '../vclock';
 import Scanner from './Scanner';
@@ -111,7 +112,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     setMsg(null); setRes(null); setDone({ title, rows: [...rows, ['시각', `${ymd(now)} ${hm(now)}`], ['수행자', userName]] }); setMode('done');
     return true;
   };
-  const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
+  const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name, ...(narcOf(check?.o?.name) === '마약' ? { cosign: cosign.trim() } : {}) }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
   const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
   const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name} · ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
   const saveVit = async () => {
@@ -154,7 +155,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     const due = dueOf(it); const late = !prn && due && minOf(hm(now)) > minOf(due) + 30;
     return (
       <div key={it.i} className={`pd-med ${!prn && !due ? 'done' : ''} ${late ? 'late' : ''}`}>
-        <div className="pd-mt"><b>{it.r.name}</b></div>
+        <div className="pd-mt"><b>{it.r.name}</b>{narcOf(it.r.name) && <span className={`pd-narc ${narcOf(it.r.name) === '마약' ? 'n' : 's'}`}>{narcOf(it.r.name)}</span>}</div>
         <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
         <div className="pd-mb">
           {!prn && (() => {
@@ -338,9 +339,15 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             ['시간', check.timeState === 'ok' ? 'ok' : 'warn', check.prn ? 'PRN' : check.due ? `예정 ${check.due} · 현재 ${hm(now)}` : '오늘 예정 완료'],
           ])}
           {check.high && <p className="pd-warn">고위험 약물 · 용량/속도 재확인</p>}
+          {narcOf(check.o?.name) === '마약' && (
+            <>
+              <label className="pd-vf1"><span>마약류 Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>
+              {cosign.trim() && (cosign.trim().length < 2 || cosign.trim() === userName) && <p className="pd-warn">확인자는 실시자와 다른 사람이어야 해요</p>}
+            </>
+          )}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
-            <button type="button" className="pd-go" disabled={blocked || busy} onClick={give}>{busy ? '저장 중…' : blocked ? '수행 불가' : '투약 수행'}</button>
+            <button type="button" className="pd-go" disabled={blocked || busy || (narcOf(check.o?.name) === '마약' && (cosign.trim().length < 2 || cosign.trim() === userName))} onClick={give}>{busy ? '저장 중…' : blocked ? '수행 불가' : '투약 수행'}</button>
           </div>
         </section>
       )}
@@ -428,6 +435,7 @@ const CSS = `
 .pd-med { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
 .pd-med.late { border-left-color: #d97706; background: #fffbeb; } .pd-med.done { border-left-color: #16a34a; opacity: .7; }
 .pd-mt { display: block; } .pd-mt b { font-size: 15.5px; overflow-wrap: anywhere; }
+.pd-narc { margin-left: 6px; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: #fff; vertical-align: 2px; } .pd-narc.n { background: #dc2626; } .pd-narc.s { background: #7c3aed; }
 .pd-mb { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .pd-rf { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; } .pd-rf button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--sub-text); cursor: pointer; } .pd-rf button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .pd-ms { color: var(--sub-text); font-size: 13.5px; }
