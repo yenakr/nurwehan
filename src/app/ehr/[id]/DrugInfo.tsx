@@ -11,7 +11,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
   const [q, setQ] = useState(initial);
   const [sel, setSel] = useState(initial);
   const age = Number(/\/(\d+)/.exec(data.info.ageSex || '')?.[1] || 0);
-  const isMed = (r: { name?: string; dose?: string; route?: string; kind?: string }) => !!r.name && r.kind !== 'sec' && r.kind !== 'memo' && !!(r.dose || r.route);
+  const isMed = (r: { name?: string; dose?: string; route?: string; kind?: string }) => !!r.name && !/^check/i.test(r.name) && r.kind !== 'sec' && r.kind !== 'memo' && !!(r.dose || r.route);
   const names = useMemo(() => {
     const s = new Set<string>();
     data.orders.filter(isMed).forEach(r => s.add(r.name || ''));
@@ -22,8 +22,6 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
   const hits = q.trim() ? names.filter(n => n.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30) : [];
   const mine = sel ? data.orders.filter(r => isMed(r) && (r.name || '').toLowerCase().includes(clean(sel).toLowerCase()) && clean(sel)) : [];
   const bm: Beers[] = sel ? beersOf(sel) : [];
-  // 약학정보원 상세 주소는 제품코드(drug_cd) 기반이라 이름으로 바로 만들 수 없어, 약학정보원 상세 페이지 중 첫 결과로 바로 이동한다
-  const url = `https://www.google.com/search?btnI=1&q=${encodeURIComponent(`site:health.kr/searchDrug/result_drug.asp ${(clean(sel) || sel).replace(/[()]/g, ' ')}`)}`;
 
   return (
     <div className="di">
@@ -40,7 +38,6 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         .di-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #fef3c7; color: #92400e; font-weight: 700; } .di-tag.hot { background: #fee2e2; color: #b91c1c; }
         .di-r table { width: 100%; border-collapse: collapse; } .di-r th { width: 80px; text-align: left; background: #eaf0f7; padding: 6px 8px; border: 1px solid var(--border); vertical-align: top; } .di-r td { padding: 6px 8px; border: 1px solid var(--border); }
         .di-r ul { margin: 0; padding-left: 18px; }
-        .di-link { margin-left: auto; font-size: 12.5px; }
         @media (max-width: 760px) { .di { grid-template-columns: 1fr; } }
       `}</style>
       <div className="di-l">
@@ -57,7 +54,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         {!sel && <p style={{ margin: 0, color: 'var(--sub-text)' }}>No data to display</p>}
         {sel && (
           <>
-            <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? ` · 환자 ${age}세` : ''}</span>}<a className="di-link" href={url} target="_blank" rel="noopener noreferrer">약학정보원에서 열기</a></h3>
+            <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? ` · 환자 ${age}세` : ''}</span>}</h3>
             {mine.length > 0 && (
               <div>
                 <h4>이 환자의 처방</h4>
