@@ -883,6 +883,8 @@ export default function EhrNurse({
               <button type="button" onClick={printWarn}>주의라벨</button>
             </div>}</div>
           </div>
+          <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('m0')}>메모<em>{fold.m0 ? '▸' : '▾'}</em></button></div>
+          {!fold.m0 && <>
           <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => tg('m1')}>진료메모<small>{memoOf('진료메모').length}</small><em>{fold.m1 ? '▸' : '▾'}</em></button>
             {!fold.m1 && <>
@@ -896,12 +898,13 @@ export default function EhrNurse({
             </>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
-            <button type="button" className="ns-gh" onClick={() => tg('m2')}>간호의사소통<small>{memoOf('간호의사소통').length}</small><span role="button" tabIndex={0} className="ns-gall" onClick={e => { e.stopPropagation(); openMenu('comm'); }} style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--primary)', cursor: 'pointer' }}>전체</span><em>{fold.m2 ? '▸' : '▾'}</em></button>
-            {!fold.m2 && <>
+            <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통<small>{memoOf('간호의사소통').length}</small></button>
+            {<>
               {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}>{m.cat && <b className="ns-mc">[{m.cat}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
             </>}
           </div>
+          </>}
           <div className="ns-nbox ns-duty">
             <div className="ns-nd3">
               <select value={ward} onChange={e => setWard(e.target.value)} aria-label="병동">
