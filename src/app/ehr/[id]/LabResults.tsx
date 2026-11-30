@@ -74,30 +74,30 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
     <div className="lr">
       <style>{`
         .lr { display: grid; grid-template-columns: 300px minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); gap: 8px 10px; }
-        .lr .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-        .lr .top input { border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font: inherit; }
-        .lr .top form { display: flex; gap: 4px; align-items: center; }
-        .lr .top form input { width: 110px; border-color: #dc2626; }
-        .lr .top button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 4px 12px; font: inherit; font-weight: 600; cursor: pointer; }
-        .lr .top em { color: #dc2626; font-style: normal; }
-        .lr .lp { border: 1px solid var(--border); overflow: auto; max-height: 68vh; }
-        .lr .lp table { min-width: 0 !important; }
-        .lr .lp td.dt { vertical-align: top; font-weight: 700; background: #f3f6fa !important; width: 64px; }
-        .lr .lp td.sl { vertical-align: top; width: 76px; background: #f9fafc !important; }
-        .lr .lp td.sl.on { background: #cfe0f5 !important; }
-        .lr .lp tr.pk td:not(.dt):not(.sl) { background: #cfe0f5 !important; }
-        .lr .lp tr.it { cursor: pointer; }
-        .lr .lp .pg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #666; }
-        .lr .lp .pg.ok { background: radial-gradient(#555 40%, #ddd 45%); } .lr .lp .pg.wt { background: linear-gradient(90deg, #555 50%, #fff 50%); }
-        .lr .rp { min-width: 0; }
-        .lr .lp .fl { display: flex; gap: 4px; padding: 6px 8px; align-items: center; background: #f6f8fb; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 3; }
-        .lr .lp .fl select { flex: 1; min-width: 0; font: inherit; font-size: 12.5px; }
-        .lr .lp .fl button { border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; }
-        .lr .lp .fl button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .lr .lp .hd { display: flex; justify-content: space-between; padding: 4px 8px; background: #eaf0f7; font-size: 12.5px; position: sticky; top: 38px; z-index: 2; }
-        .lr .lp .hd button { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
+        .lr .lr-top { background: #f3f6fa; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .lr .lr-top input { border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font: inherit; }
+        .lr .lr-top form { display: flex; gap: 4px; align-items: center; }
+        .lr .lr-top form input { width: 110px; border-color: #dc2626; }
+        .lr .lr-top button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 4px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+        .lr .lr-top em { color: #dc2626; font-style: normal; }
+        .lr .lr-lp { border: 1px solid var(--border); overflow: auto; max-height: 68vh; }
+        .lr .lr-lp table { min-width: 0 !important; }
+        .lr .lr-lp td.dt { vertical-align: top; font-weight: 700; background: #f3f6fa !important; width: 64px; }
+        .lr .lr-lp td.sl { vertical-align: top; width: 76px; background: #f9fafc !important; }
+        .lr .lr-lp td.sl.on { background: #cfe0f5 !important; }
+        .lr .lr-lp tr.pk td:not(.dt):not(.sl) { background: #cfe0f5 !important; }
+        .lr .lr-lp tr.it { cursor: pointer; }
+        .lr .lr-lp .pg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #666; }
+        .lr .lr-lp .pg.ok { background: radial-gradient(#555 40%, #ddd 45%); } .lr .lr-lp .pg.wt { background: linear-gradient(90deg, #555 50%, #fff 50%); }
+        .lr .lr-rp { min-width: 0; }
+        .lr .lr-lp .lr-fl { display: flex; gap: 4px; padding: 6px 8px; align-items: center; background: #f6f8fb; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 3; }
+        .lr .lr-lp .lr-fl select { flex: 1; min-width: 0; font: inherit; font-size: 12.5px; }
+        .lr .lr-lp .lr-fl button { border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+        .lr .lr-lp .lr-fl button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .lr .lr-lp .lr-hd { display: flex; justify-content: space-between; padding: 4px 8px; background: #eaf0f7; font-size: 12.5px; position: sticky; top: 38px; z-index: 2; }
+        .lr .lr-lp .lr-hd button { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
       `}</style>
-      <div className="top">
+      <div className="lr-top">
         <form onSubmit={e => { e.preventDefault(); onJump(no); }}>
           <b>환자번호</b><input value={no} onChange={e => setNo(e.target.value)} placeholder={data.info.ptNo || ''} aria-label="환자번호" />
           <button type="submit" disabled={!no.trim()}>이동</button>
@@ -108,12 +108,12 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         {jumpMsg && <em>{jumpMsg}</em>}
         <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{items.length}건 조회</span>
       </div>
-      <div className="lp">
-        <div className="fl">
+      <div className="lr-lp">
+        <div className="lr-fl">
           <select value={slipF} onChange={e => setSlipF(e.target.value)} aria-label="SLIP"><option value="">SLIP 전체</option>{['일반 혈액', '일반 화학', '응고검사', '심장검사', '일반 소변', '미생물'].map(x => <option key={x}>{x}</option>)}</select>
           {([['all', '전체'], ['wait', '미진행'], ['ok', '완료']] as const).map(([k, l]) => <button key={k} type="button" className={stat === k ? 'on' : ''} onClick={() => setStat(k)}>{l}</button>)}
         </div>
-        <div className="hd"><span>{picked.length ? `${picked.length}개 선택` : '전체'}</span><button type="button" onClick={() => setPicked([])} disabled={!picked.length}>선택 해제</button></div>
+        <div className="lr-hd"><span>{picked.length ? `${picked.length}개 선택` : '전체'}</span><button type="button" onClick={() => setPicked([])} disabled={!picked.length}>선택 해제</button></div>
         <table>
           <thead><tr><th>처방일</th><th>SLIP</th><th>처방명</th><th>진행</th></tr></thead>
           <tbody>
@@ -124,19 +124,19 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                 <td>{x.n}</td><td style={{ textAlign: 'center' }}><span className={`pg ${x.ok ? 'ok' : 'wt'}`} /></td>
               </tr>
             ))))}
-            {items.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
+            {items.length === 0 && <tr><td colSpan={4} className="lr-none">No data to display</td></tr>}
           </tbody>
         </table>
       </div>
-      <div className="rp">
+      <div className="lr-rp">
       <style>{`
         .lr { padding: 8px 10px; font-size: 13px; }
-        .lr .tb { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-        .lr .tb button { border: 1px solid var(--border); border-bottom: 0; background: #f6f8fb; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
-        .lr .tb button.on { background: #fff; color: var(--primary); }
-        .lr .op { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
-        .lr .op label { display: inline-flex; align-items: center; gap: 4px; }
-        .lr .sc { overflow: auto; max-height: 62vh; border: 1px solid var(--border); }
+        .lr .lr-tb { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+        .lr .lr-tb button { border: 1px solid var(--border); border-bottom: 0; background: #f6f8fb; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; }
+        .lr .lr-tb button.on { background: #fff; color: var(--primary); }
+        .lr .lr-op { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+        .lr .lr-op label { display: inline-flex; align-items: center; gap: 4px; }
+        .lr .lr-sc { overflow: auto; max-height: 62vh; border: 1px solid var(--border); }
         .lr table { min-width: 0 !important; width: 100%; border-collapse: collapse; }
         .lr th { position: sticky; top: 0; background: #eaf0f7; z-index: 1; text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 12.5px; }
         .lr td { padding: 3px 8px; border-bottom: 1px solid #eef1f5; white-space: nowrap; font-size: 12.5px; }
@@ -144,21 +144,21 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         .lr .H { color: #dc2626; font-weight: 700; }
         .lr .L { color: #2563eb; font-weight: 700; }
         .lr tr.un td { background: #fff5f5; }
-        .lr .ab { border: 1px solid #dc2626; background: #fff; color: #dc2626; border-radius: 4px; font: inherit; font-size: 12px; padding: 1px 8px; cursor: pointer; }
+        .lr .lr-ab { border: 1px solid #dc2626; background: #fff; color: #dc2626; border-radius: 4px; font: inherit; font-size: 12px; padding: 1px 8px; cursor: pointer; }
         .lr .st { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .lr .st.done { background: rgba(16,185,129,.15); color: #047857; }
         .lr .st.wait { background: rgba(245,158,11,.18); color: #b9770e; }
-        .lr .none { text-align: center; color: var(--sub-text); padding: 18px; }
+        .lr .lr-none { text-align: center; color: var(--sub-text); padding: 18px; }
         .lr th.ts, .lr td.ts { text-align: right; }
         .lr td.nm { position: sticky; left: 0; background: #fff; }
         .lr tbody tr:nth-child(even) td { background: #f7f9fc; } .lr tbody tr:nth-child(even) td.nm { background: #f7f9fc; }
       `}</style>
-      <div className="tb">
+      <div className="lr-tb">
         {([['prog', '검사진행'], ['num', '검사결과(수치)'], ['ts', '시계열 조회']] as const).map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'prog' && (
-        <div className="sc">
+        <div className="lr-sc">
           <table>
             <thead><tr><th>처방일</th><th>검사명</th><th>검체</th><th>진행</th><th>접수·채혈</th><th>결과</th></tr></thead>
             <tbody>
@@ -169,7 +169,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                   <td>{r.time ? `${md(r.time)} ${addMin(hmOf(r.time), -30)}` : ''}</td><td>{r.value ? '조회 가능' : ''}</td>
                 </tr>
               ))}
-              {data.labs.length === 0 && <tr><td colSpan={6} className="none">No data to display</td></tr>}
+              {data.labs.length === 0 && <tr><td colSpan={6} className="lr-none">No data to display</td></tr>}
             </tbody>
           </table>
         </div>
@@ -177,7 +177,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
 
       {tab === 'num' && (
         <>
-          <div className="op">
+          <div className="lr-op">
             <label>검사일
               <select value={cur} onChange={e => setSel(e.target.value)}>{dates.slice().reverse().map(d => <option key={d} value={d}>{d}</option>)}</select>
             </label>
@@ -185,7 +185,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
             <span>미확인 이상치 <b style={{ color: unack ? '#dc2626' : 'inherit' }}>{unack}건</b></span>
             <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{rows.length}건 조회</span>
           </div>
-          <div className="sc">
+          <div className="lr-sc">
             <table>
               <thead><tr><th>검사코드</th><th>검사명</th><th>결과</th><th>단위</th><th>Min</th><th>Max</th><th>검체</th><th>접수일시</th><th>검사일시</th><th>보고일시</th><th>구분</th><th>판독의</th><th>확인</th></tr></thead>
               <tbody>
@@ -198,11 +198,11 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                       <td className={`n ${f}`}>{mark(f)}{r.value}</td><td>{r.unit}</td><td className="n">{r.min}</td><td className="n">{r.max}</td><td>{r.sample}</td>
                       <td>{md(r.time)} {addMin(hm, -30)}</td><td>{md(r.time)} {addMin(hm, 0)}</td><td>{md(r.time)} {addMin(hm, 70)}</td>
                       <td>{/CRP|Troponin|Lactate|ABGA/i.test(r.name || '') ? '응급' : '정규'}</td><td>{reader(r.name || '')}</td>
-                      <td>{r.ack ? <span title={r.ack}>확인</span> : f ? <button type="button" className="ab" onClick={() => ack(r)}>확인</button> : ''}</td>
+                      <td>{r.ack ? <span title={r.ack}>확인</span> : f ? <button type="button" className="lr-ab" onClick={() => ack(r)}>확인</button> : ''}</td>
                     </tr>
                   );
                 })}
-                {rows.length === 0 && <tr><td colSpan={13} className="none">No data to display</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={13} className="lr-none">No data to display</td></tr>}
               </tbody>
             </table>
           </div>
@@ -216,13 +216,13 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         const timeOf = (d: string) => hmOf([...done, ...hist].find(r => md(r.time) === d)?.time) || '';
         return (
           <>
-            <div className="op">
+            <div className="lr-op">
               <label><input type="checkbox" checked={tCode} onChange={e => setTCode(e.target.checked)} />검사코드</label>
               <label><input type="checkbox" checked={tAbn} onChange={e => setTAbn(e.target.checked)} />Abnormal Only</label>
               <label><input type="checkbox" checked={tRef} onChange={e => setTRef(e.target.checked)} />정상치</label>
               <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{shown.length}건 조회</span>
             </div>
-            <div className="sc">
+            <div className="lr-sc">
               <table>
                 <thead><tr>{tCode && <th>코드</th>}<th>검사명</th><th>단위</th>{tRef && <th>정상치</th>}{dates.map(d => <th key={d} className="ts">{d}<br />{timeOf(d)}</th>)}</tr></thead>
                 <tbody>
@@ -237,7 +237,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                       </tr>
                     );
                   })}
-                  {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="none">No data to display</td></tr>}
+                  {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="lr-none">No data to display</td></tr>}
                 </tbody>
               </table>
             </div>
