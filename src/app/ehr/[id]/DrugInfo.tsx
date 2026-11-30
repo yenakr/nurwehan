@@ -93,7 +93,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
               </div>
             ))}
             {fmRows.length > 0 && (
-              <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원에서 보기 ↗</a>
+              <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원 ↗</a>
             )}
             {fmRows.length > 0 && (
               <div>
