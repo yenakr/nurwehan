@@ -54,6 +54,16 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         .di-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #fef3c7; color: #92400e; font-weight: 700; } .di-tag.hot { background: #fee2e2; color: #b91c1c; }
         .di-r table { width: 100%; border-collapse: collapse; } .di-r th { width: 80px; text-align: left; background: #eaf0f7; padding: 6px 8px; border: 1px solid var(--border); vertical-align: top; } .di-r td { padding: 6px 8px; border: 1px solid var(--border); }
         .di-r ul { margin: 0; padding-left: 18px; }
+        .di-fh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .di-fh h4 { margin: 0; } .di-fh small { color: var(--sub-text); font-weight: 600; margin-left: 4px; }
+        .di-fw { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+        .di-r table.di-fm th { width: auto; background: #f1f4f8; border: 0; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--sub-text); white-space: nowrap; position: sticky; top: 0; }
+        .di-r table.di-fm td { border: 0; border-bottom: 1px solid #eef1f5; padding: 7px 8px; vertical-align: top; font-size: 12.5px; line-height: 1.45; }
+        .di-r table.di-fm tbody tr:last-child td { border-bottom: 0; }
+        .di-r table.di-fm tbody tr:hover td { background: #f6f9fc; }
+        .di-fm td.n b { display: block; font-size: 13px; } .di-fm td.n code { font-size: 11px; color: var(--sub-text); }
+        .di-fm td.s { white-space: nowrap; }
+        .di-fm td small { display: block; color: var(--sub-text); font-size: 11.5px; }
+        .di-fm td i { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e8f0f9; color: var(--primary); margin: 0 4px 2px 0; } .di-fm td i.x { background: #f1f1f1; color: #777; }
         .di-ext { align-self: flex-start; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border: 1px solid var(--primary); border-radius: 4px; color: var(--primary); text-decoration: none; }
         .di-ext:hover { background: #eaf0f7; }
         @media (max-width: 760px) { .di { grid-template-columns: 1fr; } }
@@ -93,18 +103,28 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
               </div>
             ))}
             {fmRows.length > 0 && (
-              <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원 ↗</a>
-            )}
-            {fmRows.length > 0 && (
               <div>
-                <h4>원내 약품정보</h4>
-                <table>
-                  <tbody>
-                    {fmRows.map(d => (
-                      <tr key={d[0]}><th>{d[0]}</th><td><b>{d[1]}</b> {d[2]}<br />성분 {d[3]}<br /><span style={{ color: 'var(--sub-text)' }}>{[d[4], d[5], d[6], `입원 ${d[7]}`, `외래 ${d[8]}`].filter(Boolean).join(' · ')}</span></td></tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="di-fh">
+                  <h4>원내 약품정보 <small>{fmRows.length}</small></h4>
+                  <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\(.*?\)|\[.*?\]/g, '').trim())}&search_flag=all`}>약학정보원 ↗</a>
+                </div>
+                <div className="di-fw">
+                  <table className="di-fm">
+                    <thead><tr><th>약품명</th><th>규격</th><th>성분</th><th>분류</th><th>제조사</th><th>구분</th></tr></thead>
+                    <tbody>
+                      {fmRows.map(d => (
+                        <tr key={d[0]}>
+                          <td className="n"><b>{d[1]}</b><code>{d[0]}</code></td>
+                          <td className="s">{d[2]}</td>
+                          <td>{d[3]}</td>
+                          <td><span>{d[4]}</span>{d[5] && <small>{d[5]}</small>}</td>
+                          <td className="s">{d[6]}</td>
+                          <td className="s">{d[8] === '원외전용' || d[8] === '원외' ? <i className="x">원외전용</i> : <>{(d[7] === '원내' || /원내/.test(d[8])) && <i>입원</i>}{/외/.test(d[8]) && <i>외래</i>}{!d[7] && !d[8] && '-'}</>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
             {mine.length === 0 && bm.length === 0 && fmRows.length === 0 && <p style={{ margin: 0, color: 'var(--sub-text)' }}>등록된 정보가 없어요</p>}
