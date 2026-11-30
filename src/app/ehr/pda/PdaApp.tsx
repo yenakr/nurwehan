@@ -20,7 +20,7 @@ const freqOf = (r: Row) => { const u = usageOf(r); return [u, r.cnt && `(1일 ${
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
-export default function PdaApp({ roster, userName, skill = false }: { roster: R[]; userName: string; skill?: boolean }) {
+export default function PdaApp({ roster, userName, studentId = '', skill = false }: { roster: R[]; userName: string; studentId?: string; skill?: boolean }) {
   const [pid, setPid] = useState('');
   const [chart, setChart] = useState<ChartData | null>(null);
   const [mode, setMode] = useState<'home' | 'scan' | 'patient' | 'result' | 'done'>('home');
@@ -137,7 +137,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
         <div className="pd-bar">
           <Link href={skill ? '/ehr/skills' : '/ehr?view=list'} className="pd-back">← EHR</Link>
           <div className="pd-ttl"><b>PDA</b></div>
-          <span className="pd-clk">{vParse(now)}</span>
         </div>
         {chart && info && (
           <div className="pd-pc">
@@ -149,7 +148,8 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
       </div>
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
-      {mode === 'home' && <section className="pd-sec">{scanBtn}</section>}
+      {mode === 'home' && <section className="pd-sec pd-home">{scanBtn}</section>}
+      <footer className="pd-foot"><b>{userName}{studentId ? ` (${studentId})` : ''}</b><span>{vParse(now)}</span></footer>
 
       {mode === 'scan' && (
         <section className="pd-sec">
@@ -210,12 +210,16 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
       )}
 
       {chart && mode === 'done' && done && (
-        <section className="pd-sec">
-          <div className="pd-ok"><i>✓</i><b>{done.title}</b></div>
-          <table className="pd-tb"><tbody>{done.rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-          <div className="pd-sticky"><button type="button" className="pd-go" onClick={() => { setDone(null); setMode('patient'); }}>확인</button></div>
-        </section>
+        <div className="pd-dlg" role="dialog" aria-modal="true">
+          <div className="pd-dc">
+            <div className="pd-big"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+            <b className="pd-dt">{done.title}</b>
+            <table className="pd-tb"><tbody>{done.rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+            <button type="button" className="pd-go" onClick={() => { setDone(null); setMode('patient'); }}>확인</button>
+          </div>
+        </div>
       )}
+
 
       {chart && mode === 'result' && res && res.k === 'S' && (
         <section className="pd-sec">
@@ -305,7 +309,7 @@ const CSS = `
 .pd-vf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
 .pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
-.pd { overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 96px; }
+.pd { overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
@@ -323,6 +327,14 @@ const CSS = `
 .pd-h small { font-size: 12.5px; font-weight: 600; color: var(--sub-text); }
 .pd-h.sm { font-size: .9375rem; border-bottom-width: 1px; border-bottom-color: var(--border); color: var(--sub-text); }
 .pd-sub { margin: 0; color: var(--sub-text); font-size: 13.5px; line-height: 1.55; }
+.pd-home { min-height: calc(100vh - 140px); justify-content: center; align-items: center; }
+.pd-scanbtn { flex-direction: column !important; width: min(78%, 300px); aspect-ratio: 1; gap: 18px !important; border-radius: 20px !important; font-size: 1.5rem !important; }
+.pd-scanbtn svg { width: 72px; height: 72px; }
+.pd-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border); font-size: 13.5px; } .pd-foot span { font-variant-numeric: tabular-nums; color: var(--sub-text); }
+.pd-dlg { position: fixed; inset: 0; z-index: 40; background: rgba(8,20,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.pd-dc { width: 100%; max-width: 420px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 16px; padding: 28px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pd-big { width: 110px; height: 110px; border-radius: 50%; background: #16a34a; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px #dcfce7; } .pd-big svg { width: 64px; height: 64px; }
+.pd-dt { font-size: 1.4rem; text-align: center; } .pd-dc .pd-tb { width: 100%; } .pd-dc .pd-go { width: 100%; flex: none; }
 .pd-scanbtn { display: flex; align-items: center; justify-content: center; gap: 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; font-size: 1.25rem; font-weight: 800; padding: 22px; box-shadow: 0 4px 6px -1px rgba(56,189,248,.3); cursor: pointer; }
 .pd-scanbtn:hover { background: var(--accent-hover); }
 .pd-ghost { flex: 1; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 4px; font: inherit; font-weight: 600; font-size: .9375rem; padding: 12px; cursor: pointer; }
@@ -353,7 +365,7 @@ const CSS = `
 .pd-chk li.ok i { background: #16a34a; } .pd-chk li.bad { background: #fef2f2; } .pd-chk li.bad i { background: #dc2626; } .pd-chk li.bad .t { color: #b91c1c; font-weight: 700; }
 .pd-chk li.warn { background: #fffbeb; } .pd-chk li.warn i { background: #d97706; } .pd-chk li.warn .t { color: #92400e; font-weight: 700; }
 .pd-warn { margin: 0; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 4px; padding: 9px 11px; font-size: 13.5px; font-weight: 600; }
-.pd-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 8px; max-width: 560px; margin: 0 auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
+.pd-sticky { position: fixed; left: 0; right: 0; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; margin: 0 auto; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
 .pd-sticky .pd-ghost { flex: 0 0 90px; }
 .pd-go { flex: 1; border: 0; border-radius: 4px; background: var(--primary); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; padding: 14px; cursor: pointer; }
 .pd-go:hover:not(:disabled) { background: var(--primary-hover); } .pd-go:disabled { background: #cbd5e1; cursor: not-allowed; }
