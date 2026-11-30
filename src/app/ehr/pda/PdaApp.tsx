@@ -343,6 +343,7 @@ const CSS = `
 .pd-vf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
 .pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
+.pd *, .pd *::before, .pd *::after { box-sizing: border-box; }
 .pd { width: 100%; box-sizing: border-box; overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
@@ -413,7 +414,7 @@ const CSS = `
   linear-gradient(var(--accent),var(--accent)) bottom left / 28px 4px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom left / 4px 28px no-repeat,
   linear-gradient(var(--accent),var(--accent)) bottom right / 28px 4px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom right / 4px 28px no-repeat; }
 .pd-hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-size: 13px; margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.pd-man { display: flex; gap: 6px; } .pd-man input { flex: 1; padding: 10px !important; font-size: 13px; } .pd-man button { flex: none; white-space: nowrap; word-break: keep-all; min-width: 72px; border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 0 16px; font: inherit; font-weight: 600; }
+.pd-man { display: flex; gap: 6px; width: 100%; min-width: 0; } .pd-man input { flex: 1 1 0; min-width: 0; width: 0; box-sizing: border-box; padding: 10px !important; font-size: 16px; } .pd-man button { flex: none; white-space: nowrap; word-break: keep-all; min-width: 72px; border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 0 16px; font: inherit; font-weight: 600; }
 .pd-scan { display: flex; flex-direction: column; gap: 8px; }
 .pd-qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pd-qr { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 12.5px; } .pd-qr.wide { grid-column: 1 / -1; }
