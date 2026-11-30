@@ -101,6 +101,36 @@ const GEN: Record<string, string[]> = {
   '입원/전동/퇴원': ['입원 오리엔테이션 시행함. 병실, 호출벨, 병동 규칙 안내함.', '환자 팔찌 확인하고 병동 안내함.', '타 병동에서 침대채로 전입함. 활력징후 측정함.', '퇴원 교육 시행함. 이해하였다고 함.', '퇴원 처방 확인하고 퇴원약 설명함.'],
   '의사 notify': ['의사에게 notify함. 오더 확인함.', '보호자에게 상태 설명함.', '타과 협진 의뢰 사항 전달함.'],
 };
+
+// 간호진단별 기록 문구 (키는 공백 없이 비교)
+const DXT: Record<string, string[]> = {
+  급성통증: ['통증 사정함. NRS  점, 부위: .', '처방 진통제 투약함. 1시간 후 NRS  점으로 감소함.', '비약물적 통증 완화법(체위 변경, 냉온찜질) 적용함.', '통증이 심해지면 알리도록 설명함.'],
+  감염위험성: ['체온 측정함. 발열 없음.', '손위생 및 감염 예방 교육함.', 'IV site, 수술 부위 관찰함. 발적, 부종, 삼출물 없음.', '면회 제한 및 마스크 착용 교육함.'],
+  지식부족: ['질환과 치료 계획에 대해 교육함. 이해하였다고 함.', '투약 목적과 부작용에 대해 설명함.', '교육 후 되묻기로 이해도 확인함.', '교육 자료 제공함.'],
+  불안: ['불안 호소하여 경청하고 지지함.', '심호흡 방법 교육함.', '검사/수술 과정 설명 후 불안 감소했다고 함.', '필요 시 의사에게 notify함.'],
+  낙상위험성: ['낙상 위험도 사정함. 고위험군으로 확인됨.', '낙상 예방 교육함. 호출벨 사용법 설명함.', '침대 난간 올리고 바닥 물기 확인함.', '보행 시 보조 요청하도록 설명함.'],
+  말초신경혈관기능장애위험성: ['수술 부위 말초 맥박, 감각, 운동 사정함. 이상 없음.', '사지 부종, 색깔, 온도 확인함.', '수술 부위 거상 유지하도록 설명함.', 'Capillary refill 2초 이내임.'],
+  심박출량감소: ['V/S 측정함. BP /  mmHg, HR  회/분.', '부종 및 호흡곤란 사정함.', 'I/O 확인함.', '저염식 및 수분 제한 교육함.'],
+  체액부족위험성: ['I/O 확인함. 섭취  cc, 배설  cc.', '피부 탄력도, 점막 상태 사정함.', '수분 섭취 격려함.', '처방 수액 주입 유지중임.'],
+  체액량결핍위험성: ['I/O 확인함. 섭취  cc, 배설  cc.', '피부 탄력도, 점막 상태 사정함.', '수분 섭취 격려함.', '처방 수액 주입 유지중임.'],
+  체액과다: ['I/O 확인함. 섭취  cc, 배설  cc.', '하지 부종 사정함. Pitting edema  +.', '체중 측정함.', '수분 및 염분 제한 설명함.'],
+  비효율적기도청결: ['호흡음 청진함. 객담 소리 들림.', '심호흡 및 기침 격려함.', '객담 배출 도움. 양, 색, 점도 관찰함.', 'SpO2  % 확인함.', '체위 변경 및 가습 적용함.'],
+  체온상승: ['BT  ℃로 발열 확인됨. 의사에게 notify함.', '해열제 투약함. 1시간 후 재측정 예정.', '미온수 마사지 시행함.', '수분 섭취 격려함.'],
+  비효율적모유수유: ['모유수유 자세 교육함. 아기 latch 상태 확인함.', '유방 상태 사정함. 울혈, 통증 없음.', '수유 간격 및 횟수 설명함.', '유방 마사지 방법 교육함.'],
+  모유수유: ['모유수유 자세 교육함. 아기 latch 상태 확인함.', '유방 상태 사정함. 울혈, 통증 없음.', '수유 간격 및 횟수 설명함.'],
+  자궁수축: ['자궁저부 촉진함. 단단하게 수축되어 있음.', '질출혈 양, 색 사정함. 정상 범위임.', '자궁 마사지 시행함.', '이상 출혈 시 알리도록 설명함.'],
+  활동의지속성장애: ['활동 시 호흡곤란, 피로감 사정함.', '휴식과 활동을 교대하도록 설명함.', '보행 보조함.', '점진적 활동 증가 격려함.'],
+  가스교환장애: ['SpO2  % 확인함. 호흡수  회/분.', '산소 적용 유지중임.', '반좌위 유지함.', '호흡곤란 악화 시 즉시 알리도록 설명함.'],
+  불안정혈당위험성: ['BST  mg/dL 측정함.', '처방 인슐린 투약함.', '저혈당 증상 및 대처법 교육함.', '식사량 확인함.'],
+  비효율적대뇌조직관류위험성: ['의식 수준, 동공반사 사정함.', '두개내압 상승 증상(두통, 구토) 관찰함.', '침상 머리 30도 유지함.', 'V/S 측정함.'],
+  감각지각장애: ['환청, 환시 호소 여부 확인함.', '안정된 환경 제공함.', '처방 약 복용 확인함.'],
+  사고과정장애: ['사고 흐름, 지남력 사정함.', '현실 감각 유지 위해 반복 설명함.', '처방 약 복용 확인함.'],
+  비순응: ['약물 복용 거부함. 이유 경청하고 약 효과 설명함.', '재설득 후 복용함.', '의사에게 notify함.'],
+  타인에대한폭력위험성: ['공격적 행동 없음. 지속 관찰함.', '안정된 환경 제공하고 자극 줄임.', '초조 시 의사에게 notify함.'],
+  비효율적알코올금단증후군위험성: ['CIWA 점수 사정함.', '진전, 발한, 불안 증상 관찰함.', '수분 섭취 격려함.', '의사에게 notify함.'],
+};
+const nz = (x: string) => x.replace(/\s/g, '');
+const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
 const actOf = (r: Row) => r.act || (/채혈|검체|배양|cultur|specimen/i.test(`${r.focus} ${r.text}`) ? '검체' : /교육|설명|안내|상담|정보/.test(`${r.focus} ${r.text}`.slice(0, 160)) ? '정보제공' : /투여|투약|주사|복용/.test(r.text || '') ? '투약' : /드레싱|처치|체위|교환|삽입|제거|세척|흡인/.test(r.text || '') ? '처치' : '관찰');
 
 export default function NursingRecord({ data, setData, userName, duty, today }: {
@@ -124,7 +154,9 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   const [wshift, setWshift] = useState<'D' | 'E' | 'N'>(dutyOf() as 'D' | 'E' | 'N');
   const [free, setFree] = useState(false);
   const [info, setInfo] = useState('');
-  const ph = PHRASES.find(p => p.focus === focus);
+  const phs = phFor(focus);
+  const own = DXT[nz(focus)] || [];
+  const prev = [...new Set(data.notes.filter(n => n.focus === focus && n.text).map(n => n.text.replace(/\s+/g, ' ').trim()))].slice(0, 8);
   const [tq, setTq] = useState('');
   const gen = GEN[focus] || [];
   const hits = (() => {
@@ -132,6 +164,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     if (!k) return [];
     const out: { key: string; text: string; tag: string; k?: 'D' | 'A' | 'R' }[] = [];
     PHRASES.forEach(p => { (p.n || []).forEach((t, x) => out.push({ key: `n${p.focus}${x}`, text: t, tag: p.focus })); (['d', 'a', 'r'] as const).forEach(c => p[c].forEach((t, x) => out.push({ key: `${c}${p.focus}${x}`, text: t, tag: p.focus, k: c.toUpperCase() as 'D' | 'A' | 'R' }))); });
+    Object.entries(DXT).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `x${g}${x}`, text: t, tag: g })));
     Object.entries(GEN).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `g${g}${x}`, text: t, tag: g })));
     Object.entries(ACT_TPL).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `a${g}${x}`, text: t, tag: g })));
     return out.filter(h => h.text.toLowerCase().includes(k)).slice(0, 60);
@@ -251,11 +284,13 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
               {hits.map(h => <li key={h.key} className="tp" onClick={() => (h.k ? put(h.text, h.k) : setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${h.text}`))}>{h.k && <b>{h.k}</b>}{h.text}<em>{h.tag}</em></li>)}
               {hits.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
             </> : <>
-              {ph && (ph.n || []).map(t => <li key={`n${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
-              {ph && (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>))}
+              {phs.flatMap(ph => (ph.n || []).map(t => <li key={`n${ph.focus}${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>))}
+              {phs.flatMap(ph => (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${ph.focus}${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>)))}
+              {own.map(t => <li key={`o${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
+              {prev.map(t => <li key={`p${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}<em>이전 기록</em></li>)}
               {gen.map(t => <li key={`g${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
               {actSel && (ACT_TPL[actSel] || []).map(t => <li key={`a${t}`} className="tp" onClick={() => put(t, 'D')}>{t}</li>)}
-              {!ph && !actSel && gen.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+              {phs.length === 0 && own.length === 0 && !actSel && gen.length === 0 && prev.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
             </>}
           </ul>
         </div>
