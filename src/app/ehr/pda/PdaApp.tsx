@@ -309,7 +309,7 @@ const CSS = `
 .pd-vf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
 .pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
-.pd { overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
+.pd { width: 100%; box-sizing: border-box; overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
