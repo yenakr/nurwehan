@@ -827,7 +827,7 @@ export default function EhrNurse({
               <input value={q} onChange={e => { setQ(e.target.value); setQMsg(''); }} onKeyDown={e => e.key === 'Enter' && find()} aria-label="환자번호" placeholder="환자번호" />
               <button type="button" onClick={() => find()}>검색</button>
             </div>
-            {qMsg && <p className="ns-nerr ns-qerr" role="status">{qMsg}</p>}
+            {qMsg && <p className={`ns-nerr ns-qerr ${qMsg.endsWith('…') ? 'ns-qok' : ''}`} role="status">{qMsg}</p>}
           </div>
           <div className="ns-npt">
             <div className="ns-nph">
@@ -1609,7 +1609,8 @@ export default function EhrNurse({
         .ns-nsr button, .ns-nd3 + * button { border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: 6px; padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .ns-nsr button:disabled { opacity: .4; }
         .ns-qs { position: relative; }
-        .ns-qerr { position: absolute; left: 0; top: calc(100% + 2px); z-index: 7; background: #fff; border: 1px solid #fca5a5; border-radius: 4px; padding: 2px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+        .ns-qerr { position: absolute; left: 0; top: calc(100% + 2px); z-index: 7; background: #fff; border: 1px solid #fca5a5; border-radius: 4px; padding: 3px 10px; white-space: nowrap; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+        .ns-qerr.ns-qok { color: var(--primary); border-color: #bcd3ec; }
         .ns-nerr { margin: 0; color: #dc2626; font-size: 12px; }
         .ns-npt { background: var(--muted-background); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
         .ns-arw { padding: 4px 10px; border: 1px solid var(--border); background: var(--background); color: var(--primary); font-weight: 700; border-radius: 4px; }
