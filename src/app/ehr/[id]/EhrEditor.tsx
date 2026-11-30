@@ -1250,7 +1250,7 @@ export default function EhrEditor({
           <button type="button" className="back" title="새로고침 (PDA 투약 반영)" aria-label="새로고침" disabled={spin} onClick={async () => { setSpin(true); await pullRef.current(); setTimeout(() => setSpin(false), 400); }}>{spin ? '…' : '↻'}</button>
           <VClock base={info.vbase} onSet={setClock} />
           <span className={`st ${status}`}>{status === 'saved' ? '저장됨' : status === 'saving' ? '저장 중…' : '저장 실패'}</span>
-          {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={20} /></button>}
+          {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={16} /></button>}
           {info.mode !== 'skill' && locked && !info.reviewed && <button type="button" className="subm out" onClick={unsubmit}>제출 취소</button>}
           <div className="more">
             <button type="button" className="mbtn" aria-label="더보기" onClick={() => setMoreOpen(o => !o)}>&middot;&middot;&middot;</button>
@@ -1532,7 +1532,7 @@ export default function EhrEditor({
         .ehr .subm { border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-size: 0.75rem; font-weight: 700; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
         .ehr .aib { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--primary); border-radius: 999px; background: none; color: var(--primary); font: inherit; font-size: 0.75rem; font-weight: 700; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
         .ehr .aib:disabled { opacity: .6; }
-        .ehr .aib { padding: 5px 8px; }
+        .ehr .aib { padding: 0 8px; height: 28px; box-sizing: border-box; flex: none; }
         .ehr .aidk { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; }
         .ehr .aidw { background: #fff; border-radius: 8px; padding: 18px 20px; width: min(360px, 92vw); display: flex; flex-direction: column; gap: 10px; }
         .ehr .aidw h3 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 1.0625rem; } .ehr .aidw p { margin: 0; font-size: 14px; color: var(--sub-text); }
