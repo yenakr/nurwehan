@@ -87,7 +87,6 @@ export default function GroupRec({ cat, hours, defHour, get, onSave }: {
       <div className="top"><b>{cat.g}</b>기록 시간
         <select value={h} onChange={e => setH(e.target.value)}>{hours.map(x => <option key={x} value={x}>{x}시</option>)}</select>
       </div>
-      <p className="gd">{cat.guide}</p>
       {cat.subs.map(sb => (
         <div key={sb.s}>
           <h5>{sb.s}</h5>
@@ -99,7 +98,6 @@ export default function GroupRec({ cat, hours, defHour, get, onSave }: {
                 <tr key={it}>
                   <td className="n"><label><input type="checkbox" checked={!!on[it]} onChange={e => setOnV(it, e.target.checked)} />{it}{cur && <em style={{ marginLeft: 6, color: 'var(--sub-text)', fontStyle: 'normal' }}>({h}시 현재: {cur})</em>}</label></td>
                   <td>
-                    {!k && <span style={{ color: 'var(--sub-text)' }}>체크하면 &apos;시행&apos;으로 기록</span>}
                     {k?.t === 'sel' && <select value={val[it] || ''} onChange={e => { setVal(p => ({ ...p, [it]: e.target.value })); if (e.target.value) setOnV(it, true); }}><option value="">선택</option>{k.o.map(o => <option key={o}>{o}</option>)}</select>}
                     {k?.t === 'num' && <input type="number" value={val[it] || ''} placeholder={k.u} onChange={e => { setVal(p => ({ ...p, [it]: e.target.value })); if (e.target.value) setOnV(it, true); }} />}
                     {k?.t === 'txt' && <input type="text" value={val[it] || ''} onChange={e => { setVal(p => ({ ...p, [it]: e.target.value })); if (e.target.value) setOnV(it, true); }} />}
