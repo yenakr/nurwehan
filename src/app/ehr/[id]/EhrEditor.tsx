@@ -1373,7 +1373,7 @@ export default function EhrEditor({
               );
             })}
           </div>
-          <button type="button" className="topgo" onClick={() => { setWin(null); setScreen('main'); }}>간호 화면</button>
+          <button type="button" className="topgo" onClick={() => { setWin(null); setScreen('main'); }}>차트</button>
         </div>
 
         <div className="body">
