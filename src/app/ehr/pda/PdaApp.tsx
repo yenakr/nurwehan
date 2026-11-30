@@ -64,10 +64,12 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
-    const s0 = parseQr(text);
+    const raw = text.trim();
+    const byNo = !raw.includes('|') ? roster.find(x => x.ptNo === raw || x.id === raw) : undefined;
+    const s0 = parseQr(text) || (byNo ? { kind: 'P' as const, id: byNo.ptNo || byNo.id } : null);
     // QR에는 환자번호가 들어 있어 차트가 다시 만들어져도 같은 QR로 찍힌다 (예전 QR은 차트 ID)
     const s = s0 && { ...s0, id: roster.find(x => x.ptNo === s0.id)?.id || s0.id };
-    if (!s) { setMsg({ t: '이 시스템의 QR이 아니에요', ok: false }); back(); return; }
+    if (!s) { setMsg({ t: !raw.includes('|') && /^\d+$/.test(raw) ? '환자번호를 찾을 수 없어요' : '이 시스템의 QR이 아니에요', ok: false }); back(); return; }
     if (s.kind === 'P') {
       const d = await load(s.id);
       if (!d) { setMsg({ t: `이 계정(${userName})에는 해당 환자 차트가 없어요. QR을 만든 EHR과 같은 계정으로 로그인했는지 확인하세요`, ok: false }); back(); return; }
