@@ -1,0 +1,260 @@
+{
+ "key": "pd2",
+ "subject": "아동",
+ "title": "아동 · 급성 위장관염",
+ "data": {
+  "info": {
+   "allergy": "무",
+   "iso": "접촉주의",
+   "npo": "0",
+   "surg": "0",
+   "informant": "환자",
+   "religion": "무교",
+   "marital": "미혼",
+   "lang": "한국어",
+   "insight": "유",
+   "orderDate": "2026-11-20",
+   "sampleKey": "pd2",
+   "bed": "502-1",
+   "ptNo": "0032",
+   "name": "이하윤",
+   "ageSex": "5/F",
+   "ward": "51병동",
+   "dept": "PD",
+   "doctor": "유어린",
+   "admit": "2026-11-19",
+   "dx": "Acute gastroenteritis with mild dehydration",
+   "height": "109",
+   "weight": "18.5",
+   "purpose": "treatment",
+   "job": "유치원생",
+   "guardian": "어머니",
+   "cc": "구토, 설사",
+   "onset": "2026-11-18",
+   "hpi": "2일 전부터 하루 5회 이상 구토와 묽은 설사, 38.0℃ 발열이 있고 경구 섭취가 줄어 내원함. 입원하여 수액 치료 중.",
+   "pmh": "특이사항 없음",
+   "fh": "특이사항 없음",
+   "social": "유치원 다님",
+   "pe": "혈압 96/58 (mmHg)  맥박 118 (/min)  호흡 24 (/min)  체온 37.8 (℃)\n입술 건조, 피부 탄력 약간 저하, 복부 장음 항진",
+   "plan": "- 수액 치료, 경구 수분 소량씩 시작\n- 활력징후, 탈수 징후, 대변 양상 관찰\n- 손 위생과 접촉주의 교육",
+   "route": "응급실",
+   "method": "안김",
+   "pain": "FLACC 1",
+   "bedsore": "20",
+   "fall": "20"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 08:30",
+    "dept": "PD",
+    "text": "S) 밤새 구토 1회, 설사 2회. 물은 조금씩 마심.\nO) BT 37.4, HR 108, 입술 촉촉해짐, 소변 양호.\nA) 탈수 호전 중.\nP) 수액 유지, ORS 소량씩 증량.",
+    "author": "유어린"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 식사 처방 ◀"
+   },
+   {
+    "name": "소아 죽식",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 주사약 ◀"
+   },
+   {
+    "name": "D5 0.45% N/S 500ml",
+    "dose": "500",
+    "unit": "ml",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "06:00/최"
+   },
+   {
+    "name": "Ondansetron 2mg (온단세트론)",
+    "dose": "2",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 구토 시. 최소투여간격 8시간."
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Acetaminophen syr 5mL (타이레놀시럽)",
+    "dose": "5",
+    "unit": "mL",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ BT 38.0℃ 이상 시, 최소투여간격 4시간."
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "Stool rotavirus Ag, culture",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 06:05",
+    "name": "D5 0.45% N/S 500ml",
+    "dose": "500ml",
+    "route": "IV",
+    "slot": "06:00",
+    "by": "최간호",
+    "wb": "확인"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-19 22:00",
+    "bp": "98/60",
+    "hr": "120",
+    "rr": "24",
+    "bt": "38.0",
+    "spo2": "98",
+    "pain": "1"
+   },
+   {
+    "time": "11-20 04:00",
+    "bp": "96/58",
+    "hr": "112",
+    "rr": "22",
+    "bt": "37.6",
+    "spo2": "99",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 08:00",
+    "bp": "98/60",
+    "hr": "108",
+    "rr": "22",
+    "bt": "37.4",
+    "spo2": "99",
+    "pain": "0"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-19 N",
+    "intake": "IV 300 / PO 50",
+    "output": "소변 120 / 설사 2회",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "IV 150 / PO 100",
+    "output": "소변 150 / 설사 1회",
+    "note": ""
+   }
+  ],
+  "labs": [
+   {
+    "name": "Na",
+    "value": "136",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-19 22:00"
+   },
+   {
+    "name": "CRP",
+    "value": "1.8",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "0.5",
+    "sample": "Blood",
+    "time": "11-19 22:00"
+   },
+   {
+    "name": "BUN",
+    "value": "22",
+    "unit": "mg/dL",
+    "min": "7",
+    "max": "20",
+    "sample": "Blood",
+    "time": "11-19 22:00"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 09:30",
+    "focus": "체액 불균형 위험",
+    "text": "D)\n입술 건조, 소변량 감소. 어머니가 \"자꾸 토해서 물을 못 먹여요\"라고 함. 구토 1회, 설사 2회.\n\nA)\n경도 탈수 상태. 수액 유지하며 경구 수분 소량 시도 필요.\n\nR)\nORS를 5mL씩 5분 간격으로 먹이도록 설명함. 1시간 동안 60mL 섭취, 구토 없음.",
+    "author": "최간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 10:30",
+    "focus": "감염 전파 예방",
+    "text": "D)\n접촉주의 격리 중. 어머니가 기저귀 교환 후 손 위생을 생략함.\n\nA)\n전파 예방 교육 필요.\n\nR)\n손 위생 6단계 시범 보임. 어머니가 따라 하며 이해함.",
+    "author": "최간호",
+    "shift": "D"
+   }
+  ],
+  "care": [
+   {
+    "dx": "체액량 결핍 위험성",
+    "data": "입술 건조, 구토·설사, 소변량 감소",
+    "goal": "48시간 내 탈수 징후 소실",
+    "plan": "수액 유지, ORS 소량 투여, I/O 관찰",
+    "eval": ""
+   }
+  ]
+ },
+ "ext": {}
+}

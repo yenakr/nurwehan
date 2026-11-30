@@ -1,0 +1,267 @@
+{
+ "key": "en2",
+ "subject": "내과",
+ "title": "내분비 · 제2형 당뇨 혈당 조절",
+ "data": {
+  "info": {
+   "allergy": "무",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "0",
+   "informant": "환자",
+   "religion": "무교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "insight": "유",
+   "orderDate": "2026-11-20",
+   "sampleKey": "en2",
+   "bed": "702-1",
+   "ptNo": "0033",
+   "name": "박영숙",
+   "ageSex": "61/F",
+   "ward": "71병동",
+   "dept": "EN",
+   "doctor": "한당뇨",
+   "admit": "2026-11-18",
+   "dx": "Type 2 diabetes mellitus with hyperglycemia",
+   "height": "157",
+   "weight": "63.0",
+   "purpose": "treatment",
+   "job": "주부",
+   "cc": "다음, 다뇨, 피로감",
+   "onset": "2026-11-06",
+   "hpi": "당뇨 12년. 2주 전부터 갈증과 다뇨, 피로감이 심해지고 혈당 380mg/dL로 내원하여 인슐린 조절 위해 입원함.",
+   "pmh": "당뇨(유) 12년, 고혈압(유)",
+   "fh": "모) 당뇨",
+   "social": "남편과 거주",
+   "drink": "무",
+   "smoke": "무",
+   "pe": "혈압 138/84 (mmHg)  맥박 84 (/min)  호흡 18 (/min)  체온 36.6 (℃)\n구강 점막 건조",
+   "plan": "- Basal-bolus 인슐린 용량 조절\n- 식전·식후 혈당 측정\n- 당뇨 교육(인슐린 자가주사, 저혈당 대처)",
+   "route": "외래",
+   "method": "보행",
+   "pain": "NRS 0",
+   "bedsore": "22",
+   "fall": "20"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 08:50",
+    "dept": "EN",
+    "text": "S) 갈증 호전됨. 아침 식전 혈당 182.\nO) BP 134/82, HR 80. 공복혈당 182, 식후 2시간 246.\nA) 인슐린 조정 후 혈당 하강 중.\nP) Glargine 2U 증량, 자가주사 교육 진행.",
+    "author": "한당뇨"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 식사 처방 ◀"
+   },
+   {
+    "name": "당뇨식 1800kcal",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 주사약 ◀"
+   },
+   {
+    "name": "Insulin glargine 14U (란투스)",
+    "dose": "14",
+    "unit": "U",
+    "cnt": "1회",
+    "route": "SC",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "22:00/"
+   },
+   {
+    "name": "Insulin aspart 6U (노보래피드)",
+    "dose": "6",
+    "unit": "U",
+    "cnt": "3회",
+    "route": "SC",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "07:30/최",
+    "t2": "11:30/박",
+    "t3": "17:30/"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Metformin 500mg (다이아벡스)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "2회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "08:00/최",
+    "t2": "19:00/"
+   },
+   {
+    "name": "Amlodipine 5mg (노바스크)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/최"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "HbA1c, 소변 알부민/크레아티닌",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 07:35",
+    "name": "Insulin aspart 6U (노보래피드)",
+    "dose": "6U",
+    "route": "SC",
+    "slot": "07:30",
+    "by": "최간호",
+    "wb": "확인",
+    "note": "식전 혈당 182"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-19 20:00",
+    "bp": "140/86",
+    "hr": "86",
+    "rr": "18",
+    "bt": "36.7",
+    "spo2": "98",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 04:00",
+    "bp": "132/80",
+    "hr": "78",
+    "rr": "18",
+    "bt": "36.5",
+    "spo2": "98",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 08:00",
+    "bp": "134/82",
+    "hr": "80",
+    "rr": "18",
+    "bt": "36.6",
+    "spo2": "98",
+    "pain": "0"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-19 E",
+    "intake": "PO 800",
+    "output": "소변 1200",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "PO 600",
+    "output": "소변 900",
+    "note": ""
+   }
+  ],
+  "labs": [
+   {
+    "name": "HbA1c",
+    "value": "10.4",
+    "unit": "%",
+    "min": "4.0",
+    "max": "6.0",
+    "sample": "Blood",
+    "time": "11-18 09:00"
+   },
+   {
+    "name": "Glucose (fasting)",
+    "value": "182",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "110",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Creatinine",
+    "value": "0.8",
+    "unit": "mg/dL",
+    "min": "0.5",
+    "max": "1.1",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 10:00",
+    "focus": "불안정 혈당",
+    "text": "D)\n식전 혈당 182mg/dL, 식후 2시간 246mg/dL. \"입이 덜 마르긴 해요\" 함. 어지럼, 식은땀 없음.\n\nA)\n고혈당 호전 중이나 목표 범위(식전 80~130) 이상. 저혈당 증상 없음.\n\nR)\n처방대로 인슐린 투여, 식후 혈당 재측정 예정. 식사량 확인함.",
+    "author": "최간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 14:00",
+    "focus": "지식부족",
+    "text": "D)\n인슐린 펜 사용이 처음이라 용량 다이얼 맞추기를 어려워함.\n\nA)\n자가주사 교육 필요.\n\nR)\n주사 부위 교대와 용량 설정 시범 보임. 환자가 직접 시행하여 14U를 정확히 맞춤.",
+    "author": "박간호",
+    "shift": "E"
+   }
+  ],
+  "care": [
+   {
+    "dx": "불안정 혈당 위험성",
+    "data": "식전 182, 식후 246, HbA1c 10.4%",
+    "goal": "퇴원 시 식전 혈당 80~130 유지",
+    "plan": "혈당 측정, 인슐린 투여, 식사량·저혈당 증상 관찰",
+    "eval": ""
+   }
+  ]
+ },
+ "ext": {}
+}

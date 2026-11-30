@@ -55,7 +55,8 @@ export const emptyChart = (): ChartData => {
   return d as ChartData;
 };
 
-export type Sample = { key: string; subject: string; title: string; data: Partial<ChartData> & { info: Record<string, string> } };
+export type SampleExt = { dx?: [string, string, string][]; consult?: [string, string, string, string][]; noti?: [string, string, string][]; docreq?: [string, string, string]; comm?: string; diet?: [string, string] };
+export type Sample = { key: string; subject: string; title: string; ext?: SampleExt; data: Partial<ChartData> & { info: Record<string, string> } };
 
 // 미래 일정을 담는 항목은 기준일 계산에서 뺀다
 const FUTURE = new Set(['appts', 'chg', 'disDate']);

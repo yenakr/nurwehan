@@ -1,0 +1,353 @@
+{
+ "key": "op1",
+ "subject": "외래",
+ "title": "외래 · 제2형 당뇨 추적관찰",
+ "data": {
+  "info": {
+   "sampleKey": "op1",
+   "ptNo": "0011",
+   "name": "강대호",
+   "ageSex": "58/M",
+   "ward": "외래",
+   "dept": "EN",
+   "doctor": "서내분",
+   "admit": "2026-11-20",
+   "visitTime": "09:30",
+   "vstatus": "진료중",
+   "orderDate": "2026-11-20",
+   "allergy": "무",
+   "dx": "Type 2 diabetes mellitus with peripheral neuropathy",
+   "height": "170",
+   "weight": "74.0",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "0",
+   "cc": "정기 추적, 식후 어지럼, 발 저림",
+   "onset": "2026-09-21",
+   "hpi": "당뇨 8년. 3개월마다 외래 방문 중이며 최근 2개월간 식후 2~3시간 뒤 어지럽고 손에 땀이 나는 증상이 가끔 있고 양 발끝이 저리다고 호소함. 식사량은 줄이지 않았으나 최근 저녁에 약을 먹고 식사를 거르는 날이 있음.",
+   "pmh": "당뇨(유) 8년, 고혈압(유), 이상지질혈증(유)",
+   "fh": "모) 당뇨",
+   "social": "버스 기사, 불규칙한 식사",
+   "drink": "가끔",
+   "smoke": "무",
+   "pe": "혈압 134/84 (mmHg)  맥박 76 (/min)  호흡 16 (/min)  체온 36.5 (℃)  체중 74kg  BMI 25.6\n발: 족배동맥 촉지, monofilament 감각 저하(Both 족저부), 발 피부 균열 없음",
+   "plan": "- HbA1c, FBS, 신기능, 소변 알부민 검사\n- 저혈당 증상 교육, 식사 거르지 않기, 약 용량 조정 검토\n- 발 관리 교육, 안과 진료 의뢰\n- 3개월 후 외래",
+   "route": "외래",
+   "method": "보행",
+   "informant": "환자",
+   "job": "버스 기사",
+   "religion": "무교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "purpose": "treatment",
+   "insight": "유",
+   "pain": "NRS 0"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 09:50",
+    "dept": "EN",
+    "text": "S) 식후 어지럽고 손에 땀이 난 적이 두 번 있음. 발끝이 저림.\nO) BP 134/84, HR 76, BMI 25.6. 외래 혈당 (식전) 168 mg/dL. 족저 monofilament 감각 저하.\nA) T2DM, 저혈당 의심 증상 + 말초신경병증\nP) HbA1c 등 채혈 후 결과 보고 약 용량 조정. 저혈당 교육. 안과 진료 의뢰.",
+    "author": "서내분"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 처방 ◀"
+   },
+   {
+    "name": "Metformin 500mg (다이아벡스)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "2회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "name": "Glimepiride 2mg (아마릴)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "memo",
+    "name": "※ 아침 식전. 식사를 거르면 복용하지 않도록 교육"
+   },
+   {
+    "name": "Amlodipine 5mg (노바스크)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "name": "Atorvastatin 20mg (리피토)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "name": "Glimepiride 4mg (아마릴)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "",
+    "ck": "",
+    "pri": "D/C"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 저혈당 증상으로 2mg로 감량, 이전 처방 D/C"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "HbA1c, FBS",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "BUN/Cr, eGFR, urine ACR",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "Lipid profile",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "OPH consult (diabetic retinopathy screening)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [],
+  "vitals": [
+   {
+    "time": "11-20 09:35",
+    "bp": "134/84",
+    "hr": "76",
+    "rr": "16",
+    "bt": "36.5",
+    "spo2": "98",
+    "pain": "0"
+   }
+  ],
+  "io": [],
+  "labs": [
+   {
+    "name": "HbA1c",
+    "value": "8.2",
+    "unit": "%",
+    "min": "4.0",
+    "max": "6.0",
+    "sample": "Blood",
+    "time": "08-22 08:30"
+   },
+   {
+    "name": "Glucose (fasting)",
+    "value": "152",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "110",
+    "sample": "Blood",
+    "time": "08-22 08:30"
+   },
+   {
+    "name": "Creatinine",
+    "value": "0.9",
+    "unit": "mg/dL",
+    "min": "0.7",
+    "max": "1.3",
+    "sample": "Blood",
+    "time": "08-22 08:30"
+   },
+   {
+    "name": "LDL-C",
+    "value": "112",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "100",
+    "sample": "Blood",
+    "time": "08-22 08:30"
+   },
+   {
+    "name": "Glucose (random)",
+    "value": "168",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "140",
+    "sample": "Blood",
+    "time": "11-20 09:40"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 10:10",
+    "focus": "저혈당 교육",
+    "text": "D)\n\"저녁에 약 먹고 밥을 못 먹은 날 어지럽고 식은땀이 났어요\" 함. 외래 혈당 168mg/dL. 저혈당 증상(어지럼, 식은땀, 손 떨림)을 구체적으로 구분하지 못함.\n\nA)\n저혈당 증상과 15-15 규칙(당 15g 섭취 후 15분 뒤 재측정), 식사를 거르면 약을 복용하지 않도록 교육함. 사탕·주스를 항상 휴대하도록 안내함.\n\nR)\n환자가 저혈당 증상 3가지와 15-15 규칙을 정확히 설명함.",
+    "author": "이간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 10:30",
+    "focus": "발 관리",
+    "text": "D)\nmonofilament 감각 저하, 발 피부 건조, 발톱 정리 방법을 정확히 모름.\n\nA)\n매일 발 점검(거울 사용), 보습, 맨발 금지, 적당한 신발 선택, 발톱은 일자로 자르기 교육함.\n\nR)\n환자가 매일 점검하겠다고 말하고 방법을 시범 보임.",
+    "author": "이간호",
+    "shift": "D"
+   }
+  ],
+  "care": [
+   {
+    "dx": "지식부족",
+    "data": "저혈당 증상을 구분하지 못함, 식사를 거르고 약 복용, 발 관리 방법 모름",
+    "goal": "내원 당일 저혈당 증상과 대처, 발 관리 방법을 설명",
+    "plan": "저혈당 교육(15-15 규칙), 식사·약 복용 시간 조정 교육, 발 관리 교육, 자가혈당 측정 방법 시범",
+    "eval": "달성. teach-back으로 확인함."
+   }
+  ],
+  "edu": [
+   {
+    "time": "11-20 10:10",
+    "topic": "저혈당 증상과 15-15 규칙",
+    "target": "환자",
+    "method": "구두",
+    "under": "충분",
+    "by": "이간호"
+   },
+   {
+    "time": "11-20 10:30",
+    "topic": "당뇨발 관리 (매일 점검, 보습, 신발)",
+    "target": "환자",
+    "method": "시범",
+    "under": "충분",
+    "by": "이간호"
+   },
+   {
+    "time": "11-20 10:40",
+    "topic": "자가혈당 측정 방법과 기록",
+    "target": "환자",
+    "method": "시범",
+    "under": "보통",
+    "by": "이간호"
+   }
+  ],
+  "specimen": [
+   {
+    "time": "11-20 10:00",
+    "test": "HbA1c, FBS, 지질, 신기능, 소변 알부민",
+    "tube": "EDTA",
+    "st": "채취",
+    "by": "채혈실"
+   }
+  ],
+  "consult": [
+   {
+    "date": "2026-11-20",
+    "dept": "EN",
+    "doc": "서내분",
+    "req": "당뇨망막병증 선별 안저검사 의뢰",
+    "rdept": "OPH",
+    "reply": "",
+    "st": "미회신"
+   }
+  ],
+  "nutrition": [
+   {
+    "time": "2026-11-20 10:45",
+    "text": "규칙적인 식사(하루 3끼), 야간 근무 시 간식 계획(복합당질 + 단백질) 교육. 탄수화물 교환 단위 안내.",
+    "author": "영양사"
+   }
+  ],
+  "appts": [
+   {
+    "date": "2026-12-04",
+    "time": "09:30",
+    "dept": "EN",
+    "doc": "서내분",
+    "purpose": "검사 결과 확인 및 약 조정",
+    "st": "예약"
+   },
+   {
+    "date": "2026-12-11",
+    "time": "14:00",
+    "dept": "OPH",
+    "doc": "",
+    "purpose": "안저검사 (당뇨망막병증 선별)",
+    "st": "예약"
+   },
+   {
+    "date": "2027-02-18",
+    "time": "09:30",
+    "dept": "EN",
+    "doc": "서내분",
+    "purpose": "3개월 추적",
+    "st": "예약"
+   }
+  ],
+  "memos": [
+   {
+    "time": "11-20 09:55",
+    "type": "진료메모",
+    "text": "대기 시간이 길어 불편 호소함. 처방전 약국 전송 요청함.",
+    "author": "최간호",
+    "shift": "D"
+   }
+  ],
+  "history": [
+   {
+    "dept": "EN",
+    "date": "2026-08-22",
+    "dx": "Type 2 diabetes mellitus",
+    "code": "E11.9",
+    "kind": "외래"
+   },
+   {
+    "dept": "EN",
+    "date": "2026-05-24",
+    "dx": "Type 2 diabetes mellitus",
+    "code": "E11.9",
+    "kind": "외래"
+   }
+  ]
+ },
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "E11.4",
+    "Type 2 diabetes mellitus with diabetic neuropathy"
+   ]
+  ]
+ }
+}

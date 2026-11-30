@@ -1,0 +1,248 @@
+{
+ "key": "ob2",
+ "subject": "여성",
+ "title": "모성 · 자연분만 산후 1일",
+ "data": {
+  "info": {
+   "allergy": "무",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "0",
+   "informant": "환자",
+   "religion": "무교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "insight": "유",
+   "orderDate": "2026-11-20",
+   "sampleKey": "ob2",
+   "bed": "402-1",
+   "ptNo": "0031",
+   "name": "윤하나",
+   "ageSex": "29/F",
+   "ward": "41병동",
+   "dept": "OB",
+   "doctor": "송자궁",
+   "admit": "2026-11-18",
+   "dx": "Postpartum state after spontaneous vaginal delivery with 2nd degree perineal laceration",
+   "height": "161",
+   "weight": "66.0",
+   "purpose": "delivery",
+   "job": "회사원",
+   "cc": "분만",
+   "onset": "2026-11-18",
+   "hpi": "임신 39주 2일 규칙적 진통으로 내원, 2일 전 질식분만으로 여아 출산(3.2kg). 회음 열상 2도 봉합함.",
+   "pmh": "특이사항 없음",
+   "fh": "특이사항 없음",
+   "social": "직장인, 남편과 거주",
+   "drink": "무",
+   "smoke": "무",
+   "pe": "혈압 112/70 (mmHg)  맥박 78 (/min)  호흡 18 (/min)  체온 36.8 (℃)\nUterus: firm, fundus U-1",
+   "plan": "- 자궁 수축·오로 관찰\n- 회음 상처 관리, 좌욕\n- 모유수유 교육\n- 산후 2일 퇴원 예정",
+   "route": "분만실",
+   "method": "휠체어",
+   "pain": "NRS 3 (회음부)",
+   "bedsore": "20",
+   "fall": "20",
+   "disDate": "2026-11-21",
+   "disMethod": "보행",
+   "disPlace": "자택",
+   "disGuardian": "남편",
+   "disTarget": "산모, 남편"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 08:40",
+    "dept": "OB",
+    "text": "S) 회음부 통증 있으나 견딜 만함. 모유수유 중.\nO) BP 112/70, HR 78, BT 36.8. Fundus firm U-1, lochia rubra 소량. 회음 봉합부 부종 경미.\nA) 산욕 1일 경과 양호.\nP) 좌욕, 진통제 유지, 내일 퇴원 예정.",
+    "author": "송자궁"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check lochia & fundus q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1",
+    "t1": "1"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 식사 처방 ◀"
+   },
+   {
+    "name": "산욕기 일반식",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Ibuprofen 400mg (부루펜)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "3회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박",
+    "t2": "15:00/",
+    "t3": "21:00/"
+   },
+   {
+    "name": "Ferrous sulfate 80mg (훼로바)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "CBC",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Ibuprofen 400mg (부루펜)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인",
+    "note": "회음부 통증 NRS 3"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-19 20:00",
+    "bp": "116/72",
+    "hr": "82",
+    "rr": "18",
+    "bt": "36.9",
+    "spo2": "99",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 04:00",
+    "bp": "110/68",
+    "hr": "76",
+    "rr": "18",
+    "bt": "36.7",
+    "spo2": "99",
+    "pain": "3"
+   },
+   {
+    "time": "11-20 08:00",
+    "bp": "112/70",
+    "hr": "78",
+    "rr": "18",
+    "bt": "36.8",
+    "spo2": "99",
+    "pain": "3"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-19 E",
+    "intake": "PO 600",
+    "output": "소변 500",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "PO 500",
+    "output": "소변 450",
+    "note": ""
+   }
+  ],
+  "labs": [
+   {
+    "name": "Hb",
+    "value": "10.8",
+    "unit": "g/dL",
+    "min": "12",
+    "max": "16",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "WBC",
+    "value": "12.4",
+    "unit": "10^3/uL",
+    "min": "4.0",
+    "max": "10.0",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 10:00",
+    "focus": "급성 통증",
+    "text": "D)\n\"앉을 때 회음부가 당겨요\" 함. NRS 3, 봉합부 부종 경미, 발적 없음.\n\nA)\n회음 열상 2도 봉합 후 통증. 좌욕과 진통제로 조절 가능한 수준.\n\nR)\nIbuprofen 투여하고 좌욕 방법 설명함. 1시간 후 NRS 2로 감소함.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 11:00",
+    "focus": "모유수유",
+    "text": "D)\n\"젖이 잘 나오는지 모르겠어요\" 함. 유방 충만감 있고 유두 균열 없음.\n\nA)\n수유 자세 교정 필요함.\n\nR)\n수유 자세와 젖물리기 시범 보임. 산모가 직접 시행하며 아기가 잘 물음.",
+    "author": "박간호",
+    "shift": "D"
+   }
+  ],
+  "care": [
+   {
+    "dx": "급성 통증",
+    "data": "회음부 NRS 3, 앉을 때 악화",
+    "goal": "NRS 2 이하 유지",
+    "plan": "통증 사정, 진통제 투여, 좌욕 교육",
+    "eval": ""
+   }
+  ]
+ },
+ "ext": {}
+}
