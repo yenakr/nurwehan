@@ -12,6 +12,7 @@ import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransf
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
 import TodoList from './TodoList';
+import { residentName } from '../names';
 import CursorLoading from './CursorLoading';
 import OrderCompare from './OrderCompare';
 import NursingRecord from './NursingRecord';
@@ -632,7 +633,7 @@ export default function EhrNurse({
         const el = now - Number(c.rt);
         if (el > 120000) {
           cch = true;
-          return { ...c, st: '회신완료', rdoc: c.rdoc || '회신의', perf: c.perf || date, reply: c.reply || '의뢰 내용 확인함. 현재 처방 유지하며 경과 관찰 권고. 증상 악화 시 재협진 바랍니다.' };
+          return { ...c, st: '회신완료', rdoc: c.rdoc || residentName(c.rdept || ''), perf: c.perf || date, reply: c.reply || '협진 의뢰 감사드립니다. 의뢰 내용 확인하였으며, 현재 처방 유지하시며 경과 관찰 권고드립니다. 증상 악화 시 재협진 부탁드립니다. 회신드립니다.' };
         }
         if (el > 40000 && c.st === '접수') { cch = true; return { ...c, st: '진행중' }; }
         return c;
