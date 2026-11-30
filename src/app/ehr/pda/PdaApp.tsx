@@ -190,6 +190,11 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             {allg && <div className="pd-allg">알러지 · {allg}</div>}
           </div>
         )}
+        {chart && info && mode === 'patient' && (
+        <div className="pd-tabs pd-tabsx" role="tablist" aria-label="처방 종류">
+            {([['med', '투약'], ['spec', '검체'], ['blood', '수혈'], ['vit', '임상관찰']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
+          </div>
+        )}
       </div>
       {chart && mode === 'patient' && <div className="pd-sticky">{scanBtn('sm')}</div>}
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
@@ -222,9 +227,6 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
       {chart && mode === 'patient' && (
         <section className="pd-sec">
-          <div className="pd-tabs" role="tablist" aria-label="처방 종류">
-            {([['med', '투약'], ['spec', '검체'], ['blood', '수혈'], ['vit', '임상관찰']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
-          </div>
           {kind === 'med' && (
             <>
               <h2 className="pd-h">투약
@@ -377,7 +379,7 @@ const CSS = `
 .pd-ok { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-left: 4px solid #16a34a; border-radius: 4px; padding: 16px; }
 .pd-ok i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 26px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
 .pd-ok b { font-size: 1.25rem; }
-.pd-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
+.pd-tabs.pd-tabsx { margin: 0; border-radius: 0; border-width: 1px 0 0; } .pd-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
 .pd-tabs button { flex: 1; padding: 10px 4px; border: 0; border-right: 1px solid var(--border); background: #fff; font: inherit; font-weight: 700; color: var(--sub-text); cursor: pointer; }
 .pd-tabs button:last-child { border-right: 0; } .pd-tabs button.on { background: var(--primary); color: #fff; }
 .pd-vf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
