@@ -49,6 +49,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'adm', label: '입퇴원 예정' },
   { id: 'discharge', label: '퇴원정보/계획' },
   { id: 'dir', label: '원내번호조회' },
+  { id: 'wardpt', label: '병동환자조회' },
   { id: 'staff', label: '의료진 · Notify' },
   { id: 'patinfo', label: '환자정보' },
   { id: 'qr', label: 'QR 보기 (팔찌·약포지)' },
@@ -74,7 +75,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
   { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret'] },
   { name: '예약', items: ['adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'memos', 'handover', 'bulk'] },
+  { name: '병동', items: ['todo', 'memos', 'handover', 'bulk', 'wardpt'] },
   { name: '회송', items: [] },
   { name: '의무기록', items: [] },
   { name: '인력', items: [] },
@@ -323,6 +324,23 @@ export default function EhrNurse({
     });
     return rows.filter(r => (adm ? (r.admit || '') : (r.disDate || '')).slice(0, 10) === adate);
   };
+  const [wpDept, setWpDept] = useState('');
+  const [wpWard, setWpWard] = useState('');
+  const wpRows = (() => {
+    const wd = wpWard || ward;
+    type WR = { bed: string; ptNo: string; name: string; sa: string; admit: string; op: string; dept: string; doctor: string; att: string; dx: string; memo: string; iso: boolean };
+    const mk = (d: ChartData | null, r: Roster | null): WR => {
+      const x = d?.info || {};
+      const dxr = d?.dxcode.find(y => y.kind === '주상병' && y.name);
+      const pm = (d?.memos || []).filter(m => m.type === '진료메모').slice(-1)[0];
+      return { bed: x.bed || r?.bed || '', ptNo: x.ptNo || r?.ptNo || '', name: x.name || r?.name || '', sa: (x.ageSex || r?.ageSex || '').replace('/', '/'), admit: dd(x.admit || r?.admit || ''), op: dd(d?.surgery?.[0]?.date), dept: x.dept || '', doctor: x.doctor || r?.doctor || '', att: x.attending || '', dx: dxr?.name || x.dx || '', memo: pm?.text || '', iso: !!x.iso && !/^(없음|무|-)$/.test(x.iso) };
+    };
+    const rows: WR[] = [];
+    const have = new Set<string>();
+    roster.filter(r => r.ward === wd).forEach(r => { have.add(r.ptNo || ''); rows.push(r.ptNo === i.ptNo ? mk(data, r) : mk((() => { const sp = SMP.find(z => z.data.info.ptNo === r.ptNo); return sp ? migrate(sp.data) : null; })(), r)); });
+    SMP.forEach(sp => { if (sp.data.info.ward === wd && !have.has(sp.data.info.ptNo || '')) rows.push(mk(migrate(sp.data), null)); });
+    return rows.filter(r => !wpDept || r.dept === wpDept).sort((a, b) => a.bed.localeCompare(b.bed, 'ko', { numeric: true }));
+  })();
   const visit = i.ward === '외래' || i.ward === '응급실';
   const dd = (v?: string) => (v || '').slice(0, 10);
   const vToday = (() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; })();
@@ -352,7 +370,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [dview, setDview] = useState<{ nm: string; url: string } | null>(null);
@@ -1477,6 +1495,33 @@ export default function EhrNurse({
               <FutureSched data={data} onClose={onClose} />
             ) : w === 'sticker' ? (
               <Sticker data={data} onClose={onClose} />
+            ) : w === 'wardpt' ? (
+              <div className="wp">
+                <div className="wp-f">
+                  <label>병동 <select value={wpWard || ward} onChange={e => setWpWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(x => <option key={x}>{x}</option>)}</select></label>
+                  <label>진료과 <select value={wpDept} onChange={e => setWpDept(e.target.value)}><option value="">전체</option>{DEPTS.map(d => <option key={d.code} value={d.code}>{d.name}</option>)}</select></label>
+                  <span>{wpRows.length}명</span>
+                </div>
+                <div className="wp-t">
+                  <table className="ns-nlist">
+                    <thead><tr><th>No</th><th>병동</th><th>환자번호</th><th>R</th><th>환자명</th><th>S/A</th><th>입원/수술</th><th>HD</th><th>POD</th><th>진료과</th><th>지정의</th><th>주치의</th><th>임상진단명</th><th>진료메모</th></tr></thead>
+                    <tbody>
+                      {wpRows.map((r, k) => {
+                        const hd = r.admit ? Math.round((new Date(vToday).getTime() - new Date(r.admit).getTime()) / 86400000) + 1 : '';
+                        const pod = r.op ? Math.round((new Date(vToday).getTime() - new Date(r.op).getTime()) / 86400000) : '';
+                        return (
+                          <tr key={r.ptNo + k} onClick={() => find(r.ptNo)} style={{ cursor: 'pointer' }}>
+                            <td>{k + 1}</td><td>{r.bed}</td><td>{r.ptNo}</td><td>{r.iso ? 'R' : ''}</td><td>{r.name}</td><td>{r.sa}</td>
+                            <td>{r.admit}{r.op && <><br />{r.op}</>}</td><td>{hd}</td><td>{typeof pod === 'number' && pod > 0 ? pod : ''}</td>
+                            <td>{r.dept}</td><td>{r.doctor}</td><td>{r.att}</td><td className="wp-l">{r.dx}</td><td className="wp-l">{r.memo}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <style>{`.wp-f { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; } .wp-t { overflow: auto; max-height: 72vh; } .wp .ns-nlist td, .wp .ns-nlist th { white-space: nowrap; text-align: center; } .wp .ns-nlist td.wp-l { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .wp tbody tr:hover td { background: rgba(37,99,235,.08); }`}</style>
+              </div>
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
