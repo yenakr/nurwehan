@@ -2,7 +2,7 @@
 
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
-import { SAMPLES } from '../samples';
+import { SAMPLES, WARDS } from '../samples';
 import { MATS, matsFor } from '../codes';
 import NurseForm from './NurseForms';
 import ProcInput from './ProcInput';
@@ -294,7 +294,7 @@ export default function EhrNurse({
   const ordNotes = [...g.base, ...g.med, ...g.prn, ...g.lab].flatMap(it => it.notes).filter(n => n.replace('※', '').trim());
   // 날이 바뀌면(가상 시계 포함) 지난 날의 수행 도장을 기록으로 옮기고 새 날을 비운다
   useEffect(() => { if (i.slotDay && i.slotDay < todayStr) setData(d => rollover(d, todayStr)); }, [todayStr, i.slotDay]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wards = Array.from(new Set(roster.map(r => r.ward).filter((w): w is string => !!w)));
+  const wards = Array.from(new Set([...WARDS.map(w => w.name), ...roster.map(r => r.ward).filter((w): w is string => !!w && w !== '외래' && w !== '응급실')]));
   const list = roster.filter(r => r.ward === ward && (team === '전체' || teamOf(r.bed) === team)).sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'ko', { numeric: true }));
   const flags = Array.from(new Set([...data.acu.map(r => r.risk), ...data.risk.filter(r => /고위험/.test(r.level || '')).map(r => (r.kind || '').split('(')[0])].filter(Boolean)));
   const bulkPts: BulkPt[] = [
