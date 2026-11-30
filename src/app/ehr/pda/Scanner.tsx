@@ -51,8 +51,8 @@ export default function Scanner({ onScan, hint }: { onScan: (v: string) => void;
       </div>
       {err && <p className="pd-warn">{err}</p>}
       <form className="pd-man" onSubmit={e => { e.preventDefault(); if (manual.trim()) { done.current = true; onScan(manual.trim()); } }}>
-        <input value={manual} onChange={e => setManual(e.target.value)} placeholder="QR 내용 직접 입력 (NURW|...)" />
-        <button type="submit">입력</button>
+        <input value={manual} onChange={e => setManual(e.target.value)} placeholder="수동입력" />
+        <button type="submit">확인</button>
       </form>
     </div>
   );

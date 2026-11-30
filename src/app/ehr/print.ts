@@ -42,12 +42,12 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   const meds = d.orders.filter(r => r.kind !== 'sec' && r.kind !== 'memo' && r.pri !== 'D/C' && r.st !== '취소' && (r.dose || r.route) && (kind === '전체' || kindOf(r) === kind));
   const i = d.info;
   const cards = meds.map(r => `<div class="tk">
-${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, d.orders.indexOf(r), r.name || ''), 78)}</div>` : ''}
+${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, d.orders.indexOf(r), r.name || ''), 130)}</div>` : ''}
 <div class="h"><b>${esc(i.name || '')}</b> ${esc(`${i.ward || ''} ${i.bed || ''}`.trim())} · ${esc(i.ptNo || '')}</div>
 <div class="n">${esc(r.name || '')}</div>
 <div>${esc([r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `(1일 ${r.cnt}회)`, r.pri].filter(Boolean).join(' · '))}</div>
 <div class="s">${esc(i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `알러지 ${i.allergy}` : '')}</div>
 </div>`).join('');
   show(`${kind} 티켓`, `<h2>${kind} 티켓 (${meds.length})</h2><div class="g">${cards || '<p>출력할 처방이 없어요.</p>'}</div>`,
-    `.qr{float:right}h2{font-size:14px;margin:0 0 8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tk{border:1px dashed #000;padding:6px 8px;break-inside:avoid}.h{font-size:11px;margin-bottom:3px}.n{font-size:14px;font-weight:700}.s{color:#c00;font-weight:700;font-size:11px}`);
+    `.qr{float:right;margin:0 0 4px 8px;padding:6px;background:#fff}h2{font-size:14px;margin:0 0 8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tk{border:1px dashed #000;padding:6px 8px;break-inside:avoid}.h{font-size:11px;margin-bottom:3px}.n{font-size:14px;font-weight:700}.s{color:#c00;font-weight:700;font-size:11px}`);
 }
