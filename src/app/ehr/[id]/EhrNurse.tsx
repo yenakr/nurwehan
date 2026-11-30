@@ -11,6 +11,7 @@ import { USAGE_MAP, usageOf } from '../usage';
 import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransfer } from './RefWins';
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
+import TodoList from './TodoList';
 import OrderCompare from './OrderCompare';
 import NursingRecord from './NursingRecord';
 import { labTestsFor, resolveLabs } from '../labref';
@@ -31,7 +32,7 @@ import DrugInfo from './DrugInfo';
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
 const MENUS: { id: string; label: string }[] = [
-  { id: 'todo', label: '오늘 할 일' },
+  { id: 'todo', label: 'To-Do List' },
   { id: 'notes', label: '간호기록' },
   { id: 'overview', label: '오버뷰' },
   { id: 'flowsheet', label: 'Flowsheet' },
@@ -676,7 +677,7 @@ export default function EhrNurse({
 
   const isToday = date === `${vnow().getFullYear()}-${pad(vnow().getMonth() + 1)}-${pad(vnow().getDate())}`;
   const todo = todoOf(g, duty, isToday);
-  const [scope, setScope] = useState<'me' | 'ward'>('me');
+  const [scope, setScope] = useState<'todo' | 'me' | 'ward'>('todo');
   const wardTodo = (() => {
     const pts: { id: string; bed: string; name: string; orders: Row[] }[] = list.map(r => ({ id: r.id, bed: r.bed || '', name: r.name || '', orders: r.ptNo === i.ptNo ? data.orders : r.orders || [] }));
     const have = new Set(roster.map(r => r.ptNo));
@@ -1133,10 +1134,13 @@ export default function EhrNurse({
             })() : w === 'todo' ? (
               <>
                 <div className="ns-nhd">
-                  <button type="button" className={`ns-arw ${scope === 'me' ? 'ns-sel' : ''}`} onClick={() => setScope('me')}>이 환자</button>
+                  <button type="button" className={`ns-arw ${scope === 'todo' ? 'ns-sel' : ''}`} onClick={() => setScope('todo')}>To-Do</button>
+                  <button type="button" className={`ns-arw ${scope === 'me' ? 'ns-sel' : ''}`} onClick={() => setScope('me')}>처방 업무</button>
                   <button type="button" className={`ns-arw ${scope === 'ward' ? 'ns-sel' : ''}`} onClick={() => setScope('ward')}>{ward} {team} 전체</button>
                 </div>
-                {scope === 'me' ? (
+                {scope === 'todo' ? (
+                  <TodoList data={data} setData={setData} userName={userName} />
+                ) : scope === 'me' ? (
                   <table className="ns-nlist ns-todo">
                     <thead><tr><th>시간</th><th>구분</th><th>내용</th><th>상태</th><th /></tr></thead>
                     <tbody>

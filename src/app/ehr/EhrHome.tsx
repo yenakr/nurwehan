@@ -284,7 +284,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
             {ctx.saved && <button type="button" onClick={() => router.push(`/ehr/${ctx.saved!.id}`)}>차트 열기</button>}
             <button type="button" onClick={() => { printNameTag(ctx.p as Record<string, string | null | undefined>); setCtx(null); }}>네임지 출력</button>
             {ctx.saved && (['투약', '주사', '수액'] as const).map(k => (
-              <button key={k} type="button" onClick={() => router.push(`/ehr/${ctx.saved!.id}?print=${encodeURIComponent(k)}`)}>{k} 티켓 출력</button>
+              <button key={k} type="button" onClick={() => router.push(`/ehr/${ctx.saved!.id}?print=${encodeURIComponent(k)}`)}>{k} 라벨 출력</button>
             ))}
           </div>
         </>
