@@ -19,8 +19,9 @@ const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getD
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
-const ROUTE_ORDER = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'INH', 'TOP'];
-const routeOf = (r: Row) => (r.route || '').trim().toUpperCase();
+const ROUTE_ORDER = ['PO', 'SL', 'IV 수액', 'IV 주사', 'IV', 'IM', 'SC', 'ID', 'INH', 'TOP'];
+const FLUID = /\/(B|Bag|Btl|Bot)\b|Sod\.? ?Chloride|N\/S|\bD[SW]\b|수액|Ringer|Hartmann|Dextrose|saline|포도당|하트만/i;
+const routeOf = (r: Row) => { const t = (r.route || '').trim().toUpperCase(); return t === 'IV' ? (FLUID.test(r.name || '') ? 'IV 수액' : 'IV 주사') : t; };
 const freqOf = (r: Row) => { const u = freqCode(r); return [u, r.cnt && `(${/^\d+$/.test(r.cnt.replace(/회$/, '')) ? `1일 ${r.cnt.replace(/회$/, '')}회` : r.cnt.replace(/회$/, '')})`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
