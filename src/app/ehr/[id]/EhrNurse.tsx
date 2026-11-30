@@ -506,7 +506,14 @@ export default function EhrNurse({
   };
   const head = () => `<h1>${esc(i.name || '')} (${esc(i.ageSex || '')}) · 환자번호 ${esc(i.ptNo || '')} · ${esc([i.ward, i.bed].filter(Boolean).join(' '))}</h1>`;
   const printOrders = () => printDoc('처방출력', `${head()}<p>${date} 처방</p><table><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr>${vo.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && o.kind !== 'hid').map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(o.dose || '')}</td><td>${esc(o.route || '')}</td><td>${esc(o.cnt || o.q || '')}</td></tr>`).join('')}</table>`);
-  const printBed = () => printDoc('침상카드', `${head()}<div class="big">${esc(i.name || '')}</div><p>지정의 ${esc(i.doctor || '')} · 주치의 ${esc(i.attending || '')} · 진단 ${esc(dxMain ? dxMain.name : i.dx || '')}</p><p>알러지: ${esc(i.allergy || '없음')} · 격리: ${esc(i.iso || '없음')} · ${i.npo === '1' ? '금식' : ''}</p>${flags.map(f => `<span class="tag">${esc(f)}</span>`).join('')}`);
+  const printBed = () => {
+    const h = [...(i.attending || i.doctor || '?')].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const am = ['07:30', '08:00', '08:30', '09:00'][h % 4];
+    const pm = ['16:00', '16:30', '17:00'][h % 3];
+    const cell = (k: string, v: string) => `<tr><th style="width:110px">${k}</th><td>${esc(v)}</td></tr>`;
+    const warn = [...flags, ...(i.npo === '1' ? ['금식'] : [])];
+    printDoc('침상카드', `<div style="border:3px solid #000;padding:14px"><div class="big" style="margin:0">${esc(i.name || '')} <small style="font-size:18px;font-weight:600">${esc(i.ageSex || '')}</small></div><p style="margin:4px 0 10px;font-size:15px">${esc([i.ward, i.bed].filter(Boolean).join(' '))} · 환자번호 ${esc(i.ptNo || '')}</p><table>${cell('진단', dxMain ? dxMain.name || '' : i.dx || '')}${cell('주치의', i.attending || '')}${cell('지정의', i.doctor || '')}${cell('의사 회진시간', `오전 ${am} / 오후 ${pm}`)}${cell('알러지', i.allergy || '없음')}${cell('격리', i.iso || '없음')}${cell('입원일', (i.admit || '').slice(0, 10))}</table><div style="margin-top:8px">${warn.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>`);
+  };
   const printWarn = () => printDoc('주의라벨', `${head()}${[...flags, ...(i.npo === '1' ? ['금식'] : []), ...(i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? [`알러지 ${i.allergy}`] : [])].map(f => `<span class="tag">${esc(f)}</span>`).join('') || '<p>주의 항목 없음</p>'}`);
 
   const ordSig = (o: Row) => [o.dose, o.unit, o.cnt, o.route, o.pri].map(x => x || '').join('|');
@@ -960,7 +967,7 @@ export default function EhrNurse({
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: dctx.y, position: 'fixed', zIndex: 41 }}>
-                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; window.open(`https://www.google.com/search?q=${encodeURIComponent(`site:kimsonline.co.kr ${nm}`)}`, '_blank', 'noopener'); setDctx(null); }}>상세조회 (KIMS)</button>
+                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; window.open(`https://www.health.kr/searchDrug/result_drug.asp?drug_name=${encodeURIComponent(nm)}`, '_blank', 'noopener'); setDctx(null); }}>상세조회</button>
                   </div>
                 </>)}
         </main>

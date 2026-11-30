@@ -75,7 +75,7 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
           .oc tr.k중지 td { background: rgba(239,68,68,.12); } .oc tr.k중지 b { background: #ef4444; color: #fff; }
           .oc tr.k변경 td { background: rgba(245,158,11,.14); } .oc tr.k변경 b { background: #f59e0b; color: #fff; }
           .oc tr.k유지 td { color: var(--sub-text); } .oc tr.k유지 b { background: #e5e7eb; color: #64748b; }
-          .oc td.df { font-weight: 800; color: #b45309; text-decoration: underline; }
+          .oc td.df { font-weight: 800; color: #1d4ed8; }
           .oc td.l { border-left: 2px solid #94a3b8; }
           .oc .none { text-align: center; color: var(--sub-text); padding: 20px; }
           .oc .s1 { background: rgba(16,185,129,.2); color: #047857; } .oc .s2 { background: rgba(239,68,68,.18); color: #b91c1c; } .oc .s3 { background: rgba(245,158,11,.22); color: #92400e; } .oc .s4 { background: #eef1f5; color: #64748b; }
