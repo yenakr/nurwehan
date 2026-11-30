@@ -48,59 +48,93 @@ export function StaffWin({ data, setData, userName, duty, draft }: P & { draft?:
   };
 
   const dn = DEPTS.find(d => d.code === dept)?.name || '';
+  const mine = (x: Staff) => (x.name === data.info.attending ? '주치의' : x.name === data.info.doctor ? '지정의' : '');
   return (
-    <div className="nx nx-nf">
-      <aside>
+    <div className="sw">
+      <aside className="sw-a">
         {DEPTS.map(d => <button key={d.code} type="button" className={dept === d.code ? 'on' : ''} onClick={() => { setDept(d.code); setTo(null); setMsg(''); }}>{d.name}</button>)}
       </aside>
-      <section>
-        <h4 style={{ marginTop: 0 }}>{dn} 의료진</h4>
-        <div className="nf-cards">
-          {staff.map(s => (
-            <div key={s.rank + s.name} className={`nf-c ${to?.name === s.name ? 'on' : ''}`}>
-              <div><b>{s.name}</b>{(s.name === data.info.attending || s.name === data.info.doctor) && <em>{s.name === data.info.attending ? '주치의' : '지정의'}</em>}</div>
-              <span>{s.rank} · 내선 {s.ext}</span>
-              <button type="button" onClick={() => { setTo(s); setMsg(''); }}>Notify</button>
-            </div>
-          ))}
-        </div>
-        {to && (
-          <div className="nx-box">
-            <b>To. {to.rank} {to.name}</b>
-            <span>Re. {data.info.name} ({data.info.ptNo}) {data.info.ward} {data.info.bed}</span>
-            <textarea rows={4} value={text} onChange={e => { setText(e.target.value); setMsg(''); }} aria-label="Notify 내용" placeholder="S) 현재 상태 / A) 사정 내용 / R) 요청 사항" />
-            <label className="nx-ck"><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} />긴급 (STAT)</label>
-            <div className="nx-act">
-              {msg && <span className="err">{msg}</span>}
-              <button type="button" onClick={() => setTo(null)}>취소</button>
-              <button type="button" className="go" onClick={send}>보내기</button>
-            </div>
+      <section className="sw-m">
+        <div className="sw-top">
+          <div className="sw-p">
+            <h4>{dn} 의료진</h4>
+            <table className="sw-t">
+              <thead><tr><th>구분</th><th>직위</th><th>성명</th><th>내선</th><th /></tr></thead>
+              <tbody>
+                {staff.map(s => (
+                  <tr key={s.rank + s.name} className={to?.name === s.name ? 'on' : ''}>
+                    <td>{mine(s) && <em>{mine(s)}</em>}</td><td>{s.rank}</td><td><b>{s.name}</b></td><td>{s.ext}</td>
+                    <td><button type="button" onClick={() => { setTo(s); setMsg(''); }}>Notify</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-        {!to && msg && <p className="ok">{msg}</p>}
+          <div className="sw-p">
+            <h4>Notify 작성</h4>
+            {to ? (
+              <div className="sw-box">
+                <div className="sw-to"><b>To. {to.rank} {to.name}</b><span>Re. {data.info.name} ({data.info.ptNo}) {data.info.ward} {data.info.bed}</span></div>
+                <textarea rows={5} value={text} onChange={e => { setText(e.target.value); setMsg(''); }} aria-label="Notify 내용" placeholder="S) 현재 상태 / A) 사정 내용 / R) 요청 사항" />
+                <div className="sw-act">
+                  <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} />긴급 (STAT)</label>
+                  {msg && <span className="err">{msg}</span>}
+                  <button type="button" onClick={() => setTo(null)}>취소</button>
+                  <button type="button" className="go" onClick={send}>보내기</button>
+                </div>
+              </div>
+            ) : (
+              <div className="sw-box sw-empty">{msg ? <span className="ok">{msg}</span> : '의료진을 선택하세요'}</div>
+            )}
+          </div>
+        </div>
         <h4>Notify 내역</h4>
-        <table className="nx-t">
-          <thead><tr><th>일시</th><th>대상</th><th>내용</th><th>상태</th><th>답변</th></tr></thead>
-          <tbody>
-            {sent.slice().reverse().map((m, k) => <tr key={k}><td>{(m.time || '').slice(5)}</td><td>{m.rank} {m.doctor}</td><td style={{ textAlign: 'left' }}>{m.urgent && <b className="u">[긴급] </b>}{m.text}</td><td>{notiState(m).st}</td><td style={{ textAlign: 'left' }}>{notiState(m).reply}</td></tr>)}
-            {sent.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
-          </tbody>
-        </table>
+        <div className="sw-h">
+          <table className="sw-t sw-fx">
+            <colgroup><col style={{ width: 96 }} /><col style={{ width: 140 }} /><col /><col style={{ width: 56 }} /><col /></colgroup>
+            <thead><tr><th>일시</th><th>대상</th><th>내용</th><th>상태</th><th>답변</th></tr></thead>
+            <tbody>
+              {sent.slice().reverse().map((m, k) => <tr key={k}><td>{(m.time || '').slice(5)}</td><td>{m.rank} {m.doctor}</td><td className="l">{m.urgent && <b className="u">[긴급] </b>}{m.text}</td><td>{notiState(m).st}</td><td className="l">{notiState(m).reply}</td></tr>)}
+              {sent.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </section>
       <style>{`
-        .nx-nf { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: start; }
-        .nx-nf aside { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 6px; padding: 4px; max-height: 70vh; overflow: auto; }
-        .nx-nf aside button { border: 0; background: none; text-align: left; padding: 6px 8px; border-radius: 4px; font: inherit; font-size: 13px; cursor: pointer; }
-        .nx-nf aside button.on { background: var(--primary); color: #fff; }
-        .nf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
-        .nf-c { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
-        .nf-c.on { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(14,74,132,.15); }
-        .nf-c em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); margin-left: 6px; }
-        .nf-c span { font-size: 12px; color: var(--sub-text); }
-        .nf-c button { align-self: flex-start; border: 1px solid var(--primary); color: var(--primary); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        @media (max-width: 700px) { .nx-nf { grid-template-columns: 1fr; } .nx-nf aside { flex-direction: row; flex-wrap: wrap; max-height: none; } }
+        .sw, .sw *, .sw *::before, .sw *::after { box-sizing: border-box; }
+        .sw { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 12px; height: 100%; min-height: 0; font-size: 13px; }
+        .sw h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary); }
+        .sw-a { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--border); border-radius: 6px; padding: 4px; overflow: auto; min-height: 0; }
+        .sw-a button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 4px; font: inherit; cursor: pointer; }
+        .sw-a button:hover { background: var(--muted-background); }
+        .sw-a button.on { background: var(--primary); color: #fff; font-weight: 700; }
+        .sw-m { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+        .sw-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+        .sw-p { min-width: 0; }
+        .sw-t { width: 100%; min-width: 0 !important; border-collapse: collapse; }
+        .sw-fx { table-layout: fixed; }
+        .sw-t th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+        .sw-t td { border: 1px solid var(--border); padding: 5px 8px; text-align: center; overflow-wrap: anywhere; }
+        .sw-t td.l { text-align: left; }
+        .sw-t tr.on td { background: rgba(14,74,132,.1); }
+        .sw-t em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); }
+        .sw-t td button { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 2px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .sw-t .none { color: var(--sub-text); padding: 20px; }
+        .sw-t .u { color: #dc2626; }
+        .sw-box { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 6px; padding: 10px; background: var(--muted-background); min-height: 100px; }
+        .sw-empty { align-items: center; justify-content: center; color: var(--sub-text); }
+        .sw-empty .ok { color: #2f7a46; font-weight: 700; }
+        .sw-to { display: flex; flex-wrap: wrap; gap: 2px 12px; } .sw-to span { color: var(--sub-text); font-size: 12px; }
+        .sw-box textarea { width: 100%; resize: vertical; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 4px; }
+        .sw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .sw-act label { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-right: auto; }
+        .sw-act .err { color: #dc2626; font-weight: 700; }
+        .sw-act button { padding: 6px 16px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; }
+        .sw-act button.go { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .sw-h { flex: 1; min-height: 0; overflow: auto; }
+        @media (max-width: 900px) { .sw-top { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) { .sw { grid-template-columns: 1fr; height: auto; } .sw-a { flex-direction: row; flex-wrap: wrap; } }
       `}</style>
-      <NxCss />
     </div>
   );
 }
