@@ -10,7 +10,7 @@
    "name": "정미경",
    "ageSex": "33/F",
    "ward": "41병동",
-   "dept": "OB",
+   "dept": "OB/GY",
    "doctor": "최산부",
    "admit": "2026-11-18",
    "orderDate": "2026-11-20",
@@ -53,13 +53,13 @@
   "progress": [
    {
     "time": "2026-11-20 08:30",
-    "dept": "OB",
+    "dept": "OB/GY",
     "text": "S) 상처가 아프고 일어날 때 힘듦. 가스는 아직 안 나옴. 젖은 조금씩 돌기 시작함.\nO) BP 112/70, HR 84, BT 37.3. 자궁저부 배꼽 아래 1FB, firm. 오로 rubra 소량. Hb 10.2 (술 전 12.1). 상처 dressing clean.\nA) POD#1, 경과 양호\nP) Foley 제거, 식사 시작(연식), 보행 격려, 모유수유 교육.",
     "author": "최산부"
    },
    {
     "time": "2026-11-19 15:30",
-    "dept": "OB",
+    "dept": "OB/GY",
     "text": "예정 제왕절개 시행. 여아 3.2kg, Apgar 8/9. 출혈량 약 500mL. 수술 후 자궁 수축 양호, 오로 소량.",
     "author": "송자궁"
    }
@@ -581,7 +581,7 @@
   "surgery": [
    {
     "date": "2026-11-19",
-    "dept": "OB",
+    "dept": "OB/GY",
     "name": "Repeat low transverse cesarean section",
     "anes": "척추마취",
     "note": "여아 3.2kg, Apgar 8/9, 출혈 500mL, 자궁 수축 양호"
@@ -722,7 +722,7 @@
    {
     "date": "2026-11-29",
     "time": "10:00",
-    "dept": "OB",
+    "dept": "OB/GY",
     "doc": "최산부",
     "purpose": "산후 1주 외래 (상처 확인, 실밥 제거)",
     "st": "예약"
@@ -730,7 +730,7 @@
    {
     "date": "2026-12-30",
     "time": "10:30",
-    "dept": "OB",
+    "dept": "OB/GY",
     "doc": "최산부",
     "purpose": "산후 6주 검진",
     "st": "예약"
@@ -738,7 +738,7 @@
   ],
   "history": [
    {
-    "dept": "OB",
+    "dept": "OB/GY",
     "date": "2022-10-12",
     "dx": "Cesarean section",
     "code": "O82",
@@ -756,7 +756,7 @@
   ],
   "consult": [
    [
-    "PD",
+    "PED",
     "신생아 진료 의뢰",
     "신생아 정상, 수유 교육 권고",
     "회신완료"

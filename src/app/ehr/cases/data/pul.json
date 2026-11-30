@@ -10,7 +10,7 @@
    "name": "최영철",
    "ageSex": "81/M",
    "ward": "61병동",
-   "dept": "PUL",
+   "dept": "PIM",
    "doctor": "최호흡",
    "admit": "2026-11-17",
    "orderDate": "2026-11-20",
@@ -53,19 +53,19 @@
   "progress": [
    {
     "time": "2026-11-20 09:20",
-    "dept": "PUL",
+    "dept": "PIM",
     "text": "S) 기침과 가래는 여전하나 숨은 덜 참. 열은 어제부터 내림.\nO) BT 37.2, HR 88, RR 20, SpO2 95% (2L NC). WBC 11.2, CRP 8.4(↓). RLL crackles 감소.\nA) CAP, 호전 중 / Influenza A\nP) 항생제 유지, O2 weaning, 객담 배양 결과 확인 후 de-escalation 결정.",
     "author": "최호흡"
    },
    {
     "time": "2026-11-19 09:30",
-    "dept": "PUL",
+    "dept": "PIM",
     "text": "S) 밤새 기침으로 잠을 못 잠.\nO) BT 38.1, HR 98, RR 24, SpO2 92% (3L NC). WBC 14.3, CRP 15.6.\nA) CAP 경과 관찰 중, 아직 열 지속\nP) 거담제 추가, Albuterol nebulizer, 수액 유지.",
     "author": "최호흡"
    },
    {
     "time": "2026-11-18 10:00",
-    "dept": "PUL",
+    "dept": "PIM",
     "text": "S) 숨이 차고 가래가 누렇고 끈적함.\nO) BT 38.4, SpO2 91% (3L NC), RLL crackles(+). Sputum Gram stain: GPC in pairs.\nA) CAP (PSI class IV)\nP) Ceftriaxone + Azithromycin 지속, Oseltamivir 시작.",
     "author": "최호흡"
    }
@@ -813,7 +813,7 @@
    {
     "date": "2026-12-04",
     "time": "11:00",
-    "dept": "PUL",
+    "dept": "PIM",
     "doc": "최호흡",
     "purpose": "퇴원 후 외래 (흉부 X선 추적)",
     "st": "예약"
@@ -821,14 +821,14 @@
   ],
   "history": [
    {
-    "dept": "PUL",
+    "dept": "PIM",
     "date": "2026-10-06",
     "dx": "COPD",
     "code": "J44.9",
     "kind": "외래"
    },
    {
-    "dept": "PUL",
+    "dept": "PIM",
     "date": "2026-01-24",
     "dx": "COPD acute exacerbation",
     "code": "J44.1",
@@ -851,7 +851,7 @@
   ],
   "consult": [
    [
-    "ID",
+    "IIM",
     "폐렴 항생제 조정 문의",
     "",
     "진행중"

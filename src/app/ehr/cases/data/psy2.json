@@ -20,7 +20,7 @@
    "name": "신동혁",
    "ageSex": "52/M",
    "ward": "101병동",
-   "dept": "PSY",
+   "dept": "NP",
    "doctor": "마음숙",
    "admit": "2026-11-18",
    "dx": "Alcohol withdrawal syndrome",
@@ -47,7 +47,7 @@
   "progress": [
    {
     "time": "2026-11-20 09:00",
-    "dept": "PSY",
+    "dept": "NP",
     "text": "S) 밤에 두 시간밖에 못 잠. 손 떨림 약간 있음.\nO) CIWA-Ar 9점, HR 92, BP 138/88. 지남력 정상.\nA) 금단 증상 호전 중.\nP) Diazepam 감량 유지, Thiamine 지속.",
     "author": "마음숙"
    }
@@ -285,5 +285,38 @@
    }
   ]
  },
- "ext": {}
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "F10.3",
+    "Alcohol withdrawal state"
+   ],
+   [
+    "부상병",
+    "K70.0",
+    "Alcoholic fatty liver"
+   ]
+  ],
+  "consult": [
+   [
+    "DIM",
+    "알코올성 간기능 이상 문의",
+    "",
+    "접수"
+   ]
+  ],
+  "noti": [
+   [
+    "09:00",
+    "CIWA-Ar 9점, 불면 호소 — 처방 확인 요청",
+    ""
+   ]
+  ],
+  "comm": "면회 제한 환자, 음주 관련 물품 반입 금지 안내.",
+  "diet": [
+   "일반식",
+   "알코올 의존"
+  ]
+ }
 }

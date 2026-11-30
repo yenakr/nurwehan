@@ -20,7 +20,7 @@
    "name": "박영숙",
    "ageSex": "61/F",
    "ward": "71병동",
-   "dept": "EN",
+   "dept": "EIM",
    "doctor": "한당뇨",
    "admit": "2026-11-18",
    "dx": "Type 2 diabetes mellitus with hyperglycemia",
@@ -47,7 +47,7 @@
   "progress": [
    {
     "time": "2026-11-20 08:50",
-    "dept": "EN",
+    "dept": "EIM",
     "text": "S) 갈증 호전됨. 아침 식전 혈당 182.\nO) BP 134/82, HR 80. 공복혈당 182, 식후 2시간 246.\nA) 인슐린 조정 후 혈당 하강 중.\nP) Glargine 2U 증량, 자가주사 교육 진행.",
     "author": "한당뇨"
    }
@@ -263,5 +263,38 @@
    }
   ]
  },
- "ext": {}
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "E11.65",
+    "Type 2 diabetes mellitus with hyperglycemia"
+   ],
+   [
+    "부상병",
+    "I10",
+    "Essential (primary) hypertension"
+   ]
+  ],
+  "consult": [
+   [
+    "NU",
+    "당뇨 식이 교육 의뢰",
+    "",
+    "접수"
+   ]
+  ],
+  "noti": [
+   [
+    "08:00",
+    "식전 혈당 182mg/dL, 인슐린 용량 확인 요청",
+    ""
+   ]
+  ],
+  "comm": "인슐린 자가주사 교육 진행 중, 저혈당 대처 교육 예정.",
+  "diet": [
+   "당뇨식 1800kcal",
+   "당뇨"
+  ]
+ }
 }
