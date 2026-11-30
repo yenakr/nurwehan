@@ -955,7 +955,6 @@ export default function EhrNurse({
             <div className="ns-fighd">
               {figOpen && <b>오버뷰</b>}
               <span>
-                {figOpen && <button type="button" className="ns-figb" onClick={() => openMenu('overview')}>열기</button>}
                 <button type="button" className="ns-figb" aria-expanded={figOpen} title={figOpen ? '접기' : '오버뷰 펼치기'} onClick={() => setFigOpen(v => !v)}>{figOpen ? '◀' : '▶'}</button>
               </span>
             </div>
