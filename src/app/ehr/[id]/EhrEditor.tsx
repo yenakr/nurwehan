@@ -785,8 +785,10 @@ export default function EhrEditor({
         setData(d => { const miss = (j.pda || []).filter(e => !(d.pda || []).some(x => x.id === e.id)); return miss.length ? miss.reduce((a, e) => applyPda(a, e), d) : d; });
       } catch { /* 오프라인이면 다음 주기에 다시 */ }
     };
-    const t = setInterval(pull, 7000);
-    return () => { alive = false; clearInterval(t); };
+    const t = setInterval(() => { if (!document.hidden) pull(); }, 7000);
+    const vis = () => { if (!document.hidden) pull(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', vis); };
   }, [id]);
   const locked = !!info.submitted;
   const toggleAi = () => {
