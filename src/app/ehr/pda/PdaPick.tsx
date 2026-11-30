@@ -1,0 +1,37 @@
+'use client';
+
+import Link from 'next/link';
+
+export type PickItem = { id: string; title: string; who: string; exam: boolean };
+
+// PDA를 처음 열 때: 일반 연습인지, 어느 핵심술기 시나리오인지 고른다
+export default function PdaPick({ items }: { items: PickItem[] }) {
+  return (
+    <div className="pk">
+      <style>{`
+        .pk { min-height: 100dvh; background: var(--muted-background); max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
+        .pk-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
+        .pk-bar a { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+        .pk-bar b { font-size: 18px; }
+        .pk-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+        .pk-body h2 { margin: 8px 0 0; font-size: 13px; color: var(--sub-text); }
+        .pk-c { display: flex; align-items: center; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 6px; text-decoration: none; color: var(--text); min-width: 0; box-sizing: border-box; }
+        .pk-c > span { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+        .pk-c b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pk-c small { color: var(--sub-text); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pk-c em { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--primary); border-radius: 999px; padding: 2px 8px; flex: none; }
+        .pk-c i { font-style: normal; color: var(--sub-text); font-size: 18px; flex: none; }
+      `}</style>
+      <div className="pk-bar"><Link href="/ehr">← EHR</Link><b>PDA</b></div>
+      <div className="pk-body">
+        <Link className="pk-c" href="/ehr/pda?mode=free"><span><b>일반 연습</b><small>NUR위한병원 환자</small></span><i>›</i></Link>
+        <h2>핵심술기 시나리오</h2>
+        {items.map(x => (
+          <Link key={x.id} className="pk-c" href={`/ehr/pda?mode=skill&only=${x.id}`}>
+            <span><b>{x.title}</b><small>{x.who}</small></span>{x.exam && <em>시험</em>}<i>›</i>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
