@@ -1,15 +1,19 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ChartData } from '../types';
 import { SAMPLES } from '../samples';
 import { BEERS, beersOf, type Beers } from '../beers';
 
+// 병원 약품 리스트: [코드, 약품명, 함량/단위, 성분명, 대분류, 소분류, 판매사, 입원, 외래]
+type Fm = [string, string, string, string, string, string, string, string, string];
 const clean = (n: string) => n.replace(/\s*\d[\d.,]*\s*(mg|g|mcg|ug|ml|mL|iu|IU|unit|%).*$/i, '').trim();
 
 export default function DrugInfo({ data, initial }: { data: ChartData; initial: string }) {
   const [q, setQ] = useState(initial);
   const [sel, setSel] = useState(initial);
+  const [fm, setFm] = useState<Fm[]>([]);
+  useEffect(() => { let on = true; import('../drugs.json').then(m => { if (on) setFm((m.default || m) as unknown as Fm[]); }).catch(() => { /* 약품 리스트 없음 */ }); return () => { on = false; }; }, []);
   const age = Number(/\/(\d+)/.exec(data.info.ageSex || '')?.[1] || 0);
   const isMed = (r: { name?: string; dose?: string; route?: string; kind?: string }) => !!r.name && !/^check/i.test(r.name) && r.kind !== 'sec' && r.kind !== 'memo' && !!(r.dose || r.route);
   const names = useMemo(() => {
@@ -19,7 +23,19 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
     BEERS.forEach(b => b.drugs.forEach(d => s.add(d)));
     return [...s].filter(Boolean).sort((a, b) => a.localeCompare(b));
   }, [data.orders]);
-  const hits = q.trim() ? names.filter(n => n.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30) : [];
+  const hits = (() => {
+    const k = q.trim().toLowerCase();
+    if (!k) return [];
+    const a = names.filter(n => n.toLowerCase().includes(k));
+    const seen = new Set(a.map(n => n.toLowerCase()));
+    const b: string[] = [];
+    for (const d of fm) {
+      if ((d[1].toLowerCase().includes(k) || d[3].toLowerCase().includes(k) || d[0].toLowerCase() === k) && !seen.has(d[1].toLowerCase())) { seen.add(d[1].toLowerCase()); b.push(d[1]); if (b.length >= 40) break; }
+    }
+    return [...a, ...b].slice(0, 60);
+  })();
+  const head = clean(sel).toLowerCase();
+  const fmRows = sel && head ? fm.filter(d => d[1].toLowerCase() === sel.toLowerCase() || d[1].toLowerCase().startsWith(head) || d[3].toLowerCase().startsWith(head)).slice(0, 12) : [];
   const mine = sel ? data.orders.filter(r => isMed(r) && (r.name || '').toLowerCase().includes(clean(sel).toLowerCase()) && clean(sel)) : [];
   const bm: Beers[] = sel ? beersOf(sel) : [];
 
@@ -74,7 +90,19 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
                 </table>
               </div>
             ))}
-            {mine.length === 0 && bm.length === 0 && <p style={{ margin: 0, color: 'var(--sub-text)' }}>등록된 정보가 없어요</p>}
+            {fmRows.length > 0 && (
+              <div>
+                <h4>원내 약품정보</h4>
+                <table>
+                  <tbody>
+                    {fmRows.map(d => (
+                      <tr key={d[0]}><th>{d[0]}</th><td><b>{d[1]}</b> {d[2]}<br />성분 {d[3]}<br /><span style={{ color: 'var(--sub-text)' }}>{[d[4], d[5], d[6], `입원 ${d[7]}`, `외래 ${d[8]}`].filter(Boolean).join(' · ')}</span></td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {mine.length === 0 && bm.length === 0 && fmRows.length === 0 && <p style={{ margin: 0, color: 'var(--sub-text)' }}>등록된 정보가 없어요</p>}
           </>
         )}
       </div>
