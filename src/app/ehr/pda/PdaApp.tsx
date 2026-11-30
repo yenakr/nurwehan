@@ -328,9 +328,9 @@ const CSS = `
 .pd-h.sm { font-size: .9375rem; border-bottom-width: 1px; border-bottom-color: var(--border); color: var(--sub-text); }
 .pd-sub { margin: 0; color: var(--sub-text); font-size: 13.5px; line-height: 1.55; }
 .pd-home { min-height: calc(100vh - 140px); justify-content: center; align-items: center; }
-.pd-scanbtn { flex-direction: column !important; width: min(78%, 300px); aspect-ratio: 1; gap: 18px !important; border-radius: 20px !important; font-size: 1.5rem !important; }
+.pd-scanbtn { flex-direction: column !important; width: 220px !important; height: 220px !important; padding: 0 !important; gap: 14px !important; border-radius: 20px !important; font-size: 1.2rem !important; white-space: nowrap; }
 .pd-scanbtn svg { width: 72px; height: 72px; }
-.pd-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border); font-size: 13.5px; } .pd-foot span { font-variant-numeric: tabular-nums; color: var(--sub-text); }
+.pd-foot { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; box-sizing: border-box; bottom: 0; z-index: 30; max-width: 560px; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border); font-size: 13.5px; } .pd-foot span { font-variant-numeric: tabular-nums; color: var(--sub-text); }
 .pd-dlg { position: fixed; inset: 0; z-index: 40; background: rgba(8,20,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .pd-dc { width: 100%; max-width: 420px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 16px; padding: 28px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .pd-big { width: 110px; height: 110px; border-radius: 50%; background: #16a34a; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px #dcfce7; } .pd-big svg { width: 64px; height: 64px; }
@@ -365,7 +365,7 @@ const CSS = `
 .pd-chk li.ok i { background: #16a34a; } .pd-chk li.bad { background: #fef2f2; } .pd-chk li.bad i { background: #dc2626; } .pd-chk li.bad .t { color: #b91c1c; font-weight: 700; }
 .pd-chk li.warn { background: #fffbeb; } .pd-chk li.warn i { background: #d97706; } .pd-chk li.warn .t { color: #92400e; font-weight: 700; }
 .pd-warn { margin: 0; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 4px; padding: 9px 11px; font-size: 13.5px; font-weight: 600; }
-.pd-sticky { position: fixed; left: 0; right: 0; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; margin: 0 auto; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
+.pd-sticky { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; box-sizing: border-box; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
 .pd-sticky .pd-ghost { flex: 0 0 90px; }
 .pd-go { flex: 1; border: 0; border-radius: 4px; background: var(--primary); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; padding: 14px; cursor: pointer; }
 .pd-go:hover:not(:disabled) { background: var(--primary-hover); } .pd-go:disabled { background: #cbd5e1; cursor: not-allowed; }
