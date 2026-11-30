@@ -271,3 +271,17 @@ export async function getWardClock(userId: string, ward: string): Promise<{ vbas
     return null;
   }
 }
+
+// 같은 핵심술기 시나리오로 이미 만든 내 차트 (제출 전)
+export async function findSkillCases(userId: string, sampleKey: string): Promise<string[]> {
+  try {
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "EhrCase"
+      WHERE "userId" = ${userId} AND "data"->'info'->>'sampleKey' = ${sampleKey} AND COALESCE("data"->'info'->>'mode', '') = 'skill'
+        AND "data"->'info'->>'submitted' IS NULL
+      ORDER BY "updatedAt" DESC`;
+    return rows.map(r => r.id);
+  } catch {
+    return [];
+  }
+}

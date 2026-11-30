@@ -10,12 +10,16 @@ export default function SkillStart({ startKey, skill, title, goal, exam, custom,
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState(tries);
   const [err, setErr] = useState('');
+  const open = list.filter(t => !t.done);
   const start = async () => {
+    if (open.length && !exam && !confirm('진행 중인 기록을 지우고 처음부터 다시 시작할까요?')) return;
     setBusy(true); setErr('');
     try {
-      const r = await fetch('/api/ehr/skills/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: startKey }) });
+      const r = await fetch('/api/ehr/skills/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: startKey, restart: open.length > 0 && !exam }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.id) router.push(`/ehr/${j.id}`); else { setErr('시작하지 못했어요'); setBusy(false); }
+      if (r.ok && j.id) router.push(`/ehr/${j.id}`);
+      else if (r.status === 409 && j.id) router.push(`/ehr/${j.id}`);
+      else { setErr('시작하지 못했어요'); setBusy(false); }
     } catch { setErr('시작하지 못했어요'); setBusy(false); }
   };
   const del = async (id: string) => {
@@ -35,7 +39,7 @@ export default function SkillStart({ startKey, skill, title, goal, exam, custom,
         <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>{guideOf(skill).map((g, i) => <li key={i}>{g}</li>)}</ol>
         {exam && <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--muted-foreground)' }}>시험 모드예요. 수행 후 가이드 패널의 [제출]을 눌러요.</p>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-          <button type="button" onClick={start} disabled={busy} style={{ padding: '9px 18px', borderRadius: 8, border: 0, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontSize: 14 }}>{busy ? '여는 중…' : exam ? '시험 시작' : '새로 연습 시작'}</button>
+          <button type="button" onClick={start} disabled={busy} style={{ padding: '9px 18px', borderRadius: 8, border: 0, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontSize: 14 }}>{busy ? '여는 중…' : exam ? (open.length ? '이어서 시험' : '시험 시작') : open.length ? '처음부터 다시' : '연습 시작'}</button>
         </div>
         {err && <p style={{ color: '#dc2626', margin: '8px 0 0' }}>{err}</p>}
       </div>
