@@ -131,7 +131,7 @@ export function QrView({ data, caseId }: { data: ChartData; caseId: string }) {
       <div className="qrg">
         {list.map(({ r, idx }) => (
           <div key={idx} className="qrc">
-            <div dangerouslySetInnerHTML={{ __html: qrSvg(medQr(caseId, idx, r.name || ''), 112) }} />
+            <div dangerouslySetInnerHTML={{ __html: qrSvg(medQr(i.ptNo || caseId, idx, r.name || ''), 112) }} />
             <b>{r.name}</b>
             <span>{[r.dose && `${r.dose}${r.unit || ''}`, r.route].filter(Boolean).join(' · ')}</span>
           </div>
@@ -151,11 +151,10 @@ export function QrView({ data, caseId }: { data: ChartData; caseId: string }) {
       `}</style>
       <h4>환자 팔찌 QR</h4>
       <div className="qrw">
-        <div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(caseId), 140) }} />
+        <div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(i.ptNo || caseId), 140) }} />
         <div>
           <b>{i.name}</b> {i.ageSex}
           <p>{[i.ward, i.bed].filter(Boolean).join(' ')} · 환자번호 {i.ptNo}</p>
-          <p>PDA(/ehr/pda)에서 이 QR을 찍으면 환자가 확인돼요.</p>
         </div>
       </div>
       {sec('약포지 QR · 먹는약', oral)}

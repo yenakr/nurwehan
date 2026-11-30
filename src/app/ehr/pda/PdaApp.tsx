@@ -44,7 +44,9 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
   }, []);
 
   const scan = async (text: string) => {
-    const s = parseQr(text);
+    const s0 = parseQr(text);
+    // QR에는 환자번호가 들어 있어 차트가 다시 만들어져도 같은 QR로 찍힌다 (예전 QR은 차트 ID)
+    const s = s0 && { ...s0, id: roster.find(x => x.ptNo === s0.id)?.id || s0.id };
     if (!s) { setMsg({ t: '이 시스템의 QR이 아니에요', ok: false }); setMode(pid ? 'patient' : 'home'); return; }
     if (s.kind === 'P') {
       // 명단에 없어도 차트가 있으면 열어 본다 (외래·응급 환자, 퇴원 처리된 환자 등)
