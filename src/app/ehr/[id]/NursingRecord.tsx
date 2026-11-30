@@ -59,6 +59,11 @@ const CSS = `
   .nr-3 li.on { background: var(--primary); color: #fff; }
   .nr-3 li.tp { font-size: 12.5px; line-height: 1.45; } .nr-3 li.tp:hover { background: #eaf0f7; } .nr-3 li.tp b { color: var(--primary); margin-right: 4px; }
   .nr-3 ul { margin: 0; padding: 0; }
+  .nr-3 li.hd { cursor: default; background: #f1f4f8; font-size: 11.5px; font-weight: 700; color: var(--sub-text); padding: 4px 10px; }
+  .nr-3 li.tp em { display: block; font-style: normal; font-size: 11px; color: var(--sub-text); }
+  .nr-ts { position: sticky; top: 27px; z-index: 2; display: flex; background: #fff; border-bottom: 1px solid var(--border); }
+  .nr-ts input { flex: 1; min-width: 0; border: 0; padding: 6px 10px; font: inherit; font-size: 12.5px; outline: 0; }
+  .nr-ts button { border: 0; background: none; padding: 0 10px; cursor: pointer; font-size: 16px; color: var(--sub-text); }
   .nr-3 .tb th { top: 27px; }
   .nr-m { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .nr-m b { margin-right: auto; }
@@ -85,6 +90,17 @@ const ACT_TPL: Record<string, string[]> = {
   '교육·상담': ['질환과 치료 계획에 대해 상담함.', '보호자 교육 시행함. 이해하였다고 함.', '식이 교육 시행함.'],
   기타: ['의사에게 notify 함.', '보호자에게 상태 설명함.', '타 부서로 이동함.'],
 };
+
+// 진단과 무관하게 늘 쓰는 기본 간호 항목
+const GEN: Record<string, string[]> = {
+  '활력징후': ['V/S 측정함. 안정적임.', 'V/S 측정함. BP /  mmHg, PR  회/분, RR  회/분, BT  ℃, SpO2  %.', '혈압 높아 15분 후 재측정함. Dr.__ notify함.', '체온 상승하여 해열제 투약 후 1시간 뒤 재측정함.', 'SpO2 저하되어 산소 적용함. 의사에게 notify함.', '통증 사정함. NRS  점.'],
+  '섭취/배설': ['I/O 확인함. 섭취  cc, 배설  cc.', '식사 80% 이상 섭취함.', '식사 거부함. 의사에게 notify함.', '소변 정상 배뇨함. 대변 양상 정상임.', '금식 유지중임. 금식 필요성 설명함.', '구토  회 있어 의사에게 notify함.'],
+  '활동/체위': ['체위 변경함. 압박 부위 발적 없음.', '침상안정 유지중임.', '보행 보조하며 산책 시행함. 어지러움 호소 없음.', 'side rail kept 상태이며 낙상 예방 교육함.', '호출벨 위치 확인시키고 사용법 설명함.'],
+  '위생/피부': ['침상 목욕 시행함. 피부 상태 양호함.', '구강 간호 시행함.', '욕창 호발 부위 피부 사정함. 발적 없음.', '침구 교환함.'],
+  '투약': ['처방 약 투약함. 부작용 호소 없음.', '투약 전 환자 확인 및 알러지 확인함.', '투약 후 반응 관찰함.', 'PRN 약 투약함. 1시간 후 효과 확인 예정.', '인슐린 주사 전 BST 확인함.'],
+  '입원/전동/퇴원': ['입원 오리엔테이션 시행함. 병실, 호출벨, 병동 규칙 안내함.', '환자 팔찌 확인하고 병동 안내함.', '타 병동에서 침대채로 전입함. 활력징후 측정함.', '퇴원 교육 시행함. 이해하였다고 함.', '퇴원 처방 확인하고 퇴원약 설명함.'],
+  '의사 notify': ['의사에게 notify함. 오더 확인함.', '보호자에게 상태 설명함.', '타과 협진 의뢰 사항 전달함.'],
+};
 const actOf = (r: Row) => r.act || (/채혈|검체|배양|cultur|specimen/i.test(`${r.focus} ${r.text}`) ? '검체' : /교육|설명|안내|상담|정보/.test(`${r.focus} ${r.text}`.slice(0, 160)) ? '정보제공' : /투여|투약|주사|복용/.test(r.text || '') ? '투약' : /드레싱|처치|체위|교환|삽입|제거|세척|흡인/.test(r.text || '') ? '처치' : '관찰');
 
 export default function NursingRecord({ data, setData, userName, duty, today }: {
@@ -109,6 +125,17 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   const [free, setFree] = useState(false);
   const [info, setInfo] = useState('');
   const ph = PHRASES.find(p => p.focus === focus);
+  const [tq, setTq] = useState('');
+  const gen = GEN[focus] || [];
+  const hits = (() => {
+    const k = tq.trim().toLowerCase();
+    if (!k) return [];
+    const out: { key: string; text: string; tag: string; k?: 'D' | 'A' | 'R' }[] = [];
+    PHRASES.forEach(p => { (p.n || []).forEach((t, x) => out.push({ key: `n${p.focus}${x}`, text: t, tag: p.focus })); (['d', 'a', 'r'] as const).forEach(c => p[c].forEach((t, x) => out.push({ key: `${c}${p.focus}${x}`, text: t, tag: p.focus, k: c.toUpperCase() as 'D' | 'A' | 'R' }))); });
+    Object.entries(GEN).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `g${g}${x}`, text: t, tag: g })));
+    Object.entries(ACT_TPL).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `a${g}${x}`, text: t, tag: g })));
+    return out.filter(h => h.text.toLowerCase().includes(k)).slice(0, 60);
+  })();
 
   const dxList = useMemo(() => {
     const s = new Set<string>();
@@ -208,6 +235,8 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
           <ul>
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
             {dxList.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>없음</li>}
+            <li className="hd">기본 간호</li>
+            {Object.keys(GEN).map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
           </ul>
         </div>
         <div>
@@ -215,12 +244,19 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
           <ul>{ACTS.map(a => <li key={a} className={actSel === a ? 'on' : ''} onClick={() => pickAct(a)}>{a}</li>)}</ul>
         </div>
         <div>
-          <h4>기본 템플릿</h4>
+          <h4>내용</h4>
+          <div className="nr-ts"><input value={tq} onChange={e => setTq(e.target.value)} aria-label="내용 검색" placeholder="문구 검색" />{tq && <button type="button" aria-label="지우기" onClick={() => setTq('')}>&times;</button>}</div>
           <ul>
-            {ph && (ph.n || []).map(t => <li key={`n${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
-            {ph && (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>))}
-            {actSel && (ACT_TPL[actSel] || []).map(t => <li key={`a${t}`} className="tp" onClick={() => put(t, 'D')}>{t}</li>)}
-            {!ph && !actSel && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+            {tq.trim() ? <>
+              {hits.map(h => <li key={h.key} className="tp" onClick={() => (h.k ? put(h.text, h.k) : setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${h.text}`))}>{h.k && <b>{h.k}</b>}{h.text}<em>{h.tag}</em></li>)}
+              {hits.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+            </> : <>
+              {ph && (ph.n || []).map(t => <li key={`n${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
+              {ph && (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>))}
+              {gen.map(t => <li key={`g${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
+              {actSel && (ACT_TPL[actSel] || []).map(t => <li key={`a${t}`} className="tp" onClick={() => put(t, 'D')}>{t}</li>)}
+              {!ph && !actSel && gen.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+            </>}
           </ul>
         </div>
         <div className="tb">
