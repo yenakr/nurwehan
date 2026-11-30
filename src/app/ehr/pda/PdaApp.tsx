@@ -106,7 +106,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
   })();
   const blocked = !check || !check.patientOk || !check.drugOk;
 
-  const step = mode === 'home' || mode === 'scanP' ? 1 : mode === 'patient' || mode === 'scanM' || mode === 'sheet' ? 2 : 3;
   const chip = (it: Item) => {
     const due = dueOf(it); const late = due && minOf(hm(now)) > minOf(due) + 30;
     return due ? (late ? <span className="pd-chip late">지연 {due}</span> : <span className="pd-chip">예정 {due}</span>) : <span className="pd-chip done">완료</span>;
@@ -133,9 +132,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
         <div className="pd-ttl"><b>PDA</b></div>
         <span className="pd-clk">{vParse(now)}</span>
       </div>
-      <ol className="pd-steps" aria-label="진행 단계">
-        {['환자 확인', '약 스캔', '수행 확인'].map((l, k) => <li key={l} className={step === k + 1 ? 'on' : step > k + 1 ? 'past' : ''}><i>{step > k + 1 ? '✓' : k + 1}</i>{l}</li>)}
-      </ol>
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
       {chart && info && mode !== 'home' && mode !== 'scanP' && (
@@ -335,11 +331,11 @@ const CSS = `
 .pd-vf label, .pd-vf1 { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--sub-text); }
 .pd-vf input, .pd-vf1 input { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
 .pd { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 96px; }
-.pd-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--primary); color: #fff; }
+.pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
 .pd-ttl b { font-size: 17px; letter-spacing: .02em; } .pd-ttl span { font-size: 12px; opacity: .8; }
-.pd-clk { font-size: 12.5px; font-variant-numeric: tabular-nums; background: rgba(255,255,255,.14); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.pd-clk { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pd-steps { list-style: none; display: flex; background: #fff; border-bottom: 1px solid var(--border); margin: 0; }
 .pd-steps li { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 4px; font-size: 13px; font-weight: 600; color: var(--sub-text); border-bottom: 3px solid transparent; }
 .pd-steps li i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; background: var(--border); color: var(--sub-text); display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; }
