@@ -365,7 +365,7 @@ const CSS = `
   linear-gradient(var(--accent),var(--accent)) bottom left / 28px 4px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom left / 4px 28px no-repeat,
   linear-gradient(var(--accent),var(--accent)) bottom right / 28px 4px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom right / 4px 28px no-repeat; }
 .pd-hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff; font-size: 13px; margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.pd-man { display: flex; gap: 6px; } .pd-man input { flex: 1; padding: 10px !important; font-size: 13px; } .pd-man button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 0 14px; font: inherit; font-weight: 600; }
+.pd-man { display: flex; gap: 6px; } .pd-man input { flex: 1; padding: 10px !important; font-size: 13px; } .pd-man button { flex: none; white-space: nowrap; word-break: keep-all; min-width: 72px; border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 0 16px; font: inherit; font-weight: 600; }
 .pd-scan { display: flex; flex-direction: column; gap: 8px; }
 .pd-qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pd-qr { background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 12.5px; } .pd-qr.wide { grid-column: 1 / -1; }
