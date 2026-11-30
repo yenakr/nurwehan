@@ -35,7 +35,7 @@ export default function SkillStart({ startKey, skill, title, goal, exam, custom,
         <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>{guideOf(skill).map((g, i) => <li key={i}>{g}</li>)}</ol>
         {exam && <p style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--muted-foreground)' }}>시험 모드예요. 수행 후 가이드 패널의 [제출]을 눌러요.</p>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-          <button type="button" onClick={start} disabled={busy} style={{ padding: '9px 18px', borderRadius: 8, border: 0, background: '#2563eb', color: '#fff', cursor: 'pointer', fontSize: 14 }}>{busy ? '여는 중…' : exam ? '시험 시작' : '새로 연습 시작'}</button>
+          <button type="button" onClick={start} disabled={busy} style={{ padding: '9px 18px', borderRadius: 8, border: 0, background: 'var(--primary)', color: '#fff', cursor: 'pointer', fontSize: 14 }}>{busy ? '여는 중…' : exam ? '시험 시작' : '새로 연습 시작'}</button>
         </div>
         {err && <p style={{ color: '#dc2626', margin: '8px 0 0' }}>{err}</p>}
       </div>
