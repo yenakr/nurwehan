@@ -52,9 +52,11 @@ export function staffOf(dept: string): Staff[] {
   const di = Math.max(0, DEPTS.findIndex(d => d.code === dept));
   const base = 3000 + di * 20;
   const prof = DOCTORS.filter(d => d.dept === dept).map((d, k): Staff => ({ name: d.name, dept, rank: '교수', ext: String(base + k) }));
+  const used = new Set(prof.map(x => x.name));
+  const uniq = (first: string, seed: number) => { let n = first, k = 0; while (used.has(n) && k < 20) n = nm(seed + 7 + ++k); used.add(n); return n; };
   const rest: Staff[] = [
-    { name: nm(di * 5 + 1), dept, rank: '전임의', ext: String(base + 5) },
-    { name: residentName(dept), dept, rank: '레지던트', ext: String(base + 6) },
+    { name: uniq(nm(di * 5 + 1), di * 5 + 1), dept, rank: '전임의', ext: String(base + 5) },
+    { name: uniq(residentName(dept), di * 5 + 3), dept, rank: '레지던트', ext: String(base + 6) },
   ];
   return [...prof, ...rest];
 }
