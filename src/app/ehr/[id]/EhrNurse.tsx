@@ -1177,7 +1177,7 @@ export default function EhrNurse({
             ) : w === 'vacc' ? (
               <VaccHist data={data} />
             ) : w === 'labres' ? (
-              <LabResults data={data} setData={setData} userName={userName} />
+              <LabResults data={data} setData={setData} userName={userName} onJump={t => find(t, 'labres')} jumpMsg={qMsg} />
             ) : w === 'medrec' ? (
               (() => {
                 const rows: [string, Item][] = [

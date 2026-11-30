@@ -5,7 +5,7 @@ import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import type { ChartData, Row } from '../types';
 
 // 검사결과조회: 검사진행 / 검사결과(수치) / 시계열 조회
-type Props = { data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string };
+type Props = { data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string; onJump: (q: string) => void; jumpMsg: string };
 
 const md = (t?: string) => /(\d{2}-\d{2})\s\d{2}:\d{2}/.exec(t || '')?.[1] || '';
 const hmOf = (t?: string) => /(\d{2}:\d{2})\s*$/.exec(t || '')?.[1] || '';
@@ -22,13 +22,17 @@ const READERS = ['박정원', '김서윤', '이도현'];
 const reader = (name: string) => READERS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % READERS.length];
 const mark = (f: string) => (f === 'H' ? '▲' : f === 'L' ? '▼' : '');
 
-export default function LabResults({ data, setData, userName }: Props) {
+export default function LabResults({ data, setData, userName, onJump, jumpMsg }: Props) {
   const [tab, setTab] = useState<'prog' | 'num' | 'ts'>('num');
   const [abn, setAbn] = useState(false);
   const [sel, setSel] = useState('');
   const [tAbn, setTAbn] = useState(false);
   const [tCode, setTCode] = useState(false);
   const [tRef, setTRef] = useState(false);
+  const [no, setNo] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const hist = data.memos.filter(m => m.type === 'labhist');
   const done = data.labs.filter(r => r.value);
   const pending = data.labs.filter(r => !r.value);
@@ -37,15 +41,82 @@ export default function LabResults({ data, setData, userName }: Props) {
     [...done, ...hist].forEach(r => { const d = md(r.time); if (d) s.add(d); });
     return [...s].sort();
   }, [done, hist]);
+  const slipOf = (n: string) => /CBC|ESR|WBC|Hb|Hct|Platelet|RBC|Retic/i.test(n) ? '일반 혈액' : /PT|aPTT|INR|D-dimer|Fibrinogen/i.test(n) ? '응고검사' : /Troponin|CK|BNP|ECG/i.test(n) ? '심장검사' : /Urin|소변|UA/i.test(n) ? '일반 소변' : /Culture|Stool|Gram/i.test(n) ? '미생물' : '일반 화학';
+  const today = md(`${vnow().toISOString().slice(5, 10)} 00:00`) || '';
+  const items = useMemo(() => {
+    const m = new Map<string, { d: string; n: string; ok: boolean }>();
+    [...pending, ...done, ...hist].forEach(r => { const d = md(r.time) || today; const k = `${d}|${r.name}`; const o = m.get(k); m.set(k, { d, n: r.name || '', ok: !!r.value || !!o?.ok }); });
+    return [...m.values()].filter(x => (!from || x.d >= from.slice(5)) && (!to || x.d <= to.slice(5))).sort((a, b) => b.d.localeCompare(a.d));
+  }, [pending, done, hist, from, to, today]);
+  const grp = useMemo(() => {
+    const g: { d: string; slips: { s: string; rows: typeof items }[] }[] = [];
+    items.forEach(x => {
+      let a = g.find(y => y.d === x.d); if (!a) { a = { d: x.d, slips: [] }; g.push(a); }
+      const sl = slipOf(x.n); let b = a.slips.find(y => y.s === sl); if (!b) { b = { s: sl, rows: [] }; a.slips.push(b); }
+      b.rows.push(x);
+    });
+    return g;
+  }, [items]);
+  const pk = new Set(picked);
+  const togglePick = (n: string) => setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]));
+  const inSel = (n: string) => !picked.length || pk.has(n);
   const cur = sel && dates.includes(sel) ? sel : dates[dates.length - 1] || '';
-  const rows = done.filter(r => md(r.time) === cur && (!abn || flagOf(r)));
+  const rows = done.filter(r => md(r.time) === cur && inSel(r.name || '') && (!abn || flagOf(r)));
   const unack = done.filter(r => flagOf(r) && !r.ack).length;
   const ack = (r: Row) => setData(d => ({ ...d, labs: d.labs.map(x => (x === r ? { ...x, ack: `${vnow().toTimeString().slice(0, 5)} ${userName}` } : x)) }));
-  const names = [...new Set([...done, ...hist].map(r => r.name || ''))].filter(Boolean);
+  const names = [...new Set([...done, ...hist].map(r => r.name || ''))].filter(n => n && inSel(n));
   const tsAt = (name: string, d: string): Row | undefined => [...done, ...hist].filter(r => r.name === name && md(r.time) === d).slice(-1)[0];
 
   return (
     <div className="lr">
+      <style>{`
+        .lr { display: grid; grid-template-columns: 300px minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); gap: 8px 10px; }
+        .lr .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .lr .top input { border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font: inherit; }
+        .lr .top form { display: flex; gap: 4px; align-items: center; }
+        .lr .top form input { width: 110px; border-color: #dc2626; }
+        .lr .top button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 4px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+        .lr .top em { color: #dc2626; font-style: normal; }
+        .lr .lp { border: 1px solid var(--border); overflow: auto; max-height: 68vh; }
+        .lr .lp table { min-width: 0 !important; }
+        .lr .lp td.dt { vertical-align: top; font-weight: 700; background: #f3f6fa !important; width: 64px; }
+        .lr .lp td.sl { vertical-align: top; width: 76px; background: #f9fafc !important; }
+        .lr .lp tr.pk td:not(.dt):not(.sl) { background: #cfe0f5 !important; }
+        .lr .lp tr.it { cursor: pointer; }
+        .lr .lp .pg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #666; }
+        .lr .lp .pg.ok { background: radial-gradient(#555 40%, #ddd 45%); } .lr .lp .pg.wt { background: linear-gradient(90deg, #555 50%, #fff 50%); }
+        .lr .rp { min-width: 0; }
+        .lr .lp .hd { display: flex; justify-content: space-between; padding: 4px 8px; background: #eaf0f7; font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
+        .lr .lp .hd button { border: 0; background: none; color: var(--primary); cursor: pointer; font: inherit; }
+      `}</style>
+      <div className="top">
+        <form onSubmit={e => { e.preventDefault(); onJump(no); }}>
+          <b>환자번호</b><input value={no} onChange={e => setNo(e.target.value)} placeholder={data.info.ptNo || ''} aria-label="환자번호" />
+          <button type="submit" disabled={!no.trim()}>이동</button>
+        </form>
+        <b>{data.info.name}</b><span>{data.info.ageSex}</span>
+        <span style={{ marginLeft: 12 }}>처방일</span>
+        <input type="date" value={from} onChange={e => setFrom(e.target.value)} aria-label="시작일" />~<input type="date" value={to} onChange={e => setTo(e.target.value)} aria-label="종료일" />
+        {jumpMsg && <em>{jumpMsg}</em>}
+        <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{items.length}건 조회</span>
+      </div>
+      <div className="lp">
+        <div className="hd"><span>{picked.length ? `${picked.length}개 선택` : '전체'}</span><button type="button" onClick={() => setPicked([])} disabled={!picked.length}>선택 해제</button></div>
+        <table>
+          <thead><tr><th>처방일</th><th>SLIP</th><th>처방명</th><th>진행</th></tr></thead>
+          <tbody>
+            {grp.map(g => g.slips.map((sl, si) => sl.rows.map((x, ri) => (
+              <tr key={`${g.d}${sl.s}${x.n}`} className={`it ${pk.has(x.n) ? 'pk' : ''}`} onClick={() => togglePick(x.n)}>
+                {si === 0 && ri === 0 && <td className="dt" rowSpan={g.slips.reduce((a, b) => a + b.rows.length, 0)}>{g.d}</td>}
+                {ri === 0 && <td className="sl" rowSpan={sl.rows.length}>{sl.s}</td>}
+                <td>{x.n}</td><td style={{ textAlign: 'center' }}><span className={`pg ${x.ok ? 'ok' : 'wt'}`} /></td>
+              </tr>
+            ))))}
+            {items.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="rp">
       <style>{`
         .lr { padding: 8px 10px; font-size: 13px; }
         .lr .tb { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
@@ -79,7 +150,7 @@ export default function LabResults({ data, setData, userName }: Props) {
           <table>
             <thead><tr><th>처방일</th><th>검사명</th><th>검체</th><th>진행</th><th>접수·채혈</th><th>결과</th></tr></thead>
             <tbody>
-              {[...pending, ...done].map((r, k) => (
+              {[...pending, ...done].filter(r => inSel(r.name || '')).map((r, k) => (
                 <tr key={k}>
                   <td>{md(r.time) || '-'}</td><td>{r.name}</td><td>{r.sample}</td>
                   <td><span className={`st ${r.value ? 'done' : 'wait'}`}>{r.value ? '완료' : '검사 대기'}</span></td>
@@ -161,6 +232,7 @@ export default function LabResults({ data, setData, userName }: Props) {
           </>
         );
       })()}
+      </div>
     </div>
   );
 }
