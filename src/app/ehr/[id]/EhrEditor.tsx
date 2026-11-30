@@ -775,6 +775,8 @@ export default function EhrEditor({
   // 열 때 가상 시계가 오래됐으면 시나리오 시각에서 다시 시작한다 (PDA 등 다른 기기와 같은 시각을 보도록 vreal을 남긴다)
   useEffect(() => { if (info.vbase && !clockFresh(info)) setClock(info.vbase.slice(0, 16)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // PDA에서 수행한 투약을 PC 화면에 반영한다
+  const pullRef = useRef<() => Promise<void>>(async () => {});
+  const [spin, setSpin] = useState(false);
   useEffect(() => {
     let alive = true;
     const pull = async () => {
@@ -785,6 +787,7 @@ export default function EhrEditor({
         setData(d => { const miss = (j.pda || []).filter(e => !(d.pda || []).some(x => x.id === e.id)); return miss.length ? miss.reduce((a, e) => applyPda(a, e), d) : d; });
       } catch { /* 오프라인이면 다음 주기에 다시 */ }
     };
+    pullRef.current = pull;
     const t = setInterval(() => { if (!document.hidden) pull(); }, 7000);
     const vis = () => { if (!document.hidden) pull(); };
     document.addEventListener('visibilitychange', vis);
@@ -1238,6 +1241,7 @@ export default function EhrEditor({
   );
   const tools = (
     <>
+          <button type="button" className="back" title="새로고침 (PDA 투약 반영)" aria-label="새로고침" disabled={spin} onClick={async () => { setSpin(true); await pullRef.current(); setTimeout(() => setSpin(false), 400); }}>{spin ? '…' : '↻'}</button>
           <VClock base={info.vbase} onSet={setClock} />
           <span className={`st ${status}`}>{status === 'saved' ? '저장됨' : status === 'saving' ? '저장 중…' : '저장 실패'}</span>
           {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={20} /></button>}
