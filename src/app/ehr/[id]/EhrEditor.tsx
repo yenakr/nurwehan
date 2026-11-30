@@ -1317,7 +1317,7 @@ export default function EhrEditor({
           caseId={id}
           actions={[
             { label: '네임지 출력', run: () => printNameTag(info, id) },
-            ...(['투약', '주사', '수액'] as const).map(k => ({ label: `${k} 티켓 출력`, run: () => printTickets(data, k as TicketKind, id) })),
+            ...(['투약', '주사', '수액'] as const).map(k => ({ label: `${k} 라벨 출력`, run: () => printTickets(data, k as TicketKind, id) })),
             { label: '차트 인쇄', run: () => { if (!printChart(title, data, userName || '')) notify('팝업을 허용해 주세요.'); } },
             { label: info.discharged ? '퇴원 취소' : '퇴원', run: () => toggleDischarge(), disabled: locked },
           ]}
