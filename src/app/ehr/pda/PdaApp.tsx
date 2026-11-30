@@ -51,7 +51,7 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
     if (s.kind === 'P') {
       // 명단에 없어도 차트가 있으면 열어 본다 (외래·응급 환자, 퇴원 처리된 환자 등)
       const d = await load(s.id);
-      if (!d) { setMsg({ t: '이 QR의 환자 차트를 찾을 수 없어요. 샘플 데이터가 갱신되면 QR이 바뀌니, EHR에서 QR 보기를 다시 열어 새 QR로 찍어 주세요', ok: false }); setMode(pid ? 'patient' : 'home'); return; }
+      if (!d) { setMsg({ t: `이 계정(${userName})에는 해당 환자 차트가 없어요. QR을 만든 EHR과 같은 계정으로 로그인했는지 확인하세요`, ok: false }); setMode(pid ? 'patient' : 'home'); return; }
       setMsg({ t: `환자 확인: ${d.info.name} (${[d.info.ward, d.info.bed].filter(Boolean).join(' ')})${d.info.discharged ? ' · 퇴원 처리된 환자예요' : ''}`, ok: !d.info.discharged }); setMode('patient');
       return;
     }
@@ -120,7 +120,7 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
           {prn ? <span className="pd-chip prn">PRN</span> : chip(it)}
         </div>
         <div className="pd-ms">{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route, it.r.cnt && `하루 ${it.r.cnt}회`].filter(Boolean).join(' · ')}</div>
-        <button type="button" className="pd-link" onClick={() => scan(medQr(pid, it.i, it.r.name || ''))}>샘플 스캔 (카메라 없이 연습)</button>
+        <button type="button" className="pd-link" onClick={() => scan(medQr(pid, it.i, it.r.name || ''))}>스캔</button>
       </div>
     );
   };
@@ -130,8 +130,8 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
       <style>{CSS}</style>
       <div className="pd-bar">
         <Link href={skill ? '/ehr/skills' : '/ehr?view=list'} className="pd-back">← EHR</Link>
-        <div className="pd-ttl"><b>PDA</b><span>투약 · 바코드 확인</span></div>
-        <span className="pd-clk" title="EHR 가상 시각">{vParse(now)}</span>
+        <div className="pd-ttl"><b>PDA</b></div>
+        <span className="pd-clk">{vParse(now)}</span>
       </div>
       <ol className="pd-steps" aria-label="진행 단계">
         {['환자 확인', '약 스캔', '수행 확인'].map((l, k) => <li key={l} className={step === k + 1 ? 'on' : step > k + 1 ? 'past' : ''}><i>{step > k + 1 ? '✓' : k + 1}</i>{l}</li>)}
@@ -149,9 +149,8 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
       {mode === 'home' && (
         <section className="pd-sec">
           <h2 className="pd-h">환자 팔찌 스캔</h2>
-          <p className="pd-sub">투약 전에 환자 팔찌의 QR을 먼저 찍어 환자를 확인해요. QR은 EHR의 환자 카드 메뉴 'QR' 또는 업무 → 출력·퇴원 → QR 보기에서 확인·출력해요.</p>
           <button type="button" className="pd-scanbtn" onClick={() => { setMsg(null); setMode('scanP'); }}><CamIcon />환자 팔찌 QR 스캔</button>
-          <h2 className="pd-h sm">샘플 스캔 · 카메라 없이 연습</h2>
+          <h2 className="pd-h sm">환자 목록</h2>
           <div className="pd-list">
             {roster.map(x => <button key={x.id} type="button" onClick={() => scan(patientQr(x.id))}><span className="pd-bedtag">{x.ward} {x.bed}</span><b>{x.name}</b><em>{x.ptNo}</em></button>)}
             {roster.length === 0 && <p className="pd-sub">No data to display</p>}
@@ -186,7 +185,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
               {prns.map(it => medCard(it, true))}
               {other && meds[0] && (
                 <>
-                  <h2 className="pd-h sm">오류 시험</h2>
                   <div className="pd-row">
                     <button type="button" className="pd-err" onClick={() => scan(medQr(other.id, meds[0].i, meds[0].r.name || ''))}>다른 환자의 약포지</button>
                     <button type="button" className="pd-err" onClick={() => scan(medQr(pid, meds[0].i, `${meds[0].r.name}-X`))}>다른 약</button>
@@ -198,11 +196,10 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
           {kind === 'spec' && (
             <>
               <h2 className="pd-h">검체 <small>{specs.length}건</small></h2>
-              <p className="pd-sub">검체 라벨을 찍은 시각이 바코드출력(채취)의 SIGN 일시로 기록돼요. TO-DO List에는 서명되지 않아요.</p>
               {specs.map(it => (
                 <div key={it.i} className="pd-med">
                   <div className="pd-mt"><b>{it.r.name}</b>{it.r.spc ? <span className="pd-chip done">채취 {it.r.spc.split(' ')[0]}</span> : <span className="pd-chip">미채취</span>}</div>
-                  <button type="button" className="pd-link" onClick={() => scan(specQr(pid, it.i, it.r.name || ''))}>샘플 스캔 (카메라 없이 연습)</button>
+                  <button type="button" className="pd-link" onClick={() => scan(specQr(pid, it.i, it.r.name || ''))}>스캔</button>
                 </div>
               ))}
               {specs.length === 0 && <p className="pd-sub">No data to display</p>}
@@ -212,11 +209,10 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
           {kind === 'blood' && (
             <>
               <h2 className="pd-h">수혈 <small>{bloods.length}건</small></h2>
-              <p className="pd-sub">혈액 바코드를 찍은 뒤 실시하기 → Co-Sign 확인자(2인 확인)를 입력해야 시작할 수 있어요.</p>
               {bloods.map(it => (
                 <div key={it.i} className="pd-med">
                   <div className="pd-mt"><b>{it.r.name}</b><span className="pd-chip">{bagNo(it.i)}</span></div>
-                  <button type="button" className="pd-link" onClick={() => scan(bloodQr(pid, it.i, it.r.name || ''))}>샘플 스캔 (카메라 없이 연습)</button>
+                  <button type="button" className="pd-link" onClick={() => scan(bloodQr(pid, it.i, it.r.name || ''))}>스캔</button>
                 </div>
               ))}
               {bloods.length === 0 && <p className="pd-sub">수혈 처방이 없어요.</p>}
@@ -225,7 +221,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
           {kind === 'vit' && (
             <>
               <h2 className="pd-h">임상관찰 <small>{hm(now)} 입력</small></h2>
-              <p className="pd-sub">저장하면 미인증(이탤릭) 기록으로 Flowsheet에 올라가요. 현재 시각 전후 99분 이내의 정시 칸에 반영되고, PC에서 인증저장을 눌러야 확정돼요.</p>
               <div className="pd-vf">
                 {([['sbp', '수축기'], ['dbp', '이완기'], ['hr', '맥박'], ['rr', '호흡'], ['bt', '체온'], ['spo2', 'SpO₂']] as const).map(([k, l], n, arr) => (
                   <label key={k}><span>{l}</span><input inputMode="decimal" value={vf[k]} onChange={e => setVf(v => ({ ...v, [k]: e.target.value.replace(/[^0-9.]/g, '') }))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const nx = e.currentTarget.parentElement?.parentElement?.querySelectorAll('input')[n + 1] as HTMLInputElement | undefined; (nx || e.currentTarget).focus(); } }} aria-label={l} enterKeyHint={n === arr.length - 1 ? 'done' : 'next'} /></label>
@@ -254,7 +249,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
               ? <li className="ok"><i>✓</i><span className="k">환자</span><span className="t">{info?.name} · 일치</span></li>
               : <li className="bad"><i>✕</i><span className="k">환자</span><span className="t">불일치 — 다른 환자의 검체예요</span></li>)}
           </ul>
-          {!confirmed && <p className="pd-warn">환자와 검체가 맞는지 반드시 &lsquo;환자확인&rsquo;을 눌러 확인하세요. (불일치여도 목록에는 올라와요)</p>}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
             {!confirmed
@@ -313,7 +307,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
       {chart && mode === 'sheet' && (
         <section className="pd-sec">
           <h2 className="pd-h">QR 시험지</h2>
-          <p className="pd-sub">이 화면을 PC에 띄우고 폰의 PDA로 찍어 보세요.</p>
           <div className="pd-qrs">
             <div className="pd-qr wide"><div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(pid), 150) }} /><b>환자 팔찌</b><span>{info?.name}</span></div>
             {specs.map(it => <div key={`s${it.i}`} className="pd-qr"><div dangerouslySetInnerHTML={{ __html: qrSvg(specQr(pid, it.i, it.r.name || ''), 130) }} /><b>{it.r.name}</b><span>검체 라벨</span></div>)}
