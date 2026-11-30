@@ -51,12 +51,13 @@ const CSS = `
   .nr-top button, .nr-top input { font: inherit; font-size: 12.5px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
   .nr-top button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
   .nr-sr { display: inline-flex; gap: 4px; align-items: center; }
-  .nr-3 { display: grid; grid-template-columns: 170px 130px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
+  .nr-3 { display: grid; grid-template-columns: 170px 130px 230px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
   .nr-3 > div { overflow: auto; border-right: 1px solid var(--border); }
   .nr-3 > div:last-child { border-right: 0; }
   .nr-3 h4 { margin: 0; padding: 5px 8px; background: #dfe7f1; border-bottom: 1px solid var(--border); font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
   .nr-3 li { list-style: none; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #eef1f5; }
   .nr-3 li.on { background: var(--primary); color: #fff; }
+  .nr-3 li.tp { font-size: 12.5px; line-height: 1.45; } .nr-3 li.tp:hover { background: #eaf0f7; } .nr-3 li.tp b { color: var(--primary); margin-right: 4px; }
   .nr-3 ul { margin: 0; padding: 0; }
   .nr-3 .tb th { top: 27px; }
   .nr-m { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -75,6 +76,15 @@ const isRed = (r: Row) => { const h = hourOf(full(r.time || '')); return r.shift
 const dutyOf = () => { const h = vnow().getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 
 const ACTS = ['검체', '처치', '정보제공', '투약', '관찰', '교육·상담', '기타'];
+const ACT_TPL: Record<string, string[]> = {
+  검체: ['혈액 검체 채취하여 검사실로 보냄.', '소변 검체 받아 검사실로 보냄.', '객담 검체 채취함. 깊게 기침하여 뱉도록 설명함.', '검체 채취 전 환자 확인 시행함.', '검사 결과 확인하여 의사에게 보고함.'],
+  처치: ['드레싱 시행함. 삼출물 없고 발적 없음.', '체위 변경함. 압박 부위 발적 없음.', 'IV site 관찰함. 부종, 발적 없음.', '정맥주사 라인 확보함.', '산소 적용함. 호흡곤란 호소 없음.', '냉찜질 적용함.'],
+  정보제공: ['검사 목적과 방법에 대해 설명함. 이해하였다고 함.', '투약 목적과 부작용에 대해 설명함.', '낙상 예방 교육함. 호출벨 사용법 설명함.', '금식 필요성과 시간 안내함.', '퇴원 후 주의사항 설명함.'],
+  투약: ['처방 약 투약함. 부작용 호소 없음.', '투약 전 환자 확인 및 알러지 확인함.', '투약 후 반응 관찰함.', 'PRN 약 투약함. 1시간 후 효과 확인 예정.'],
+  관찰: ['활력징후 측정함. 안정적임.', '의식 명료함. 지남력 정상임.', '통증 사정함. NRS 점.', '섭취량, 배설량 확인함.'],
+  '교육·상담': ['질환과 치료 계획에 대해 상담함.', '보호자 교육 시행함. 이해하였다고 함.', '식이 교육 시행함.'],
+  기타: ['의사에게 notify 함.', '보호자에게 상태 설명함.', '타 부서로 이동함.'],
+};
 const actOf = (r: Row) => r.act || (/채혈|검체|배양|cultur|specimen/i.test(`${r.focus} ${r.text}`) ? '검체' : /교육|설명|안내|상담|정보/.test(`${r.focus} ${r.text}`.slice(0, 160)) ? '정보제공' : /투여|투약|주사|복용/.test(r.text || '') ? '투약' : /드레싱|처치|체위|교환|삽입|제거|세척|흡인/.test(r.text || '') ? '처치' : '관찰');
 
 export default function NursingRecord({ data, setData, userName, duty, today }: {
@@ -204,6 +214,15 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
           <h4>활동구분</h4>
           <ul>{ACTS.map(a => <li key={a} className={actSel === a ? 'on' : ''} onClick={() => pickAct(a)}>{a}</li>)}</ul>
         </div>
+        <div>
+          <h4>기본 템플릿</h4>
+          <ul>
+            {ph && (ph.n || []).map(t => <li key={`n${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
+            {ph && (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>))}
+            {actSel && (ACT_TPL[actSel] || []).map(t => <li key={`a${t}`} className="tp" onClick={() => put(t, 'D')}>{t}</li>)}
+            {!ph && !actSel && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+          </ul>
+        </div>
         <div className="tb">
           <h4>기록조회</h4>
           <table>
@@ -244,12 +263,6 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
               {cands.length === 0 && <span className="nr-pop-n">오늘 수행한 내역이 없어요.</span>}
             </div>
             <div className="nr-pop-f"><button type="button" onClick={() => setPick(pick.length === cands.length ? [] : cands.map(c => c.key))}>{pick.length === cands.length && cands.length > 0 ? '선택 해제' : '전체 선택'}</button><button type="button" className="p" onClick={applyDraft}>불러오기</button></div>
-          </div>
-        )}
-        {ph && (
-          <div className="chips">
-            {(ph.n || []).map(s => <button key={`n${s}`} type="button" onClick={() => setText(t => `${t}${t && !/\s$/.test(t) ? ' ' : ''}${s}`)}>{s}</button>)}
-            {(['d', 'a', 'r'] as const).filter(k => ph[k].length > 0).flatMap(k => [<button key={`h${k}`} type="button" className="k" disabled>{k.toUpperCase()}</button>, ...ph[k].map(s => <button key={`${k}${s}`} type="button" onClick={() => put(s, k.toUpperCase() as 'D' | 'A' | 'R')}>{s}</button>)])}
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '150px minmax(0,1fr)', gap: 8, alignItems: 'start' }}>
