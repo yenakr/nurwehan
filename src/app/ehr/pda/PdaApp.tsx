@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ChartData, Row } from '../types';
 import { group, slotsOf, timesFor, viewOrders, rollover, type Item } from '../ordday';
-import { medQr, specQr, bloodQr, bagNo, isBloodName, parseQr, patientQr } from '../pda';
-import { qrSvg } from '../qr';
+import { bagNo, isBloodName, parseQr } from '../pda';
+import { usageOf } from '../usage';
 import { offsetOf, setVOffset, vnow } from '../vclock';
 import Scanner from './Scanner';
 
@@ -16,13 +16,15 @@ const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getD
 const hm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const dutyOf = (d: Date) => { const h = d.getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|digoxin|warfarin|propofol)/i;
+const freqOf = (r: Row) => { const u = usageOf(r); return [u, r.cnt && `(1일 ${r.cnt}회)`].filter(Boolean).join(' '); };
 const dueOf = (it: Item) => timesFor(it.r, 'med')[slotsOf(it.r).length] || '';
 const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
 export default function PdaApp({ roster, userName, skill = false }: { roster: R[]; userName: string; skill?: boolean }) {
   const [pid, setPid] = useState('');
   const [chart, setChart] = useState<ChartData | null>(null);
-  const [mode, setMode] = useState<'home' | 'scanP' | 'patient' | 'scanM' | 'result' | 'sheet'>('home');
+  const [mode, setMode] = useState<'home' | 'scan' | 'patient' | 'result' | 'done'>('home');
+  const [done, setDone] = useState<{ title: string; rows: [string, string][] } | null>(null);
   const [res, setRes] = useState<Res | null>(null);
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,16 +45,16 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
     return j.data;
   }, []);
 
+  const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const s0 = parseQr(text);
     // QR에는 환자번호가 들어 있어 차트가 다시 만들어져도 같은 QR로 찍힌다 (예전 QR은 차트 ID)
     const s = s0 && { ...s0, id: roster.find(x => x.ptNo === s0.id)?.id || s0.id };
-    if (!s) { setMsg({ t: '이 시스템의 QR이 아니에요', ok: false }); setMode(pid ? 'patient' : 'home'); return; }
+    if (!s) { setMsg({ t: '이 시스템의 QR이 아니에요', ok: false }); back(); return; }
     if (s.kind === 'P') {
-      // 명단에 없어도 차트가 있으면 열어 본다 (외래·응급 환자, 퇴원 처리된 환자 등)
       const d = await load(s.id);
-      if (!d) { setMsg({ t: `이 계정(${userName})에는 해당 환자 차트가 없어요. QR을 만든 EHR과 같은 계정으로 로그인했는지 확인하세요`, ok: false }); setMode(pid ? 'patient' : 'home'); return; }
-      setMsg({ t: `환자 확인: ${d.info.name} (${[d.info.ward, d.info.bed].filter(Boolean).join(' ')})${d.info.discharged ? ' · 퇴원 처리된 환자예요' : ''}`, ok: !d.info.discharged }); setMode('patient');
+      if (!d) { setMsg({ t: `이 계정(${userName})에는 해당 환자 차트가 없어요. QR을 만든 EHR과 같은 계정으로 로그인했는지 확인하세요`, ok: false }); back(); return; }
+      setMsg(d.info.discharged ? { t: '퇴원 처리된 환자예요', ok: false } : null); setRes(null); setMode('patient');
       return;
     }
     if (!pid) { setMsg({ t: '먼저 환자 팔찌를 스캔하세요', ok: false }); setMode('home'); return; }
@@ -60,7 +62,7 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
     setRes({ idx: s.idx, name: s.name, patientId: s.id, k: s.kind }); setMode('result');
   };
 
-  const send = async (extra: Record<string, string>, done: string) => {
+  const send = async (extra: Record<string, string>, title: string, rows: [string, string][]) => {
     setBusy(true);
     const now = vnow();
     const ev = { id: crypto.randomUUID(), date: ymd(now), time: hm(now), duty: dutyOf(now), by: userName, ...extra };
@@ -68,16 +70,17 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
     setBusy(false);
     if (!r.ok) { setMsg({ t: '저장에 실패했어요. 다시 시도해 주세요', ok: false }); return false; }
     await load(pid);
-    setMsg({ t: `${done} · PC의 EHR에도 반영돼요`, ok: true });
-    setRes(null); setMode('patient');
+    setMsg(null); setRes(null); setDone({ title, rows: [...rows, ['시각', `${ymd(now)} ${hm(now)}`], ['수행자', userName]] }); setMode('done');
     return true;
   };
-  const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name }, `${res.name} 투약 수행 완료 (미인증 서명 — PC에서 인증 필요)`); };
-  const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, `${res.name} 검체 채취 시각 기록`); };
-  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, `${res.name} 수혈 시작 기록`); };
+  const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
+  const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
+  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name} · ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
   const saveVit = async () => {
     if (!(Object.values(vf) as string[]).some(x => x.trim())) { setMsg({ t: '입력된 수치가 없어요', ok: false }); return; }
-    if (await send({ type: 'vit', ...vf }, '임상관찰 저장 (미인증 기록)')) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
+    const L: Record<string, string> = { sbp: '수축기', dbp: '이완기', hr: '맥박', rr: '호흡', bt: '체온', spo2: 'SpO₂' };
+    const rows = (Object.keys(vf) as string[]).filter(k => (vf as Record<string, string>)[k].trim()).map(k => [L[k], (vf as Record<string, string>)[k]] as [string, string]);
+    if (await send({ type: 'vit', ...vf }, '미인증 서명 완료', [['환자', info?.name || ''], ...rows])) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
   };
 
   const now = vnow();
@@ -88,7 +91,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
   const ok = (r: Row) => r.pri !== 'D/C' && r.st !== '취소';
   const meds = items ? items.med.filter(it => ok(it.r)) : [];
   const prns = items ? items.prn.filter(it => ok(it.r)) : [];
-  const other = roster.find(x => x.id !== pid);
   const specs = items ? items.lab.filter(it => ok(it.r) && it.r.name) : [];
   const bloods = items ? [...items.med, ...items.base, ...items.prn].filter(it => ok(it.r) && isBloodName(it.r.name || '')) : [];
 
@@ -118,59 +120,49 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
           <b>{it.r.name}</b>
           {prn ? <span className="pd-chip prn">PRN</span> : chip(it)}
         </div>
-        <div className="pd-ms">{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route, it.r.cnt && `하루 ${it.r.cnt}회`].filter(Boolean).join(' · ')}</div>
-        <button type="button" className="pd-link" onClick={() => scan(medQr(pid, it.i, it.r.name || ''))}>스캔</button>
+        <div className="pd-ms">{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
       </div>
     );
   };
+  const scanBtn = <button type="button" className="pd-scanbtn" onClick={() => { setMsg(null); setMode('scan'); }}><CamIcon />QR코드 스캔</button>;
+  const rowsOf = (list: [string, string, string][]) => (
+    <table className="pd-tb"><tbody>{list.map(([k, st, t]) => <tr key={k} className={st}><th>{k}</th><td>{t}</td><td className="st"><i>{st === 'ok' ? '✓' : st === 'bad' ? '✕' : '!'}</i></td></tr>)}</tbody></table>
+  );
 
+  const allg = info?.allergy && !/^(없음|무|none|-)$/i.test(info.allergy.trim()) ? info.allergy : '';
   return (
     <div className="pd">
       <style>{CSS}</style>
-      <div className="pd-bar">
-        <Link href={skill ? '/ehr/skills' : '/ehr?view=list'} className="pd-back">← EHR</Link>
-        <div className="pd-ttl"><b>PDA</b></div>
-        <span className="pd-clk">{vParse(now)}</span>
+      <div className="pd-top">
+        <div className="pd-bar">
+          <Link href={skill ? '/ehr/skills' : '/ehr?view=list'} className="pd-back">← EHR</Link>
+          <div className="pd-ttl"><b>PDA</b></div>
+          <span className="pd-clk">{vParse(now)}</span>
+        </div>
+        {chart && info && (
+          <div className="pd-pc">
+            <div className="pd-pn"><b>{info.name}</b><span>{info.ageSex}</span><em>{info.ward} {info.bed}</em></div>
+            <div className="pd-ps">{info.ptNo}{info.dx ? ` · ${info.dx}` : ''}</div>
+            {allg && <div className="pd-allg">알러지 · {allg}</div>}
+          </div>
+        )}
       </div>
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
-      {chart && info && mode !== 'home' && mode !== 'scanP' && (
-        <div className="pd-pt">
-          <div className="pd-pn"><b>{info.name}</b><span>{info.ageSex}</span><em>{info.ward} {info.bed}</em></div>
-          <div className="pd-ps">환자번호 {info.ptNo} · {info.dx}</div>
-          {info.allergy && !/^(없음|무|none|-)$/i.test(info.allergy.trim()) && <div className="pd-allg">알러지 · {info.allergy}</div>}
-        </div>
-      )}
+      {mode === 'home' && <section className="pd-sec">{scanBtn}</section>}
 
-      {mode === 'home' && (
+      {mode === 'scan' && (
         <section className="pd-sec">
-          <h2 className="pd-h">환자 팔찌 스캔</h2>
-          <button type="button" className="pd-scanbtn" onClick={() => { setMsg(null); setMode('scanP'); }}><CamIcon />환자 팔찌 QR 스캔</button>
-          <h2 className="pd-h sm">환자 목록</h2>
-          <div className="pd-list">
-            {roster.map(x => <button key={x.id} type="button" onClick={() => scan(patientQr(x.id))}><span className="pd-bedtag">{x.ward} {x.bed}</span><b>{x.name}</b><em>{x.ptNo}</em></button>)}
-            {roster.length === 0 && <p className="pd-sub">No data to display</p>}
-          </div>
-        </section>
-      )}
-
-      {mode === 'scanP' && (
-        <section className="pd-sec">
-          <h2 className="pd-h">환자 팔찌 스캔</h2>
-          <Scanner onScan={scan} hint="환자 팔찌의 QR을 사각형 안에 맞춰 주세요" />
-          <button type="button" className="pd-ghost" onClick={() => setMode('home')}>취소</button>
+          <Scanner onScan={scan} hint="QR코드를 사각형 안에 맞춰 주세요" />
+          <button type="button" className="pd-ghost" onClick={back}>취소</button>
         </section>
       )}
 
       {chart && mode === 'patient' && (
         <section className="pd-sec">
+          {scanBtn}
           <div className="pd-tabs" role="tablist" aria-label="처방 종류">
             {([['med', '투약'], ['spec', '검체'], ['blood', '수혈'], ['vit', '임상관찰']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
-          </div>
-          {kind !== 'vit' && <button type="button" className="pd-scanbtn" onClick={() => { setMsg(null); setMode('scanM'); }}><CamIcon />{kind === 'med' ? '약포지 QR 스캔' : kind === 'spec' ? '검체 라벨 QR 스캔' : '혈액 바코드 스캔'}</button>}
-          <div className="pd-row">
-            <button type="button" className="pd-ghost" onClick={() => { setPid(''); setChart(null); setMode('home'); }}>다른 환자</button>
-            <button type="button" className="pd-ghost" onClick={() => setMode('sheet')}>QR 시험지</button>
           </div>
           {kind === 'med' && (
             <>
@@ -179,14 +171,6 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
               {meds.length === 0 && <p className="pd-sub">No data to display</p>}
               {prns.length > 0 && <h2 className="pd-h">PRN <small>{prns.length}건</small></h2>}
               {prns.map(it => medCard(it, true))}
-              {other && meds[0] && (
-                <>
-                  <div className="pd-row">
-                    <button type="button" className="pd-err" onClick={() => scan(medQr(other.id, meds[0].i, meds[0].r.name || ''))}>다른 환자의 약포지</button>
-                    <button type="button" className="pd-err" onClick={() => scan(medQr(pid, meds[0].i, `${meds[0].r.name}-X`))}>다른 약</button>
-                  </div>
-                </>
-              )}
             </>
           )}
           {kind === 'spec' && (
@@ -195,11 +179,9 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
               {specs.map(it => (
                 <div key={it.i} className="pd-med">
                   <div className="pd-mt"><b>{it.r.name}</b>{it.r.spc ? <span className="pd-chip done">채취 {it.r.spc.split(' ')[0]}</span> : <span className="pd-chip">미채취</span>}</div>
-                  <button type="button" className="pd-link" onClick={() => scan(specQr(pid, it.i, it.r.name || ''))}>스캔</button>
                 </div>
               ))}
               {specs.length === 0 && <p className="pd-sub">No data to display</p>}
-              {other && specs[0] && <div className="pd-row"><button type="button" className="pd-err" onClick={() => scan(specQr(other.id, specs[0].i, specs[0].r.name || ''))}>다른 환자의 검체</button></div>}
             </>
           )}
           {kind === 'blood' && (
@@ -208,48 +190,45 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
               {bloods.map(it => (
                 <div key={it.i} className="pd-med">
                   <div className="pd-mt"><b>{it.r.name}</b><span className="pd-chip">{bagNo(it.i)}</span></div>
-                  <button type="button" className="pd-link" onClick={() => scan(bloodQr(pid, it.i, it.r.name || ''))}>스캔</button>
                 </div>
               ))}
-              {bloods.length === 0 && <p className="pd-sub">수혈 처방이 없어요.</p>}
+              {bloods.length === 0 && <p className="pd-sub">수혈 처방이 없어요</p>}
             </>
           )}
           {kind === 'vit' && (
             <>
-              <h2 className="pd-h">임상관찰 <small>{hm(now)} 입력</small></h2>
+              <h2 className="pd-h">임상관찰 <small>{hm(now)}</small></h2>
               <div className="pd-vf">
-                {([['sbp', '수축기'], ['dbp', '이완기'], ['hr', '맥박'], ['rr', '호흡'], ['bt', '체온'], ['spo2', 'SpO₂']] as const).map(([k, l], n, arr) => (
-                  <label key={k}><span>{l}</span><input inputMode="decimal" value={vf[k]} onChange={e => setVf(v => ({ ...v, [k]: e.target.value.replace(/[^0-9.]/g, '') }))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const nx = e.currentTarget.parentElement?.parentElement?.querySelectorAll('input')[n + 1] as HTMLInputElement | undefined; (nx || e.currentTarget).focus(); } }} aria-label={l} enterKeyHint={n === arr.length - 1 ? 'done' : 'next'} /></label>
+                {([['sbp', '수축기'], ['dbp', '이완기'], ['hr', '맥박'], ['rr', '호흡'], ['bt', '체온'], ['spo2', 'SpO₂']] as const).map(([k, l], n) => (
+                  <label key={k}><span>{l}</span><input inputMode="decimal" value={vf[k]} onChange={e => setVf(v => ({ ...v, [k]: e.target.value.replace(/[^0-9.]/g, '') }))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); const nx = e.currentTarget.parentElement?.parentElement?.querySelectorAll('input')[n + 1] as HTMLInputElement | undefined; nx?.focus(); } }} /></label>
                 ))}
               </div>
-              <button type="button" className="pd-go" disabled={busy} onClick={saveVit}>{busy ? '저장 중…' : '저장하기'}</button>
+              <button type="button" className="pd-go" disabled={busy} onClick={saveVit}>{busy ? '저장 중…' : '저장'}</button>
             </>
           )}
         </section>
       )}
 
-      {chart && mode === 'scanM' && (
+      {chart && mode === 'done' && done && (
         <section className="pd-sec">
-          <h2 className="pd-h">약포지 스캔</h2>
-          <Scanner onScan={scan} hint="약포지 · 수액 라벨의 QR을 맞춰 주세요" />
-          <button type="button" className="pd-ghost" onClick={() => setMode('patient')}>취소</button>
+          <div className="pd-ok"><i>✓</i><b>{done.title}</b></div>
+          <table className="pd-tb"><tbody>{done.rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+          <div className="pd-sticky"><button type="button" className="pd-go" onClick={() => { setDone(null); setMode('patient'); }}>확인</button></div>
         </section>
       )}
 
       {chart && mode === 'result' && res && res.k === 'S' && (
         <section className="pd-sec">
           <h2 className="pd-h">검체 확인</h2>
-          <ul className="pd-chk">
-            <li className="ok"><i>✓</i><span className="k">검체</span><span className="t">{res.name}</span></li>
-            {confirmed && (res.patientId === pid
-              ? <li className="ok"><i>✓</i><span className="k">환자</span><span className="t">{info?.name} · 일치</span></li>
-              : <li className="bad"><i>✕</i><span className="k">환자</span><span className="t">불일치 — 다른 환자의 검체예요</span></li>)}
-          </ul>
+          {rowsOf([
+            ['검체', 'ok', res.name],
+            ...(confirmed ? [['환자', res.patientId === pid ? 'ok' : 'bad', res.patientId === pid ? `${info?.name} · 일치` : '불일치'] as [string, string, string]] : []),
+          ])}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
             {!confirmed
               ? <button type="button" className="pd-go" onClick={() => setConfirmed(true)}>환자확인</button>
-              : <button type="button" className="pd-go" disabled={busy || res.patientId !== pid} onClick={giveSpec}>{busy ? '저장 중…' : res.patientId !== pid ? '수행할 수 없어요' : '채취 시각 기록'}</button>}
+              : <button type="button" className="pd-go" disabled={busy || res.patientId !== pid} onClick={giveSpec}>{busy ? '저장 중…' : res.patientId !== pid ? '수행 불가' : '채취 기록'}</button>}
           </div>
         </section>
       )}
@@ -262,17 +241,17 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
         const csOk = cs.length >= 2 && cs !== userName;
         return (
           <section className="pd-sec">
-            <h2 className="pd-h">수혈 확인 <small>2인 확인</small></h2>
-            <ul className="pd-chk">
-              <li className={pOk ? 'ok' : 'bad'}><i>{pOk ? '✓' : '✕'}</i><span className="k">환자</span><span className="t">{pOk ? `${info?.name} · 일치` : '불일치 — 다른 환자의 혈액이에요'}</span></li>
-              <li className={dOk ? 'ok' : 'bad'}><i>{dOk ? '✓' : '✕'}</i><span className="k">혈액</span><span className="t">{dOk ? `${res.name} · ${bagNo(res.idx)}` : '처방과 일치하지 않아요'}</span></li>
-              <li className="ok"><i>✓</i><span className="k">실시자</span><span className="t">{userName} (로그인 사용자)</span></li>
-            </ul>
-            <label className="pd-vf1"><span>Co-Sign 확인자 (사번 입력 또는 스캔)</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="확인자 이름/사번" aria-label="Co-Sign 확인자" /></label>
-            {cs && !csOk && <p className="pd-warn">확인자는 실시자와 다른 사람이어야 해요.</p>}
+            <h2 className="pd-h">수혈 확인</h2>
+            {rowsOf([
+              ['환자', pOk ? 'ok' : 'bad', pOk ? `${info?.name} · 일치` : '불일치'],
+              ['혈액', dOk ? 'ok' : 'bad', dOk ? `${res.name} · ${bagNo(res.idx)}` : '처방 불일치'],
+              ['실시자', 'ok', userName],
+            ])}
+            <label className="pd-vf1"><span>Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>
+            {cs && !csOk && <p className="pd-warn">확인자는 실시자와 다른 사람이어야 해요</p>}
             <div className="pd-sticky">
               <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
-              <button type="button" className="pd-go" disabled={busy || !pOk || !dOk || !csOk} onClick={giveBlood}>{busy ? '저장 중…' : !pOk || !dOk ? '수행할 수 없어요' : '실시 시작'}</button>
+              <button type="button" className="pd-go" disabled={busy || !pOk || !dOk || !csOk} onClick={giveBlood}>{busy ? '저장 중…' : !pOk || !dOk ? '수행 불가' : '실시 시작'}</button>
             </div>
           </section>
         );
@@ -280,36 +259,19 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
 
       {chart && mode === 'result' && check && res && res.k === 'M' && (
         <section className="pd-sec">
-          <h2 className="pd-h">투약 확인 <small>5 Right</small></h2>
-          <ul className="pd-chk">
-            {([
-              ['환자', check.patientOk ? 'ok' : 'bad', check.patientOk ? `${info?.name} · 일치` : '불일치 — 다른 환자의 약이에요'],
-              ['약', check.drugOk ? 'ok' : 'bad', check.drugOk ? `${check.o?.name} · 일치` : `불일치 — 처방에 없는 약 (${res.name})`],
-              ['용량', check.drugOk ? 'ok' : 'bad', check.o ? `${check.o.dose || '-'}${check.o.unit || ''}` : '-'],
-              ['경로', check.drugOk ? 'ok' : 'bad', check.o?.route || '-'],
-              ['시간', check.timeState === 'ok' ? 'ok' : 'warn', check.prn ? 'PRN (필요시)' : check.due ? `예정 ${check.due} · 현재 ${hm(now)}${check.timeState === 'warn' ? ' — 예정과 차이가 커요' : ''}` : '오늘 예정 횟수를 모두 수행했어요'],
-            ] as [string, string, string][]).map(([k, st, t]) => (
-              <li key={k} className={st}><i>{st === 'ok' ? '✓' : st === 'bad' ? '✕' : '!'}</i><span className="k">{k}</span><span className="t">{t}</span></li>
-            ))}
-          </ul>
-          {check.high && <p className="pd-warn">고위험 약물이에요. 용량·속도를 한 번 더 확인하세요.</p>}
+          <h2 className="pd-h">투약 확인</h2>
+          {rowsOf([
+            ['환자', check.patientOk ? 'ok' : 'bad', check.patientOk ? `${info?.name} · 일치` : '불일치'],
+            ['약', check.drugOk ? 'ok' : 'bad', check.drugOk ? `${check.o?.name}` : `처방에 없는 약 · ${res.name}`],
+            ['용량', check.drugOk ? 'ok' : 'bad', check.o ? `${check.o.dose || '-'}${check.o.unit || ''}` : '-'],
+            ['경로', check.drugOk ? 'ok' : 'bad', check.o?.route || '-'],
+            ['시간', check.timeState === 'ok' ? 'ok' : 'warn', check.prn ? 'PRN' : check.due ? `예정 ${check.due} · 현재 ${hm(now)}` : '오늘 예정 완료'],
+          ])}
+          {check.high && <p className="pd-warn">고위험 약물 · 용량/속도 재확인</p>}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
-            <button type="button" className="pd-go" disabled={blocked || busy} onClick={give}>{busy ? '저장 중…' : blocked ? '수행할 수 없어요' : check.timeState === 'warn' ? '확인했어요 · 투약 수행' : '투약 수행'}</button>
+            <button type="button" className="pd-go" disabled={blocked || busy} onClick={give}>{busy ? '저장 중…' : blocked ? '수행 불가' : '투약 수행'}</button>
           </div>
-        </section>
-      )}
-
-      {chart && mode === 'sheet' && (
-        <section className="pd-sec">
-          <h2 className="pd-h">QR 시험지</h2>
-          <div className="pd-qrs">
-            <div className="pd-qr wide"><div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(pid), 150) }} /><b>환자 팔찌</b><span>{info?.name}</span></div>
-            {specs.map(it => <div key={`s${it.i}`} className="pd-qr"><div dangerouslySetInnerHTML={{ __html: qrSvg(specQr(pid, it.i, it.r.name || ''), 130) }} /><b>{it.r.name}</b><span>검체 라벨</span></div>)}
-            {bloods.map(it => <div key={`b${it.i}`} className="pd-qr"><div dangerouslySetInnerHTML={{ __html: qrSvg(bloodQr(pid, it.i, it.r.name || ''), 130) }} /><b>{it.r.name}</b><span>혈액 {bagNo(it.i)}</span></div>)}
-            {[...meds, ...prns].map(it => <div key={it.i} className="pd-qr"><div dangerouslySetInnerHTML={{ __html: qrSvg(medQr(pid, it.i, it.r.name || ''), 130) }} /><b>{it.r.name}</b><span>{[it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route].filter(Boolean).join(' · ')}</span></div>)}
-          </div>
-          <button type="button" className="pd-ghost" onClick={() => setMode('patient')}>돌아가기</button>
         </section>
       )}
     </div>
@@ -318,12 +280,25 @@ export default function PdaApp({ roster, userName, skill = false }: { roster: R[
 
 const vParse = (d: Date) => `${ymd(d)} ${hm(d)}`;
 const CamIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" />
   </svg>
 );
 
 const CSS = `
+.pd-top { position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 6px rgba(15,23,42,.18); }
+.pd-pc { background: #fff; padding: 10px 14px; border-bottom: 3px solid var(--primary); }
+.pd-pc .pd-pn b { font-size: 1.25rem; }
+.pd-tb { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+.pd-tb th { width: 72px; text-align: left; padding: 12px 12px; background: #eaf0f7; font-size: 14px; border-bottom: 1px solid var(--border); }
+.pd-tb td { padding: 12px; font-size: 15px; border-bottom: 1px solid var(--border); }
+.pd-tb td.st { width: 44px; text-align: center; }
+.pd-tb td.st i { font-style: normal; display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 16px; }
+.pd-tb tr.ok td.st i { background: #16a34a; } .pd-tb tr.bad td.st i { background: #dc2626; } .pd-tb tr.warn td.st i { background: #d97706; }
+.pd-tb tr.bad td { background: #fef2f2; color: #b91c1c; font-weight: 700; } .pd-tb tr.warn td { background: #fffbeb; }
+.pd-ok { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-left: 4px solid #16a34a; border-radius: 4px; padding: 16px; }
+.pd-ok i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 26px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+.pd-ok b { font-size: 1.25rem; }
 .pd-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; }
 .pd-tabs button { flex: 1; padding: 10px 4px; border: 0; border-right: 1px solid var(--border); background: #fff; font: inherit; font-weight: 700; color: var(--sub-text); cursor: pointer; }
 .pd-tabs button:last-child { border-right: 0; } .pd-tabs button.on { background: var(--primary); color: #fff; }
@@ -348,7 +323,7 @@ const CSS = `
 .pd-h small { font-size: 12.5px; font-weight: 600; color: var(--sub-text); }
 .pd-h.sm { font-size: .9375rem; border-bottom-width: 1px; border-bottom-color: var(--border); color: var(--sub-text); }
 .pd-sub { margin: 0; color: var(--sub-text); font-size: 13.5px; line-height: 1.55; }
-.pd-scanbtn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; font-size: 1.0625rem; font-weight: 800; padding: 18px; box-shadow: 0 4px 6px -1px rgba(56,189,248,.3); cursor: pointer; }
+.pd-scanbtn { display: flex; align-items: center; justify-content: center; gap: 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; font-size: 1.25rem; font-weight: 800; padding: 22px; box-shadow: 0 4px 6px -1px rgba(56,189,248,.3); cursor: pointer; }
 .pd-scanbtn:hover { background: var(--accent-hover); }
 .pd-ghost { flex: 1; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 4px; font: inherit; font-weight: 600; font-size: .9375rem; padding: 12px; cursor: pointer; }
 .pd-ghost:hover { background: var(--muted-background); border-color: var(--sub-text); }
