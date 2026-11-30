@@ -172,6 +172,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             {allg && <div className="pd-allg">알러지 · {allg}</div>}
           </div>
         )}
+        {chart && mode === 'patient' && <div className="pd-tscan">{scanBtn('sm')}</div>}
       </div>
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
 
@@ -203,7 +204,6 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
       {chart && mode === 'patient' && (
         <section className="pd-sec">
-          {scanBtn('sm')}
           <div className="pd-tabs" role="tablist" aria-label="처방 종류">
             {([['med', '투약'], ['spec', '검체'], ['blood', '수혈'], ['vit', '임상관찰']] as const).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{l}</button>)}
           </div>
@@ -372,6 +372,7 @@ const CSS = `
 .pd-msg { margin: 12px 16px 0; padding: 11px 13px; border-radius: 4px; font-weight: 600; font-size: 14px; border-left: 4px solid; background: #fff; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .pd-msg.ok { border-left-color: #16a34a; color: #166534; } .pd-msg.bad { border-left-color: #dc2626; color: #b91c1c; }
 .pd-sec { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.pd-tscan { padding: 8px 16px 10px; background: var(--background, #fff); border-bottom: 1px solid var(--border); box-sizing: border-box; }
 .pd-h { margin: 6px 0 0; font-size: 1.0625rem; font-weight: 700; border-bottom: 2px solid var(--primary); padding-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; }
 .pd-h small { font-size: 12.5px; font-weight: 600; color: var(--sub-text); }
 .pd-rg { margin: 4px 0 0; font-size: .9375rem; font-weight: 700; color: var(--primary); display: flex; align-items: baseline; gap: 6px; } .pd-rg small { font-size: 12.5px; color: var(--sub-text); font-weight: 600; }
