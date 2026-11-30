@@ -146,7 +146,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Cefazolin 1g/V (세파졸린)",
+    "name": "Cefazolin inj 1g/V (유한양행)",
     "dose": "1",
     "unit": "g",
     "cnt": "3회",
@@ -158,7 +158,7 @@
     "t3": "22:00/"
    },
    {
-    "name": "Enoxaparin 40mg/0.4mL (크렉산)",
+    "name": "Clexane inj 40mg/4000Unit/Syringe (사노피아벤티스)",
     "dose": "40",
     "unit": "mg",
     "cnt": "1회",
@@ -172,7 +172,7 @@
     "name": "※ 고위험 약물: 투여 전 이중확인"
    },
    {
-    "name": "Ketorolac 30mg/mL (케토롤)",
+    "name": "Keromin inj 30mg/1ml/A (하나)",
     "dose": "30",
     "unit": "mg",
     "cnt": "3회",
@@ -186,7 +186,7 @@
     "name": "※ NSAIDs 알레르기로 D/C"
    },
    {
-    "name": "Tramadol 50mg/mL (트라마돌)",
+    "name": "Tridol inj 50mg/1ml/A (유한양행)",
     "dose": "50",
     "unit": "mg",
     "cnt": "1회",
@@ -218,7 +218,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1",
     "unit": "T",
     "cnt": "3회",
@@ -230,7 +230,7 @@
     "t3": "21:00/"
    },
    {
-    "name": "Celecoxib 200mg (쎄레브렉스)",
+    "name": "Celebrex 200mg/C (화이자)",
     "dose": "1",
     "unit": "C",
     "cnt": "",
@@ -240,7 +240,7 @@
     "pri": "D/C"
    },
    {
-    "name": "Pantoprazole 40mg (판토록)",
+    "name": "PantoLOC 40mg/T (SK케미칼)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -290,7 +290,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -299,7 +299,7 @@
    },
    {
     "time": "2026-11-20 09:10",
-    "name": "Pantoprazole 40mg (판토록)",
+    "name": "PantoLOC 40mg/T (SK케미칼)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -308,7 +308,7 @@
    },
    {
     "time": "2026-11-19 20:10",
-    "name": "Enoxaparin 40mg/0.4mL (크렉산)",
+    "name": "Clexane inj 40mg/4000Unit/Syringe (사노피아벤티스)",
     "dose": "40mg",
     "route": "SC",
     "slot": "20:00",
@@ -318,7 +318,7 @@
    },
    {
     "time": "2026-11-20 02:10",
-    "name": "Tramadol 50mg/mL (트라마돌)",
+    "name": "Tridol inj 50mg/1ml/A (유한양행)",
     "dose": "50mg",
     "route": "IV",
     "slot": "PRN",

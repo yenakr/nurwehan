@@ -36,8 +36,8 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
   })();
   const head = clean(sel).toLowerCase();
   const fmRows = sel && head ? fm.filter(d => d[1].toLowerCase() === sel.toLowerCase() || d[1].toLowerCase().startsWith(head) || d[3].toLowerCase().startsWith(head)).slice(0, 12) : [];
+  const bm: Beers[] = sel ? beersOf(`${sel} ${fmRows.slice(0, 3).map(d => d[3]).join(' ')}`) : [];
   const mine = sel ? data.orders.filter(r => isMed(r) && (r.name || '').toLowerCase().includes(clean(sel).toLowerCase()) && clean(sel)) : [];
-  const bm: Beers[] = sel ? beersOf(sel) : [];
 
   return (
     <div className="di">

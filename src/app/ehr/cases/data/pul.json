@@ -138,7 +138,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Ceftriaxone 1g/V (로세핀)",
+    "name": "Ceftriaxone inj 보령 1g/V (보령)",
     "dose": "2",
     "unit": "g",
     "cnt": "1회",
@@ -148,7 +148,7 @@
     "t1": "10:00/박"
    },
    {
-    "name": "Azithromycin 500mg/V (지스로맥스)",
+    "name": "Azitops inj 500mg/V (일동)",
     "dose": "500",
     "unit": "mg",
     "cnt": "1회",
@@ -174,7 +174,7 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Oseltamivir 75mg (타미플루)",
+    "name": "Tamiflu 75mg/C (종근당)",
     "dose": "1",
     "unit": "C",
     "cnt": "2회",
@@ -185,7 +185,7 @@
     "t2": "21:00/"
    },
    {
-    "name": "Acetylcysteine 200mg (뮤코미스트)",
+    "name": "Muteran 200mg/C (한화)",
     "dose": "1",
     "unit": "T",
     "cnt": "3회",
@@ -217,7 +217,7 @@
     "name": "▶ 약주사 PRN ◀"
    },
    {
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1",
     "unit": "T",
     "cnt": "0회/4회",
@@ -288,7 +288,7 @@
   "mar": [
    {
     "time": "2026-11-20 10:05",
-    "name": "Ceftriaxone 1g/V (로세핀)",
+    "name": "Ceftriaxone inj 보령 1g/V (보령)",
     "dose": "2g",
     "route": "IV",
     "slot": "10:00",
@@ -298,7 +298,7 @@
    },
    {
     "time": "2026-11-20 10:10",
-    "name": "Azithromycin 500mg/V (지스로맥스)",
+    "name": "Azitops inj 500mg/V (일동)",
     "dose": "500mg",
     "route": "IV",
     "slot": "10:00",
@@ -307,7 +307,7 @@
    },
    {
     "time": "2026-11-20 09:05",
-    "name": "Oseltamivir 75mg (타미플루)",
+    "name": "Tamiflu 75mg/C (종근당)",
     "dose": "1C",
     "route": "PO",
     "slot": "09:00",
@@ -316,7 +316,7 @@
    },
    {
     "time": "2026-11-20 09:10",
-    "name": "Acetylcysteine 200mg (뮤코미스트)",
+    "name": "Muteran 200mg/C (한화)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
@@ -325,7 +325,7 @@
    },
    {
     "time": "2026-11-19 21:30",
-    "name": "Acetaminophen 650mg (타이레놀)",
+    "name": "Tylenol-ER 650mg/T (얀센)",
     "dose": "1T",
     "route": "PO",
     "slot": "PRN",

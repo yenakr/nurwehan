@@ -136,7 +136,7 @@
     "t1": "14:12/박"
    },
    {
-    "name": "Heparin 5000U/5mL (헤파린)",
+    "name": "PINE inj 5000Unit/5ml/V (휴온스)",
     "dose": "4000",
     "unit": "U",
     "cnt": "1회",
@@ -151,7 +151,7 @@
     "name": "※ 고위험 약물: 용량 이중확인"
    },
    {
-    "name": "Nitroglycerin 0.6mg (니트로글리세린)",
+    "name": "Nitroglycerin 0.6mg/T (명문)",
     "dose": "0.6",
     "unit": "mg",
     "cnt": "1회",
@@ -165,7 +165,7 @@
     "name": "※ 하벽 STEMI 우심실 경색 가능성, 저혈압 위험으로 D/C"
    },
    {
-    "name": "Epinephrine 1mg/mL (에피네프린)",
+    "name": "EPInephrine inj 1mg/1ml/A (대한)",
     "dose": "1",
     "unit": "mg",
     "cnt": "1회",
@@ -176,7 +176,7 @@
     "t1": "14:12/박"
    },
    {
-    "name": "Amiodarone 150mg/3mL (아이오다론)",
+    "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
     "dose": "300",
     "unit": "mg",
     "cnt": "1회",
@@ -187,7 +187,7 @@
     "t1": "14:14/박"
    },
    {
-    "name": "Norepinephrine 4mg/4mL (노르에피네프린)",
+    "name": "Norpin inj 4mg/4ml/A (다림바이오텍)",
     "dose": "0.1",
     "unit": "mcg/kg/min",
     "cnt": "지속",
@@ -250,7 +250,7 @@
    },
    {
     "time": "2026-11-20 14:15",
-    "name": "Heparin 5000U/5mL (헤파린)",
+    "name": "PINE inj 5000Unit/5ml/V (휴온스)",
     "dose": "4000U",
     "route": "IV",
     "slot": "STAT",
@@ -260,7 +260,7 @@
    },
    {
     "time": "2026-11-20 14:12",
-    "name": "Epinephrine 1mg/mL (에피네프린)",
+    "name": "EPInephrine inj 1mg/1ml/A (대한)",
     "dose": "1mg",
     "route": "IV",
     "slot": "STAT",
@@ -271,7 +271,7 @@
    },
    {
     "time": "2026-11-20 14:14",
-    "name": "Amiodarone 150mg/3mL (아이오다론)",
+    "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
     "dose": "300mg",
     "route": "IV",
     "slot": "STAT",
