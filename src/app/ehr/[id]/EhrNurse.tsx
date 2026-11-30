@@ -128,6 +128,7 @@ const hm = () => { const d = vnow(); return `${pad(d.getHours())}:${pad(d.getMin
 const dutyNow = () => { const h = vnow().getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|미다졸람|항암|digoxin|디곡신|warfarin|와파린|propofol|ketamine|마약)/i;
 // 병실 기준 담당 팀: 1~3호실 1팀, 4호실 이후 2팀
+const PBAR = '<div class="pbar" style="position:sticky;top:0;background:#f3f6fa;border-bottom:1px solid #ccd;padding:8px 12px"><style>@media print{.pbar{display:none}}</style><button onclick="window.print()" style="font:inherit;padding:6px 16px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:4px;cursor:pointer">인쇄</button></div>';
 const teamOf = (bed: string | null) => ((Number((bed || '').split('-')[0]) || 0) % 100 <= 3 ? '1팀' : '2팀');
 const SUBS = ['먹는약', '주사약', '기타'];
 const subOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(`${r.route || ''}`) ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
@@ -522,10 +523,9 @@ export default function EhrNurse({
   const printDoc = (title: string, body: string) => {
     const w = window.open('', '_blank', 'width=720,height=900');
     if (!w) return;
-    w.document.write(`<html><head><title>${esc(title)}</title><style>body{font-family:sans-serif;padding:24px}h1{font-size:20px;border-bottom:2px solid #000;padding-bottom:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #444;padding:5px 8px;text-align:left}.big{font-size:34px;font-weight:800;margin:10px 0}.tag{display:inline-block;border:3px solid #000;padding:6px 14px;margin:6px;font-size:26px;font-weight:800}</style></head><body>${body}</body></html>`);
+    w.document.write(`<html><head><title>${esc(title)}</title><style>body{font-family:sans-serif;padding:24px}h1{font-size:20px;border-bottom:2px solid #000;padding-bottom:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #444;padding:5px 8px;text-align:left}.big{font-size:34px;font-weight:800;margin:10px 0}.tag{display:inline-block;border:3px solid #000;padding:6px 14px;margin:6px;font-size:26px;font-weight:800}</style></head><body>${PBAR}${body}</body></html>`);
     w.document.close();
     w.focus();
-    w.print();
   };
   const head = () => `<h1>${esc(i.name || '')} (${esc(i.ageSex || '')}) · 환자번호 ${esc(i.ptNo || '')} · ${esc([i.ward, i.bed].filter(Boolean).join(' '))}</h1>`;
   const printOrders = () => printDoc('처방출력', `${head()}<p>${date} 처방</p><table><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr>${vo.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && o.kind !== 'hid').map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(o.dose || '')}</td><td>${esc(o.route || '')}</td><td>${esc(o.cnt || o.q || '')}</td></tr>`).join('')}</table>`);

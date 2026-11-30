@@ -45,6 +45,7 @@ function Spark({ label, vals, unit }: { label: string; vals: (number | null)[]; 
   );
 }
 
+const PBAR = '<div class="pbar" style="position:sticky;top:0;background:#f3f6fa;border-bottom:1px solid #ccd;padding:8px 12px"><style>@media print{.pbar{display:none}}</style><button onclick="window.print()" style="font:inherit;padding:6px 16px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:4px;cursor:pointer">인쇄</button></div>';
 export function VitalsExtra({ rows }: { rows: Row[] }) {
   if (rows.length < 2) return null;
   // 시간 오름차순으로 본다 (입력 순서와 달라도 추이가 맞게)
@@ -138,10 +139,9 @@ ${sec('평가도구', ['평가도구', '평가일시', '결과'], ['form', 'time
   const w = window.open('', '_blank');
   if (!w) return false;
   w.document.open();
-  w.document.write(html);
+  w.document.write(html.includes('<body>') ? html.replace('<body>', `<body>${PBAR}`) : html);
   w.document.close();
   w.focus();
-  setTimeout(() => w.print(), 500);
   return true;
 }
 
