@@ -1348,7 +1348,7 @@ export default function EhrNurse({
                   </div>
                 )}
                 <div className="ns-fl-b">
-                  {([['obs', '임상관찰'], ['io', 'I/O'], ['state', '간호사정'], ['lab', 'LAB']] as const).map(([k, l]) => <button key={k} type="button" className={fTab === k ? 'ns-on' : ''} onClick={() => setFTab(k)}>{l}</button>)}
+                  {([['obs', '임상관찰'], ['io', 'I/O'], ['state', '간호사정']] as const).map(([k, l]) => <button key={k} type="button" className={fTab === k ? 'ns-on' : ''} onClick={() => setFTab(k)}>{l}</button>)}
                 </div>
                 {fTab === 'io' && <div className="ns-fl-x">{(() => {
                   const num = (t?: string) => (t || '').match(/\d+(?:\.\d+)?/g)?.reduce((a, x) => a + Number(x), 0) || 0;
@@ -1575,7 +1575,7 @@ export default function EhrNurse({
         .ns-ntabs button { border: 0; background: none; font: inherit; font-size: 12.5px; padding: 5px 8px; cursor: pointer; color: inherit; }
         .ns-nmenu .ns-ch { margin-left: auto; color: #e8c97a; }
         .ns-ngrid { display: grid; grid-template-columns: 240px auto minmax(0, 1fr) auto; min-height: 70vh; }
-        .ns-nf { border-right: 1px solid var(--border); padding: 10px; width: 226px; box-sizing: border-box; }
+        .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
         .ns-nf.ns-nfc { width: 40px; padding: 10px 4px; }
         .ns-fighd { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 13px; color: var(--primary); }
         .ns-fighd span { display: inline-flex; gap: 4px; }
