@@ -1,0 +1,319 @@
+{
+ "key": "ns2",
+ "subject": "외과",
+ "title": "신경외과 · 만성 경막하혈종 천공술 후 1일",
+ "data": {
+  "info": {
+   "allergy": "무",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "1",
+   "informant": "환자",
+   "religion": "무교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "insight": "유",
+   "orderDate": "2026-11-20",
+   "sampleKey": "ns2",
+   "bed": "902-1",
+   "ptNo": "0035",
+   "name": "정만수",
+   "ageSex": "74/M",
+   "ward": "91병동",
+   "dept": "NS",
+   "doctor": "조신경",
+   "admit": "2026-11-17",
+   "dx": "Chronic subdural hematoma, s/p burr hole trephination",
+   "height": "168",
+   "weight": "64.0",
+   "purpose": "operation",
+   "job": "무직",
+   "cc": "두통, 좌측 하지 힘 빠짐",
+   "onset": "2026-11-10",
+   "hpi": "3주 전 낙상 후 2주 전부터 두통이 심해지고 좌측 다리에 힘이 빠져 내원. 뇌 CT상 우측 만성 경막하혈종 확인되어 어제 천공술 시행함.",
+   "pmh": "고혈압(유)",
+   "fh": "특이사항 없음",
+   "social": "아내와 거주",
+   "drink": "주 2회",
+   "smoke": "과거 흡연",
+   "pe": "혈압 142/88 (mmHg)  맥박 76 (/min)  호흡 18 (/min)  체온 36.8 (℃)\nGCS 15, 좌측 하지 근력 grade 4",
+   "plan": "- 수술 후 두부 배액관 관찰, 신경학적 사정 q4h\n- 침상 안정 후 점진적 보행\n- 낙상 예방",
+   "route": "응급실",
+   "method": "휠체어",
+   "pain": "NRS 3 (두통)",
+   "bedsore": "19",
+   "fall": "60",
+   "disDate": "2026-11-23",
+   "disMethod": "보행",
+   "disPlace": "자택",
+   "disGuardian": "아내",
+   "disTarget": "환자, 아내"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 08:30",
+    "dept": "NS",
+    "text": "S) 두통 호전됨. 좌측 다리 힘이 조금 나아짐.\nO) GCS 15, 좌측 하지 grade 4+. 배액관 양 30mL 혈성.\nA) 수술 후 1일 경과 양호.\nP) 배액관 내일 제거 예정, 재 CT 확인.",
+    "author": "조신경"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Neuro check q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1",
+    "t1": "1"
+   },
+   {
+    "name": "Drain output check q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1",
+    "t1": "1"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 식사 처방 ◀"
+   },
+   {
+    "name": "일반식",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 주사약 ◀"
+   },
+   {
+    "name": "Cefazolin 1g/V (세파졸린)",
+    "dose": "1",
+    "unit": "g",
+    "cnt": "3회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "06:00/최",
+    "t2": "14:00/박",
+    "t3": "22:00/"
+   },
+   {
+    "name": "Mannitol 20% 100ml",
+    "dose": "100",
+    "unit": "ml",
+    "cnt": "2회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/최",
+    "t2": "21:00/"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Levetiracetam 500mg (케프라)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "2회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/최",
+    "t2": "21:00/"
+   },
+   {
+    "name": "Acetaminophen 650mg (타이레놀)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "3회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/최",
+    "t2": "15:00/",
+    "t3": "21:00/"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "Brain CT",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "CBC, PT/INR",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 06:05",
+    "name": "Cefazolin 1g/V (세파졸린)",
+    "dose": "1g",
+    "route": "IV",
+    "slot": "06:00",
+    "by": "최간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Levetiracetam 500mg (케프라)",
+    "dose": "500mg",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "최간호",
+    "wb": "확인"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-19 20:00",
+    "bp": "146/90",
+    "hr": "78",
+    "rr": "18",
+    "bt": "36.9",
+    "spo2": "97",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 04:00",
+    "bp": "138/84",
+    "hr": "74",
+    "rr": "18",
+    "bt": "36.7",
+    "spo2": "98",
+    "pain": "3"
+   },
+   {
+    "time": "11-20 08:00",
+    "bp": "142/88",
+    "hr": "76",
+    "rr": "18",
+    "bt": "36.8",
+    "spo2": "98",
+    "pain": "3"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-19 N",
+    "intake": "IV 600 / PO 300",
+    "output": "소변 700 / 배액 40",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "PO 600",
+    "output": "소변 500 / 배액 30",
+    "note": ""
+   }
+  ],
+  "labs": [
+   {
+    "name": "Hb",
+    "value": "12.6",
+    "unit": "g/dL",
+    "min": "13",
+    "max": "17",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "PT INR",
+    "value": "1.05",
+    "unit": "",
+    "min": "0.9",
+    "max": "1.2",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Na",
+    "value": "138",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 09:30",
+    "focus": "낙상 위험",
+    "text": "D)\n좌측 하지 근력 grade 4, 일어날 때 휘청거림. 낙상 위험도 Morse 60점. 환자가 \"혼자 화장실 갈 수 있어요\" 함.\n\nA)\n낙상 고위험. 보조 없이 이동 시 낙상 가능성 높음.\n\nR)\n침상 난간 올리고 호출벨 사용 설명함. 화장실 이동 시 간호사 호출하도록 교육하여 환자가 복창함.",
+    "author": "최간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 10:30",
+    "focus": "두개내압 상승 위험",
+    "text": "D)\nGCS 15, 동공 3mm 대광반사 양측 정상. 두통 NRS 3. 배액관 혈성 30mL.\n\nA)\n신경학적 변화 없음. 배액관 정상 작동.\n\nR)\n두부 30도 거상 유지하고 배액관 관찰함. 두통 악화 시 알리도록 설명함.",
+    "author": "최간호",
+    "shift": "D"
+   }
+  ],
+  "care": [
+   {
+    "dx": "낙상 위험성",
+    "data": "Morse 60, 좌측 하지 근력 저하",
+    "goal": "입원 기간 중 낙상 없음",
+    "plan": "낙상 예방 교육, 침상 난간, 보행 보조",
+    "eval": ""
+   },
+   {
+    "dx": "비효율적 대뇌 조직 관류 위험성",
+    "data": "경막하혈종 천공술 후, 배액관 유지",
+    "goal": "신경학적 상태 유지",
+    "plan": "신경학적 사정 q4h, 배액관 관찰, 두부 거상",
+    "eval": ""
+   }
+  ]
+ },
+ "ext": {}
+}

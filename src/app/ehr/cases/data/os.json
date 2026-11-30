@@ -1,0 +1,985 @@
+{
+ "key": "os",
+ "subject": "외과",
+ "title": "정형외과 · 슬관절 전치환술 후 1일",
+ "data": {
+  "info": {
+   "sampleKey": "os",
+   "bed": "901-1",
+   "ptNo": "0008",
+   "name": "박정애",
+   "ageSex": "69/F",
+   "ward": "91병동",
+   "dept": "OS",
+   "doctor": "하정형",
+   "admit": "2026-11-18",
+   "orderDate": "2026-11-20",
+   "allergy": "아스피린/NSAIDs",
+   "dx": "Primary osteoarthritis of right knee, s/p TKA (Rt)",
+   "height": "152",
+   "weight": "66.0",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "1",
+   "cc": "Rt. 무릎 통증, 보행 장애",
+   "onset": "2023-11-16",
+   "hpi": "3년 전부터 Rt. 무릎 통증이 심해져 계단 이용과 보행이 어렵고 보존 치료에 반응이 없어 Rt. 슬관절 전치환술을 위해 입원함.",
+   "pmh": "고혈압(유), 골다공증(유), 당뇨(무)",
+   "fh": "특이사항 없음",
+   "social": "남편과 거주, 아파트 5층(엘리베이터 있음)",
+   "drink": "무",
+   "smoke": "무",
+   "pe": "혈압 132/80 (mmHg)  맥박 78 (/min)  호흡 18 (/min)  체온 36.6 (℃)\nRt knee: varus deformity, ROM 5-100, crepitus(+)",
+   "plan": "- Rt. TKA 후 배액관(Hemovac) 관리, 하지 거상, 냉찜질\n- 수술 후 1일부터 CPM 및 보행기 보행\n- DVT 예방(LMWH, 탄력 스타킹), 빈혈 모니터링",
+   "route": "외래",
+   "method": "휠체어",
+   "informant": "환자",
+   "job": "주부",
+   "religion": "천주교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "purpose": "operation",
+   "insight": "유",
+   "bedsore": "17",
+   "fall": "60",
+   "pain": "NRS 5 (Rt. 무릎)",
+   "disDate": "2026-11-26",
+   "disMethod": "휠체어",
+   "disPlace": "자택",
+   "disGuardian": "남편",
+   "disTarget": "환자, 남편",
+   "dcEdu": ""
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 08:40",
+    "dept": "OS",
+    "text": "S) 무릎이 많이 욱신거림. 밤에 잠을 못 잠.\nO) BT 37.4, BP 118/70, HR 82. Hemovac 출력 220mL/24h. 상처 dressing 소량 혈성 삼출. Hb 8.6 (술 전 11.8).\nA) POD#1, 수술 후 급성 실혈성 빈혈\nP) pRBC 1 unit 수혈, 배액관 유지, CPM 시작, 보행기 보행 훈련.",
+    "author": "하정형"
+   },
+   {
+    "time": "2026-11-19 17:30",
+    "dept": "OS",
+    "text": "Rt. TKA 시행. 수술 중 특이사항 없음. 수술 후 신경·혈관 상태 정상(발등 맥박 촉지, 발가락 움직임 가능).",
+    "author": "도관절"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check neurovascular status (Rt leg) q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check Hemovac amount & color q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Rt. 하지 거상, 냉찜질 20분씩",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "CPM 0~60° start (from today)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "name": "Walker ambulation (under PT supervision)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "name": "Elastic stocking (T.E.D) apply",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 주사약 ◀"
+   },
+   {
+    "name": "Cefazolin 1g/V (세파졸린)",
+    "dose": "1",
+    "unit": "g",
+    "cnt": "3회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "",
+    "t1": "06:00/최",
+    "t2": "14:00/",
+    "t3": "22:00/"
+   },
+   {
+    "name": "Enoxaparin 40mg/0.4mL (크렉산)",
+    "dose": "40",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "SC",
+    "st": "집계완료",
+    "ck": "",
+    "t1": "20:00/"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 고위험 약물: 투여 전 이중확인"
+   },
+   {
+    "name": "Ketorolac 30mg/mL (케토롤)",
+    "dose": "30",
+    "unit": "mg",
+    "cnt": "3회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "D/C"
+   },
+   {
+    "kind": "memo",
+    "name": "※ NSAIDs 알레르기로 D/C"
+   },
+   {
+    "name": "Tramadol 50mg/mL (트라마돌)",
+    "dose": "50",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ NRS 5 이상 시. 최소투여간격 6시간."
+   },
+   {
+    "name": "Morphine 4mg/mL",
+    "dose": "4",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ NRS 8 이상, 마약류 이중확인 필수"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Acetaminophen 650mg (타이레놀)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "3회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박",
+    "t2": "15:00/",
+    "t3": "21:00/"
+   },
+   {
+    "name": "Celecoxib 200mg (쎄레브렉스)",
+    "dose": "1",
+    "unit": "C",
+    "cnt": "",
+    "route": "PO",
+    "st": "",
+    "ck": "",
+    "pri": "D/C"
+   },
+   {
+    "name": "Pantoprazole 40mg (판토록)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 수혈 ◀"
+   },
+   {
+    "name": "pRBC 1 unit (LR, filtered)",
+    "dose": "1",
+    "unit": "unit",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "pri": "STAT",
+    "t1": "10:30/박"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "CBC, BMP",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "Knee X-ray (AP, Lat) post-op",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": "1"
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Acetaminophen 650mg (타이레놀)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:10",
+    "name": "Pantoprazole 40mg (판토록)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-19 20:10",
+    "name": "Enoxaparin 40mg/0.4mL (크렉산)",
+    "dose": "40mg",
+    "route": "SC",
+    "slot": "20:00",
+    "by": "김간호",
+    "wb": "확인",
+    "dbl": "최간호"
+   },
+   {
+    "time": "2026-11-20 02:10",
+    "name": "Tramadol 50mg/mL (트라마돌)",
+    "dose": "50mg",
+    "route": "IV",
+    "slot": "PRN",
+    "by": "최간호",
+    "wb": "확인",
+    "note": "통증 NRS 7, 투여 1시간 후 NRS 4"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-19 17:30",
+    "bp": "120/72",
+    "hr": "84",
+    "rr": "18",
+    "bt": "36.9",
+    "spo2": "98",
+    "pain": "6"
+   },
+   {
+    "time": "11-19 20:00",
+    "bp": "116/70",
+    "hr": "82",
+    "rr": "18",
+    "bt": "37.1",
+    "spo2": "98",
+    "pain": "6"
+   },
+   {
+    "time": "11-19 23:00",
+    "bp": "112/68",
+    "hr": "86",
+    "rr": "18",
+    "bt": "37.3",
+    "spo2": "97",
+    "pain": "7"
+   },
+   {
+    "time": "11-20 02:00",
+    "bp": "110/66",
+    "hr": "90",
+    "rr": "20",
+    "bt": "37.5",
+    "spo2": "97",
+    "pain": "7"
+   },
+   {
+    "time": "11-20 04:00",
+    "bp": "112/68",
+    "hr": "88",
+    "rr": "18",
+    "bt": "37.4",
+    "spo2": "98",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 08:00",
+    "bp": "118/70",
+    "hr": "82",
+    "rr": "18",
+    "bt": "37.4",
+    "spo2": "98",
+    "pain": "5"
+   },
+   {
+    "time": "11-20 10:45",
+    "bp": "116/70",
+    "hr": "84",
+    "rr": "18",
+    "bt": "37.5",
+    "spo2": "98",
+    "pain": "5"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-19 E",
+    "intake": "IV 800",
+    "output": "소변 350 / Hemovac 80",
+    "note": "수술 후 Foley 유지"
+   },
+   {
+    "time": "2026-11-19 N",
+    "intake": "IV 600 / PO 100",
+    "output": "소변 700 / Hemovac 90",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "IV 350 (pRBC 포함) / PO 300",
+    "output": "소변 600 / Hemovac 50",
+    "note": "Foley 제거 예정"
+   }
+  ],
+  "labs": [
+   {
+    "name": "Hb",
+    "value": "11.8",
+    "unit": "g/dL",
+    "min": "12",
+    "max": "16",
+    "sample": "Blood",
+    "time": "11-18 09:00"
+   },
+   {
+    "name": "Hb",
+    "value": "8.6",
+    "unit": "g/dL",
+    "min": "12",
+    "max": "16",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Hct",
+    "value": "26.1",
+    "unit": "%",
+    "min": "36",
+    "max": "46",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Plt",
+    "value": "182",
+    "unit": "10^3/uL",
+    "min": "150",
+    "max": "400",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "WBC",
+    "value": "10.9",
+    "unit": "10^3/uL",
+    "min": "4.0",
+    "max": "10.0",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "K",
+    "value": "3.7",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.0",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Creatinine",
+    "value": "0.8",
+    "unit": "mg/dL",
+    "min": "0.5",
+    "max": "1.1",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 11:00",
+    "focus": "수혈",
+    "text": "D)\n\"수혈하고 나서 어지럽거나 가렵지는 않아요\" 함. 수혈 전 BP 118/70, HR 82, BT 37.4℃.\n\nA)\n2인 확인(환자명, 환자번호, 혈액형, 혈액번호) 후 pRBC 1 unit 10:30 시작함. 시작 후 15분간 천천히 주입하고 15분 후 BP 116/70, HR 84, BT 37.5℃ 측정함. 수혈 반응 증상(오한, 가려움, 호흡곤란) 있으면 즉시 알리도록 설명함.\n\nR)\n발진·호흡곤란 등 수혈 반응 없음. 수혈 중 활력징후 안정적임.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 02:15",
+    "focus": "급성 통증",
+    "text": "D)\n수술 부위 통증 NRS 7 호소, 얼굴 찡그리고 식은땀. BP 110/66, HR 90.\n\nA)\nPRN tramadol 50mg IV 투여함. Rt. 하지 거상, 냉찜질 적용함.\n\nR)\n03:15 NRS 4로 감소, 잠듦.",
+    "author": "최간호",
+    "shift": "N"
+   },
+   {
+    "time": "11-19 16:40",
+    "focus": "수술 후 간호",
+    "text": "OP 후 눕는 차 타고 올라옴. imp) Primary osteoarthritis of right knee, op name) Total knee arthroplasty (Rt), anesthesia) Spinal. mental) alert, motor) Rt. 발가락 움직임 가능, dorsiflexion 가능함. Rt. knee op site dressing 유지중이며 oozing 없음. Hemovac negative pressure로 bloody하게 drainage중임. Hemovac positive pressure되거나, 양이 갑자기 많아질 시 알리도록 함. 배액관 꼬이지 않도록 교육함. Foley catheter 없음, S.V 시 알리도록 설명함. PCA keep중이며 nausea, vomiting 없음. PCA 사용법 교육함. nasal O2 2L/min apply함. NPO, ABR 설명함. EDBC함. Both leg DVT apply함.",
+    "author": "김간호",
+    "shift": "E"
+   },
+   {
+    "time": "11-19 16:50",
+    "focus": "배액관",
+    "text": "Hemovac negative pressure로 유지중이며, bloody color로 drainage중임. Hemovac positive pressure되거나, 양이 갑자기 많아질 시 알리도록 함. 배액관 꼬이지 않도록 교육함.",
+    "author": "김간호",
+    "shift": "E"
+   },
+   {
+    "time": "11-19 16:55",
+    "focus": "IV site",
+    "text": "Lt. 전완 IV site 부종, 발적, 통증 없음. 부작용 시 알리도록 함.",
+    "author": "김간호",
+    "shift": "E"
+   },
+   {
+    "time": "11-19 08:20",
+    "focus": "수술 전 간호",
+    "text": "금일 수술 예정임. Dr. 수술 설명 후 보호자에게 동의서를 받음. 환자 팔찌 확인함. NPO 설명함. 수술 후 폐 합병증을 예방하기 위해서 EDBC 교육함. 속옷, 양말 탈의하고 보조기구 제거와 귀중품 보관 설명함. Hair shampoo 시행함.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-19 12:30",
+    "focus": "수술 직전 간호",
+    "text": "Full voiding 후 prep 물품 챙겨 눕는 차 타고 기능원과 OR방으로 감.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 03:00",
+    "focus": "수면",
+    "text": "수면중임. side rail kept. 간병인 상주중임.",
+    "author": "최간호",
+    "shift": "N"
+   },
+   {
+    "time": "11-19 20:30",
+    "focus": "신경혈관 사정",
+    "text": "D)\nRt. 하지: 발등 맥박 촉지됨(+), 모세혈관 재충혈 2초, 발가락 움직임·감각 정상, 발가락 온도 따뜻함. Hemovac 80mL 혈성.\n\nA)\n하지 거상 유지, 배액관 꺾임 없는지 확인, Elastic stocking (T.E.D) apply 확인함.\n\nR)\n신경혈관 이상 소견 없음.",
+    "author": "김간호",
+    "shift": "E"
+   }
+  ],
+  "care": [
+   {
+    "dx": "급성 통증",
+    "data": "무릎 수술 부위 NRS 5~7, 움직일 때 악화, 수면 방해",
+    "goal": "48시간 내 NRS 4 이하 유지",
+    "plan": "통증 사정, PRN 진통제 및 다각적 진통, 냉찜질, 하지 거상, CPM·PT 전 진통 시기 조정",
+    "eval": "진행 중. NRS 4~5."
+   },
+   {
+    "dx": "낙상 위험성",
+    "data": "Morse 60점, 보행기 사용, 마약성·진통제 투여, 수술 후 첫 보행",
+    "goal": "입원 기간 중 낙상 없음",
+    "plan": "침상 난간, 보행 시 간호사 동행, 호출벨, 미끄럼 방지 양말, 낙상 예방 교육",
+    "eval": "진행 중. 낙상 없음."
+   },
+   {
+    "dx": "말초신경혈관 기능장애 위험성",
+    "data": "Rt. TKA 후 부종, 배액관 삽입, 탄력 스타킹",
+    "goal": "수술 후 48시간 동안 신경혈관 이상 없음",
+    "plan": "q4h 신경혈관 사정, 하지 거상, 배액관 양·양상 관찰, 구획증후군 증상 교육",
+    "eval": "진행 중. 정상."
+   },
+   {
+    "dx": "감염 위험성",
+    "data": "상처 dressing 소량 삼출, Hemovac 삽입",
+    "goal": "퇴원 시 상처 감염 징후 없음",
+    "plan": "무균술 소독, 항생제 투여, 배액관 삽입 부위 관찰, 손 위생",
+    "eval": "진행 중."
+   }
+  ],
+  "lines": [
+   {
+    "kind": "Hemovac",
+    "site": "Rt. 슬관절 외측",
+    "ins": "2026-11-19",
+    "chg": "",
+    "out": "혈성 220mL/24h",
+    "st": "유지",
+    "note": "48시간 후 제거 예정"
+   },
+   {
+    "kind": "Foley catheter",
+    "site": "16Fr",
+    "ins": "2026-11-19",
+    "chg": "2026-11-20",
+    "out": "황색 투명",
+    "st": "유지",
+    "note": "오늘 제거 예정"
+   },
+   {
+    "kind": "IV catheter",
+    "site": "Lt. 전완 20G",
+    "ins": "2026-11-19",
+    "chg": "2026-11-22",
+    "out": "",
+    "st": "유지",
+    "note": "수혈 중 사용"
+   }
+  ],
+  "iv": [
+   {
+    "time": "10:30",
+    "fluid": "pRBC 1 unit",
+    "rate": "60",
+    "remain": "280",
+    "site": "Lt. 전완 20G",
+    "st": "주입 중",
+    "by": "박간호"
+   },
+   {
+    "time": "06:00",
+    "fluid": "D5 0.45% N/S 1L",
+    "rate": "80",
+    "remain": "300",
+    "site": "Lt. 전완 20G",
+    "st": "중단",
+    "by": "최간호"
+   }
+  ],
+  "wounds": [
+   {
+    "time": "11-20 09:30",
+    "site": "Rt. 슬관절 전면 절개 (약 18cm)",
+    "kind": "수술 상처",
+    "size": "18",
+    "look": "소량 혈성 삼출(거즈 2×3cm), 주변 발적·열감 없음, 부종 약간",
+    "dress": "압박 드레싱",
+    "by": "박간호"
+   },
+   {
+    "time": "11-20 09:30",
+    "site": "배액관 삽입부",
+    "kind": "삽입부위",
+    "size": "",
+    "look": "삼출 없음, 고정 양호",
+    "dress": "거즈 드레싱",
+    "by": "박간호"
+   }
+  ],
+  "edu": [
+   {
+    "time": "11-20 13:00",
+    "topic": "수혈 중 이상 반응 증상과 호출 방법",
+    "target": "환자",
+    "method": "구두",
+    "under": "충분",
+    "by": "박간호"
+   },
+   {
+    "time": "11-20 14:00",
+    "topic": "CPM 사용 방법과 무릎 운동",
+    "target": "환자",
+    "method": "시범",
+    "under": "보통",
+    "by": "물리치료사"
+   },
+   {
+    "time": "11-19 21:00",
+    "topic": "호흡 운동, 족관절 펌프 운동 (혈전 예방)",
+    "target": "환자·보호자",
+    "method": "시범",
+    "under": "충분",
+    "by": "김간호"
+   }
+  ],
+  "specimen": [
+   {
+    "time": "11-20 05:30",
+    "test": "CBC, BMP, Type & screen",
+    "tube": "EDTA",
+    "st": "결과",
+    "by": "최간호"
+   }
+  ],
+  "transport": [
+   {
+    "time": "11-19 12:30",
+    "from": "91병동",
+    "to": "수술실",
+    "mode": "침대",
+    "escort": "수술실 간호사",
+    "st": "복귀"
+   },
+   {
+    "time": "11-20 15:00",
+    "from": "91병동",
+    "to": "재활치료실",
+    "mode": "휠체어",
+    "escort": "이송 직원",
+    "st": "의뢰"
+   }
+  ],
+  "moves": [],
+  "transfusion": [
+   {
+    "time": "11-20 10:20",
+    "step": "확인",
+    "blood": "pRBC (O+)",
+    "bno": "2026-114205",
+    "bp": "118/70",
+    "pr": "82",
+    "rr": "18",
+    "bt": "37.4",
+    "note": "2인 확인 완료: 박간호, 최간호"
+   },
+   {
+    "time": "11-20 10:30",
+    "step": "시작",
+    "blood": "pRBC (O+)",
+    "bno": "2026-114205",
+    "bp": "118/70",
+    "pr": "82",
+    "rr": "18",
+    "bt": "37.4",
+    "note": "처음 15분 천천히 주입"
+   },
+   {
+    "time": "11-20 10:45",
+    "step": "수혈중",
+    "blood": "pRBC (O+)",
+    "bno": "2026-114205",
+    "bp": "116/70",
+    "pr": "84",
+    "rr": "18",
+    "bt": "37.5",
+    "note": "이상 반응 없음"
+   }
+  ],
+  "anes": [
+   {
+    "time": "11-19 13:00",
+    "ev": "마취 전 평가",
+    "detail": "ASA class II (고혈압), NPO 확인",
+    "by": "마취통증의학과"
+   },
+   {
+    "time": "11-19 13:20",
+    "ev": "마취 시작",
+    "detail": "척추마취(L3-4), bupivacaine 12mg + Fentanyl 15mcg, 진정 Midazolam 1mg",
+    "by": "마취통증의학과"
+   },
+   {
+    "time": "11-19 15:40",
+    "ev": "수술 종료",
+    "detail": "출혈 약 300mL, 수액 1,000mL",
+    "by": "마취통증의학과"
+   },
+   {
+    "time": "11-19 16:30",
+    "ev": "회복실 입실",
+    "detail": "Bromage score 1 → 3, 하지 감각 회복 진행",
+    "by": "회복실 간호사"
+   }
+  ],
+  "surgery": [
+   {
+    "date": "2026-11-19",
+    "dept": "OS",
+    "name": "Total knee arthroplasty (Rt)",
+    "anes": "척추마취",
+    "note": "지혈대 80분, Hemovac 1개 삽입, 수술 후 신경혈관 정상"
+   }
+  ],
+  "forms": {
+   "morse": [
+    {
+     "time": "11-20 08:00",
+     "q0": "0",
+     "q1": "1",
+     "q2": "1",
+     "q3": "1",
+     "q4": "1",
+     "q5": "0"
+    }
+   ],
+   "braden": [
+    {
+     "time": "11-20 08:00",
+     "q0": "3",
+     "q1": "2",
+     "q2": "1",
+     "q3": "2",
+     "q4": "2",
+     "q5": "1"
+    }
+   ],
+   "pain": [
+    {
+     "time": "11-20 09:30",
+     "nrs": "5",
+     "site": "Rt. 무릎 수술 부위",
+     "quality": "욱신거림",
+     "pattern": "지속적",
+     "worse": "움직일 때, 보행 훈련",
+     "better": "냉찜질, 하지 거상",
+     "act": "Acetaminophen 투여, 냉찜질 적용",
+     "re": "3"
+    },
+    {
+     "time": "11-20 02:15",
+     "nrs": "7",
+     "site": "Rt. 무릎",
+     "quality": "쑤심",
+     "pattern": "지속적",
+     "worse": "자세 변경",
+     "better": "",
+     "act": "Tramadol IV 투여, 하지 거상",
+     "re": "4"
+    }
+   ],
+   "preop": [
+    {
+     "time": "11-19 11:30",
+     "p0": "예",
+     "p1": "예",
+     "p2": "예",
+     "p3": "예",
+     "p4": "예",
+     "p5": "예",
+     "p6": "예",
+     "p7": "예",
+     "p8": "예",
+     "p9": "예",
+     "p10": "예",
+     "p11": "예",
+     "p12": "예",
+     "memo": "혈액 2 unit 준비 확인"
+    }
+   ]
+  },
+  "handover": [
+   {
+    "time": "11-20 07:00",
+    "s": "새벽 통증 NRS 7로 tramadol IV 투여 후 안정. Hb 8.6으로 수혈 예정",
+    "b": "Rt. TKA 후 1일, NSAIDs 알레르기, 낙상 고위험",
+    "a": "Hemovac 혈성 220mL/24h, 신경혈관 정상, BP 118/70",
+    "r": "10시 pRBC 1 unit 수혈, 수혈 중 활력징후 관찰, Foley 제거 후 자가 배뇨 확인",
+    "author": "최간호"
+   }
+  ],
+  "memos": [
+   {
+    "time": "11-20 09:00",
+    "type": "진료메모",
+    "text": "수혈에 대한 불안 호소. 보험사 제출용 진단서 2부 요청함.",
+    "author": "박간호",
+    "shift": "D",
+    "imp": "1"
+   },
+   {
+    "time": "11-20 07:00",
+    "type": "인수인계",
+    "text": "낙상 고위험(Morse 60). 보행은 반드시 간호사 또는 PT와 함께. 야간 PRN 투여 1회.",
+    "author": "최간호",
+    "shift": "N",
+    "imp": "1"
+   }
+  ],
+  "consent": [
+   {
+    "name": "입원 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "하정형",
+    "signer": "본인",
+    "sig": "박정애",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "수술 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "하정형",
+    "signer": "본인",
+    "sig": "박정애",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "마취 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "하정형",
+    "signer": "본인",
+    "sig": "박정애",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "수혈 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "하정형",
+    "signer": "본인",
+    "sig": "박정애",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   }
+  ],
+  "imaging": [
+   {
+    "time": "11-20 07:30",
+    "name": "Rt knee X-ray (AP, Lat) 수술 후",
+    "result": "Status post TKA, prosthesis in good alignment. No periprosthetic fracture.",
+    "st": "판독완료"
+   }
+  ],
+  "consult": [
+   {
+    "date": "2026-11-20",
+    "dept": "OS",
+    "doc": "하정형",
+    "req": "수술 후 재활 치료 (CPM, 보행 훈련) 의뢰",
+    "rdept": "RM",
+    "reply": "",
+    "st": "미회신"
+   }
+  ],
+  "nutrition": [
+   {
+    "time": "2026-11-20 09:20",
+    "text": "수술 후 영양: 일반식 진행 중, 식사량 2/3. 철분 보충과 고단백 식이 권고.",
+    "author": "영양사"
+   }
+  ],
+  "appts": [
+   {
+    "date": "2026-12-04",
+    "time": "10:30",
+    "dept": "OS",
+    "doc": "하정형",
+    "purpose": "퇴원 후 2주 외래 (상처 확인, 실밥 제거)",
+    "st": "예약"
+   }
+  ],
+  "history": [
+   {
+    "dept": "OS",
+    "date": "2026-09-21",
+    "dx": "Primary osteoarthritis of knee",
+    "code": "M17.1",
+    "kind": "외래"
+   }
+  ]
+ },
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "M17.9",
+    "Osteoarthritis of knee, unspecified"
+   ]
+  ],
+  "consult": [
+   [
+    "RM",
+    "수술 후 재활치료 의뢰",
+    "",
+    "접수"
+   ]
+  ],
+  "noti": [
+   [
+    "09:30",
+    "수술 부위 배액량 증가, 확인 부탁드립니다.",
+    ""
+   ]
+  ],
+  "docreq": [
+   "입퇴원확인서",
+   "2",
+   "원무과 수령"
+  ],
+  "comm": "체중부하 제한 안내 및 보조기 착용 확인.",
+  "diet": [
+   "일반식",
+   ""
+  ]
+ }
+}

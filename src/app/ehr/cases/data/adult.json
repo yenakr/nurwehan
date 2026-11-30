@@ -1,0 +1,1104 @@
+{
+ "key": "adult",
+ "subject": "내과",
+ "title": "성인 · 심부전 악화",
+ "data": {
+  "info": {
+   "sampleKey": "adult",
+   "bed": "601-1",
+   "ptNo": "0001",
+   "name": "김순자",
+   "ageSex": "72/F",
+   "ward": "61병동",
+   "dept": "CV",
+   "doctor": "이순환",
+   "admit": "2026-11-16",
+   "orderDate": "2026-11-20",
+   "allergy": "페니실린 (발진)",
+   "dx": "Acute decompensated heart failure (HFrEF, EF 32%)",
+   "height": "155",
+   "weight": "61.5",
+   "iso": "없음",
+   "npo": "0",
+   "surg": "0",
+   "cc": "호흡곤란, 하지 부종",
+   "onset": "2026-11-13",
+   "hpi": "3일 전부터 계단 오를 때 숨이 차고 밤에 기침과 함께 누우면 숨이 차 베개 3개를 사용함. 체중이 3일간 2.5kg 증가하고 양 발목이 부어 외래 경유하여 입원함.",
+   "pmh": "고혈압(유) 15년, 당뇨(무), 결핵(무), 간염(무), 관상동맥질환(유, 2019 PCI)",
+   "fh": "부) 뇌졸중",
+   "social": "독거, 딸이 주 1회 방문",
+   "drink": "무",
+   "smoke": "무",
+   "pe": "혈압 152/94 (mmHg)  맥박 112 (/min)  호흡 26 (/min)  체온 36.8 (℃)  SpO2 89% (room air)\nGeneral: Chronic ill-looking  Mental status: Alert\nChest: bibasilar crackles(+)  JVP 상승  Edema: pitting 2+ both legs",
+   "plan": "- 이뇨제 정주, 산소 적용, 수분 1,000mL 제한, 저염식\n- 심초음파, BNP, 전해질 추적\n- 안정되면 경구 이뇨제로 전환 후 퇴원 교육",
+   "route": "외래",
+   "method": "휠체어",
+   "informant": "환자, 딸",
+   "job": "무직",
+   "religion": "기독교",
+   "marital": "사별",
+   "lang": "한국어",
+   "purpose": "treatment",
+   "insight": "유",
+   "bedsore": "17",
+   "fall": "45",
+   "pain": "NRS 0",
+   "disDate": "2026-11-22",
+   "disMethod": "보행",
+   "disPlace": "자택 (딸 집 근처, 독거)",
+   "disGuardian": "딸",
+   "disTarget": "환자, 딸",
+   "disEdu": "- 매일 아침 소변 본 후 체중 측정, 3일에 2kg 이상 늘면 내원\n- 저염식, 수분 제한 유지",
+   "disFu": "퇴원 후 1주 외래 (심초음파 결과 확인, 채혈)",
+   "dcEdu": "0,1"
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 09:30",
+    "dept": "CV",
+    "text": "S) 숨찬 것 많이 좋아짐. 밤에 잘 잠.\nO) BP 128/76, HR 82, SpO2 96% (room air), 체중 61.5kg (입원 시 64.0), 하지 부종 trace. Lung crackles 감소. K 4.1, Cr 1.0.\nA) ADHF, 호전 중 (건체중 도달)\nP) IV furosemide를 PO로 전환, O2 중단 유지, 내일 퇴원 예정, 퇴원 교육.",
+    "author": "이순환"
+   },
+   {
+    "time": "2026-11-19 09:40",
+    "dept": "CV",
+    "text": "S) 아직 계단에서는 숨이 참.\nO) BP 134/80, HR 90, SpO2 94% (2L NC), I/O -1,150mL, 체중 62.8kg. K 5.4 (spironolactone 보류).\nA) ADHF 호전 중\nP) Furosemide 유지, K 재검, O2 weaning.",
+    "author": "이순환"
+   },
+   {
+    "time": "2026-11-17 10:20",
+    "dept": "CV",
+    "text": "S) 숨찬 것 조금 나아짐.\nO) BP 140/88, HR 96, SpO2 93% (2L NC), Lung crackles(+), 체중 63.6kg.\nA) ADHF\nP) IV furosemide 유지, I/O 엄격 관리, 심초음파 시행.",
+    "author": "이순환"
+   },
+   {
+    "time": "2026-11-16 14:10",
+    "dept": "CV",
+    "text": "입원 시 평가: 체중 64.0kg, 양하지 pitting edema 2+, BNP 980. ADHF 진단 하에 이뇨제 정주 시작.",
+    "author": "이순환"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [6] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check BW",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 매일 아침, 소변 본 직후에 측정."
+   },
+   {
+    "name": "O2 2L/min NC (keep SpO2 ≥94%)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 12시 현재 room air 유지 중. 94% 미만 시 재적용."
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 식사 처방 ◀"
+   },
+   {
+    "name": "Low salt diet (2g Na) / Fluid restriction 1,000mL",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": ""
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 투 약 ◀"
+   },
+   {
+    "name": "Furosemide 20mg/2mL (라식스)",
+    "dose": "40",
+    "unit": "mg",
+    "cnt": "2회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "pri": "D/C",
+    "t1": "09:00/박",
+    "t2": "17:00/김"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 2일째부터 경구 전환 (D/C)"
+   },
+   {
+    "name": "Furosemide 40mg (라식스)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Carvedilol 6.25mg (딜라트렌)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "2회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박",
+    "t2": "21:00/"
+   },
+   {
+    "kind": "memo",
+    "name": "※ HR 60 미만 또는 SBP 90 미만 시 보류 후 보고"
+   },
+   {
+    "name": "Enalapril 5mg (이나프릴)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Spironolactone 25mg (알닥톤)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Aspirin 100mg (아스피린프로텍트)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Acetaminophen 650mg (타이레놀)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "0회/4회",
+    "route": "PO",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 두통 또는 통증 호소 시. 최소투여간격 6시간."
+   },
+   {
+    "name": "Furosemide 20mg/2mL (라식스) (stat)",
+    "dose": "20",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "pri": "STAT",
+    "t1": "03:40/최"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 새벽 호흡곤란 악화 시 1회 투여함"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "Echocardiography",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "완료",
+    "ck": "1"
+   },
+   {
+    "name": "K, BNP, Cr (f/u)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": "1"
+   },
+   {
+    "name": "Chest X-ray (PA)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Furosemide 40mg (라식스)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Carvedilol 6.25mg (딜라트렌)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인",
+    "note": "BP 128/76, HR 82 확인 후 투여"
+   },
+   {
+    "time": "2026-11-20 09:10",
+    "name": "Enalapril 5mg (이나프릴)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:10",
+    "name": "Spironolactone 25mg (알닥톤)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인",
+    "note": "K 4.1 재확인"
+   },
+   {
+    "time": "2026-11-19 09:10",
+    "name": "Spironolactone 25mg (알닥톤)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인",
+    "st": "미수행",
+    "note": "기타 / K 5.4로 보류, 주치의에게 보고함"
+   },
+   {
+    "time": "2026-11-20 03:45",
+    "name": "Furosemide 20mg/2mL (라식스) (stat)",
+    "dose": "20mg",
+    "route": "IV",
+    "slot": "STAT",
+    "by": "최간호",
+    "wb": "확인",
+    "note": "야간 호흡곤란 악화, 주치의 지시"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-16 14:00",
+    "bp": "152/94",
+    "hr": "112",
+    "rr": "26",
+    "bt": "36.8",
+    "spo2": "89",
+    "pain": "0"
+   },
+   {
+    "time": "11-16 20:00",
+    "bp": "148/90",
+    "hr": "106",
+    "rr": "24",
+    "bt": "36.7",
+    "spo2": "92",
+    "pain": "0"
+   },
+   {
+    "time": "11-17 06:00",
+    "bp": "144/90",
+    "hr": "102",
+    "rr": "24",
+    "bt": "36.6",
+    "spo2": "92",
+    "pain": "0"
+   },
+   {
+    "time": "11-17 14:00",
+    "bp": "140/88",
+    "hr": "96",
+    "rr": "22",
+    "bt": "36.7",
+    "spo2": "93",
+    "pain": "0"
+   },
+   {
+    "time": "11-17 22:00",
+    "bp": "138/84",
+    "hr": "94",
+    "rr": "22",
+    "bt": "36.7",
+    "spo2": "94",
+    "pain": "0"
+   },
+   {
+    "time": "11-18 06:00",
+    "bp": "136/84",
+    "hr": "92",
+    "rr": "20",
+    "bt": "36.6",
+    "spo2": "94",
+    "pain": "0"
+   },
+   {
+    "time": "11-18 14:00",
+    "bp": "134/80",
+    "hr": "90",
+    "rr": "20",
+    "bt": "36.8",
+    "spo2": "95",
+    "pain": "0"
+   },
+   {
+    "time": "11-19 06:00",
+    "bp": "132/78",
+    "hr": "88",
+    "rr": "20",
+    "bt": "36.6",
+    "spo2": "95",
+    "pain": "0"
+   },
+   {
+    "time": "11-19 14:00",
+    "bp": "130/78",
+    "hr": "86",
+    "rr": "20",
+    "bt": "36.7",
+    "spo2": "96",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 03:30",
+    "bp": "158/96",
+    "hr": "118",
+    "rr": "28",
+    "bt": "36.9",
+    "spo2": "88",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 04:15",
+    "bp": "136/84",
+    "hr": "96",
+    "rr": "22",
+    "bt": "36.7",
+    "spo2": "94",
+    "pain": "0"
+   },
+   {
+    "time": "11-20 09:00",
+    "bp": "128/76",
+    "hr": "82",
+    "rr": "18",
+    "bt": "36.6",
+    "spo2": "96",
+    "pain": "0"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-17 D",
+    "intake": "PO 800 / IV 100",
+    "output": "소변 1,350",
+    "note": "Foley 유지, strict I&O"
+   },
+   {
+    "time": "2026-11-18 D",
+    "intake": "PO 850 / IV 100",
+    "output": "소변 1,600",
+    "note": ""
+   },
+   {
+    "time": "2026-11-19 D",
+    "intake": "PO 900 / IV 50",
+    "output": "소변 1,300",
+    "note": "Foley 제거 후 자가 배뇨"
+   },
+   {
+    "time": "2026-11-20 N",
+    "intake": "PO 300",
+    "output": "소변 900",
+    "note": "야간 호흡곤란 시 furosemide IV 후 이뇨"
+   }
+  ],
+  "labs": [
+   {
+    "name": "BNP",
+    "value": "980",
+    "unit": "pg/mL",
+    "min": "0",
+    "max": "100",
+    "sample": "Blood",
+    "time": "11-16 05:30"
+   },
+   {
+    "name": "BNP",
+    "value": "412",
+    "unit": "pg/mL",
+    "min": "0",
+    "max": "100",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "K",
+    "value": "3.4",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.0",
+    "sample": "Blood",
+    "time": "11-16 05:30"
+   },
+   {
+    "name": "K",
+    "value": "5.4",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.0",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "K",
+    "value": "4.1",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.0",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Na",
+    "value": "134",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Creatinine",
+    "value": "1.2",
+    "unit": "mg/dL",
+    "min": "0.5",
+    "max": "1.1",
+    "sample": "Blood",
+    "time": "11-16 05:30"
+   },
+   {
+    "name": "Creatinine",
+    "value": "1.0",
+    "unit": "mg/dL",
+    "min": "0.5",
+    "max": "1.1",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "BUN",
+    "value": "24",
+    "unit": "mg/dL",
+    "min": "8",
+    "max": "21",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Hb",
+    "value": "10.8",
+    "unit": "g/dL",
+    "min": "12",
+    "max": "16",
+    "sample": "Blood",
+    "time": "11-16 05:30"
+   },
+   {
+    "name": "Troponin I",
+    "value": "0.02",
+    "unit": "ng/mL",
+    "min": "0",
+    "max": "0.04",
+    "sample": "Blood",
+    "time": "11-16 05:30"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 09:20",
+    "focus": "체액과다",
+    "text": "D)\n\"어제보다 숨쉬기 편해요\" 함. BP 128/76, HR 82, SpO2 96% (room air), 체중 61.5kg (입원 시 64.0kg), 하지 부종 trace, 양측 폐 crackles 감소됨.\n\nA)\n경구 이뇨제 전환 처방 확인함. 수분 1,000mL 제한 및 저염식 유지 격려하고 체중·I&O 기록함.\n\nR)\n환자가 하루 수분 섭취량을 정확히 말함. 호흡곤란 호소 없음.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 03:45",
+    "focus": "호흡곤란",
+    "text": "D)\n03:30 누워 있다 숨이 차다며 깸. RR 28, SpO2 88%, 기좌호흡.\n\nA)\n반 좌위 취해주고 O2 4L NC 적용, 주치의에게 notify 후 처방에 따라 furosemide 20mg IV 투여함.\n\nR)\n04:15 RR 22, SpO2 94%, 호흡곤란 완화됨. 이후 소변 700mL 배출. O2 2L로 감량함.",
+    "author": "최간호",
+    "shift": "N"
+   },
+   {
+    "time": "11-19 16:30",
+    "focus": "배뇨",
+    "text": "D)\nFoley catheter removal 후 첫 자가 배뇨 시도, 3시간 만에 소변 250mL 배출, 잔뇨감 없음.\n\nA)\n처방에 따라 Foley 제거함. 배뇨 시 소변량 측정하도록 소변 통 제공 및 교육함.\n\nR)\n배뇨 곤란이나 요통 없음.",
+    "author": "김간호",
+    "shift": "E"
+   },
+   {
+    "time": "11-19 09:20",
+    "focus": "활동 지속성 장애",
+    "text": "D)\n병실 안에서 화장실까지 걷고 나서 숨이 차 쉬었다 걷는다고 함. 보행 후 SpO2 92%, HR 104.\n\nA)\n휴식 후 회복 확인. 활동 간 휴식 계획 교육, 낙상 위험도 높아 보행 시 호출하도록 교육함.\n\nR)\n휴식 5분 후 SpO2 95%, 환자가 호출벨 위치와 사용법을 말함.",
+    "author": "박간호",
+    "shift": "D"
+   }
+  ],
+  "care": [
+   {
+    "dx": "심박출량 감소",
+    "data": "호흡곤란, 하지 부종, BP 152/94, HR 112, SpO2 89%, BNP 980, EF 32%",
+    "goal": "72시간 내 SpO2 94% 이상 유지, 하지 부종 감소",
+    "plan": "활력징후·I&O·체중 모니터링, 이뇨제 투여 및 반응 확인, 반좌위 유지, 산소 적용",
+    "eval": "목표 달성. room air에서 SpO2 96%, 체중 2.5kg 감소, 부종 trace."
+   },
+   {
+    "dx": "체액과다",
+    "data": "체중 64.0kg (3일 +2.5kg), pitting edema 2+, crackles",
+    "goal": "건체중 61~62kg 도달, I&O 음의 균형",
+    "plan": "수분 1,000mL 제한, 저염식(2g Na), 매일 체중 측정, strict I&O",
+    "eval": "부분 달성. 체중 61.5kg, 퇴원 후에도 체중 일지 필요."
+   },
+   {
+    "dx": "활동의 지속성 장애",
+    "data": "보행 시 호흡곤란, 보행 후 SpO2 92%",
+    "goal": "퇴원 전 병실 복도 50m 보행 시 호흡곤란 없음",
+    "plan": "활동 간 휴식 교육, 단계적 보행 증가, 보행 전후 활력징후",
+    "eval": "진행 중. 복도 30m 보행 가능."
+   },
+   {
+    "dx": "지식부족",
+    "data": "약물 이름과 부작용을 모름, 체중 측정 방법 모름",
+    "goal": "퇴원 전 약물·증상 관리 내용을 설명할 수 있음",
+    "plan": "약물·식이·체중 측정 교육, teach-back 확인, 딸 동반 교육",
+    "eval": ""
+   }
+  ],
+  "lines": [
+   {
+    "kind": "IV catheter",
+    "site": "Rt. 전완 22G",
+    "ins": "2026-11-18",
+    "chg": "2026-11-21",
+    "out": "",
+    "st": "유지",
+    "note": "삽입 부위 발적·부종 없음"
+   },
+   {
+    "kind": "Foley catheter",
+    "site": "16Fr",
+    "ins": "2026-11-16",
+    "chg": "",
+    "out": "소변 투명 황색",
+    "st": "제거",
+    "note": "2026-11-19 제거"
+   }
+  ],
+  "iv": [
+   {
+    "time": "09:00",
+    "fluid": "0.9% N/S 50mL",
+    "rate": "12",
+    "remain": "38",
+    "site": "Rt. 전완 22G",
+    "st": "주입 중",
+    "by": "박간호"
+   }
+  ],
+  "wounds": [
+   {
+    "time": "11-19 10:00",
+    "site": "Sacrum",
+    "kind": "욕창",
+    "size": "2×2",
+    "look": "비창백성 발적 없음, 압박 해소 시 소실. 피부 건조.",
+    "dress": "예방적 폼 드레싱",
+    "by": "박간호"
+   }
+  ],
+  "edu": [
+   {
+    "time": "11-20 10:30",
+    "topic": "매일 체중 측정 방법과 기록",
+    "target": "환자·보호자",
+    "method": "시범",
+    "under": "충분",
+    "by": "박간호"
+   },
+   {
+    "time": "11-19 14:00",
+    "topic": "저염식과 수분 제한",
+    "target": "환자·보호자",
+    "method": "유인물",
+    "under": "보통",
+    "by": "김간호"
+   },
+   {
+    "time": "11-17 11:00",
+    "topic": "이뇨제 복용 목적과 부작용(기립성 저혈압)",
+    "target": "환자",
+    "method": "구두",
+    "under": "재교육 필요",
+    "by": "박간호"
+   }
+  ],
+  "specimen": [
+   {
+    "time": "11-20 05:30",
+    "test": "BNP, BMP (Na, K, Cr), CBC",
+    "tube": "SST",
+    "st": "결과",
+    "by": "최간호"
+   },
+   {
+    "time": "11-19 05:30",
+    "test": "K 재검",
+    "tube": "SST",
+    "st": "결과",
+    "by": "최간호"
+   }
+  ],
+  "transport": [
+   {
+    "time": "11-17 13:00",
+    "from": "61병동",
+    "to": "심초음파실",
+    "mode": "휠체어",
+    "escort": "이송 직원",
+    "st": "복귀"
+   }
+  ],
+  "forms": {
+   "morse": [
+    {
+     "time": "11-20 08:30",
+     "q0": "0",
+     "q1": "1",
+     "q2": "0",
+     "q3": "1",
+     "q4": "1",
+     "q5": "0"
+    },
+    {
+     "time": "11-16 14:30",
+     "q0": "0",
+     "q1": "1",
+     "q2": "0",
+     "q3": "1",
+     "q4": "1",
+     "q5": "0"
+    }
+   ],
+   "braden": [
+    {
+     "time": "11-20 08:30",
+     "q0": "3",
+     "q1": "2",
+     "q2": "1",
+     "q3": "2",
+     "q4": "2",
+     "q5": "1"
+    },
+    {
+     "time": "11-16 14:30",
+     "q0": "3",
+     "q1": "2",
+     "q2": "1",
+     "q3": "1",
+     "q4": "2",
+     "q5": "1"
+    }
+   ]
+  },
+  "handover": [
+   {
+    "time": "11-20 07:00",
+    "s": "야간 03:30 호흡곤란 악화되어 furosemide 20mg IV 투여, 현재 호전됨",
+    "b": "심부전 악화로 입원 5일차, 건체중 61~62kg 도달",
+    "a": "SpO2 96% (RA), 체중 61.5kg, 하지 부종 trace. K 4.1",
+    "r": "오전 PO 약 투여, 내일 퇴원 예정이므로 퇴원 교육 진행",
+    "author": "최간호"
+   }
+  ],
+  "memos": [
+   {
+    "time": "11-20 09:50",
+    "type": "진료메모",
+    "text": "비급여 항목(1인실 이동, 영양제)은 원치 않는다고 함. 퇴원 후 외래 예약은 딸과 일정 조율 후 연락 요청.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 07:00",
+    "type": "인수인계",
+    "text": "야간 호흡곤란 1회(03:30). 낙상 고위험 — 침상 난간 및 호출벨 확인.",
+    "author": "최간호",
+    "shift": "N",
+    "imp": "1"
+   },
+   {
+    "time": "11-20 08:10",
+    "type": "간호의사소통",
+    "text": "야간 호흡곤란 1회로 furosemide IV 투여함. 오늘 K 재검 결과 나오면 spironolactone 재투여 여부 확인 필요. 내일 조영술 전 금식 안내 부탁함.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-19 15:00",
+    "type": "간호메모",
+    "text": "Spironolactone 보류 (K 5.4). 내일 K 재검 결과 확인 후 재투여 여부 주치의 확인.",
+    "author": "김간호",
+    "shift": "E"
+   }
+  ],
+  "nact": [
+   {
+    "time": "11-20 09:20",
+    "act": "혈액 채취",
+    "mat": "채혈 주사기",
+    "by": "최간호",
+    "st": "수행",
+    "note": "BNP, BMP, CBC"
+   },
+   {
+    "time": "11-19 16:20",
+    "act": "도뇨관 삽입 (Foley)",
+    "mat": "Foley catheter",
+    "by": "김간호",
+    "st": "삭제",
+    "note": "제거함"
+   },
+   {
+    "time": "11-18 10:00",
+    "act": "정맥 주사 (IV 라인 확보)",
+    "mat": "IV catheter",
+    "by": "박간호",
+    "st": "수행",
+    "note": "Rt. 전완 22G"
+   },
+   {
+    "time": "11-19 10:00",
+    "act": "욕창 드레싱",
+    "mat": "폼 드레싱",
+    "by": "박간호",
+    "st": "수행",
+    "note": "천골 예방 드레싱"
+   }
+  ],
+  "mat": [
+   {
+    "time": "11-20 09:20",
+    "item": "채혈 주사기",
+    "qty": "1",
+    "unit": "ea",
+    "act": "혈액 채취",
+    "by": "최간호"
+   },
+   {
+    "time": "11-20 09:20",
+    "item": "채혈 튜브",
+    "qty": "2",
+    "unit": "ea",
+    "act": "혈액 채취",
+    "by": "최간호"
+   },
+   {
+    "time": "11-18 10:00",
+    "item": "IV catheter 22G",
+    "qty": "1",
+    "unit": "ea",
+    "act": "정맥 주사 (IV 라인 확보)",
+    "by": "박간호"
+   },
+   {
+    "time": "11-18 10:00",
+    "item": "투명 필름 드레싱",
+    "qty": "1",
+    "unit": "ea",
+    "act": "정맥 주사 (IV 라인 확보)",
+    "by": "박간호"
+   },
+   {
+    "time": "11-19 10:00",
+    "item": "폼 드레싱",
+    "qty": "1",
+    "unit": "ea",
+    "act": "욕창 드레싱",
+    "by": "박간호"
+   }
+  ],
+  "ret": [
+   {
+    "time": "11-18 09:30",
+    "kind": "DC 약 반납",
+    "name": "Furosemide 20mg/2mL (라식스) 앰플",
+    "qty": "2 앰플",
+    "reason": "경구 전환 (D/C)",
+    "by": "박간호",
+    "chk": "약제부",
+    "st": "반납완료"
+   }
+  ],
+  "diet": [
+   {
+    "date": "2026-11-20",
+    "meal": "아침",
+    "type": "저염식 (2g Na)",
+    "amt": "3/4",
+    "note": "국물은 남김"
+   },
+   {
+    "date": "2026-11-19",
+    "meal": "저녁",
+    "type": "저염식 (2g Na)",
+    "amt": "1/2",
+    "note": ""
+   },
+   {
+    "date": "2026-11-19",
+    "meal": "점심",
+    "type": "저염식 (2g Na)",
+    "amt": "전량",
+    "note": ""
+   }
+  ],
+  "sched": [
+   {
+    "time": "14:00",
+    "kind": "시술",
+    "name": "관상동맥조영술",
+    "prep": "금식 확인, 동의서 서명, Rt. 요골동맥 Allen test",
+    "st": "예정"
+   },
+   {
+    "time": "11:00",
+    "kind": "검사",
+    "name": "K, BNP, Cr (f/u)",
+    "prep": "아침 공복 채혈 완료",
+    "st": "완료"
+   }
+  ],
+  "risk": [
+   {
+    "time": "11-20 08:30",
+    "kind": "낙상(Morse)",
+    "score": "45",
+    "level": "고위험",
+    "plan": "침상 난간, 호출벨, 보행 시 보조, 야간 배회·이뇨제 복용 후 화장실 동행",
+    "author": "박간호"
+   },
+   {
+    "time": "11-20 08:30",
+    "kind": "욕창(Braden)",
+    "score": "17",
+    "level": "중위험",
+    "plan": "2시간 간격 체위 변경 격려, 천골 부위 관찰",
+    "author": "박간호"
+   }
+  ],
+  "consent": [
+   {
+    "name": "입원 동의서",
+    "date": "2026-11-16",
+    "st": "서명완료",
+    "doctor": "이순환",
+    "signer": "본인",
+    "sig": "김순자",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "개인정보 수집·이용 동의서",
+    "date": "2026-11-16",
+    "st": "서명완료",
+    "doctor": "이순환",
+    "signer": "본인",
+    "sig": "김순자",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "침습적 시술·검사 동의서",
+    "date": "2026-11-20",
+    "st": "작성",
+    "doctor": "이순환",
+    "note": "관상동맥조영술 예정 (설명 완료, 서명 대기)"
+   }
+  ],
+  "imaging": [
+   {
+    "time": "11-16 14:40",
+    "name": "Chest X-ray (portable)",
+    "result": "Cardiomegaly, pulmonary congestion, both costophrenic angle blunting (minimal effusion)",
+    "st": "판독완료"
+   },
+   {
+    "time": "11-17 13:30",
+    "name": "Echocardiography",
+    "result": "LV dilatation, LVEF 32%, global hypokinesia, mild MR",
+    "st": "판독완료"
+   }
+  ],
+  "consult": [
+   {
+    "date": "2026-11-18",
+    "dept": "CV",
+    "doc": "이순환",
+    "req": "심장재활 교육 및 운동처방 의뢰",
+    "rdept": "RM",
+    "reply": "퇴원 후 외래 재활 프로그램 등록 권고",
+    "st": "회신완료"
+   }
+  ],
+  "nutrition": [
+   {
+    "time": "2026-11-16 16:00",
+    "text": "입원 시 영양 선별: 식욕 보통, 체중 증가는 부종 때문. 2g Na 저염식, 수분 1,000mL 제한. 고령 독거로 식사 준비 방법(국물·젓갈 줄이기) 교육 필요.",
+    "author": "영양사"
+   }
+  ],
+  "appts": [
+   {
+    "date": "2026-11-29",
+    "time": "10:00",
+    "dept": "CV",
+    "doc": "이순환",
+    "purpose": "퇴원 후 외래 (경과 관찰, 채혈)",
+    "st": "예약"
+   },
+   {
+    "date": "2026-12-20",
+    "time": "09:30",
+    "dept": "CV",
+    "doc": "이순환",
+    "purpose": "심초음파 추적",
+    "st": "예약"
+   }
+  ],
+  "history": [
+   {
+    "dept": "CV",
+    "date": "2026-10-28",
+    "dx": "Heart failure",
+    "code": "I50.9",
+    "kind": "외래"
+   },
+   {
+    "dept": "CV",
+    "date": "2025-10-16",
+    "dx": "Unstable angina, s/p PCI",
+    "code": "I20.0",
+    "kind": "입원"
+   }
+  ]
+ },
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "I50.0",
+    "Congestive heart failure"
+   ],
+   [
+    "부상병",
+    "I10",
+    "Essential (primary) hypertension"
+   ],
+   [
+    "부상병",
+    "I20.9",
+    "Angina pectoris, unspecified"
+   ]
+  ],
+  "consult": [
+   [
+    "RM",
+    "심장재활 교육 및 운동처방 의뢰",
+    "퇴원 후 외래 재활 프로그램 등록 권고",
+    "회신완료"
+   ]
+  ],
+  "noti": [
+   [
+    "08:40",
+    "호흡곤란 호소, SpO₂ 93% — 확인 부탁드립니다.",
+    "1"
+   ],
+   [
+    "11:20",
+    "이뇨제 투여 후 소변량 확인 요청",
+    ""
+   ]
+  ],
+  "docreq": [
+   "입퇴원확인서",
+   "1",
+   "원무과 수령"
+  ],
+  "comm": "낙상 위험 환자, 보호자 상주 요청드림.",
+  "diet": [
+   "저염식(2g Na) / 수분 1,000mL 제한",
+   "심부전"
+  ]
+ }
+}
