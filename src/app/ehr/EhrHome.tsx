@@ -208,7 +208,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
               );
             })}
           </nav>
-          {ai && view.kind !== 'dc' && <button type="button" className="aipt" style={{ marginLeft: 'auto' }} onClick={aiPatient} disabled={!!busy || !aiLeft}><AiMark size={14} />{busy === 'ai' ? '만드는 중' : `AI 가상 환자 ${aiLeft ?? 0}회`}</button>}
+          {ai && view.kind !== 'dc' && <button type="button" className="aipt" onClick={aiPatient} disabled={!!busy || !aiLeft} title={`AI 가상 환자 ${aiLeft ?? 0}회`} aria-label={`AI 가상 환자 ${aiLeft ?? 0}회`} style={{ marginLeft: 'auto', padding: '6px 10px' }}><AiMark size={20} /></button>}
         </div>
         <div className="tw">
           <table>
