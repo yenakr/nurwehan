@@ -343,6 +343,9 @@ export default function EhrNurse({
   };
   const [wpDept, setWpDept] = useState('');
   const [wpWard, setWpWard] = useState('');
+  const [wpFlt, setWpFlt] = useState<'' | 'star' | 'op' | 'iso'>('');
+  const [wpStar, setWpStar] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('nw.star') || '[]'); } catch { return []; } });
+  const toggleStar = (no: string) => setWpStar(a => { const n = a.includes(no) ? a.filter(x => x !== no) : [...a, no]; try { localStorage.setItem('nw.star', JSON.stringify(n)); } catch {} return n; });
   const wpRowsF = () => {
     const wd = wpWard || ward;
     type WR = { bed: string; ptNo: string; name: string; sa: string; admit: string; op: string; dept: string; doctor: string; att: string; dx: string; memo: string; iso: boolean };
@@ -356,7 +359,7 @@ export default function EhrNurse({
     const have = new Set<string>();
     roster.filter(r => r.ward === wd).forEach(r => { have.add(r.ptNo || ''); rows.push(r.ptNo === i.ptNo ? mk(data, r) : mk((() => { const sp = SMP.find(z => z.data.info.ptNo === r.ptNo); return sp ? migrate(sp.data) : null; })(), r)); });
     SMP.forEach(sp => { if (sp.data.info.ward === wd && !have.has(sp.data.info.ptNo || '')) rows.push(mk(migrate(sp.data), null)); });
-    return rows.filter(r => !wpDept || r.dept === wpDept).sort((a, b) => a.bed.localeCompare(b.bed, 'ko', { numeric: true }));
+    return rows.filter(r => !wpDept || r.dept === wpDept).filter(r => wpFlt === 'star' ? wpStar.includes(r.ptNo) : wpFlt === 'op' ? !!r.op : wpFlt === 'iso' ? r.iso : true).sort((a, b) => a.bed.localeCompare(b.bed, 'ko', { numeric: true }));
   };
   const visit = i.ward === '외래' || i.ward === '응급실';
   const dd = (v?: string) => (v || '').slice(0, 10);
@@ -641,9 +644,11 @@ export default function EhrNurse({
       });
       return labs === d.labs && !cch ? d : { ...d, labs, consult };
     });
-    const id = setInterval(tick, 10000);
+    const id = setInterval(() => { if (!document.hidden) tick(); }, 10000);
+    const vis = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', vis);
     tick();
-    return () => clearInterval(id);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', vis); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date]);
   const memoOf = (t: string) => data.memos.filter(m => m.type === t);
@@ -1506,20 +1511,22 @@ export default function EhrNurse({
             ) : w === 'wardpt' ? ((wpRows => (
               <div className="wp">
                 <div className="wp-f">
-                  <label>병동 <select value={wpWard || ward} onChange={e => setWpWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(x => <option key={x}>{x}</option>)}</select></label>
+                  <label>병동 <select value={wpWard || ward} onChange={e => setWpWard(e.target.value)}>{[...(wards.length ? wards : [i.ward || '']), '응급실'].map(x => <option key={x}>{x}</option>)}</select></label>
                   <label>진료과 <select value={wpDept} onChange={e => setWpDept(e.target.value)}><option value="">전체</option>{DEPTS.map(d => <option key={d.code} value={d.code}>{d.name}</option>)}</select></label>
+                  <label>보기 <select value={wpFlt} onChange={e => setWpFlt(e.target.value as '' | 'star' | 'op' | 'iso')}><option value="">전체</option><option value="star">관심환자</option><option value="op">수술환자</option><option value="iso">격리환자</option></select></label>
                   <span>{wpRows.length}명</span>
+                  <span className="wp-lg"><i className="wp-c wp-c-iso" />격리 <i className="wp-c wp-c-op" />수술 3일 이내 <i className="wp-c wp-c-st" />관심</span>
                 </div>
                 <div className="wp-t">
                   <table className="ns-nlist">
-                    <thead><tr><th>No</th><th>병동</th><th>환자번호</th><th>R</th><th>환자명</th><th>S/A</th><th>입원/수술</th><th>HD</th><th>POD</th><th>진료과</th><th>지정의</th><th>주치의</th><th>임상진단명</th><th>진료메모</th></tr></thead>
+                    <thead><tr><th>★</th><th>No</th><th>병동</th><th>환자번호</th><th>R</th><th>환자명</th><th>S/A</th><th>입원/수술</th><th>HD</th><th>POD</th><th>진료과</th><th>지정의</th><th>주치의</th><th>임상진단명</th><th>진료메모</th></tr></thead>
                     <tbody>
                       {wpRows.map((r, k) => {
                         const hd = r.admit ? Math.round((new Date(vToday).getTime() - new Date(r.admit).getTime()) / 86400000) + 1 : '';
                         const pod = r.op ? Math.round((new Date(vToday).getTime() - new Date(r.op).getTime()) / 86400000) : '';
                         return (
-                          <tr key={r.ptNo + k} onClick={() => find(r.ptNo)} style={{ cursor: 'pointer' }}>
-                            <td>{k + 1}</td><td>{r.bed}</td><td>{r.ptNo}</td><td>{r.iso ? 'R' : ''}</td><td>{r.name}</td><td>{r.sa}</td>
+                          <tr key={r.ptNo + k} onClick={() => find(r.ptNo)} className={[r.iso ? 'wp-iso' : '', typeof pod === 'number' && pod >= 0 && pod <= 3 ? 'wp-op' : '', wpStar.includes(r.ptNo) ? 'wp-st' : ''].join(' ')} style={{ cursor: 'pointer' }}>
+                            <td><button type="button" className={'wp-star' + (wpStar.includes(r.ptNo) ? ' on' : '')} onClick={e => { e.stopPropagation(); toggleStar(r.ptNo); }}>{wpStar.includes(r.ptNo) ? '★' : '☆'}</button></td><td>{k + 1}</td><td>{r.bed}</td><td>{r.ptNo}</td><td>{r.iso ? 'R' : ''}</td><td>{r.name}</td><td>{r.sa}</td>
                             <td>{r.admit}{r.op && <><br />{r.op}</>}</td><td>{hd}</td><td>{typeof pod === 'number' && pod > 0 ? pod : ''}</td>
                             <td>{r.dept}</td><td>{r.doctor}</td><td>{r.att}</td><td className="wp-l">{r.dx}</td><td className="wp-l">{r.memo}</td>
                           </tr>
@@ -1528,7 +1535,7 @@ export default function EhrNurse({
                     </tbody>
                   </table>
                 </div>
-                <style>{`.wp-f { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; } .wp-t { overflow: auto; max-height: 72vh; } .wp .ns-nlist td, .wp .ns-nlist th { white-space: nowrap; text-align: center; } .wp .ns-nlist td.wp-l { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .wp tbody tr:hover td { background: rgba(37,99,235,.08); }`}</style>
+                <style>{`.wp-f { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; } .wp-t { overflow: auto; max-height: 72vh; } .wp .ns-nlist td, .wp .ns-nlist th { white-space: nowrap; text-align: center; } .wp .ns-nlist td.wp-l { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; } .wp tbody tr.wp-op td { background: #eaf2ff; } .wp tbody tr.wp-iso td { background: #fdecec; } .wp tbody tr.wp-st td { background: #fff6d6; } .wp tbody tr:hover td { background: rgba(37,99,235,.14); } .wp-star { border: 0; background: none; cursor: pointer; font-size: 16px; color: #aaa; padding: 0 4px; } .wp-star.on { color: #e6a700; } .wp-lg { margin-left: auto; font-size: 12px; color: #555; display: flex; gap: 8px; align-items: center; } .wp-c { display: inline-block; width: 12px; height: 12px; border: 1px solid #ccc; margin-right: 3px; } .wp-c-iso { background: #fdecec; } .wp-c-op { background: #eaf2ff; } .wp-c-st { background: #fff6d6; }`}</style>
               </div>
             ))(wpRowsF())
             ) : w === 'druginfo' ? (
