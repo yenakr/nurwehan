@@ -1451,7 +1451,6 @@ export default function EhrEditor({
                 }}
               />
             )}
-            <button type="button" className="inb" onClick={openInput}>+ {tabLabel} 입력</button>
             <fieldset className="vw" disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>{tabBody}</fieldset>
             {inp && (
               <div className="mdl" role="dialog" aria-label={`${tabLabel} 입력`}>
