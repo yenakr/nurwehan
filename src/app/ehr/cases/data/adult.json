@@ -186,7 +186,7 @@
     "name": "※ HR 60 미만 또는 SBP 90 미만 시 보류 후 보고"
    },
    {
-    "name": "Enalapril 5mg (이나프릴)",
+    "name": "Enaprin 10mg/T (종근당)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -298,7 +298,7 @@
    },
    {
     "time": "2026-11-20 09:10",
-    "name": "Enalapril 5mg (이나프릴)",
+    "name": "Enaprin 10mg/T (종근당)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",

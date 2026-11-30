@@ -114,9 +114,9 @@
     "name": "▶ 약물 ◀"
    },
    {
-    "name": "Aspirin 300mg (아스피린)",
-    "dose": "300",
-    "unit": "mg",
+    "name": "Aspirin protect 100mg/T (바이엘)",
+    "dose": "3",
+    "unit": "T",
     "cnt": "1회",
     "route": "PO",
     "st": "집계완료",
@@ -125,9 +125,9 @@
     "t1": "14:12/박"
    },
    {
-    "name": "Clopidogrel 300mg (플라빅스)",
-    "dose": "600",
-    "unit": "mg",
+    "name": "PlaVIX 75mg/T (사노피아벤티스)",
+    "dose": "8",
+    "unit": "T",
     "cnt": "1회",
     "route": "PO",
     "st": "집계완료",
@@ -231,8 +231,8 @@
   "mar": [
    {
     "time": "2026-11-20 14:12",
-    "name": "Aspirin 300mg (아스피린)",
-    "dose": "300mg",
+    "name": "Aspirin protect 100mg/T (바이엘)",
+    "dose": "3T",
     "route": "PO",
     "slot": "STAT",
     "by": "박간호",
@@ -241,8 +241,8 @@
    },
    {
     "time": "2026-11-20 14:12",
-    "name": "Clopidogrel 300mg (플라빅스)",
-    "dose": "600mg",
+    "name": "PlaVIX 75mg/T (사노피아벤티스)",
+    "dose": "8T",
     "route": "PO",
     "slot": "STAT",
     "by": "박간호",

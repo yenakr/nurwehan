@@ -93,7 +93,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "Insulin glargine 14U (란투스)",
+    "name": "Lantus solostar pen inj 300Unit/3ml/Pen (사노피아벤티스)",
     "dose": "14",
     "unit": "U",
     "cnt": "1회",
@@ -103,7 +103,7 @@
     "t1": "22:00/"
    },
    {
-    "name": "Insulin aspart 6U (노보래피드)",
+    "name": "Novorapid flexpen inj 300Unit/3ml/Pen (노보노디스크)",
     "dose": "6",
     "unit": "U",
     "cnt": "3회",
@@ -156,7 +156,7 @@
   "mar": [
    {
     "time": "2026-11-20 07:35",
-    "name": "Insulin aspart 6U (노보래피드)",
+    "name": "Novorapid flexpen inj 300Unit/3ml/Pen (노보노디스크)",
     "dose": "6U",
     "route": "SC",
     "slot": "07:30",

@@ -92,7 +92,7 @@
     "name": "▶ 주사약 ◀"
    },
    {
-    "name": "D5 0.45% N/S 500ml",
+    "name": "DS 0.45% inj 1000ml/Bag (중외)",
     "dose": "500",
     "unit": "ml",
     "cnt": "1회",
@@ -102,7 +102,7 @@
     "t1": "06:00/최"
    },
    {
-    "name": "Ondansetron 2mg (온단세트론)",
+    "name": "Onseran inj 4mg/2ml/A (유한양행)",
     "dose": "2",
     "unit": "mg",
     "cnt": "1회",
@@ -120,9 +120,9 @@
     "name": "▶ 먹는약 ◀"
    },
    {
-    "name": "Acetaminophen syr 5mL (타이레놀시럽)",
-    "dose": "5",
-    "unit": "mL",
+    "name": "Setopen 160mg/T (삼아)",
+    "dose": "1",
+    "unit": "T",
     "cnt": "1회",
     "route": "PO",
     "st": "",
@@ -150,7 +150,7 @@
   "mar": [
    {
     "time": "2026-11-20 06:05",
-    "name": "D5 0.45% N/S 500ml",
+    "name": "DS 0.45% inj 1000ml/Bag (중외)",
     "dose": "500ml",
     "route": "IV",
     "slot": "06:00",

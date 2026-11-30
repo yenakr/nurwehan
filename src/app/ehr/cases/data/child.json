@@ -169,7 +169,7 @@
     "name": "▶ 흡입 ◀"
    },
    {
-    "name": "3% NaCl 4mL nebulizer",
+    "name": "NaCl 3% inj 500ml/Btl (대한약품)",
     "dose": "4",
     "unit": "mL",
     "cnt": "3회",
@@ -185,9 +185,9 @@
     "name": "▶ 약주사 PRN ◀"
    },
    {
-    "name": "Acetaminophen susp 120mg/5mL (타이레놀 시럽)",
-    "dose": "5",
-    "unit": "mL",
+    "name": "Setopen 160mg/T (삼아)",
+    "dose": "1",
+    "unit": "T",
     "cnt": "",
     "route": "PO",
     "st": "",
@@ -224,7 +224,7 @@
   "mar": [
    {
     "time": "2026-11-20 09:05",
-    "name": "3% NaCl 4mL nebulizer",
+    "name": "NaCl 3% inj 500ml/Btl (대한약품)",
     "dose": "4mL",
     "route": "Inh",
     "slot": "09:00",
@@ -233,8 +233,8 @@
    },
    {
     "time": "2026-11-19 21:40",
-    "name": "Acetaminophen susp 120mg/5mL (타이레놀 시럽)",
-    "dose": "5mL",
+    "name": "Setopen 160mg/T (삼아)",
+    "dose": "1T",
     "route": "PO",
     "slot": "PRN",
     "by": "김간호",

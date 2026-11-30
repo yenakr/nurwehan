@@ -153,7 +153,7 @@
     "t3": "22:00/"
    },
    {
-    "name": "Oxytocin 20U in 1L LR (옥시토신)",
+    "name": "Oxytocin inj 10Unit/1ml/A (중외)",
     "dose": "20",
     "unit": "U",
     "cnt": "지속",
@@ -209,7 +209,7 @@
     "t3": "21:00/"
    },
    {
-    "name": "Ferrous sulfate 200mg (훼로바)",
+    "name": "Feroba-YOU SR 256mg/80mg/T (부광)",
     "dose": "1",
     "unit": "T",
     "cnt": "1회",
@@ -219,7 +219,7 @@
     "t1": "09:00/박"
    },
    {
-    "name": "Docusate 100mg (둘코락스)",
+    "name": "Dulcolax-S 1T*/T (오펠라헬스케어)",
     "dose": "1",
     "unit": "T",
     "cnt": "2회",
@@ -255,7 +255,7 @@
    },
    {
     "time": "2026-11-20 09:10",
-    "name": "Ferrous sulfate 200mg (훼로바)",
+    "name": "Feroba-YOU SR 256mg/80mg/T (부광)",
     "dose": "1T",
     "route": "PO",
     "slot": "09:00",
