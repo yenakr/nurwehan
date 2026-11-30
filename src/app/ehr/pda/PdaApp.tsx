@@ -172,7 +172,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
 
   const allg = info?.allergy && !/^(없음|무|none|-)$/i.test(info.allergy.trim()) ? info.allergy : '';
   return (
-    <div className={`pd ${mode === 'home' ? 'pd-hv' : ''}`}>
+    <div className={`pd ${mode === 'home' || mode === 'scan' ? 'pd-hv' : ''}`}>
       <style>{CSS}</style>
       <div className="pd-top">
         <div className="pd-bar">
