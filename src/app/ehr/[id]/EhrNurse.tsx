@@ -355,6 +355,7 @@ export default function EhrNurse({
   const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
+  const [dview, setDview] = useState<{ nm: string; url: string } | null>(null);
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
@@ -964,10 +965,22 @@ export default function EhrNurse({
           {ordMsg && <p className="ns-nerr">{ordMsg}</p>}
           {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨 · 확인&apos;을 눌러 주세요.</p>}
           {ocs()}
+          {dview && (
+            <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => setDview(null)}>
+              <div style={{ background: '#fff', width: 'min(1100px, 94vw)', height: '88vh', borderRadius: 8, display: 'flex', flexDirection: 'column', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderBottom: '1px solid var(--border)' }}>
+                  <b>{dview.nm}</b>
+                  <a href={dview.url} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto', fontSize: 13 }}>새 탭에서 열기</a>
+                  <button type="button" onClick={() => setDview(null)} aria-label="닫기">✕</button>
+                </div>
+                <iframe src={dview.url} title="약품 상세" style={{ flex: 1, border: 0 }} />
+              </div>
+            </div>
+          )}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: dctx.y, position: 'fixed', zIndex: 41 }}>
-                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; window.open(`https://www.health.kr/searchDrug/result_drug.asp?drug_name=${encodeURIComponent(nm)}`, '_blank', 'noopener'); setDctx(null); }}>상세조회</button>
+                    <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDview({ nm, url: `https://www.health.kr/searchDrug/result_drug.asp?drug_name=${encodeURIComponent(nm)}` }); setDctx(null); }}>상세조회</button>
                   </div>
                 </>)}
         </main>
