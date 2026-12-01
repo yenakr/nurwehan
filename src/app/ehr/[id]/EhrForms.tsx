@@ -70,9 +70,9 @@ export function formLine(kind: FormKey, r: Row): string {
     const n = sum(items, r);
     return `${n}점 ${(kind === 'morse' ? morseLevel(n) : bradenLevel(n)).t}`;
   }
-  if (kind === 'pain') return [r.nrs ? `NRS ${r.nrs}` : '', r.site, r.quality].filter(Boolean).join(' · ');
+  if (kind === 'pain') return [r.nrs ? `NRS ${r.nrs}` : '', r.site, r.quality].filter(Boolean).join(', ');
   const yes = PREOP.filter((_, i) => r[`p${i}`] === '예').length;
-  return `확인 ${yes}/${PREOP.length}${r.memo ? ` · ${r.memo}` : ''}`;
+  return `확인 ${yes}/${PREOP.length}${r.memo ? `, ${r.memo}` : ''}`;
 }
 
 export default function FormPanel({ kind, rows, onChange, onPos, onWound }: { kind: FormKey; rows: Row[]; onChange: (rows: Row[]) => void; onPos?: (pos: string, time: string) => void; onWound?: () => void }) {
@@ -112,7 +112,7 @@ export default function FormPanel({ kind, rows, onChange, onPos, onWound }: { ki
             <li>영양: 평소 식사 섭취량 (1/3 이하·1/2 이하·절반 이상·대부분)</li>
             <li>마찰과 전단력: 이동 시 필요한 도움과 침대에서 미끄러지는 정도</li>
           </ul>
-          <p style={{ margin: '4px 0 0' }}>초고위험 9점 이하 · 고위험 10~12 · 중등도 13~14 · 경미 15~18. 입원 시, 상태 변화 시, 수술·시술 후에 평가합니다.</p>
+          <p style={{ margin: '4px 0 0' }}>초고위험 9점 이하, 고위험 10~12, 중등도 13~14, 경미 15~18. 입원 시, 상태 변화 시, 수술·시술 후에 평가합니다.</p>
         </div>
       )}
       {kind === 'braden' && pop === 'rep' && (
@@ -170,7 +170,7 @@ export default function FormPanel({ kind, rows, onChange, onPos, onWound }: { ki
                 <span>합계 <b>{total}</b>점</span>
                 {ok ? <em>{lv.t}</em> : <em className="pend">모든 항목을 선택하세요</em>}
               </div>
-              <p className="rf">{kind === 'morse' ? '고위험 45점 이상 · 중위험 25~44점 · 저위험 0~24점' : '초고위험 9점 이하 · 고위험 10~12점 · 중등도 13~14점 · 경미 15~18점'}</p>
+              <p className="rf">{kind === 'morse' ? '고위험 45점 이상, 중위험 25~44점, 저위험 0~24점' : '초고위험 9점 이하, 고위험 10~12점, 중등도 13~14점, 경미 15~18점'}</p>
             </div>
           );
         }
@@ -323,7 +323,7 @@ export function ScalePick({ kind, prev, onPick, onClose }: { kind: 'morse' | 'br
           {ok ? <em style={{ fontStyle: 'normal', fontWeight: 700, color: lv.c === 'hi' ? '#dc2626' : lv.c === 'md' ? '#ca8a04' : '#16a34a' }}>{lv.t}</em> : <em style={{ fontStyle: 'normal', color: '#94a3b8' }}>모든 항목을 선택하세요</em>}
           <button type="button" disabled={!ok} onClick={() => onPick(`${total}점 (${lv.t})`, items.map((_, i) => String(sel[i])).join(','), why)} style={{ marginLeft: 'auto', padding: '6px 16px', borderRadius: 6, border: 0, background: ok ? '#0f4c81' : '#cbd5e1', color: '#fff', fontWeight: 700, cursor: ok ? 'pointer' : 'not-allowed' }}>저장</button>
         </div>
-        <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 12 }}>{kind === 'morse' ? '고위험 45점 이상 · 중위험 25~44점 · 저위험 0~24점' : '초고위험 9점 이하 · 고위험 10~12점 · 중등도 13~14점 · 경미 15~18점'}</p>
+        <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: 12 }}>{kind === 'morse' ? '고위험 45점 이상, 중위험 25~44점, 저위험 0~24점' : '초고위험 9점 이하, 고위험 10~12점, 중등도 13~14점, 경미 15~18점'}</p>
       </div>
     </div>
   );

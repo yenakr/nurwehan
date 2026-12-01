@@ -34,7 +34,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
   return (
     <div className="cb">
       <div className="cb-top">
-        <b>{i.name || '-'}</b><span>{i.ptNo} · {i.ward} {i.bed}</span>
+        <b>{i.name || '-'}</b><span>{i.ptNo} {i.ward} {i.bed}</span>
         <form onSubmit={e => { e.preventDefault(); onJump(no); }}>
           <input value={no} onChange={e => setNo(e.target.value)} placeholder="환자번호" aria-label="환자번호" />
           <button type="submit" className="p" disabled={!no.trim()}>이동</button>
@@ -54,7 +54,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         {rows.length === 0 && <div className="cb-none">No data to display</div>}
         {rows.map(({ m, k }) => (
           <div key={k} className="cb-p">
-            <div><b>[{catOf(m.cat, kind)}]</b><i>{m.time} · {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
+            <div><b>[{catOf(m.cat, kind)}]</b><i>{m.time} {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
             {m.title && <h4>{m.title}</h4>}
             <p>{m.text}</p>
           </div>

@@ -229,8 +229,8 @@ export function Sticker({ data, onClose }: { data: ChartData; onClose: () => voi
         <div className="box" style={{ justifyContent: 'center', background: '#fafafa' }}>
           <div style={{ border: '1px dashed #888', padding: '8px 14px', background: '#fff', minWidth: 240 }}>
             <div style={{ fontWeight: 800, fontSize: 16 }}>{i.name} <small>({i.ageSex})</small></div>
-            <div>{i.ptNo} · {[i.ward, i.bed].filter(Boolean).join(' ')}</div>
-            <div>{i.dept} · {i.blood ? `Blood ${i.blood}` : ''}</div>
+            <div>{i.ptNo} {[i.ward, i.bed].filter(Boolean).join(' ')}</div>
+            <div>{i.dept} {i.blood ? `Blood ${i.blood}` : ''}</div>
             {i.allergy && <div className="l3">Allergy: {i.allergy}</div>}
           </div>
         </div>
@@ -441,7 +441,7 @@ export function UsageWin({ onClose }: { onClose: () => void }) {
         <b>적용구분</b>
         {[[0, '전체'], [1, '내복약'], [2, '주사약'], [3, '외용제']].map(([k, l]) => <label key={k}><input type="radio" name="us-k" checked={kind === k} onChange={() => setKind(k as number)} />{l}</label>)}
         <input type="text" value={q} onChange={e => setQ(e.target.value)} placeholder="코드 또는 용법 검색 (예: 3P, 식후)" aria-label="용법코드 검색" style={{ width: 260 }} />
-        <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{rows.length} / {USAGE.length}건 · 2026.03.10 기준</span>
+        <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{rows.length} / {USAGE.length}건, 2026.03.10 기준</span>
       </div>
       <div className="sc">
         <table>

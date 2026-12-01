@@ -103,10 +103,10 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       // 약은 여러 개를 연달아 찍어 확인해 두고, 마지막에 한 번에 수행한다
       const o = view?.orders[s.idx];
       setKind('med');
-      if (s.id !== pid) setMsg({ t: '환자 불일치 · 다른 환자의 약이에요', ok: false });
-      else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약 · ${s.name}`, ok: false });
+      if (s.id !== pid) setMsg({ t: '환자 불일치, 다른 환자의 약이에요', ok: false });
+      else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약, ${s.name}`, ok: false });
       else if (queue.some(x => x.idx === s.idx)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
-      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name}${s.when ? ` · ${s.when.replace('@', ' ')}` : ''} · 확인됨`, ok: true }); }
+      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name}${s.when ? `, ${s.when.replace('@', ' ')}` : ''}, 확인됨`, ok: true }); }
       setMode('patient');
       return;
     }
@@ -144,7 +144,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     setMode('done');
   };
   const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
-  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name} · ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
+  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name}, ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
   const saveVit = async () => {
     if (!(Object.values(vf) as string[]).some(x => x.trim())) { setMsg({ t: '입력된 수치가 없어요', ok: false }); return; }
     const L: Record<string, string> = { sbp: 'SBP', dbp: 'DBP', hr: 'PR', rr: 'RR', bt: 'BT', spo2: 'SpO₂' };
@@ -186,7 +186,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return (
       <div key={it.i} className={`pd-med ${!prn && !due ? 'done' : ''} ${late ? 'late' : ''} ${queue.some(x => x.idx === it.i) ? 'scanned' : ''}`}>
         <div className="pd-mt">{queue.some(x => x.idx === it.i) && <button type="button" className="pd-sc" aria-label="확인 취소" onClick={() => setQueue(q => q.filter(x => x.idx !== it.i))}>✓</button>}<b>{it.r.name}</b>{narcOf(it.r.name) && <span className={`pd-narc ${narcOf(it.r.name) === '마약' ? 'n' : 's'}`}>{narcOf(it.r.name)}</span>}</div>
-        <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(' · ')}</div>
+        <div className="pd-ms">{[it.r.dose && `${it.r.dose} ${it.r.unit || ''}`.trim(), it.r.route, freqOf(it.r)].filter(Boolean).join(', ')}</div>
         <div className="pd-mb">
           {!prn && (() => {
             const ts = timesFor(it.r, 'med'); const n = slotsOf(it.r).length;
@@ -215,8 +215,8 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
         {chart && info && (
           <div className="pd-pc">
             <div className="pd-pn"><b>{info.name}</b><span>{info.ageSex}</span><em>{info.ward} {info.bed}</em></div>
-            <div className="pd-ps">{info.ptNo}{info.dx ? ` · ${info.dx}` : ''}</div>
-            {allg && <div className="pd-allg">알러지 · {allg}</div>}
+            <div className="pd-ps">{info.ptNo}{info.dx ? `, ${info.dx}` : ''}</div>
+            {allg && <div className="pd-allg">알러지, {allg}</div>}
           </div>
         )}
         {chart && info && mode === 'patient' && (
@@ -333,7 +333,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           <h2 className="pd-h">검체 확인</h2>
           {rowsOf([
             ['검체', 'ok', res.name],
-            ...(confirmed ? [['환자', res.patientId === pid ? 'ok' : 'bad', res.patientId === pid ? `${info?.name} · 일치` : '불일치'] as [string, string, string]] : []),
+            ...(confirmed ? [['환자', res.patientId === pid ? 'ok' : 'bad', res.patientId === pid ? `${info?.name}, 일치` : '불일치'] as [string, string, string]] : []),
           ])}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
@@ -354,8 +354,8 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           <section className="pd-sec">
             <h2 className="pd-h">수혈 확인</h2>
             {rowsOf([
-              ['환자', pOk ? 'ok' : 'bad', pOk ? `${info?.name} · 일치` : '불일치'],
-              ['혈액', dOk ? 'ok' : 'bad', dOk ? `${res.name} · ${bagNo(res.idx)}` : '처방 불일치'],
+              ['환자', pOk ? 'ok' : 'bad', pOk ? `${info?.name}, 일치` : '불일치'],
+              ['혈액', dOk ? 'ok' : 'bad', dOk ? `${res.name}, ${bagNo(res.idx)}` : '처방 불일치'],
               ['실시자', 'ok', userName],
             ])}
             <label className="pd-vf1"><span>Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>
@@ -372,13 +372,13 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
         <section className="pd-sec">
           <h2 className="pd-h">투약 확인</h2>
           {rowsOf([
-            ['환자', check.patientOk ? 'ok' : 'bad', check.patientOk ? `${info?.name} · 일치` : '불일치'],
-            ['약', check.drugOk ? 'ok' : 'bad', check.drugOk ? `${check.o?.name}` : `처방에 없는 약 · ${res.name}`],
+            ['환자', check.patientOk ? 'ok' : 'bad', check.patientOk ? `${info?.name}, 일치` : '불일치'],
+            ['약', check.drugOk ? 'ok' : 'bad', check.drugOk ? `${check.o?.name}` : `처방에 없는 약, ${res.name}`],
             ['용량', check.drugOk ? 'ok' : 'bad', check.o ? `${check.o.dose || '-'}${check.o.unit || ''}` : '-'],
             ['경로', check.drugOk ? 'ok' : 'bad', check.o?.route || '-'],
-            ['시간', check.timeState === 'ok' ? 'ok' : 'warn', check.prn ? 'PRN' : check.due ? `예정 ${check.due} · 현재 ${hm(now)}` : '오늘 예정 완료'],
+            ['시간', check.timeState === 'ok' ? 'ok' : 'warn', check.prn ? 'PRN' : check.due ? `예정 ${check.due}, 현재 ${hm(now)}` : '오늘 예정 완료'],
           ])}
-          {check.high && <p className="pd-warn">고위험 약물 · 용량/속도 재확인</p>}
+          {check.high && <p className="pd-warn">고위험 약물, 용량/속도 재확인</p>}
           {narcOf(check.o?.name) === '마약' && (
             <>
               <label className="pd-vf1"><span>마약류 Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>

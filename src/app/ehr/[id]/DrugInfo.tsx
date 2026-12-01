@@ -82,16 +82,16 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         {!sel && <p style={{ margin: 0, color: 'var(--sub-text)' }}>No data to display</p>}
         {sel && (
           <>
-            <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? ` · 환자 ${age}세` : ''}</span>}</h3>
+            <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? `, 환자 ${age}세` : ''}</span>}</h3>
             {mine.length > 0 && (
               <div>
                 <h4>이 환자의 처방</h4>
-                <table><tbody>{mine.map((r, k) => <tr key={k}><th>{r.name}</th><td>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `1일 ${r.cnt.replace(/회$/, "")}회`, r.pri].filter(Boolean).join(' · ')}</td></tr>)}</tbody></table>
+                <table><tbody>{mine.map((r, k) => <tr key={k}><th>{r.name}</th><td>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `1일 ${r.cnt.replace(/회$/, "")}회`, r.pri].filter(Boolean).join(', ')}</td></tr>)}</tbody></table>
               </div>
             )}
             {bm.map(b => (
               <div key={b.name}>
-                <h4>노인부적절 약물 (Beers) · {b.cls}</h4>
+                <h4>노인부적절 약물 (Beers), {b.cls}</h4>
                 <table>
                   <tbody>
                     <tr><th>약물</th><td><b>{b.name}</b>{b.use ? ` — ${b.use}` : ''}<br />{b.drugs.join(', ')}</td></tr>

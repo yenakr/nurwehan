@@ -1414,7 +1414,7 @@ export default function EhrEditor({
               const hd = day(info.admit);
               const ops = data.surgery.map(r => day(r.date || '')).filter((n): n is number => n !== null && n >= 0);
               const pod = ops.length ? Math.min(...ops) : null;
-              return hd !== null && hd >= 0 ? <div className="sd"><em>HD / POD</em><span className="v">HD {hd + 1}{pod !== null ? ` · POD ${pod}` : ''}</span></div> : null;
+              return hd !== null && hd >= 0 ? <div className="sd"><em>HD / POD</em><span className="v">HD {hd + 1}{pod !== null ? `, POD ${pod}` : ''}</span></div> : null;
             })()}
             {side('dx', '진단명')}
             {sel('allergy', '알레르기', ALLERGIES.map(a => ({ v: a, l: a })))}
@@ -1430,7 +1430,7 @@ export default function EhrEditor({
           </aside>
 
           <section className="main">
-            {crit.length > 0 && <div className="cw" role="alert">위험 수치: {crit.join(' · ')}</div>}
+            {crit.length > 0 && <div className="cw" role="alert">위험 수치: {crit.join(', ')}</div>}
             {(info.ward === '외래' || info.ward === '응급실') && <VisitStrip info={info} set={setInfo} />}
             {!locked && !info.name?.trim() && (
               <RegisterCard

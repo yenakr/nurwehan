@@ -61,9 +61,9 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dir', label: '원내번호조회' },
   { id: 'druginfo', label: '약물정보' },
   { id: 'wardpt', label: '병동환자조회' },
-  { id: 'staff', label: '의료진 · Notify' },
+  { id: 'staff', label: '의료진, Notify' },
   { id: 'patinfo', label: '환자정보' },
-  { id: 'qr', label: 'QR 보기 (팔찌·약포지)' },
+  { id: 'qr', label: '환자 QR' },
   { id: 'dxhist', label: '상병등록' },
   { id: 'surghist', label: '수술이력' },
   { id: 'vacc', label: '방종이력' },
@@ -169,7 +169,7 @@ function checklist(d: ChartData): CkGroup[] {
     else if (/생검|biopsy|천자|paracentesis|thoracentesis|조영술|angiograph/i.test(t)) { items = ['금식', '동의서', '조영제 알러지 확인']; label = '침습 검사'; }
     else if (/수혈|transfusion|PRBC/i.test(t) && !/cross|matching|type/i.test(t)) { items = ['동의서', '혈액 준비 확인']; label = '수혈'; }
     if (!items.length) return;
-    const title = `${label} · ${name.trim()}`;
+    const title = `${label}, ${name.trim()}`;
     if (seen.has(title)) return;
     seen.add(title);
     out.push({ title, items });
@@ -193,7 +193,7 @@ function todoOf(g: Groups, duty: string, isToday: boolean): Todo[] {
       if (kind !== 'med' && !done && isToday && !inDuty) return;
       void h0;
       const late = !done && isToday && t < hm() && (Number(hm().slice(0, 2)) * 60 + Number(hm().slice(3)) - (Number(t.slice(0, 2)) * 60 + Number(t.slice(3)))) > 60;
-      out.push({ time: t, label, name: it.r.name || '', detail: [it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route].filter(Boolean).join(' · '), state: done ? '완료' : late ? '지연' : '예정', it, nth: k, first: k === nDone });
+      out.push({ time: t, label, name: it.r.name || '', detail: [it.r.dose && `${it.r.dose}${it.r.unit || ''}`, it.r.route].filter(Boolean).join(', '), state: done ? '완료' : late ? '지연' : '예정', it, nth: k, first: k === nDone });
     });
   });
   add(g.med, 'med', '투약');
@@ -396,7 +396,7 @@ export default function EhrNurse({
   const [win2, setWin2] = useState<string | null>(null);
   const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
-  const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
+  const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
@@ -548,7 +548,7 @@ export default function EhrNurse({
     w.document.close();
     w.focus();
   };
-  const head = () => `<h1>${esc(i.name || '')} (${esc(i.ageSex || '')}) · 환자번호 ${esc(i.ptNo || '')} · ${esc([i.ward, i.bed].filter(Boolean).join(' '))}</h1>`;
+  const head = () => `<h1>${esc(i.name || '')} (${esc(i.ageSex || '')}), 환자번호 ${esc(i.ptNo || '')}, ${esc([i.ward, i.bed].filter(Boolean).join(' '))}</h1>`;
   const [cmOpen, setCmOpen] = useState(false);
   const wardSchedule = async () => {
     setCmOpen(false);
@@ -570,7 +570,7 @@ export default function EhrNurse({
     const pm = ['16:00', '16:30', '17:00'][h % 3];
     const cell = (k: string, v: string) => `<tr><th style="width:110px">${k}</th><td>${esc(v)}</td></tr>`;
     const warn = [...flags, ...(i.npo === '1' ? ['금식'] : [])];
-    printDoc('침상카드', `<div style="border:3px solid #000;padding:14px"><div class="big" style="margin:0">${esc(i.name || '')} <small style="font-size:18px;font-weight:600">${esc(i.ageSex || '')}</small></div><p style="margin:4px 0 10px;font-size:15px">${esc([i.ward, i.bed].filter(Boolean).join(' '))} · 환자번호 ${esc(i.ptNo || '')}</p><table>${cell('진단', dxMain ? dxMain.name || '' : i.dx || '')}${cell('주치의', i.attending || '')}${cell('지정의', i.doctor || '')}${cell('의사 회진시간', `오전 ${am} / 오후 ${pm}`)}${cell('알러지', i.allergy || '없음')}${cell('격리', i.iso || '없음')}${cell('입원일', (i.admit || '').slice(0, 10))}</table><div style="margin-top:8px">${warn.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>`);
+    printDoc('침상카드', `<div style="border:3px solid #000;padding:14px"><div class="big" style="margin:0">${esc(i.name || '')} <small style="font-size:18px;font-weight:600">${esc(i.ageSex || '')}</small></div><p style="margin:4px 0 10px;font-size:15px">${esc([i.ward, i.bed].filter(Boolean).join(' '))}, 환자번호 ${esc(i.ptNo || '')}</p><table>${cell('진단', dxMain ? dxMain.name || '' : i.dx || '')}${cell('주치의', i.attending || '')}${cell('지정의', i.doctor || '')}${cell('의사 회진시간', `오전 ${am} / 오후 ${pm}`)}${cell('알러지', i.allergy || '없음')}${cell('격리', i.iso || '없음')}${cell('입원일', (i.admit || '').slice(0, 10))}</table><div style="margin-top:8px">${warn.map(f => `<span class="tag">${esc(f)}</span>`).join('')}</div></div>`);
   };
   const printWarn = () => printDoc('주의라벨', `${head()}${[...flags, ...(i.npo === '1' ? ['금식'] : []), ...(i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? [`알러지 ${i.allergy}`] : [])].map(f => `<span class="tag">${esc(f)}</span>`).join('') || '<p>주의 항목 없음</p>'}`);
 
@@ -789,7 +789,7 @@ export default function EhrNurse({
                         <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         <td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td>
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
-                        <td className="ns-otst">{status}{isChanged(r) && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨 · 확인</button>}</td>
+                        <td className="ns-otst">{status}{isChanged(r) && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨, 확인</button>}</td>
                         {Array.from({ length: N }, (_, k) => <td key={k} className="ns-ocs-c">{cellFor(k)}</td>)}
                       </tr>
                     </Fragment>
@@ -877,7 +877,7 @@ export default function EhrNurse({
             </div>
             <dl className="ns-nkv">
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
-              {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(' · ')}</button></dd></>}
+              {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(', ')}</button></dd></>}
               {i.doctor && <><dt>지정의</dt><dd>{i.doctor}</dd></>}
               {i.attending && <><dt>주치의</dt><dd>{i.attending}</dd></>}
               {dd(i.admit) && !visit && <><dt>입원일자</dt><dd className="ns-sp"><span>{dd(i.admit)}</span>{dayN(i.admit) && <em>HD {dayN(i.admit).replace('일째', '')}</em>}</dd></>}
@@ -912,7 +912,7 @@ export default function EhrNurse({
             {abn.length > 0 && (
               <div className="ns-abn">
                 <b>⚠ 활력징후 이상 ({lastV?.time})</b>
-                <span>{abn.join(' · ')}</span>
+                <span>{abn.join(', ')}</span>
                 <button type="button" onClick={() => { setNotifyDraft(`활력징후 이상 보고: ${abn.join(', ')}. 확인 부탁드립니다.`); openMenu('staff'); }}>Notify 작성</button>
               </div>
             )}
@@ -1015,7 +1015,7 @@ export default function EhrNurse({
             <button type="button" className="ns-cmp" onClick={() => setCmp(true)}>처방비교</button>
           </div>
           {ordMsg && <p className="ns-nerr">{ordMsg}</p>}
-          {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨 · 확인&apos;을 눌러 주세요.</p>}
+          {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨, 확인&apos;을 눌러 주세요.</p>}
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
@@ -1031,7 +1031,7 @@ export default function EhrNurse({
           {cl.length === 0 && <div className="ns-nbox"><h4>체크리스트</h4><p className="ns-nnone">No data to display</p></div>}
           {cl.map(g => (
             <div key={g.title} className="ns-nbox">
-              <h4>체크리스트 · {g.title}</h4>
+              <h4>체크리스트, {g.title}</h4>
               {g.items.map(l => (
                 <label key={l} className="ns-ncb"><input type="checkbox" checked={ck(`${g.title}/${l}`)} onChange={() => toggle(`${g.title}/${l}`)} />{l}</label>
               ))}
@@ -1099,7 +1099,7 @@ export default function EhrNurse({
               <div className="ns-nmc">
                 {hold === null ? (
                   <>
-                    <div className="ns-nstep"><b>1. 환자 확인</b><span>{i.name} · 환자 팔찌의 환자번호를 입력</span></div>
+                    <div className="ns-nstep"><b>1. 환자 확인</b><span>{i.name}, 환자 팔찌의 환자번호를 입력</span></div>
                     <input className="ns-ndq" value={pt} onChange={e => setPt(e.target.value)} aria-label="환자번호 확인" />
                     {pt.trim() !== '' && !ptOk && <div className="ns-nwarn">환자번호가 달라요. 환자를 다시 확인하세요.</div>}
                     <div className="ns-nstep"><b>2. 약 확인</b><span>{r.name}</span></div>
@@ -1229,7 +1229,7 @@ export default function EhrNurse({
                   ...(mf === 'all' || mf === 'lab' ? g.lab.map(x => ['검사', x] as [string, Item]) : []),
                 ];
                 const kindOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(`${r.route || ''}${r.name || ''}`) ? '주사약' : /PO|경구/i.test(r.route || '') ? '먹는약' : '');
-                const tail = `출력일시 ${date} ${hm()} · 출력자 ${userName}`;
+                const tail = `출력일시 ${date} ${hm()}, 출력자 ${userName}`;
                 return (
                   <div className="ns-mr">
                     <div className="ns-fl-b">
@@ -1259,7 +1259,7 @@ export default function EhrNurse({
                   onMouseUp={() => { drag.current = null; }} onMouseLeave={() => { drag.current = null; }}>
                   <table>
                     <thead>
-                      <tr><th rowSpan={2} colSpan={2} className="ns-fl-c"><div className="ns-fl-s">{([['all', '24H'], ['D', 'D'], ['E', 'E'], ['N', 'N']] as const).map(([k, l]) => <button key={k} type="button" className={fShift === k ? 'ns-on' : ''} onClick={() => setFShift(k)}>{l}</button>)}</div></th>{FDAYS.map(d => <th key={d} colSpan={FR.filter(c => c.d === d).length} className={d === todayS ? 'ns-fl-today' : 'ns-fl-day'}>{d.slice(5).replace('-', '/')} ({'일월화수목금토'[new Date(`${d}T00:00:00`).getDay()]}){d === todayS ? ' · 오늘' : ''}{hdOf(d) > 0 && <span className="ns-hd">HD#{hdOf(d)}</span>}</th>)}</tr>
+                      <tr><th rowSpan={2} colSpan={2} className="ns-fl-c"><div className="ns-fl-s">{([['all', '24H'], ['D', 'D'], ['E', 'E'], ['N', 'N']] as const).map(([k, l]) => <button key={k} type="button" className={fShift === k ? 'ns-on' : ''} onClick={() => setFShift(k)}>{l}</button>)}</div></th>{FDAYS.map(d => <th key={d} colSpan={FR.filter(c => c.d === d).length} className={d === todayS ? 'ns-fl-today' : 'ns-fl-day'}>{d.slice(5).replace('-', '/')} ({'일월화수목금토'[new Date(`${d}T00:00:00`).getDay()]}){d === todayS ? ', 오늘' : ''}{hdOf(d) > 0 && <span className="ns-hd">HD#{hdOf(d)}</span>}</th>)}</tr>
                       <tr>{FR.map(c => c.sum ? <th key={c.d + c.h + 's'} className="ns-fl-sum">{{ D: 'Day', E: 'Eve', N: 'Night' }[c.sum]}<br />합계</th> : <th key={c.d + c.h} className={c.d === todayS && Number(c.h) === vnow().getHours() ? 'ns-fl-nowh' : ''}>{c.h}시</th>)}</tr>
                     </thead>
                     <tbody>
@@ -1382,7 +1382,7 @@ export default function EhrNurse({
                 )}
                 {fHist && (
                   <div className="ns-fl-cfg" style={{ left: 40, top: 80 }} onClick={e => e.stopPropagation()}>
-                    <b>이력조회 · {fHist}</b>
+                    <b>이력조회, {fHist}</b>
                     {(() => {
                       const rows = data.memos.filter(m => m.type === 'flow' && m.item === fHist).sort((a, b) => `${b.date} ${b.hour}`.localeCompare(`${a.date} ${a.hour}`)).slice(0, 14);
                       return rows.length ? <table style={{ minWidth: 0, marginTop: 6 }}><tbody>{rows.map((r, k) => <tr key={k}><td>{(r.date || '').slice(5)} {r.hour}시</td><td>{r.text}</td><td>{r.author}</td></tr>)}</tbody></table> : <p>No data to display</p>;
@@ -1416,7 +1416,7 @@ export default function EhrNurse({
                     <BodyFig dots={dots} width={300} />
                     <div>
                       <div className="ns-nflags">{flags.length ? flags.map(f => <em key={f}>{f}</em>) : <em>No flags</em>}</div>
-                      <h4>간호진단 · {data.care.length}문제</h4>
+                      <h4>간호진단, {data.care.length}문제</h4>
                       {data.care.map((c, k) => <p key={k}>{c.dx}</p>)}
                       <h4>삽입물·라인</h4>
                       {data.lines.filter(l => l.st !== '제거').map((l, k) => <p key={k}>{l.kind} {l.site} {l.ins && `(${l.ins})`}</p>)}
@@ -1495,7 +1495,7 @@ export default function EhrNurse({
                     const g = ORG.find(x => x.units.includes(u));
                     return (
                       <>
-                        <p className="ns-org-p">{g?.name} › <b>{u.name}</b> · 대표 {u.ext} · {u.loc}</p>
+                        <p className="ns-org-p">{g?.name} › <b>{u.name}</b>, 대표 {u.ext} {u.loc}</p>
                         <table className="ns-nlist">
                           <thead><tr><th>직급</th><th>이름</th><th>내선</th><th>비고</th></tr></thead>
                           <tbody>{u.people.map((p, k) => <tr key={k}><td>{p.rank}</td><td>{p.name}</td><td>{p.ext}</td><td>{p.role || ''}</td></tr>)}</tbody>
@@ -1834,14 +1834,14 @@ export default function EhrNurse({
         .ns-nhd .ns-cmp { margin-left: auto; border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
         .ns-otw { overflow-x: auto; }
         .ns-ocs .ns-ot { min-width: 760px; }
-        .ns-ocb td { background: #cfe3e8; color: #1f3b45; text-align: center; font-weight: 800; padding: 5px; letter-spacing: 2px; }
+        .ns-ocb td { background: #cfe3e8; color: #1f3b45; text-align: left; font-weight: 800; padding: 5px; letter-spacing: 2px; }
         .ns-ocq { text-align: center; color: var(--sub-text); width: 34px; }
         .ns-ocn { min-width: 74px; }
         .ns-nr .ns-nbox.ns-nb0 { border: 0; box-shadow: none; padding: 0; background: transparent; }
         .ns-rclk { cursor: pointer; }
         .ns-rclk:hover td { background: rgba(14,74,132,.06); }
-        .ns-ocs-c { text-align: center; white-space: nowrap; padding: 0 !important; }
-        .ns-ocs-c > .ns-sl { display: block; width: 100%; height: 100%; min-height: 28px; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; }
+        .ns-ocs-c { text-align: center; white-space: nowrap; padding: 0 !important; position: relative; height: 30px; }
+        .ns-ocs-c > .ns-sl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; }
         .ns-ocs-c > .ns-sl-wait { opacity: 1; color: var(--muted, #94a3b8); background: transparent; }
         .ns-ocs-c > .ns-sl-next { background: rgba(14,74,132,.08); }
         .ns-ocg i { display: block; font-style: normal; font-size: 11px; font-weight: 700; }

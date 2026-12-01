@@ -36,8 +36,8 @@ export default function NurseForm({ kind, data, setData, userName }: Props) {
   const [msg, setMsg] = useState('');
   const set = (k: string, v: string) => { setF(o => ({ ...o, [k]: v })); setMsg(''); };
 
-  const matItems = useMemo<PickItem[]>(() => MATS.map(m => [m[0], `${MAT_INFO.get(m[0])?.cat || ''} · ${m[1]} · ${MAT_INFO.get(m[0])?.code || ''}`]), []);
-  const actItems = useMemo<PickItem[]>(() => ACT_MASTER.map(a => [a.name, `${a.cat} · ${a.code}`]), []);
+  const matItems = useMemo<PickItem[]>(() => MATS.map(m => [m[0], `${MAT_INFO.get(m[0])?.cat || ''}, ${m[1]}, ${MAT_INFO.get(m[0])?.code || ''}`]), []);
+  const actItems = useMemo<PickItem[]>(() => ACT_MASTER.map(a => [a.name, `${a.cat}, ${a.code}`]), []);
 
   const rows = (kind === 'vitals' ? data.vitals : kind === 'bst' ? data.bst : kind === 'mat' ? data.mat : data.nact) as Row[];
   const recent = rows.slice(-6).reverse();

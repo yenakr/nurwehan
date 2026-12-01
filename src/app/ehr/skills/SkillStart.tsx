@@ -48,7 +48,7 @@ export default function SkillStart({ startKey, skill, title, goal, exam, custom,
           <b>이어하기</b>
           {list.map(t => (
             <div key={t.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderTop: '1px solid var(--border)', marginTop: 6 }}>
-              <span style={{ flex: 1 }}>{new Date(t.at).toLocaleString('ko-KR')}{t.done ? ' · 제출함' : ''}</span>
+              <span style={{ flex: 1 }}>{new Date(t.at).toLocaleString('ko-KR')}{t.done ? ', 제출함' : ''}</span>
               <Link href={`/ehr/${t.id}`}>열기</Link>
               <button type="button" onClick={() => del(t.id)} style={{ border: 0, background: 'none', color: '#dc2626', cursor: 'pointer' }}>삭제</button>
             </div>
