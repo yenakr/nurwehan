@@ -507,10 +507,17 @@ export default function EhrNurse({
     ...CATALOG.map(c => ({ g: c.g, items: c.items.filter(itemOn) })).filter(c => c.items.length > 0),
     ...(cfgOn.some(x => ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)', '소변 (mL)', '배액 (mL)', '기타 배출 (mL)', '기타 배출 (mL)'].includes(x)) ? [{ g: 'I/O Total', items: ['I/O Total (mL)'] }] : []),
   ];
+  // IV 수액·주사는 약마다 한 줄로 보이고, 수행한 시각 칸에 용량(mL)이 나타난다
+  const ivOrd = data.orders.filter(o => o.name && o.pri !== 'D/C' && o.st !== '취소' && /^(IV|CIV|IVF|IV-?DRIP)$/i.test((o.route || '').trim()) && /^(ml|cc|l)$/i.test((o.unit || '').trim())).slice(0, 12);
+  const ivAt = (name: string, h: string) => {
+    const o = ivOrd.find(x => x.name === name); if (!o) return '';
+    const ml = /^l$/i.test((o.unit || '').trim()) ? Number(o.dose) * 1000 : Number(o.dose);
+    return Object.keys(o).some(k => /^t\d+$/.test(k) && (o[k] || '').slice(0, 2) === h) && ml ? String(ml) : '';
+  };
   const IOG: { g: string; items: string[] }[] = [
     { g: 'I/O Total', items: ['Intake 전체 (mL)', 'Output 전체 (mL)', 'Net Balance (mL)'] },
     { g: '신체계측', items: ['체중 (kg)', '복부둘레 (cm)'] },
-    { g: 'Intake', items: ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'] },
+    { g: 'Intake', items: [...ivOrd.map(o => `ivd:${o.name}`), 'IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'] },
     { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'] },
   ];
   const IN = ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'];
@@ -1099,8 +1106,8 @@ export default function EhrNurse({
             <table className="ns-rt">
               <thead><tr>{(rt === 'meal' ? ['구분', '식이', '시작일', '종료일'] : rt === 'sched' ? ['시간', '구분', '내용'] : rt === 'cons' ? ['의뢰일자', '회신과', '회신의', '실시일자'] : ['예약일', '진료과', '의사']).map(h => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>
-                {(rt === 'meal' ? data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]) : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k} className={rt === 'meal' ? 'ns-rclk' : ''} onClick={rt === 'meal' ? () => openMenu('dietmgt') : undefined}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
-                {(rt === 'meal' ? data.dietord : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                {(rt === 'meal' ? [...data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]), ...data.memos.filter(m => m.type === '식사발행').map(m => [m.who, `${m.meal} ${m.name}`, m.date, m.end])] : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k} className={rt === 'meal' ? 'ns-rclk' : ''} onClick={rt === 'meal' ? () => openMenu('dietmgt') : undefined}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
+                {(rt === 'meal' ? [...data.dietord, ...data.memos.filter(m => m.type === '식사발행')] : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
               </tbody>
             </table>
           </div>
@@ -1309,6 +1316,19 @@ export default function EhrNurse({
               })()
             ) : w === 'flowsheet' ? (
               <div className="ns-fl" onClick={() => setFCtx(null)}>
+                <div className="ns-fl-bar">
+                  <b>기간</b><span className="ns-fl-gr">&laquo; &lsaquo;</span>
+                  <input value={FDAYS[0] || ''} readOnly aria-label="시작일" /><span>~</span><input value={FDAYS[FDAYS.length - 1] || ''} readOnly aria-label="종료일" />
+                  <span className="ns-fl-gr">&rsaquo; &raquo;</span>
+                  <i />
+                  <input value={i.ptNo || ''} readOnly style={{ width: 90 }} aria-label="환자번호" /><input value={i.name || ''} readOnly style={{ width: 70 }} aria-label="환자명" />
+                  <i />
+                  <select disabled aria-label="시간 단위"><option>8시간+Actual</option></select>
+                  <select disabled aria-label="표시 개수"><option>15개</option></select>
+                  <select disabled aria-label="정렬"><option>부서별</option></select>
+                  <button type="button" className="ns-fl-ic" aria-label="새로고침" disabled>&#8635;</button>
+                  <button type="button" className="ns-fl-ic" aria-label="설정" onClick={() => setFCfg(v => !v)}>&#9881;</button>
+                </div>
                 <div className="ns-fl-t" ref={flowRef} hidden={fTab === 'lab' || fTab === 'resp' || fTab === 'civ'}
                   onMouseDown={e => { if ((e.target as HTMLElement).closest('input,button')) return; drag.current = { x: e.clientX, l: e.currentTarget.scrollLeft }; }}
                   onMouseMove={e => { if (drag.current && e.buttons === 1) e.currentTarget.scrollLeft = drag.current.l - (e.clientX - drag.current.x); }}
@@ -1329,11 +1349,15 @@ export default function EhrNurse({
                             if (it === 'I/O Total (mL)' || it === 'Net Balance (mL)') v = [...IN, ...OUT].some(x => sumAny(x, d, sum)) ? String(IN.reduce((a, x) => a + sumItem(x, d, sum), 0) - OUT.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
                             else if (it === 'Intake 전체 (mL)') v = IN.some(x => sumAny(x, d, sum)) ? String(IN.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
                             else if (it === 'Output 전체 (mL)') v = OUT.some(x => sumAny(x, d, sum)) ? String(OUT.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
+                            else if (it.startsWith('ivd:')) v = '';
                             else if (IN.includes(it) || OUT.includes(it)) v = sumAny(it, d, sum) ? String(sumItem(it, d, sum)) : '';
                             return <td key={key} className={isIO ? 'ns-fl-sumc' : 'ns-fl-sumg'} style={{ cursor: 'default' }}>{v}</td>;
                           }
                           const c = fGet(it, d, h);
                           const on = fEdit?.it === it && fEdit.h === h && fEdit.d === d;
+                          if (it.startsWith('ivd:')) {
+                            return <td key={key} style={{ cursor: 'default' }} className={d === todayS && ivAt(it.slice(4), h) ? 'ns-fl-a' : ''}>{d === todayS ? ivAt(it.slice(4), h) : ''}</td>;
+                          }
                           if (it === 'Intake 전체 (mL)' || it === 'Output 전체 (mL)') {
                             const L = it.startsWith('Intake') ? IN : OUT;
                             return <td key={key} style={{ cursor: 'default', background: '#faeeb4', fontWeight: 700 }}>{L.some(x => fGet(x, d, h)) ? L.reduce((a, x) => a + fNum(x, d, h), 0) : ''}</td>;
@@ -1399,7 +1423,7 @@ export default function EhrNurse({
                               {g.items.map((it, ix) => (
                                 <tr key={it}>
                                   {ix === 0 && <th className="ns-fl-g1" rowSpan={g.items.length}>{tog}</th>}
-                                  <th className="ns-fl-c ns-fl-c2">{FLB[it] || it}</th>
+                                  <th className="ns-fl-c ns-fl-c2">{it.startsWith('ivd:') ? it.slice(4) : FLB[it] || it}</th>
                                   {FR.map(c0 => cellOf(it, c0, isIO))}
                                 </tr>
                               ))}
@@ -1788,6 +1812,12 @@ export default function EhrNurse({
         :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) select, :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) input:where(:not([type=checkbox], [type=radio])) { padding: 3px 8px; }
         .ns-nbox button, .ns-nmenu button, .ns-fl-b button, .ns-nwin button, .ns-ntabs button, .ns-ngrp button, .ns-nf button, .ns-dd button { white-space: nowrap; word-break: keep-all; }
         .ns-fl-b { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ns-fl-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--border); background: #f6f8fb; flex-wrap: wrap; font-size: 12.5px; }
+        .ns-fl-bar input, .ns-fl-bar select { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; background: #fff; font: inherit; width: 100px; }
+        .ns-fl-bar select { width: auto; } .ns-fl-bar i { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+        .ns-fl-gr { color: var(--sub-text); letter-spacing: 2px; }
+        .ns-fl-ic { border: 1px solid var(--border); background: #fff; border-radius: 4px; width: 26px; height: 24px; cursor: pointer; padding: 0; }
+        .ns-fl-ic:disabled { background: #eceff3; color: #94a3b8; cursor: default; }
         .ns-fl-tabs { display: flex; border-top: 1px solid var(--border); background: #f6f8fb; }
         .ns-fl-tabs button { border: 0; background: transparent; padding: 7px 16px; font: inherit; font-size: 12.5px; cursor: pointer; border-top: 2px solid transparent; white-space: nowrap; }
         .ns-fl-tabs button.on { background: #fff; color: var(--primary); font-weight: 700; border-top-color: var(--primary); }
