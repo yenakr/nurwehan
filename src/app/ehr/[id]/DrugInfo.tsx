@@ -85,7 +85,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
             <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? `, 환자 ${age}세` : ''}</span>}</h3>
             {mine.length > 0 && (
               <div>
-                <h4>이 환자의 처방</h4>
+                <h4>{[data.info.name, data.info.ptNo].filter(Boolean).join(' ')} 처방목록</h4>
                 <table><tbody>{mine.map((r, k) => <tr key={k}><th>{r.name}</th><td>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `1일 ${r.cnt.replace(/회$/, "")}회`, r.pri].filter(Boolean).join(', ')}</td></tr>)}</tbody></table>
               </div>
             )}
@@ -106,7 +106,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
               <div>
                 <div className="di-fh">
                   <h4>원내 약품정보</h4>
-                  <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(`${fmRows[0][1].replace(/\[.*?\]/g, '')} ${fmRows[0][2]}`.replace(/\s+/g, ' ').trim())}&search_flag=all`}>약학정보원 ↗</a>
+                  <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(fmRows[0][1].replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim())}&search_flag=all`}>약학정보원 ↗</a>
                 </div>
                 <div className="di-fw">
                   <table className="di-fm">
