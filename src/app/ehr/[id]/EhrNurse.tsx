@@ -789,7 +789,7 @@ export default function EhrNurse({
                         <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         <td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td>
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
-                        <td className="ns-otst">{status}{isChanged(r) && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨, 확인</button>}</td>
+                        <td className="ns-otst">{status}{isChanged(r) && !stop && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨, 확인</button>}</td>
                         {Array.from({ length: N }, (_, k) => <td key={k} className="ns-ocs-c">{cellFor(k)}</td>)}
                       </tr>
                     </Fragment>
@@ -1856,7 +1856,8 @@ export default function EhrNurse({
         .ns-ot td.ns-otn i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); }
         .ns-ot td.ns-otn em { display: block; font-style: normal; font-size: 12px; color: #b9770e; }
         .ns-ot td.ns-ots { min-width: 130px; }
-        .ns-ot td.ns-otst { text-align: center; white-space: nowrap; font-weight: 700; color: var(--sub-text); }
+        .ns-ot td.ns-otst .ns-sl { display: block; margin: 2px auto; }
+        .ns-ot td.ns-otst { text-align: center; white-space: normal; font-weight: 700; color: var(--sub-text); }
         .ns-ot tr.ns-x b { text-decoration: line-through; opacity: .6; }
         .ns-sl { display: inline-block; margin: 0 4px 4px 0; padding: 3px 9px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
         .ns-sl:disabled { cursor: default; }
