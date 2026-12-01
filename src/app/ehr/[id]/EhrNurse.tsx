@@ -77,6 +77,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'usage', label: '용법코드 조회' },
   { id: 'unauth', label: '미인증기록' },
   { id: 'dietmgt', label: '식이관리' },
+  { id: 'memohist', label: '간호메모 이력조회' },
 ];
 
 const CATS: { name: string; items: string[] }[] = [
@@ -394,7 +395,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -418,6 +419,9 @@ export default function EhrNurse({
     if (win === id) { if (rest.length) onOpen(rest[rest.length - 1]); else onClose(); }
   };
   const [mf, setMf] = useState<'all' | 'base' | 'med' | 'lab'>('med');
+  const [mhF, setMhF] = useState('');
+  const [mhT, setMhT] = useState('');
+  const [nfTab, setNfTab] = useState<'memo' | 'lab'>('memo');
   const [rt, setRt] = useState<'meal' | 'sched' | 'cons' | 'appt'>('meal');
   const [fTab, setFTab] = useState<'obs' | 'state' | 'lab' | 'io'>('obs');
   const [fColl, setFColl] = useState<string[]>([]);
@@ -678,6 +682,13 @@ export default function EhrNurse({
     const k = d.memos.findIndex(m => m.type === '간호메모');
     const row: Row = { type: '간호메모', text, time: `${date} ${hm()}`, author: userName, shift: duty };
     return { ...d, memos: k >= 0 ? d.memos.map((m, j) => (j === k ? { ...m, ...row } : m)) : [...d.memos, row] };
+  });
+  const saveSticky = () => setData(d => {
+    const cur = d.memos.find(m => m.type === '간호메모');
+    if (!cur || !(cur.text || '').trim()) return d;
+    const last = [...d.memos].reverse().find(m => m.type === '간호메모이력');
+    if (last && last.text === cur.text) return d;
+    return { ...d, memos: [...d.memos, { type: '간호메모이력', text: cur.text, time: `${date} ${hm()}`, author: userName, shift: duty }] };
   });
   const [dcat, setDcat] = useState(DOC_CATS[0]);
   const [mcat, setMcat] = useState(NUR_CATS[0]);
@@ -987,12 +998,14 @@ export default function EhrNurse({
                   {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
                 </section>
                 <section className="ns-nfsec memo">
-                  <h4>처방 메모</h4>
-                  {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o.replace(/^※\s*/, '')}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()}
-                </section>
-                <section className="ns-nfsec lab">
-                  <h4>7일 내 미실시 검사</h4>
-                  {(() => {
+                  <div className="ns-nftab">
+                    <button type="button" className={nfTab === 'memo' ? 'on' : ''} onClick={() => setNfTab('memo')}>처방메모</button>
+                    <button type="button" className={nfTab === 'lab' ? 'on' : ''} onClick={() => setNfTab('lab')}>7일내 미실시 검사</button>
+                  </div>
+                  {nfTab === 'memo' ? (
+                  (() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o.replace(/^※\s*/, '')}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()
+                  ) : (
+                  (() => {
                     const labs = g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료' && it.r.pri !== 'D/C');
                     const ap = data.appts.filter(a2 => a2.st !== '취소' && a2.st !== '진료완료');
                     return labs.length + ap.length === 0 ? <p className="ns-nnone">No data to display</p> : (
@@ -1004,7 +1017,8 @@ export default function EhrNurse({
                         </tbody>
                       </table>
                     );
-                  })()}
+                  })()
+                  )}
                 </section>
               </div>
             </>)}
@@ -1056,6 +1070,7 @@ export default function EhrNurse({
           <div className="ns-nbox">
             <h4>간호메모</h4>
             <div key={i.ptNo || 'x'}><RichMemo value={sticky >= 0 ? data.memos[sticky].text || '' : ''} onChange={setSticky} /></div>
+            <div className="ns-mact"><button type="button" onClick={() => openMenu('memohist')}>이력조회</button><button type="button" className="p" onClick={saveSticky}>저장</button></div>
           </div>
           </>}
         </aside>
@@ -1515,6 +1530,17 @@ export default function EhrNurse({
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
               <DocReqWin data={data} setData={setData} userName={userName} duty={duty} />
+            ) : w === 'memohist' ? (
+              <div className="ns-mh" style={{ padding: 12 }}>
+                <div className="q"><b>조회기간</b><input type="date" value={mhF} onChange={e => setMhF(e.target.value)} />~<input type="date" value={mhT} onChange={e => setMhT(e.target.value)} /></div>
+                <table>
+                  <thead><tr><th style={{ width: 50 }}>No.</th><th>메모내용</th><th style={{ width: 80 }}>등록자</th><th style={{ width: 130 }}>등록일시</th></tr></thead>
+                  <tbody>
+                    {(() => { const all = data.memos.filter(m => m.type === '간호메모이력'); return all.map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!mhF || (m.time || '').slice(0, 10) >= mhF) && (!mhT || (m.time || '').slice(0, 10) <= mhT)).reverse().map(({ m, n }) => <tr key={n}><td>{n}</td><td className="t">{(m.text || '').replace(/\*\*|==/g, '')}</td><td>{m.author}</td><td>{m.time}</td></tr>); })()}
+                    {data.memos.every(m => m.type !== '간호메모이력') && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                  </tbody>
+                </table>
+              </div>
             ) : w === 'dietmgt' ? (
               <DietWin data={data} setData={setData} userName={userName} />
             ) : w === 'unauth' ? (
@@ -1634,9 +1660,15 @@ export default function EhrNurse({
         .ns-fighd span { display: inline-flex; gap: 4px; }
         .ns-nfc .ns-fighd { justify-content: center; }
         .ns-nfs { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ns-mact { display: flex; justify-content: space-between; margin-top: 6px; }
+        .ns-mact button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 14px; font: inherit; font-size: 12.5px; cursor: pointer; }
+        .ns-mact button.p { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+        .ns-mh table { width: 100%; border-collapse: collapse; min-width: 0 !important; } .ns-mh th, .ns-mh td { border: 1px solid var(--border); padding: 5px 8px; vertical-align: top; } .ns-mh td.t { white-space: pre-wrap; line-height: 1.5; } .ns-mh .q { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .ns-nftab { display: flex; gap: 4px; margin-bottom: 6px; }
+        .ns-nftab button { border: 1px solid var(--border); background: #f3f6fa; border-radius: 4px 4px 0 0; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .ns-nftab button.on { background: #fff; color: var(--primary); }
         .ns-nfsec { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px; background: #fff; padding: 7px 9px 8px; font-size: 12.5px; }
         .ns-nfsec.memo { border-left-color: #d97706; background: #fffcf5; }
-        .ns-nfsec.lab { border-left-color: #64748b; }
         .ns-nfsec h4 { margin: 0 0 5px !important; font-size: 12px !important; font-weight: 800; color: var(--text) !important; display: flex; justify-content: space-between; align-items: center; }
         .ns-nfsec h4 b { font-size: 11px; background: #e8f0f9; color: var(--primary); border-radius: 999px; padding: 0 7px; }
         .ns-nfsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
