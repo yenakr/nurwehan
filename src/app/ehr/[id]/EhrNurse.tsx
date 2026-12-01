@@ -919,7 +919,7 @@ export default function EhrNurse({
         return createPortal(
           <>
             <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
-            <div className="ns-dd" style={{ left: ddPos.left, top: ddPos.top, zIndex: 9999 }}>
+            <div className={`ns-dd ${list.length > 14 ? 'ns-dd2' : ''}`} style={{ left: list.length > 14 ? Math.max(4, Math.min(ddPos.left, window.innerWidth - 600)) : ddPos.left, top: ddPos.top, zIndex: 9999, ...(list.length > 14 ? { gridTemplateRows: `repeat(${Math.ceil(list.length / 2)}, auto)` } : {}) }}>
               {list.map(x => <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}</button>)}
               {list.length === 0 && <span className="ns-nnone">No data to display</span>}
             </div>
@@ -1804,6 +1804,7 @@ export default function EhrNurse({
         .ns-ntabs span:not(.ns-on) { opacity: .75; }
         .ns-ddbk { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
         .ns-dd { position: fixed; z-index: 41; min-width: 170px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 4px; }
+        .ns-dd.ns-dd2 { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(260px, auto)); max-height: none; overflow: visible; column-gap: 4px; }
         .ns-dd button { border: 0; background: transparent; text-align: left; font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text); }
         .ns-dd button:hover:not(:disabled) { background: #eaf0f7; }
         .ns-dd button:disabled { opacity: .4; cursor: default; }
