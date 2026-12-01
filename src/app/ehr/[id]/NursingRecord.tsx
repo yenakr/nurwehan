@@ -70,6 +70,8 @@ const CSS = `
   .nr-m button { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 12.5px; }
   .nr-m button.p { background: var(--primary); color: #fff; border-color: var(--primary); }
   .nr-m button.d { color: #c0152a; border-color: #c0152a; }
+  .nr-ctx { position: fixed; z-index: 91; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.2); padding: 4px; min-width: 110px; } .nr-ctx button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; font: inherit; cursor: pointer; border-radius: 4px; } .nr-ctx button:hover { background: #eaf0f7; }
+  .nr-fb { display: block; margin-top: 2px; font-size: 11px; color: var(--primary); font-weight: 600; }
   .nr-err { color: #c0152a; font-size: 12px; }
 `;
 const p2 = (n: number) => String(n).padStart(2, '0');
@@ -164,6 +166,8 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [edit, setEdit] = useState<number | null>(null);
+  const [fbMode, setFbMode] = useState(false); // 다른 사람이 쓴 기록을 '피드백'으로 고치는 중
+  const [ctx, setCtx] = useState<{ x: number; y: number; i: number } | null>(null);
   const [wshift, setWshift] = useState<'D' | 'E' | 'N'>(dutyOf() as 'D' | 'E' | 'N');
   const [free, setFree] = useState(false);
   const [info, setInfo] = useState('');
@@ -225,13 +229,17 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     setErr(''); setFocus(f => f || '수행 내역'); setText(t => `${t ? `${t}\n\n` : ''}D)\n${lines.join('\n')}`); setDp(false);
   };
 
-  const reset = () => { setText(''); setFocus(''); setAct(''); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
+  const reset = () => { setFbMode(false); setCtx(null); setText(''); setFocus(''); setAct(''); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
   const flash = (m: string) => { setInfo(m); setTimeout(() => setInfo(''), 1800); };
   const save = () => {
     if (!text.trim()) { setErr('내용을 입력하세요'); return; }
     if (!focus.trim()) { setErr('간호진단/문제를 선택하거나 직접 입력하세요'); return; }
     if (!/^(\d{4}-)?\d{2}-\d{2} \d{2}:\d{2}$/.test(time.trim())) { setErr('일시 형식: 2026-11-25 14:30'); return; }
-    const row: Row = { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift, ...(act ? { act } : {}) };
+    const orig = fbMode && edit !== null ? data.notes[edit] : null;
+    const fbTag = `${userName} ${stamp()}`;
+    const row: Row = orig
+      ? { ...orig, focus: focus.trim(), text: text.trim(), ...(act ? { act } : {}), fb: [...(orig.fb || '').split('|').filter(Boolean), fbTag].join('|') }
+      : { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift, ...(act ? { act } : {}) };
     setData(d => ({ ...d, notes: edit === null ? [...d.notes, row] : d.notes.map((n, k) => (k === edit ? row : n)) }));
     try { sessionStorage.removeItem(dkey); } catch {}
     reset();
@@ -247,14 +255,20 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   };
   const del = () => {
     if (edit === null) { reset(); return; }
-    if (data.notes[edit]?.author !== userName) { setErr('내가 쓴 기록만 삭제할 수 있어요'); return; }
+    if (data.notes[edit]?.author !== userName || fbMode) { setErr('내가 쓴 기록만 삭제할 수 있어요'); return; }
     setData(d => ({ ...d, notes: d.notes.filter((_, k) => k !== edit) }));
     reset();
   };
   const open = (i: number) => {
     const r = data.notes[i]; if (!r) return;
     if (r.author !== userName) return;
+    setFbMode(false);
     setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setAct(r.act || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
+  };
+  // 우클릭 → 피드백: 남이 쓴 기록도 고칠 수 있고, 누가 고쳤는지 기록에 남는다
+  const openFb = (i: number) => {
+    const r = data.notes[i]; setCtx(null); if (!r) return;
+    setFbMode(true); setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setAct(r.act || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
   };
   const pickDx = (d: string) => { setDxSel(v => (v === d ? '' : d)); setFocus(d); };
   const pickAct = (a: string) => { setActSel(v => (v === a ? '' : a)); setAct(a); };
@@ -263,6 +277,14 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   return (
     <div className="nr">
       <style>{CSS}</style>
+      {ctx && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 90 }} onClick={() => setCtx(null)} onContextMenu={e => { e.preventDefault(); setCtx(null); }} />
+          <div className="nr-ctx" role="menu" style={{ left: Math.min(ctx.x, (typeof window !== 'undefined' ? window.innerWidth : 9999) - 130), top: ctx.y }}>
+            <button type="button" role="menuitem" onClick={() => openFb(ctx.i)}>피드백</button>
+          </div>
+        </>
+      )}
       <div className="nr-top">
         <b>기록분류</b>
         {(['all', 'D', 'E', 'N'] as const).map(k => <button key={k} type="button" className={sh === k ? 'on' : ''} onClick={() => setSh(k)}>{k === 'all' ? '전체' : k}</button>)}
@@ -317,7 +339,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
               {rows.flatMap(({ r, i, t }) => {
                 const day = t.slice(0, 10); const out = [];
                 if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={5}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
-                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => open(i)} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td>{actOf(r)}</td><td className="c">{r.text}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
+                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { if (r.author !== userName) { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); } }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td>{actOf(r)}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
                 return out;
               })}
               {rows.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
@@ -327,7 +349,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
       </div>
       <div className="nr-w">
         <div className="nr-m">
-          <b>{edit === null ? '기록작성' : '기록수정'}</b>
+          <b>{edit === null ? '기록작성' : fbMode ? '피드백 수정' : '기록수정'}</b>
           {err && <span className="nr-err">{err}</span>}{info && <span style={{ color: '#047857' }}>{info}</span>}
           <button type="button" onClick={tmp}>임시저장</button>
           <button type="button" onClick={load}>불러오기</button>
