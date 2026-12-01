@@ -1698,6 +1698,7 @@ export default function EhrNurse({
         .ns-nhi { color: #b91c1c !important; }
         .ns-alone { color: #1d4ed8 !important; }
         .ns-fl { position: relative; padding: 10px 12px; position: relative; }
+        :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) select, :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) input:where(:not([type=checkbox], [type=radio])) { padding: 3px 8px; }
         .ns-nbox button, .ns-nmenu button, .ns-fl-b button, .ns-nwin button, .ns-ntabs button, .ns-ngrp button, .ns-nf button, .ns-dd button { white-space: nowrap; word-break: keep-all; }
         .ns-fl-b { display: flex; flex-wrap: wrap; gap: 4px; }
         .ns-fl-b button { flex: 0 0 auto; }
