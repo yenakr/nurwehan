@@ -85,7 +85,7 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
             <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? `, 환자 ${age}세` : ''}</span>}</h3>
             {mine.length > 0 && (
               <div>
-                <h4>이 환자의 처방</h4>
+                <h4>{[data.info.name, data.info.ptNo].filter(Boolean).join(' ')} 처방목록</h4>
                 <table><tbody>{mine.map((r, k) => <tr key={k}><th>{r.name}</th><td>{[r.dose && `${r.dose}${r.unit || ''}`, r.route, r.cnt && `1일 ${r.cnt.replace(/회$/, "")}회`, r.pri].filter(Boolean).join(', ')}</td></tr>)}</tbody></table>
               </div>
             )}
