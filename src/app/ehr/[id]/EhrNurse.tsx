@@ -1842,8 +1842,8 @@ export default function EhrNurse({
         .ns-nftab { display: flex; gap: 4px; margin-bottom: 6px; }
         .ns-nftab button { border: 1px solid var(--border); background: #f3f6fa; border-radius: 4px 4px 0 0; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .ns-nftab button.on { background: #fff; color: var(--primary); }
-        .ns-nfsec { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px; background: #fff; padding: 7px 9px 8px; font-size: 12.5px; }
-        .ns-nfsec.memo { border-left-color: #d97706; background: #fffcf5; }
+        .ns-nfsec { border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 7px 9px 8px; font-size: 12.5px; }
+        .ns-nfsec.memo { background: #fffcf5; }
         .ns-nfsec h4 { margin: 0 0 5px !important; font-size: 12px !important; font-weight: 800; color: var(--text) !important; display: flex; justify-content: space-between; align-items: center; }
         .ns-nfsec h4 b { font-size: 11px; background: #e8f0f9; color: var(--primary); border-radius: 999px; padding: 0 7px; }
         .ns-nfsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -2117,7 +2117,10 @@ export default function EhrNurse({
         .ns-nr { padding-top: 12px; width: 240px; box-sizing: border-box; }
         .ns-nr { position: relative; }
         .ns-nr .ns-nbox.ns-nmemo { position: sticky; bottom: 0; margin-top: auto; z-index: 3; background: #fff; border: 0; border-top: 2px solid var(--primary); border-radius: 0; box-shadow: 0 -3px 8px rgba(0,0,0,.08); padding: 8px 10px; flex: none; }
-        .ns-nmemo .rm-ed { min-height: 90px; max-height: 22vh; overflow-y: auto; }
+        .ns-nr .ns-nbox.ns-nmemo { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 160px; }
+        .ns-nmemo > div:not(.ns-mact) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .ns-nmemo > div:not(.ns-mact) > * { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .ns-nmemo .rm-ed { flex: 1; min-height: 90px; max-height: none; overflow-y: auto; }
         .ns-nr .ns-nbox { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
         .ns-nr .ns-nbox h4 { color: var(--primary); }
         .ns-nr .ns-nbox:first-of-type h4 { padding-right: 30px; }
