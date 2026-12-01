@@ -264,6 +264,13 @@ export function CommonReq({ data, setData, userName, onMat, onClose }: { data: C
   const [msg, setMsg] = useState('');
   const tg = (a: string[], set: (v: string[]) => void, x: string) => set(a.includes(x) ? a.filter(y => y !== x) : [...a, x]);
   const reqs = data.memos.filter(m => m.type === 'cmnreq');
+  // 실시간 연동이 아니므로 경과 시간으로 진행 상태를 모의한다
+  const stOf = (m: Record<string, string>) => {
+    const x = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(m.at || '');
+    if (!x) return '의뢰';
+    const e = (vnow().getTime() - new Date(+x[1], +x[2] - 1, +x[3], +x[4], +x[5]).getTime()) / 60000;
+    return e < 2 ? '의뢰' : e < 5 ? '접수' : e < 10 ? '수행중' : '완료';
+  };
   const save = () => {
     const parts = [
       cat.consent && '동의서',
@@ -273,7 +280,7 @@ export function CommonReq({ data, setData, userName, onMat, onClose }: { data: C
     ].filter(Boolean) as string[];
     if (!parts.length) { setMsg('의뢰 항목을 선택하세요'); return; }
     const t = vnow();
-    setData(d => ({ ...d, memos: [...d.memos, { type: 'cmnreq', date, text: parts.join(' / '), note, when: when === '시간지정' ? tm : when, author: userName, time: `${p2(t.getHours())}:${p2(t.getMinutes())}` }] }));
+    setData(d => ({ ...d, memos: [...d.memos, { type: 'cmnreq', date, text: parts.join(' / '), note, when: when === '시간지정' ? tm : when, author: userName, time: `${p2(t.getHours())}:${p2(t.getMinutes())}`, at: `${ymd(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}` }] }));
     setCat({}); setTr([]); setDr([]); setDrSite([]); setEx([]); setNote(''); setMsg('의뢰가 저장되었습니다');
   };
   const chk = (a: string[], set: (v: string[]) => void, items: string[], cls: string) => items.map(x => <label key={x} className={cls}><input type="checkbox" checked={a.includes(x)} onChange={() => tg(a, set, x)} />{x}</label>);
@@ -313,8 +320,8 @@ export function CommonReq({ data, setData, userName, onMat, onClose }: { data: C
       {reqs.length > 0 && (
         <div className="sc" style={{ flex: '0 0 auto', maxHeight: 150 }}>
           <table>
-            <thead><tr><th>시행일</th><th>의뢰내용</th><th>전달사항</th><th>시행시간</th><th>의뢰자</th><th /></tr></thead>
-            <tbody>{reqs.map((r, k) => <tr key={k}><td className="c">{r.date}</td><td>{r.text}</td><td>{r.note}</td><td className="c">{r.when}</td><td className="c">{r.author}</td><td className="c"><button type="button" onClick={() => setData(d => ({ ...d, memos: d.memos.filter(x => x !== r) }))}>삭제</button></td></tr>)}</tbody>
+            <thead><tr><th>시행일</th><th>의뢰내용</th><th>전달사항</th><th>시행시간</th><th>의뢰자</th><th>상태</th><th /></tr></thead>
+            <tbody>{reqs.map((r, k) => <tr key={k}><td className="c">{r.date}</td><td>{r.text}</td><td>{r.note}</td><td className="c">{r.when}</td><td className="c">{r.author}</td><td className="c">{stOf(r)}</td><td className="c">{stOf(r) === '의뢰' && <button type="button" onClick={() => setData(d => ({ ...d, memos: d.memos.filter(x => x !== r) }))}>취소</button>}</td></tr>)}</tbody>
           </table>
         </div>
       )}

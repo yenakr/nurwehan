@@ -253,11 +253,16 @@ export function RichMemo({ value, onChange }: { value: string; onChange: (v: str
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => cmd('bold')} aria-label="굵게"><b>B</b></button>
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => cmd('hiliteColor', '#fde68a')} aria-label="형광펜"><mark style={{ background: '#fde68a' }}>형광</mark></button>
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { cmd('hiliteColor', 'transparent'); cmd('removeFormat'); }} aria-label="서식 지우기">서식 지우기</button>
+        <select value="" aria-label="분류 입력" onChange={e => { const v = e.target.value; if (!v) return; ref.current?.focus(); document.execCommand('insertText', false, `[${v}] `); if (ref.current) onChange(toMarkup(ref.current)); }}>
+          <option value="">분류</option>
+          {['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'].map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
       </div>
       <div ref={ref} className="rm-ed" contentEditable suppressContentEditableWarning role="textbox" aria-label="간호메모" onInput={() => ref.current && onChange(toMarkup(ref.current))} />
       <style>{`
         .rm-bar { display: flex; gap: 4px; margin-bottom: 4px; }
         .rm-bar button { border: 1px solid var(--border); background: var(--background); color: var(--text); border-radius: 4px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+        .rm-bar select { border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; font: inherit; font-size: 12px; background: var(--background); color: var(--text); }
         .rm-ed { min-height: 160px; padding: 8px; border: 1px solid #e0c97a; border-radius: 6px; background: #fbefc9; color: #3b2f0b; line-height: 1.5; outline: none; white-space: pre-wrap; }
       `}</style>
     </div>
