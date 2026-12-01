@@ -42,16 +42,16 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'notes', label: '간호기록' },
   { id: 'overview', label: '오버뷰' },
   { id: 'flowsheet', label: 'Flowsheet' },
-  { id: 'medrec', label: '투약기록' },
+  { id: 'medrec', label: '투약이력조회' },
   { id: 'labres', label: '검사결과' },
   { id: 'memos', label: '간호인수인계' },
   { id: 'vitals', label: '임상관찰' },
-  { id: 'bst', label: '혈당·인슐린' },
-  { id: 'nurseinfo', label: '간호정보조사지' },
-  { id: 'care', label: '간호과정' },
+  { id: 'bst', label: 'BST기록(개별)' },
+  { id: 'nurseinfo', label: '간호초기평가(성인)' },
+  { id: 'care', label: '간호계획' },
   { id: 'nact', label: '간호행위' },
-  { id: 'mat', label: '처치/재료 입력' },
-  { id: 'ret', label: '약·주사 반납' },
+  { id: 'mat', label: '처치/재료입력' },
+  { id: 'ret', label: '약품반납관리' },
   { id: 'consult', label: '협진' },
   { id: 'bulk', label: '활력징후 일괄' },
   { id: 'docreq', label: '서류 요청' },
@@ -74,22 +74,35 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'comm', label: '간호의사소통' },
   { id: 'docmemo', label: '진료메모' },
   { id: 'dcplan', label: '퇴원후 건강계획' },
-  { id: 'usage', label: '용법코드 조회' },
+  { id: 'usage', label: '용법조회' },
   { id: 'unauth', label: '미인증기록' },
-  { id: 'dietmgt', label: '식이관리' },
+  { id: 'dietmgt', label: '식사발행/식이관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
+];
+
+// 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
+const STUBS: { id: string; label: string }[] = [
+  { id: 's:init2', label: '간호초기평가(신생아)' }, { id: 's:move', label: '전동기록지' }, { id: 's:body', label: '신체계측' }, { id: 's:bstw', label: 'BST기록(병동일괄)' },
+  { id: 's:poct', label: 'POCT 검사결과입력' }, { id: 's:tfn', label: '수혈기록' }, { id: 's:preop', label: '수술 전 처치 및 간호상태 확인표' }, { id: 's:cpr', label: 'CPR 기록' },
+  { id: 's:miss', label: '간호기록미비현황' }, { id: 's:emr', label: 'EMR서식기록작성' },
+  { id: 's:matret', label: '처치/재료반납' }, { id: 's:matpub', label: '처치재료 발행 현황' }, { id: 's:rxuse', label: '처방성 물품 사용현황조회' }, { id: 's:rxq', label: '처방조회' },
+  { id: 's:rxpt', label: '처방별시행환자조회' }, { id: 's:inj', label: '주사처방현황조회' }, { id: 's:retchk', label: '간호반납확인' }, { id: 's:pillid', label: '약품식별 의뢰/조회' },
+  { id: 's:narc', label: '마약관리' }, { id: 's:blood', label: '혈액관리' }, { id: 's:path', label: '병리검사 바코드 출력' }, { id: 's:bchk', label: '병동일괄채혈(간호)' },
+  { id: 's:sched', label: '일정관리' }, { id: 's:dna', label: '간호활동(Daily Nursing Activity)' }, { id: 's:proc', label: '처치종류별 환자관리' }, { id: 's:mealq', label: '식사내역조회' },
+  { id: 's:wl', label: '간호단위 WORKLIST' }, { id: 's:rev', label: '심사요청' }, { id: 's:round', label: 'Rounding Note' }, { id: 's:wprint', label: '병동일괄출력' },
+  { id: 's:team', label: '병실팀관리' }, { id: 's:ulcer', label: '욕창환자 관리리스트' }, { id: 's:cls', label: '환자분류' },
 ];
 
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
-  { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
-  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
-  { name: '출력·퇴원', items: ['qr', 'sticker'] },
-  { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
-  { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret', 'dietmgt'] },
+  { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth'] },
+  { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp'] },
   { name: '예약', items: ['adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'memos', 'handover', 'bulk', 'wardpt'] },
+  { name: '병동', items: ['todo', 'memos', 's:sched', 'usage', 's:dna', 's:proc', 'dietmgt', 's:mealq', 's:wl', 'wardpt', 's:rev', 's:round', 's:wprint', 's:team', 's:ulcer', 's:cls', 'handover'] },
+  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
+  { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
+  { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '회송', items: [] },
   { name: '의무기록', items: [] },
   { name: '인력', items: [] },
@@ -832,12 +845,12 @@ export default function EhrNurse({
         <div className="ns-nav">{nav}</div>
       </div>
       {mOpen === 2 && ddPos && (mq.trim() || cat) && (() => {
-        const ms = (ids: string[]) => ids.map(id => MENUS.find(m => m.id === id)).filter((m): m is { id: string; label: string } => !!m);
+        const ms = (ids: string[]) => ids.map(id => MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id)).filter((m): m is { id: string; label: string } => !!m);
         const list: { key: string; label: string; disabled?: boolean; run: () => void }[] = mq.trim()
-          ? MENUS.filter(m => m.label.includes(mq.trim())).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setMq(''); setCat(''); } }))
+          ? [...MENUS, ...STUBS].filter(m => m.label.toLowerCase().includes(mq.trim().toLowerCase())).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setMq(''); setCat(''); } }))
           : cat === '출력·퇴원'
             ? [...ms(['qr']).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
-            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } }));
+            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setCat(''); } }));
         return createPortal(
           <>
             <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
