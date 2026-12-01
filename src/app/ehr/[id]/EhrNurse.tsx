@@ -15,6 +15,7 @@ import TodoList from './TodoList';
 import { residentName } from '../names';
 import CursorLoading from './CursorLoading';
 import { narcOf } from '../narc';
+import { printSchedule } from '../print';
 import OrderCompare from './OrderCompare';
 import NursingRecord from './NursingRecord';
 import { labTestsFor, resolveLabs } from '../labref';
@@ -545,6 +546,20 @@ export default function EhrNurse({
     w.focus();
   };
   const head = () => `<h1>${esc(i.name || '')} (${esc(i.ageSex || '')}) · 환자번호 ${esc(i.ptNo || '')} · ${esc([i.ward, i.bed].filter(Boolean).join(' '))}</h1>`;
+  const [cmOpen, setCmOpen] = useState(false);
+  const wardSchedule = async () => {
+    setCmOpen(false);
+    const mine = roster.filter(r => r.ward && r.ward === i.ward).slice(0, 24);
+    const got: { d: ChartData; id: string }[] = [];
+    for (const r of mine) {
+      if (r.id === caseId) { got.push({ d: data, id: caseId }); continue; }
+      try {
+        const res = await fetch(`/api/ehr/${r.id}/pda`, { cache: 'no-store' });
+        if (res.ok) { const j = await res.json() as { data: ChartData }; got.push({ d: j.data, id: r.id }); }
+      } catch { /* 이 환자는 건너뜀 */ }
+    }
+    printSchedule(got.length ? got : [{ d: data, id: caseId }], date);
+  };
   const printOrders = () => printDoc('처방출력', `${head()}<p>${date} 처방</p><table><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr>${vo.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && o.kind !== 'hid').map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(o.dose || '')}</td><td>${esc(o.route || '')}</td><td>${esc(o.cnt || o.q || '')}</td></tr>`).join('')}</table>`);
   const printBed = () => {
     const h = [...(i.attending || i.doctor || '?')].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -1045,10 +1060,19 @@ export default function EhrNurse({
         </div>
         <div className="ns-bbr">
           <button type="button" className="ns-bp" onClick={() => openMenu('notes')}>간호활동</button>
-          <button type="button" onClick={onLabel}>투약라벨 출력</button>
           <button type="button" onClick={printOrders}>처방출력</button>
+          <span className="ns-cm">
+            <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>공통출력</button>
+            {cmOpen && (
+              <span className="ns-cmm" role="menu" onMouseLeave={() => setCmOpen(false)}>
+                <button type="button" role="menuitem" onClick={() => { setCmOpen(false); printSchedule([{ d: data, id: caseId }], date); }}>투약스케줄 (이 환자)</button>
+                <button type="button" role="menuitem" onClick={wardSchedule}>투약스케줄 (병동 전체)</button>
+                <button type="button" role="menuitem" onClick={() => { setCmOpen(false); printWarn(); }}>주의라벨</button>
+              </span>
+            )}
+          </span>
           <button type="button" onClick={printBed}>침상카드</button>
-          <button type="button" onClick={printWarn}>주의라벨</button>
+          <button type="button" onClick={onLabel}>투약라벨</button>
         </div>
       </div>
 
@@ -1885,7 +1909,8 @@ export default function EhrNurse({
         .ns-bbar { position: sticky; bottom: 0; z-index: 40; margin-left: 240px; box-shadow: 0 -2px 6px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #dfe6ee; border-top: 1px solid var(--border); }
         .ns-bbar > div { display: flex; flex-wrap: wrap; gap: 4px; }
         .ns-bbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; }
-        .ns-bbar .ns-bp { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .ns-bbar .ns-cm { position: relative; display: inline-block; } .ns-cmm { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.18); display: flex; flex-direction: column; min-width: 150px; padding: 4px; } .ns-cmm button { text-align: left; border: 0; background: none; padding: 7px 10px; font: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap; } .ns-cmm button:hover { background: #eaf0f7; }
+        .ns-bp { background: var(--primary); color: #fff; border-color: var(--primary); }
         @media (max-width: 980px) {
           .ns-ngrid { grid-template-columns: 1fr; }
           .ns-bbar { margin-left: 0; }
