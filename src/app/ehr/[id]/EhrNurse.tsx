@@ -1,6 +1,7 @@
 'use client';
 
 import DietWin from './DietWin';
+import Handoff from './Handoff';
 import DocMemo from './DocMemo';
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
@@ -44,7 +45,8 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'flowsheet', label: 'Flowsheet' },
   { id: 'medrec', label: '투약이력조회' },
   { id: 'labres', label: '검사결과' },
-  { id: 'memos', label: '간호인수인계' },
+  { id: 'memos', label: '메모·인수인계' },
+  { id: 'handoff', label: '간호인수인계' },
   { id: 'vitals', label: '임상관찰' },
   { id: 'bst', label: 'BST기록(개별)' },
   { id: 'nurseinfo', label: '간호초기평가(성인)' },
@@ -99,7 +101,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth'] },
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp'] },
   { name: '예약', items: ['adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'memos', 's:sched', 'usage', 's:dna', 's:proc', 'dietmgt', 's:mealq', 's:wl', 'wardpt', 's:rev', 's:round', 's:wprint', 's:team', 's:ulcer', 's:cls', 'handover'] },
+  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 's:proc', 'dietmgt', 's:mealq', 's:wl', 'wardpt', 's:rev', 's:round', 's:wprint', 's:team', 's:ulcer', 's:cls', 'handover'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
   { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
@@ -408,7 +410,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist', 'handoff'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1543,6 +1545,8 @@ export default function EhrNurse({
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
               <DocReqWin data={data} setData={setData} userName={userName} duty={duty} />
+            ) : w === 'handoff' ? (
+              <Handoff data={data} setData={setData} memo={sticky >= 0 ? data.memos[sticky].text || '' : ''} onMemo={setSticky} />
             ) : w === 'memohist' ? (
               <div className="ns-mh" style={{ padding: 12 }}>
                 <div className="q"><b>조회기간</b><input type="date" value={mhF} onChange={e => setMhF(e.target.value)} />~<input type="date" value={mhT} onChange={e => setMhT(e.target.value)} /></div>
