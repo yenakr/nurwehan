@@ -180,7 +180,7 @@ export default function GroupRec({ cat, hours, defHour, get, onSave, onClose }: 
               const rid = id(g, r);
               const sel = !!on[rid];
               return (
-                <tr key={rid} className={sel ? 'on' : ''}>
+                <tr key={rid} className={sel ? 'on' : ''} style={{ cursor: 'pointer' }} onClick={e => { if ((e.target as HTMLElement).closest('input, label')) return; setOn(p => ({ ...p, [rid]: !p[rid] })); }}>
                   {k === 0 && <td className="g" rowSpan={g.rows.length}><span className={g.g.startsWith('*') ? 'req' : ''}>{g.g}</span>{g.scale && <div>합계 {total(g)}</div>}</td>}
                   <td className="c"><input type="checkbox" checked={sel} onChange={e => setOn(p => ({ ...p, [rid]: e.target.checked }))} /></td>
                   <td>{r.d}</td>

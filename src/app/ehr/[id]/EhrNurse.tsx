@@ -1561,6 +1561,7 @@ export default function EhrNurse({
                     <button type="button" style={{ marginTop: 6 }} onClick={() => setFHist(null)}>닫기</button>
                   </div>
                 )}
+                <div className="ns-fl-bt">
                 <div className="ns-fl-tabs">
                   {([['obs', '임상관찰'], ['io', 'I/O'], ['state', '간호사정'], ['lab', 'Lab'], ['resp', '호흡치료'], ['civ', 'CIV Medication']] as const).map(([k, l]) => <button key={k} type="button" className={fTab === k ? 'on' : ''} onClick={() => setFTab(k)}>{l}</button>)}
                 </div>
@@ -1584,6 +1585,7 @@ export default function EhrNurse({
                   <button type="button" disabled>마취기록지 &rsaquo;</button>
                   <button type="button" onClick={() => openMenu('labres')}>검사결과 &rsaquo;</button>
                   <button type="button" className="ns-fl-end" onClick={() => onClose()}>종료</button>
+                </div>
                 </div>
               </div>
             ) : w === 'overview' ? (
@@ -2012,7 +2014,9 @@ export default function EhrNurse({
         .ns-fl-sub { font-weight: 600; font-size: 12px; white-space: normal !important; max-width: 110px; }
         .ns-fl-m hr { border: 0; border-top: 1px solid var(--border); margin: 3px 0; }
         .ns-fl-m button:disabled { color: #94a3b8; cursor: default; background: transparent; }
-        .ns-fl-sc { display: flex; gap: 6px; margin-top: 8px; position: sticky; bottom: 0; z-index: 3; background: #fff; border-top: 1px solid var(--border); padding: 6px 0; }
+        .ns-fl-bt { position: sticky; bottom: 0; z-index: 5; background: #fff; display: flex; flex-direction: column; max-height: 45vh; box-shadow: 0 -2px 6px rgba(0,0,0,.06); }
+        .ns-fl-bt .ns-fl-x { overflow: auto; flex: 1 1 auto; min-height: 0; }
+        .ns-fl-sc { display: flex; gap: 6px; margin-top: 0; background: #fff; border-top: 1px solid var(--border); padding: 6px 0; flex: none; }
         .ns-fl-sc button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #f6f8fb; cursor: pointer; }
         .ns-fl-x table { border-collapse: collapse; } .ns-fl-x th, .ns-fl-x td { border: 1px solid var(--border); padding: 3px 10px; }
         .ns-fl-v { background: #eef6ff; font-weight: 700; }
