@@ -1,5 +1,6 @@
 'use client';
 
+import DietWin from './DietWin';
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
 import { SAMPLES, WARDS } from '../samples';
@@ -74,6 +75,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dcplan', label: '퇴원후 건강계획' },
   { id: 'usage', label: '용법코드 조회' },
   { id: 'unauth', label: '미인증기록' },
+  { id: 'dietmgt', label: '식이관리' },
 ];
 
 const CATS: { name: string; items: string[] }[] = [
@@ -83,7 +85,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '기록', items: ['notes', 'flowsheet', 'vitals', 'bst', 'nurseinfo', 'care', 'nact', 'unauth', 'dcplan'] },
-  { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret'] },
+  { name: '처방', items: ['mat', 'rxcmp', 'usage', 'medrec', 'ret', 'dietmgt'] },
   { name: '예약', items: ['adm', 'discharge'] },
   { name: '병동', items: ['todo', 'memos', 'handover', 'bulk', 'wardpt'] },
   { name: '회송', items: [] },
@@ -391,7 +393,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진 · Notify' : x.startsWith('grp:') ? `그룹기록 · ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1034,14 +1036,14 @@ export default function EhrNurse({
               ))}
             </div>
           ))}
-          <div className="ns-nbox">
+          <div className="ns-nbox ns-nb0">
             <div className="ns-fl-b ns-one">
               {([['meal', '식사'], ['sched', '치료일정'], ['cons', '협진'], ['appt', '타과예약']] as const).map(([k, l]) => <button key={k} type="button" className={rt === k ? 'ns-on' : ''} onClick={() => setRt(k)}>{l}</button>)}
             </div>
             <table className="ns-rt">
               <thead><tr>{(rt === 'meal' ? ['구분', '식이', '시작일', '종료일'] : rt === 'sched' ? ['시간', '구분', '내용'] : rt === 'cons' ? ['의뢰일자', '회신과', '회신의', '실시일자'] : ['예약일', '진료과', '의사']).map(h => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>
-                {(rt === 'meal' ? data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]) : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
+                {(rt === 'meal' ? data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]) : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k} className={rt === 'meal' ? 'ns-rclk' : ''} onClick={rt === 'meal' ? () => openMenu('dietmgt') : undefined}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
                 {(rt === 'meal' ? data.dietord : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
               </tbody>
             </table>
@@ -1508,6 +1510,8 @@ export default function EhrNurse({
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
               <DocReqWin data={data} setData={setData} userName={userName} duty={duty} />
+            ) : w === 'dietmgt' ? (
+              <DietWin data={data} setData={setData} userName={userName} />
             ) : w === 'unauth' ? (
               <div className="rw-un">
                 <table className="ns-nlist">
@@ -1834,6 +1838,9 @@ export default function EhrNurse({
         .ns-ocb td { background: #cfe3e8; color: #1f3b45; text-align: center; font-weight: 800; padding: 5px; letter-spacing: 2px; }
         .ns-ocq { text-align: center; color: var(--sub-text); width: 34px; }
         .ns-ocn { min-width: 74px; }
+        .ns-nr .ns-nbox.ns-nb0 { border: 0; box-shadow: none; padding: 0; background: transparent; }
+        .ns-rclk { cursor: pointer; }
+        .ns-rclk:hover td { background: rgba(14,74,132,.06); }
         .ns-ocs-c { text-align: center; white-space: nowrap; padding: 0 !important; }
         .ns-ocs-c > .ns-sl { display: block; width: 100%; height: 100%; min-height: 28px; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; }
         .ns-ocs-c > .ns-sl-wait { opacity: 1; color: var(--muted, #94a3b8); background: transparent; }
