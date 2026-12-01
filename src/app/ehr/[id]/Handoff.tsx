@@ -59,10 +59,10 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
         <section>
           <h4>약학식별</h4>
           <table>
-            <thead><tr><th>약명</th><th>처방일</th><th>진료과</th><th>처방의</th></tr></thead>
+            <thead><tr><th>약품명</th><th>처방일</th><th>진료과</th><th>처방의</th><th>잔여</th></tr></thead>
             <tbody>
-              {meds.map((o, k) => <tr key={k}><td>{o.name}</td><td>{i.orderDate || i.admit}</td><td>{i.dept}</td><td>{i.doctor}</td></tr>)}
-              {meds.length === 0 && <tr><td colSpan={4} className="ho-n">No data to display</td></tr>}
+              {meds.map((o, k) => <tr key={k}><td>{o.name}</td><td>{i.orderDate || i.admit}</td><td>{i.dept}</td><td>{i.doctor}</td><td /></tr>)}
+              {meds.length === 0 && <tr><td colSpan={5} className="ho-n">No data to display</td></tr>}
             </tbody>
           </table>
         </section>
@@ -77,11 +77,11 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
         <section>
           <h4>Line &amp; Tube, Dressing</h4>
           <table>
-            <thead><tr><th>정규활동명</th><th>위치</th><th>삽입일자</th><th>제거일자</th></tr></thead>
+            <thead><tr><th>정규활동명</th><th>정규활동항목명</th><th>위치</th><th>삽입일자</th><th>제거일자</th></tr></thead>
             <tbody>
-              {lines.map((l, k) => <tr key={k}><td>{l.kind}</td><td>{l.site}</td><td>{l.ins}</td><td>{l.out}</td></tr>)}
-              {data.wounds.map((w, k) => <tr key={`w${k}`}><td>{w.kind}</td><td>{w.site}</td><td>{(w.time || '').slice(0, 10)}</td><td /></tr>)}
-              {lines.length + data.wounds.length === 0 && <tr><td colSpan={4} className="ho-n">No data to display</td></tr>}
+              {lines.map((l, k) => <tr key={k}><td>{/IV|PICC|CVC|Port|catheter|정맥/i.test(l.kind || '') ? 'Line' : 'Tube'}</td><td>{l.kind}</td><td>{l.site}</td><td>{l.ins}</td><td>{l.out}</td></tr>)}
+              {data.wounds.map((w, k) => <tr key={`w${k}`}><td>Dressing</td><td>{w.kind}</td><td>{w.site}</td><td>{(w.time || '').slice(0, 10)}</td><td /></tr>)}
+              {lines.length + data.wounds.length === 0 && <tr><td colSpan={5} className="ho-n">No data to display</td></tr>}
             </tbody>
           </table>
         </section>
