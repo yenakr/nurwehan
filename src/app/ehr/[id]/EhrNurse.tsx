@@ -117,7 +117,6 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp'] },
   { name: '예약', items: ['adm', 'discharge'] },
   { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover'] },
-  { name: '출력·퇴원', items: ['qr', 'sticker'] },
   { name: '회송', items: [] },
   { name: '의무기록', items: [] },
   { name: '인력', items: [] },
@@ -873,15 +872,15 @@ export default function EhrNurse({
         <input className="ns-mq" placeholder="메뉴찾기" aria-label="메뉴찾기" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
         {mOpen >= 1 && <button type="button" className={`ns-wk ${mOpen === 2 ? 'ns-on' : ''}`} onClick={() => setMOpen(mOpen === 2 ? 1 : 2)}>업무</button>}
         {mOpen === 2 && <span className="ns-sepv" />}
-        {mOpen === 2 && CATS.map(c => <button key={c.name} type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.name === '출력·퇴원' ? false : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button>)}
+        {mOpen === 2 && CATS.map(c => <button key={c.name} type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button>)}
         <div className="ns-nav">{nav}</div>
       </div>
       {mOpen === 2 && ddPos && (mq.trim() || cat) && (() => {
         const ms = (ids: string[]) => ids.map(id => MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id)).filter((m): m is { id: string; label: string } => !!m);
         const list: { key: string; label: string; disabled?: boolean; run: () => void }[] = mq.trim()
           ? [...MENUS, ...STUBS].filter(m => m.label.toLowerCase().includes(mq.trim().toLowerCase())).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setMq(''); setCat(''); } }))
-          : cat === '출력·퇴원'
-            ? [...ms(['qr']).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
+          : cat === '예약'
+            ? [...ms(CATS.find(c => c.name === '예약')?.items || []).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).filter(a => /^퇴원/.test(a.label)).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
             : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setCat(''); } }));
         return createPortal(
           <>
@@ -955,6 +954,7 @@ export default function EhrNurse({
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printOrders(); }}>처방출력</button>
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printBed(); }}>침상카드</button>
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printWarn(); }}>주의라벨</button>
+                          {(actions || []).filter(a => !/^퇴원/.test(a.label)).map(a => <button key={a.label} type="button" role="menuitem" disabled={a.disabled} onClick={() => { setPmOpen(false); a.run(); }}>{a.label}</button>)}
                         </span>
                       )}
                     </span>
