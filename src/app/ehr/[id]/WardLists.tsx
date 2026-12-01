@@ -11,8 +11,9 @@ const bedOf = (p: Pt) => p.r.bed || p.d.info.bed || '';
 
 // 병동 전체 환자의 차트를 읽어 목록으로 보여 주는 화면들(Rounding Note, 환자분류, 욕창, 처치종류별)
 export type WardKind = 'round' | 'cls' | 'ulcer' | 'proc' | 'work';
-export default function WardLists({ kind, roster, ward, caseId, data }: { kind: WardKind; roster: R[]; ward: string; caseId: string; data: ChartData }) {
+export default function WardLists({ kind, roster, ward, caseId, data, onClose }: { kind: WardKind; onClose?: () => void; roster: R[]; ward: string; caseId: string; data: ChartData }) {
   const [pts, setPts] = useState<Pt[] | null>(null);
+  const [st, setSt] = useState<'a' | 'b'>('a');
   const [wt, setWt] = useState<'lab' | 'adm' | 'tf'>('lab');
   useEffect(() => {
     let off = false;
@@ -137,12 +138,46 @@ export default function WardLists({ kind, roster, ward, caseId, data }: { kind: 
       </table>
     );
   }
+  const wk = kind === 'work';
+  const day = (data.info.vbase || '').slice(0, 10);
+  const side = (
+    <div className="wl-side">
+      <div className="wl-t"><button type="button" className={st === 'a' ? 'on' : ''} onClick={() => setSt('a')}>전실</button><button type="button" className={st === 'b' ? 'on' : ''} onClick={() => setSt('b')}>전과/전동</button></div>
+      <table><thead><tr><th>병실-병상</th><th>환자명</th><th>{st === 'a' ? '전실병상' : '전과/전동'}</th></tr></thead><tbody>{none(3)}</tbody></table>
+      <div className="wl-h" style={{ marginTop: 12 }}>공지사항</div>
+      <table><thead><tr><th>번호</th><th>구분</th><th>중요도</th><th>제목</th><th>등록자</th></tr></thead><tbody>{none(5)}</tbody></table>
+    </div>
+  );
   return (
     <div className="wl">
-      <div className="wl-h">{ward}</div>
-      {body}
+      {wk ? (
+        <div className="wl-bar">
+          <b>조회일자</b><input value={day} readOnly aria-label="조회일자" />
+          <select disabled aria-label="구분"><option>병동</option></select>
+          <select disabled aria-label="병동"><option>{ward}</option></select>
+          <b>Team</b><select disabled aria-label="Team"><option>전체</option></select>
+          <b>근무보고</b><span>D 유</span><span>E 무</span><span>N 무</span>
+          <button type="button" disabled className="wl-g">조회</button>
+        </div>
+      ) : <div className="wl-h">{ward}</div>}
+      {wk ? <div className="wl-main"><div className="wl-l">{body}</div>{side}</div> : body}
+      {wk && (
+        <div className="wl-foot">
+          <button type="button" disabled className="wl-g">병동 SET 관리</button><button type="button" disabled className="wl-g">병동특성영역</button>
+          <span style={{ flex: 1 }} />
+          <button type="button" disabled className="wl-g">출력(엑셀)</button><button type="button" disabled className="wl-g">저장</button>
+          <button type="button" onClick={onClose}>종료</button>
+        </div>
+      )}
       <style>{`
         .wl-t { display: flex; gap: 2px; margin-bottom: 8px; border-bottom: 1px solid var(--border); } .wl-t button { border: 1px solid var(--border); border-bottom: 0; background: #f3f6fa; padding: 5px 14px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px 4px 0 0; } .wl-t button.on { background: #fff; color: var(--primary); }
+        .wl-bar, .wl-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; } .wl-bar { margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .wl-bar input, .wl-bar select { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; font: inherit; background: #fff; }
+        .wl-bar input { width: 100px; } .wl-bar span { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; background: #f6f8fb; }
+        .wl-main { display: flex; gap: 12px; align-items: flex-start; } .wl-l { flex: 1; min-width: 0; overflow-x: auto; } .wl-side { width: 300px; flex: none; }
+        .wl-foot { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
+        .wl-bar button, .wl-foot button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; cursor: pointer; }
+        .wl button.wl-g:disabled { background: #eceff3; color: #94a3b8; cursor: default; }
         .wl { padding: 10px 12px; font-size: 12.5px; } .wl-h { font-weight: 700; margin-bottom: 8px; }
         .wl table { width: 100%; border-collapse: collapse; min-width: 0 !important; }
         .wl th { background: #eaf0f7; padding: 5px 8px; border: 1px solid var(--border); white-space: nowrap; }
