@@ -142,6 +142,9 @@ const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[
     { s: '억제대 적용', items: ['억제대 적용 사유', '억제대 종류', '적용 부위', '보호자 설명 및 동의'] },
     { s: '억제대 관리', items: ['말초순환 확인', '피부 상태 확인', '관절운동 및 체위변경', '해제 가능 여부 평가'] },
   ] },
+  { g: '신경계', guide: '의식수준을 평가하여 해당 시간 칸에 기록합니다.', subs: [
+    { s: '의식수준', items: ['의식수준'] },
+  ] },
   { g: '감염관리', guide: '격리 대상 환자는 격리 종류에 맞는 표지·보호구·환경관리를 시행하고 환자·보호자 교육 후 기록합니다.', subs: [
     { s: '격리 및 예방', items: ['격리 종류', '격리 표지 부착', '개인보호구 착용 확인', '손위생 교육', '환경 소독'] },
   ] },
@@ -1202,7 +1205,7 @@ export default function EhrNurse({
           <div className="ns-nwb">
             {w.startsWith('grp:') ? (() => {
               const cat = NFG.find(c => c.g === w.slice(4));
-              return cat ? <Fragment key={cat.g + grpH}><GroupRec cat={cat} hours={ALLH} defHour={grpH || hm().slice(0, 2)} get={(it, h) => fGet(it, todayS, h)?.text || ''} onSave={(vals, h) => Object.entries(vals).forEach(([it, v]) => fSet(it, todayS, h, v))} /></Fragment> : null;
+              return cat ? <Fragment key={cat.g + grpH}><GroupRec cat={cat} hours={ALLH} defHour={grpH || hm().slice(0, 2)} get={(it, h) => fGet(it, todayS, h)?.text || ''} onSave={(vals, h) => Object.entries(vals).forEach(([it, v]) => fSet(it, todayS, h, v))} onClose={onClose} /></Fragment> : null;
             })() : w === 'todo' ? (
               <>
                 <div className="ns-nhd">
