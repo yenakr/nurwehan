@@ -1092,13 +1092,6 @@ export default function EhrEditor({
 
             {tab === 'notes' && (
               <>
-                <div className="nhd2" style={{ display: 'flex', gap: 12, fontSize: 13, fontWeight: 700, padding: '6px 0', borderBottom: '1px solid var(--border)', marginBottom: 6 }}>
-                  <span>기록분류/선택</span>
-                  <span>{[info.ward, info.bed].filter(Boolean).join(' ')}</span>
-                  <span>{info.ptNo}</span>
-                  <span>{info.name}</span>
-                </div>
-                <NoteComposer author={userName || ''} onAdd={n => setData(d => ({ ...d, notes: [n, ...d.notes] }))} />
                 {data.notes.some(n => n.fb) && (
                   <div className="pfb">
                     <style>{`.pfb { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 13.5px; line-height: 1.6; } .pfb p { margin: 2px 0 6px; white-space: pre-wrap; } .pfb small { color: var(--sub-text); }`}</style>
