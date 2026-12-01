@@ -1433,7 +1433,7 @@ export default function EhrNurse({
                           }
                           const auto = !c ? vitAt(it, d, h) : '';
                           return (
-                            <td key={key} className={`${c ? 'ns-fl-v' : auto ? 'ns-fl-a' : ''} ${isNow(d, h) ? 'ns-fl-now' : ''} ${!c && auto && vitRow(d, h)?.auth === '미인증' ? 'ns-fl-un' : ''}`} title={!c && auto && vitRow(d, h)?.auth === '미인증' ? '미인증 기록 (PDA) — 우클릭 → 인증저장' : undefined} onDoubleClick={() => { if (SCALE_ITEMS[it]) { setFScale({ it, d, h }); return; } setFEdit({ it, d, h }); setFVal(c?.text || auto); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setFCtx({ x: e.clientX, y: e.clientY, it, d, h }); }}>
+                            <td key={key} className={`${c ? 'ns-fl-v' : auto ? 'ns-fl-a' : ''} ${isNow(d, h) ? 'ns-fl-now' : ''} ${!c && auto && vitRow(d, h)?.auth === '미인증' ? 'ns-fl-un' : ''}`} title={!c && auto && vitRow(d, h)?.auth === '미인증' ? '미인증 기록 (PDA) — 우클릭 → 인증저장' : undefined} onDoubleClick={() => { if (SCALE_ITEMS[it]) { setFScale({ it, d, h }); return; } setFEdit({ it, d, h }); setFVal(c?.text || auto); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setFCtx({ x: Math.min(e.clientX, window.innerWidth - 260), y: Math.max(4, Math.min(e.clientY, window.innerHeight - 470)), it, d, h }); }}>
                               {on ? <input autoFocus value={fVal} onChange={e => setFVal(e.target.value)} onBlur={() => { fSet(it, d, h, fVal); setFEdit(null); }} onKeyDown={e => { if (e.key === 'Enter') { fSet(it, d, h, fVal); setFEdit(null); } if (e.key === 'Escape') setFEdit(null); }} /> : <>{c?.text || auto}{c?.memo && <sup title={c.memo}>●</sup>}</>}
                             </td>
                           );
@@ -1521,14 +1521,26 @@ export default function EhrNurse({
                 }} />}
                 {fCtx && (
                   <div className="ns-fl-m" style={{ left: fCtx.x, top: fCtx.y }} onClick={e => e.stopPropagation()}>
-                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (!c) { setFCtx(null); return; } const m = window.prompt('메모', c.memo || ''); if (m !== null) setData(d => ({ ...d, memos: d.memos.map(x => (x === c ? { ...x, memo: m } : x)) })); setFCtx(null); }}>메모</button>
-                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) setData(d => ({ ...d, notes: [...d.notes, { time: `${fCtx.d} ${fCtx.h}:00`, focus: fCtx.it.split(' (')[0], text: `D)\n${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}`, author: userName, shift: duty }] })); setFCtx(null); }}>간호기록</button>
+                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (!c) { setFCtx(null); return; } const m = window.prompt('메모', c.memo || ''); if (m !== null) setData(d => ({ ...d, memos: d.memos.map(x => (x === c ? { ...x, memo: m } : x)) })); setFCtx(null); }}>메모(O)</button>
+                    <button type="button" onClick={() => { fSet(fCtx.it, fCtx.d, fCtx.h, ''); setFCtx(null); }}>입력값 삭제(P)</button>
+                    <button type="button" onClick={() => { setFHist(fCtx.it); setFCtx(null); }}>이력조회(Q)</button>
+                    <button type="button" disabled>Trend</button>
+                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) setData(d => ({ ...d, notes: [...d.notes, { time: `${fCtx.d} ${fCtx.h}:00`, focus: fCtx.it.split(' (')[0], text: `D)\n${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}`, author: userName, shift: duty }] })); setFCtx(null); }}>SR(간호기록)보내기(S)</button>
+                    <button type="button" disabled>SR(간호기록)보내기[다건](R)</button>
+                    <hr />
+                    {NFG.some(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { setHid([...hid, fCtx.it]); setFCtx(null); }}>항목숨기기(U)</button>}
+                    <button type="button" disabled>항목삭제(V)</button>
+                    <hr />
+                    {NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { const cg = NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!; setGrpH(fCtx.h); openMenu(`grp:${cg.g}`); setFCtx(null); }}>그룹기록(W)</button>}
+                    <button type="button" disabled>통증관리 기록시간 일괄 수정(X)</button>
+                    <hr />
+                    <button type="button" disabled>주의설정(Y)</button>
+                    <button type="button" disabled>주의설정해제(Z)</button>
+                    <hr />
+                    <button type="button" disabled>Target 설정(A)</button>
+                    <button type="button" disabled>Target 설정취소(G)</button>
+                    <button type="button" disabled>Target 설정관리(E)</button>
                     {vitRow(fCtx.d, fCtx.h)?.auth === '미인증' && <button type="button" onClick={() => { const vr = vitRow(fCtx.d, fCtx.h); setData(dd => ({ ...dd, vitals: dd.vitals.map(x => (x === vr ? { ...x, auth: '' } : x)) })); setFCtx(null); }}>인증저장 (PDA 입력값)</button>}
-                    <button type="button" onClick={() => { fSet(fCtx.it, fCtx.d, fCtx.h, ''); setFCtx(null); }}>입력값 삭제</button>
-                    <button type="button" onClick={() => { setFHist(fCtx.it); setFCtx(null); }}>이력조회</button>
-                    {NFG.some(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { setHid([...hid, fCtx.it]); setFCtx(null); }}>항목숨기기</button>}
-                    {NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { const cg = NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!; setGrpH(fCtx.h); openMenu(`grp:${cg.g}`); setFCtx(null); }}>그룹기록 ({NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!.g})</button>}
-                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) { const i0 = FCOLS.findIndex(x => x.d === fCtx.d && x.h === fCtx.h); FCOLS.slice(i0 + 1, i0 + 4).forEach(x => { if (!fGet(fCtx.it, x.d, x.h)) fSet(fCtx.it, x.d, x.h, c.text); }); } setFCtx(null); }}>이후 3칸 같은 값 복사</button>
                   </div>
                 )}
                 {fHist && (
@@ -1989,6 +2001,8 @@ export default function EhrNurse({
         .ns-fl-pop { display: inline-block; margin-left: 12px; font-weight: 500; font-size: 12px; position: sticky; left: 260px; }
         .ns-fl-pop button { margin-right: 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; font: inherit; font-size: 11.5px; cursor: pointer; }
         .ns-fl-sub { font-weight: 600; font-size: 12px; white-space: normal !important; max-width: 110px; }
+        .ns-fl-m hr { border: 0; border-top: 1px solid var(--border); margin: 3px 0; }
+        .ns-fl-m button:disabled { color: #94a3b8; cursor: default; background: transparent; }
         .ns-fl-sc { display: flex; gap: 6px; margin-top: 8px; position: sticky; bottom: 0; z-index: 3; background: #fff; border-top: 1px solid var(--border); padding: 6px 0; }
         .ns-fl-sc button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #f6f8fb; cursor: pointer; }
         .ns-fl-x table { border-collapse: collapse; } .ns-fl-x th, .ns-fl-x td { border: 1px solid var(--border); padding: 3px 10px; }
@@ -2001,7 +2015,7 @@ export default function EhrNurse({
         .ns-fl-cfg label { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; }
         .ns-fl-h { font-size: 12px; color: var(--sub-text); margin: 6px 0; }
         .ns-fl-m { position: fixed; z-index: 90; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); display: flex; flex-direction: column; min-width: 190px; }
-        .ns-fl-m button { text-align: left; border: 0; background: none; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+        .ns-fl-m button { text-align: left; border: 0; background: none; padding: 5px 14px; font: inherit; font-size: 13px; cursor: pointer; }
         .ns-fl-m button:hover { background: #eef2f7; }
         .ns-fl-b { display: flex; gap: 6px; margin-top: 8px; }
         .ns-fl-b button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border: 1px solid var(--border); border-radius: 4px; background: #fff; cursor: pointer; }
