@@ -967,7 +967,7 @@ export default function EhrNurse({
               </div>
               <div className="ns-nh2">
                 {i.ptNo && <span className="ns-nno">{i.ptNo}</span>}
-                <span>{[DEPTS.find(x => x.code === i.dept)?.code || i.dept, i.ins || '본원'].filter(Boolean).join(' /')}</span>
+                <span className="ns-lnk" style={{ cursor: 'pointer', textDecoration: 'underline' }} onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.code || i.dept, i.ins || '본원'].filter(Boolean).join(' /')}</span>
                 <span>{[i.doctor, i.attending].filter(Boolean).join('/')}</span>
               </div>
               <span className="ns-nkind">
@@ -1009,9 +1009,6 @@ export default function EhrNurse({
             </div>
             <dl className="ns-nkv">
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
-              {(i.dept || i.doctor) && <><dt>진료과</dt><dd><button type="button" className="ns-lnk" onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.name || i.dept].filter(Boolean).join(', ')}</button></dd></>}
-              {i.doctor && <><dt>지정의</dt><dd>{i.doctor}</dd></>}
-              {i.attending && <><dt>주치의</dt><dd>{i.attending}</dd></>}
               {dd(i.admit) && !visit && <><dt>입원일자</dt><dd className="ns-sp"><span>{dd(i.admit)}</span>{dayN(i.admit) && <em>HD {dayN(i.admit).replace('일째', '')}</em>}</dd></>}
               {dd(i.admit) && visit && <><dt>{i.ward === '응급실' ? '내원일' : '진료일'}</dt><dd>{dd(i.admit)}</dd></>}
               {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일자</dt><dd className="ns-sp"><span>{dd(data.surgery[0].date)}</span>{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date).replace('POD#', 'POD ')}</em>}</dd></>}
