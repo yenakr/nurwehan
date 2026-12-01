@@ -373,7 +373,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           <div className="pd-dc">
             <div className="pd-big"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27l8 8 16-17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
             <b className="pd-dt">{done.title}</b>
-            <table className="pd-tb"><tbody>{done.rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+            <table className="pd-tb"><tbody>{done.rows.filter(([, v]) => v).map(([k, v]) => ['환자', '시각', '수행자', '혈압', '맥박', '호흡', '체온', 'SpO₂'].includes(k) ? <tr key={k}><th>{k}</th><td>{v}</td></tr> : <tr key={k}><td colSpan={2} className="pd-dl"><b>{k}</b><span>{v}</span></td></tr>)}</tbody></table>
             <button type="button" className="pd-go" onClick={() => { setDone(null); setMode('patient'); }}>확인</button>
           </div>
         </div>
@@ -388,7 +388,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             ...(confirmed ? [['환자', res.patientId === pid ? 'ok' : 'bad', res.patientId === pid ? `${info?.name}, 일치` : '불일치'] as [string, string, string]] : []),
           ])}
           <div className="pd-sticky">
-            <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
+            <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>{blocked ? '다시 스캔' : '취소'}</button>
             {!confirmed
               ? <button type="button" className="pd-go" onClick={() => setConfirmed(true)}>환자확인</button>
               : <button type="button" className="pd-go" disabled={busy || res.patientId !== pid} onClick={giveSpec}>{busy ? '저장 중…' : res.patientId !== pid ? '수행 불가' : '채취 기록'}</button>}
@@ -413,7 +413,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             <label className="pd-vf1"><span>Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>
             {cs && !csOk && <p className="pd-warn">확인자는 실시자와 다른 사람이어야 해요</p>}
             <div className="pd-sticky">
-              <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
+              <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>{blocked ? '다시 스캔' : '취소'}</button>
               <button type="button" className="pd-go" disabled={busy || !pOk || !dOk || !csOk} onClick={giveBlood}>{busy ? '저장 중…' : !pOk || !dOk ? '수행 불가' : '실시 시작'}</button>
             </div>
           </section>
@@ -438,7 +438,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             </>
           )}
           <div className="pd-sticky">
-            <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>취소</button>
+            <button type="button" className="pd-ghost" onClick={() => { setRes(null); setMode('patient'); }}>{blocked ? '다시 스캔' : '취소'}</button>
             <button type="button" className="pd-go" disabled={blocked || busy || (narcOf(check.o?.name) === '마약' && (cosign.trim().length < 2 || cosign.trim() === userName))} onClick={give}>{busy ? '저장 중…' : blocked ? '수행 불가' : '투약 수행'}</button>
           </div>
         </section>
@@ -502,11 +502,11 @@ const CSS = `
 .pd-home { min-height: calc(100vh - 140px); justify-content: center; align-items: center; }
 .pd-scanbtn { flex-direction: column !important; width: 220px !important; height: 220px !important; padding: 0 !important; gap: 14px !important; border-radius: 20px !important; font-size: 1.2rem !important; white-space: nowrap; }
 .pd-scanbtn svg { width: 72px; height: 72px; }
-.pd-foot { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; box-sizing: border-box; bottom: 0; z-index: 30; max-width: 560px; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border); font-size: 13.5px; } .pd-foot span { font-variant-numeric: tabular-nums; color: var(--sub-text); }
+.pd-foot { position: fixed; left: 0; right: 0; margin: 0 auto; width: 100%; box-sizing: border-box; bottom: 0; z-index: 30; max-width: 560px; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border); font-size: 13.5px; } .pd-foot span { font-variant-numeric: tabular-nums; color: var(--sub-text); }
 .pd-dlg { position: fixed; inset: 0; z-index: 40; background: rgba(8,20,40,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .pd-dc { width: 100%; max-width: 420px; max-height: 88vh; overflow: auto; background: #fff; border-radius: 16px; padding: 28px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .pd-big { width: 110px; height: 110px; border-radius: 50%; background: #16a34a; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px #dcfce7; } .pd-big svg { width: 64px; height: 64px; }
-.pd-dt { font-size: 1.4rem; text-align: center; } .pd-dc .pd-tb { width: 100%; } .pd-dc .pd-go { width: 100%; flex: none; }
+.pd-dt { font-size: 1.4rem; text-align: center; } .pd-dl { padding: 10px 12px !important; } .pd-dl b { display: block; font-size: 15px; overflow-wrap: anywhere; } .pd-dl span { display: block; margin-top: 2px; color: var(--sub-text); font-size: 14px; } .pd-dc .pd-tb { width: 100%; } .pd-dc .pd-go { width: 100%; flex: none; }
 .pd-scanbtn { display: flex; align-items: center; justify-content: center; gap: 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; font-size: 1.25rem; font-weight: 800; padding: 22px; box-shadow: 0 4px 6px -1px rgba(56,189,248,.3); cursor: pointer; }
 .pd-scanbtn.sm { width: 100% !important; height: 64px !important; flex-direction: row !important; gap: 12px !important; font-size: 1.1rem !important; border-radius: 8px !important; } .pd-scanbtn.sm svg { width: 30px; height: 30px; }
 .pd-tm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; } .pd-tm span { font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-variant-numeric: tabular-nums; } .pd-tm span.ok { background: #dcfce7; color: #166534; } .pd-tm span.now { background: var(--primary); color: #fff; }
@@ -545,7 +545,7 @@ const CSS = `
 .pd-chk li.ok i { background: #16a34a; } .pd-chk li.bad { background: #fef2f2; } .pd-chk li.bad i { background: #dc2626; } .pd-chk li.bad .t { color: #b91c1c; font-weight: 700; }
 .pd-chk li.warn { background: #fffbeb; } .pd-chk li.warn i { background: #d97706; } .pd-chk li.warn .t { color: #92400e; font-weight: 700; }
 .pd-warn { margin: 0; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 4px; padding: 9px 11px; font-size: 13.5px; font-weight: 600; }
-.pd-sticky { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; box-sizing: border-box; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
+.pd-sticky { position: fixed; left: 0; right: 0; margin: 0 auto; width: 100%; box-sizing: border-box; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
 .pd-sticky .pd-ghost { flex: 0 0 90px; }
 .pd-go { flex: 1; border: 0; border-radius: 4px; background: var(--primary); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; padding: 14px; cursor: pointer; }
 .pd-go:hover:not(:disabled) { background: var(--primary-hover); } .pd-go:disabled { background: #cbd5e1; cursor: not-allowed; }
