@@ -4,9 +4,11 @@ import { rollover } from './ordday';
 // PDA(바코드/QR) 연동: QR 내용 규칙과 수행 이벤트 적용 (PC와 서버가 같은 함수를 쓴다)
 export const patientQr = (id: string) => `NURW|P|${id}`;
 // 약 QR: 환자번호 · 처방번호 · 투약 일시(날짜@시각, PRN은 @PRN) · 약명
-export const medQr = (id: string, idx: number, name: string, when = '') => `NURW|M|${id}|${idx}|${when ? `${when}|` : ''}${name.slice(0, 40)}`;
-export const specQr = (id: string, idx: number, name: string) => `NURW|S|${id}|${idx}|${name.slice(0, 40)}`;
-export const bloodQr = (id: string, idx: number, name: string) => `NURW|B|${id}|${idx}|${name.slice(0, 40)}`;
+// 약명은 짧은 확인 코드(~xxx)로만 넣는다. 한글 약명을 그대로 넣으면 QR 칸이 촘촘해져 폰으로 잘 안 읽힌다
+export const nameTag = (name: string) => { let h = 5381; for (const ch of name || '') h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return `~${(h % 46656).toString(36).padStart(3, '0')}`; };
+export const medQr = (id: string, idx: number, name: string, when = '') => `NURW|M|${id}|${idx}|${when ? `${when}|` : ''}${nameTag(name)}`;
+export const specQr = (id: string, idx: number, name: string) => `NURW|S|${id}|${idx}|${nameTag(name)}`;
+export const bloodQr = (id: string, idx: number, name: string) => `NURW|B|${id}|${idx}|${nameTag(name)}`;
 // 혈액번호는 처방 위치로 정해 같은 처방은 항상 같은 번호가 나온다 (연습용)
 export const bagNo = (idx: number) => `2026-${String(118000 + idx * 37).padStart(6, '0')}`;
 export type Scan = { kind: 'P'; id: string } | { kind: 'M' | 'S' | 'B'; id: string; idx: number; name: string; when?: string } | null;
