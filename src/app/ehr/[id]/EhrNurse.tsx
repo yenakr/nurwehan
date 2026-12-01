@@ -984,11 +984,11 @@ export default function EhrNurse({
                       {pmOpen && (
                         <span className="ns-cmm" role="menu" onMouseLeave={() => setPmOpen(false)}>
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); openMenu('qr'); }}>환자 QR</button>
-                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); openMenu('sticker'); }}>스티커 출력</button>
-                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printOrders(); }}>처방출력</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); openMenu('sticker'); }}>스티커</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printOrders(); }}>처방</button>
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printBed(); }}>침상카드</button>
                           <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printWarn(); }}>주의라벨</button>
-                          {(actions || []).filter(a => !/^퇴원/.test(a.label)).map(a => <button key={a.label} type="button" role="menuitem" disabled={a.disabled} onClick={() => { setPmOpen(false); a.run(); }}>{a.label}</button>)}
+                          {(actions || []).filter(a => !/^퇴원/.test(a.label)).map(a => <button key={a.label} type="button" role="menuitem" disabled={a.disabled} onClick={() => { setPmOpen(false); a.run(); }}>{a.label.replace(/\s?출력$/, '')}</button>)}
                         </span>
                       )}
                     </span>
