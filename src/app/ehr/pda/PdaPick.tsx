@@ -1,17 +1,21 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 
 export type PickItem = { id: string; title: string; who: string; when: string; exam: boolean };
 
 // PDA를 처음 열 때: 일반 연습인지, 어느 핵심술기 시나리오인지 고른다
 export default function PdaPick({ items }: { items: PickItem[] }) {
+  const [sk, setSk] = useState(false);
   return (
     <div className="pk">
       <style>{`
         .pk { width: 100%; overflow-x: hidden; min-height: 100dvh; background: var(--muted-background); max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
         .pk-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
         .pk-bar a { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+        .pk-bar button { color: #fff; background: none; font: inherit; cursor: pointer; border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+        .pk-c { width: 100%; text-align: left; font: inherit; cursor: pointer; }
         .pk-bar b { font-size: 18px; }
         .pk-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: 100%; min-width: 0; }
         .pk-body h2 { margin: 8px 0 0; font-size: 13px; color: var(--sub-text); }
@@ -23,15 +27,20 @@ export default function PdaPick({ items }: { items: PickItem[] }) {
         .pk-c .pk-d { flex: none; color: var(--sub-text); font-size: 11.5px; }
         .pk-c i { font-style: normal; color: var(--sub-text); font-size: 18px; flex: none; }
       `}</style>
-      <div className="pk-bar"><Link href="/ehr">← EHR</Link><b>PDA</b></div>
+      <div className="pk-bar">{sk ? <button type="button" onClick={() => setSk(false)}>← 뒤로</button> : <Link href="/ehr">← EHR</Link>}<b>{sk ? '핵심술기' : 'PDA'}</b></div>
       <div className="pk-body">
-        <Link className="pk-c" href="/ehr/pda?mode=free"><span><b>일반 연습</b><small>환자를 골라 연습</small></span><i>›</i></Link>
-        <h2>핵심술기</h2>
-        {items.map(x => (
-          <Link key={x.id} className="pk-c" href={`/ehr/pda?mode=skill&only=${x.id}`}>
-            <span><b>{x.title}</b><small>{x.who}</small></span>{x.exam && <em>시험</em>}<small className="pk-d">{x.when.replace(/\s*수정$/, '')}</small><i>›</i>
-          </Link>
-        ))}
+        {!sk ? (
+          <>
+            <Link className="pk-c" href="/ehr/pda?mode=free"><span><b>널위한병원</b><small>환자를 골라 연습</small></span><i>›</i></Link>
+            <button type="button" className="pk-c" onClick={() => setSk(true)}><span><b>핵심술기</b><small>시나리오 {items.length}개</small></span><i>›</i></button>
+          </>
+        ) : (
+          items.map(x => (
+            <Link key={x.id} className="pk-c" href={`/ehr/pda?mode=skill&only=${x.id}`}>
+              <span><b>{x.title}</b><small>{x.who}</small></span>{x.exam && <em>시험</em>}<small className="pk-d">{x.when.replace(/\s*수정$/, '')}</small><i>›</i>
+            </Link>
+          ))
+        )}
       </div>
     </div>
   );
