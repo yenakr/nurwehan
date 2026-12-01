@@ -960,7 +960,7 @@ export default function EhrEditor({
                         {c.type === 'ro' ? (
                           <span className="ro">{v}</span>
                         ) : c.type === 'area' ? (
-                          <textarea rows={['notes', 'progress', 'nutrition', 'imaging'].includes(lk) ? 5 : 3} value={v} onChange={e => setCell(lk, i, c.key, e.target.value)} />
+                          <textarea rows={1} ref={el => { if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; } }} value={v} onChange={e => setCell(lk, i, c.key, e.target.value)} />
                         ) : c.type === 'pick' ? (
                           <SearchPick items={PICKS[c.list || ''] || []} value={v} onChange={nv => setCell(lk, i, c.key, nv)} />
                         ) : c.type === 'select' ? (
@@ -1575,7 +1575,7 @@ export default function EhrEditor({
         .ehr .tbl td { border: 1px solid #e1e5ea; padding: 0; vertical-align: top; position: relative; }
         .ehr .tbl .none { text-align: center; color: #94a3b8; padding: 18px; }
         .ehr .tbl input, .ehr .tbl textarea, .ehr .tbl select { box-sizing: border-box; width: 100%; border: 0; background: transparent; padding: 5px 6px; font-size: 12.5px; font-family: inherit; color: #1f2937; }
-        .ehr .tbl textarea { resize: vertical; line-height: 1.55; }
+        .ehr .tbl textarea { resize: none; overflow: hidden; line-height: 1.55; display: block; min-height: 28px; }
         .ehr .tbl input.r { text-align: right; }
         .ehr .tbl select { appearance: none; -webkit-appearance: none; cursor: pointer; }
         .ehr .tbl select.done { color: #0f766e; font-weight: 700; }
