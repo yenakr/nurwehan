@@ -64,7 +64,7 @@ export function VitalsExtra({ rows }: { rows: Row[] }) {
           <b>NEWS 점수</b>
           {scores.map((s, i) => {
             const lv = s.n.score >= 7 ? 'hi' : s.n.score >= 5 || s.n.any3 ? 'md' : '';
-            return <span key={i} className={`nw ${lv}`}>{s.t} · {s.n.score}</span>;
+            return <span key={i} className={`nw ${lv}`}>{s.t} {s.n.score}</span>;
           })}
           <i>산소 투여와 의식 상태를 뺀 연습용 점수예요. 5점 이상이면 담당 간호사에게 바로 알려요.</i>
         </div>

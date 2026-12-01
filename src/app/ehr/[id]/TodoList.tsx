@@ -73,7 +73,7 @@ export default function TodoList({ data, setData, userName }: { data: ChartData;
       <div className="td-q">{QUICK.map(q => <button key={q} type="button" onClick={() => add(q)}>+ {q}</button>)}</div>
       <div className="td-f">
         {([['all', '전체'], ['open', '미완료'], ['done', '완료']] as const).map(([k, l]) => <button key={k} type="button" className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}
-        <span>미완료 {open}건{lateN > 0 && <> · 지연 <b>{lateN}건</b></>}</span>
+        <span>미완료 {open}건{lateN > 0 && <>, 지연 <b>{lateN}건</b></>}</span>
       </div>
       <ul className="td-l">
         {rows.map(({ m, idx }) => (

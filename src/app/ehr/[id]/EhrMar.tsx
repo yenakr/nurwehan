@@ -90,7 +90,7 @@ export default function MarPanel({ data, author, onChange }: { data: ChartData; 
         return (
           <div key={med.i} className="md">
             <div className="nm">{name}</div>
-            <div className="sb">{[med.r.dose && `${med.r.dose}${med.r.unit || ''}`, med.r.route, med.r.cnt && `하루 ${med.r.cnt.replace(/회$/, "")}회`].filter(Boolean).join(' · ')}</div>
+            <div className="sb">{[med.r.dose && `${med.r.dose}${med.r.unit || ''}`, med.r.route, med.r.cnt && `하루 ${med.r.cnt.replace(/회$/, "")}회`].filter(Boolean).join(', ')}</div>
             <div className="sl">
               {slots.map((s, k) => {
                 const d = done(name, s);
@@ -131,7 +131,7 @@ export default function MarPanel({ data, author, onChange }: { data: ChartData; 
         <>
           <h5>투약 기록</h5>
           {data.mar.map((m, i) => (
-            <div key={i} className="lg">{m.time} · {m.name} {m.dose} {m.route}{m.st === '미수행' ? ' · 미수행' : ''}{m.dbl ? ` · 이중확인 ${m.dbl}` : ''} · {m.by}{m.note ? ` · ${m.note}` : ''}</div>
+            <div key={i} className="lg">{m.time} {m.name} {m.dose} {m.route}{m.st === '미수행' ? ', 미수행' : ''}{m.dbl ? `, 이중확인 ${m.dbl}` : ''} {m.by}{m.note ? `, ${m.note}` : ''}</div>
           ))}
         </>
       )}

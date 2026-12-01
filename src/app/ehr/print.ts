@@ -62,7 +62,7 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   meds.sort((x, y) => KO.indexOf(kindOf(x)) - KO.indexOf(kindOf(y)) || ro(x) - ro(y));
   let lastG = '';
   meds.forEach(r => {
-    const g = `${isHome(r) ? '지참약' : kindOf(r)} · ${ROUTE_KO[(r.route || '').toUpperCase()] || (r.route || '기타').toUpperCase()}`;
+    const g = `${isHome(r) ? '지참약' : kindOf(r)}, ${ROUTE_KO[(r.route || '').toUpperCase()] || (r.route || '기타').toUpperCase()}`;
     if (g !== lastG) { labels.push(`<h3 class="rg">${esc(g)}</h3>`); lastG = g; }
     const idx = d.orders.indexOf(r);
     const times = r.pri === 'PRN' ? [''] : timesFor(r, 'med').length ? timesFor(r, 'med') : [''];
@@ -71,9 +71,9 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
     times.forEach(t => labels.push(`<div class="tk">
 <div class="l1"><b>${esc(room || `${i.ward || ''} ${i.bed || ''}`.trim())}</b><span>${esc(i.name || '')} ${esc(i.ptNo || '')}</span><em>${esc(md)}</em></div>
 <div class="body"><div class="tx">
-<div class="kd">${esc(isHome(r) ? '지참약' : kindOf(r))}${r.pri === 'PRN' ? ' · PRN' : ''}</div>
+<div class="kd">${esc(isHome(r) ? '지참약' : kindOf(r))}${r.pri === 'PRN' ? ', PRN' : ''}</div>
 <div class="nm">${esc(r.name || '')}</div>
-<div class="ds">${esc([r.dose && `${r.dose}${r.unit || ''}`, freqCode(r)].filter(Boolean).join(' · '))}</div>
+<div class="ds">${esc([r.dose && `${r.dose}${r.unit || ''}`, freqCode(r)].filter(Boolean).join(', '))}</div>
 ${i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `<div class="al">알러지 ${esc(i.allergy)}</div>` : ''}
 </div>${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, idx, r.name || '', dt ? `${dt}@${t || 'PRN'}` : ''), 150)}</div>` : ''}</div>
 <div class="l3"><b>${esc(`${ROUTE_KO[rt] || rt} ${n}P`.trim())}</b><b>${t ? ap(t) : 'PRN'}</b></div>

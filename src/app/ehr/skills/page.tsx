@@ -22,9 +22,9 @@ export default async function SkillsPage() {
   const GROUPS: [string, string[]][] = [
     ['기본 사정', ['vital']],
     ['투약', ['oral', 'im', 'sc', 'id', 'ivf', 'bt']],
-    ['영양 · 배설', ['ng', 'cath', 'foley', 'enema']],
-    ['수술 · 입원', ['preop', 'postop', 'admit', 'iso']],
-    ['호흡 · 응급', ['spo2', 'o2', 'suction', 'trach', 'cpr']],
+    ['영양, 배설', ['ng', 'cath', 'foley', 'enema']],
+    ['수술, 입원', ['preop', 'postop', 'admit', 'iso']],
+    ['호흡, 응급', ['spo2', 'o2', 'suction', 'trach', 'cpr']],
   ];
   const known = new Set(GROUPS.flatMap(g => g[1]));
   const groups = [...GROUPS, ...(SKILLS.some(x => !known.has(x.key)) ? [['기타', SKILLS.filter(x => !known.has(x.key)).map(x => x.key)] as [string, string[]]] : [])];

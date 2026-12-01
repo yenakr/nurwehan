@@ -122,15 +122,16 @@ export function QrView({ data, caseId }: { data: ChartData; caseId: string }) {
   return (
     <div className="pv">
       <style>{CSS}{`
-        .qrw { display: flex; gap: 14px; align-items: center; border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 10px 12px; background: #fff; }
-        .qrw b { font-size: 15px; } .qrw p { margin: 2px 0 0; color: var(--sub-text); font-size: 12.5px; }
+        .qrw { display: flex; gap: 14px; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; background: #fff; }
+        .qrw b { font-size: 26px; } .qrw span { font-size: 18px; margin-left: 6px; } .qrw p { margin: 6px 0 0; color: var(--text); font-size: 20px; font-weight: 600; }
       `}</style>
-      <h4>환자 팔찌 QR</h4>
+      <h4>환자팔찌</h4>
       <div className="qrw">
-        <div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(i.ptNo || caseId), 140) }} />
+        <div dangerouslySetInnerHTML={{ __html: qrSvg(patientQr(i.ptNo || caseId), 180) }} />
         <div>
-          <b>{i.name}</b> {i.ageSex}
-          <p>{[i.ward, i.bed].filter(Boolean).join(' ')} · 환자번호 {i.ptNo}</p>
+          <b>{i.name}</b><span>{i.ageSex}</span>
+          <p>{[i.ward, i.bed].filter(Boolean).join(' ')}</p>
+          <p>등록번호 {i.ptNo}</p>
         </div>
       </div>
     </div>
