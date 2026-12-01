@@ -1,7 +1,7 @@
 'use client';
 
 import { vnow } from '../vclock';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ChartData, Row } from '../types';
 import { PHRASES } from '../phrases';
 
@@ -136,7 +136,8 @@ const DXT: Record<string, string[]> = {
 const nz = (x: string) => x.replace(/\s/g, '');
 const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
 
-export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [] }: {
+export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [], seed = null, onSeed }: {
+  seed?: { time: string; line: string } | null; onSeed?: () => void;
   data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string; grpItems?: string[];
 }) {
   const i0 = data.info;
@@ -157,6 +158,13 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const [wshift, setWshift] = useState<'D' | 'E' | 'N'>(dutyOf() as 'D' | 'E' | 'N');
   const [free, setFree] = useState(false);
   const [info, setInfo] = useState('');
+  // Flowsheet 'SR 보내기': 바로 저장하지 않고 입력칸에 채워 두면, 추가로 쓰고 저장해야 기록됨
+  useEffect(() => {
+    if (!seed) return;
+    setEdit(null); setFbMode(false); setErr(''); setTime(full(seed.time)); setFocus('SR');
+    setText(t => (/^D\)/.test(t) || !t ? `${t ? `${t}\n` : 'D)\n'}${seed.line}` : `D)\n${seed.line}\n\n${t}`));
+    onSeed?.();
+  }, [seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const phs = phFor(focus);
   const own = DXT[nz(focus)] || [];
   const prev = [...new Set(data.notes.filter(n => n.focus === focus && n.text).map(n => n.text.replace(/\s+/g, ' ').trim()))].slice(0, 8);

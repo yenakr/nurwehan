@@ -452,6 +452,7 @@ export default function EhrNurse({
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
   const [tabs, setTabs] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
+  const [srSeed, setSrSeed] = useState<{ time: string; line: string } | null>(null);
   const openMenu = (id: string) => {
     if (id === 'handover') { router.push(`/ehr/handover?ward=${encodeURIComponent(ward)}&team=${encodeURIComponent(team)}`); return; }
     setTabs(t => (t.includes(id) ? t : [...t, id]));
@@ -1348,7 +1349,7 @@ export default function EhrNurse({
             ) : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
-              <NursingRecord data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
+              <NursingRecord seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
             ) : w === 'patinfo' ? (
               <PatInfo data={data} />
             ) : w === 'dxhist' ? (
@@ -1537,7 +1538,7 @@ export default function EhrNurse({
                     <button type="button" onClick={() => { fSet(fCtx.it, fCtx.d, fCtx.h, ''); setFCtx(null); }}>입력값 삭제(P)</button>
                     <button type="button" onClick={() => { setFHist(fCtx.it); setFCtx(null); }}>이력조회(Q)</button>
                     <button type="button" disabled>Trend</button>
-                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) setData(d => ({ ...d, notes: [...d.notes, { time: `${fCtx.d} ${fCtx.h}:00`, focus: fCtx.it.split(' (')[0], text: `D)\n${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}`, author: userName, shift: duty }] })); setFCtx(null); }}>SR(간호기록)보내기(S)</button>
+                    <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) { setSrSeed({ time: `${fCtx.d} ${fCtx.h}:00`, line: `${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}` }); openMenu('notes'); } setFCtx(null); }}>SR(간호기록)보내기(S)</button>
                     <button type="button" disabled>SR(간호기록)보내기[다건](R)</button>
                     <hr />
                     {NFG.some(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { setHid([...hid, fCtx.it]); setFCtx(null); }}>항목숨기기(U)</button>}
