@@ -175,7 +175,7 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
         .wl-bar input, .wl-bar select { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; font: inherit; background: #fff; }
         .wl-bar input { width: 100px; } .wl-bar span { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; background: #f6f8fb; }
         .wl-main { display: flex; gap: 12px; align-items: flex-start; } .wl-l { flex: 1; min-width: 0; overflow-x: auto; } .wl-side { width: 300px; flex: none; }
-        .wl-foot { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
+        .wl-foot { position: sticky; bottom: 0; z-index: 3; background: #fff; z-index: 3; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
         .wl-bar button, .wl-foot button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; cursor: pointer; }
         .wl button.wl-g:disabled { background: #eceff3; color: #94a3b8; cursor: default; }
         .wl { padding: 10px 12px; font-size: 12.5px; } .wl-h { font-weight: 700; margin-bottom: 8px; }

@@ -138,7 +138,7 @@ export default function DietWin({ data, setData, userName }: { data: ChartData; 
         .dw td { padding: 4px 6px; border: 1px solid var(--border); text-align: center; }
         .dw td.l { text-align: left; } .dw td.sel { background: #dbe7f5; } .dw td.dw-n { color: var(--sub-text); }
         .dw textarea { width: 100%; box-sizing: border-box; border: 0; padding: 6px 8px; font: inherit; resize: vertical; }
-        .dw-f { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+        .dw-f { position: sticky; bottom: 0; z-index: 3; background: #fff; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
         .dw-f button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 4px 14px; font: inherit; cursor: pointer; }
         .dw-f button.p { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
         .dw-f select { padding: 3px 6px; }

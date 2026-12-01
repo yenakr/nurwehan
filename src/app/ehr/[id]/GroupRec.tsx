@@ -162,7 +162,7 @@ export default function GroupRec({ cat, hours, defHour, get, onSave, onClose }: 
         .gr tr.on td:not(.g) { background: #dbe4f3; }
         .gr td.o label { display: flex; align-items: flex-start; gap: 4px; margin: 2px 0; cursor: pointer; }
         .gr .req { color: #dc2626; font-weight: 700; }
-        .gr-ft { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); }
+        .gr-ft { position: sticky; bottom: 0; z-index: 3; background: #fff; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); }
         .gr-ft .sm { margin-right: auto; font-weight: 700; } .gr-ft .ms { color: var(--primary); }
         .gr-ft button { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 4px 16px; font: inherit; font-weight: 700; cursor: pointer; }
         .gr td input[type=text] { width: 100%; box-sizing: border-box; padding: 3px 6px; border: 1px solid var(--border); border-radius: 3px; }
