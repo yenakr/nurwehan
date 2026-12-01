@@ -1430,7 +1430,7 @@ export default function EhrNurse({
                     {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()}
                     <h4>7일 내 미실시 검사</h4>
                     <table className="ns-rt">
-                      <thead><tr><th>검사명</th><th>채혈일</th><th>예약일시</th></tr></thead>
+                      <thead><tr><th>검사명</th><th>처방일</th><th>예약일시</th></tr></thead>
                       <tbody>
                         {g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료' && it.r.pri !== 'D/C').map((it, k) => <tr key={`l${k}`}><td>{it.r.name}</td><td>{date}</td><td>{it.r.t1 || ''}</td></tr>)}
                         {data.appts.filter(a2 => a2.st !== '취소' && a2.st !== '진료완료').map((a2, k) => <tr key={`a${k}`}><td>{a2.purpose || a2.dept}</td><td /><td>{a2.date} {a2.time}</td></tr>)}

@@ -55,7 +55,15 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   const room = `${i.ward ? i.ward.replace(/병동$/, '') : ''}${i.bed ? `-${i.bed.replace(/^.*?-/, '')}` : ''}`.replace(/^-/, '');
   const md = (() => { const t = (d.info.vbase || '').slice(5, 10).replace('-', '/'); return t || ''; })();
   const labels: string[] = [];
+  const dt = (d.info.vbase || '').slice(0, 10);
+  const KO = ['투약', '주사', '수액'];
+  const RO = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'IVF', 'CIV', 'INH', 'TOP', 'PR', 'NG', 'L-tube'];
+  const ro = (r: Row) => { const k = RO.indexOf((r.route || '').toUpperCase()); return k < 0 ? RO.length : k; };
+  meds.sort((x, y) => KO.indexOf(kindOf(x)) - KO.indexOf(kindOf(y)) || ro(x) - ro(y));
+  let lastG = '';
   meds.forEach(r => {
+    const g = `${isHome(r) ? '지참약' : kindOf(r)} · ${ROUTE_KO[(r.route || '').toUpperCase()] || (r.route || '기타').toUpperCase()}`;
+    if (g !== lastG) { labels.push(`<h3 class="rg">${esc(g)}</h3>`); lastG = g; }
     const idx = d.orders.indexOf(r);
     const times = r.pri === 'PRN' ? [''] : timesFor(r, 'med').length ? timesFor(r, 'med') : [''];
     const n = (r.cnt || '').replace(/[^0-9]/g, '') || String(times.filter(Boolean).length || 1);
@@ -67,16 +75,16 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
 <div class="nm">${esc(r.name || '')}</div>
 <div class="ds">${esc([r.dose && `${r.dose}${r.unit || ''}`, freqCode(r)].filter(Boolean).join(' · '))}</div>
 ${i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `<div class="al">알러지 ${esc(i.allergy)}</div>` : ''}
-</div>${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, idx, r.name || ''), 150)}</div>` : ''}</div>
+</div>${id ? `<div class="qr">${qrSvg(medQr(i.ptNo || id, idx, r.name || '', dt ? `${dt}@${t || 'PRN'}` : ''), 150)}</div>` : ''}</div>
 <div class="l3"><b>${esc(`${ROUTE_KO[rt] || rt} ${n}P`.trim())}</b><b>${t ? ap(t) : 'PRN'}</b></div>
 </div>`));
   });
-  show(`${kind} 라벨`, `<h2>${kind} 라벨 (${labels.length})</h2><div class="g">${labels.join('') || '<p>출력할 처방이 없어요.</p>'}</div>`,
+  show(`${kind} 라벨`, `<h2>${kind} 라벨 (${labels.filter(x => !x.startsWith('<h3')).length})</h2><div class="g">${labels.join('') || '<p>출력할 처방이 없어요.</p>'}</div>`,
     `h2{font-size:14px;margin:8px 12px}.g{display:grid;grid-template-columns:repeat(auto-fill,90mm);gap:5mm;padding:0 12px 12px}
 .tk{width:90mm;height:52mm;border:1.5px solid #000;padding:2.5mm 3mm;break-inside:avoid;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 .l1{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px}.l1 b{font-size:15px}.l1 em{font-style:normal}
 .body{display:flex;gap:3mm;align-items:center;flex:1;min-height:0}.tx{flex:1;min-width:0}.kd{font-size:11px;font-weight:700}.nm{font-size:15px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.ds{font-size:11px;margin-top:2px}.al{font-size:10.5px;font-weight:700;margin-top:2px}
-.qr{flex:none;line-height:0}.qr svg{width:26mm;height:26mm}
+.rg{grid-column:1/-1;font-size:13px;margin:6px 0 0;padding:2px 6px;background:#eee;break-after:avoid}.qr{flex:none;line-height:0}.qr svg{width:26mm;height:26mm}
 .l3{display:flex;justify-content:space-between;font-size:16px;border-top:1px solid #000;padding-top:1mm}`);
 }
 
