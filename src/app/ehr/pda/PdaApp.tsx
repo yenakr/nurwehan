@@ -337,7 +337,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
               <h2 className="pd-h">검체 <small>{specs.length}건</small></h2>
               {specs.map(it => (
                 <div key={it.i} className="pd-med">
-                  <div className="pd-mt"><b>{it.r.name}</b>{it.r.spc ? <span className="pd-chip done">채취 {it.r.spc.split(' ')[0]}</span> : <span className="pd-chip">미채취</span>}</div>
+                  <div className="pd-mt sp"><b>{it.r.name}</b>{it.r.spc ? <span className="pd-chip done">채취 {it.r.spc.split(' ')[0]}</span> : <span className="pd-chip">미채취</span>}</div>
                 </div>
               ))}
               {specs.length === 0 && <p className="pd-sub">No data to display</p>}
@@ -348,7 +348,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
               <h2 className="pd-h">수혈 <small>{bloods.length}건</small></h2>
               {bloods.map(it => (
                 <div key={it.i} className="pd-med">
-                  <div className="pd-mt"><b>{it.r.name}</b><span className="pd-chip">{bagNo(it.i)}</span></div>
+                  <div className="pd-mt sp"><b>{it.r.name}</b><span className="pd-chip">{bagNo(it.i)}</span></div>
                 </div>
               ))}
               {bloods.length === 0 && <p className="pd-sub">수혈 처방이 없어요</p>}
@@ -476,7 +476,7 @@ const CSS = `
 .pd-vf label, .pd-vf1 { min-width: 0; } .pd-vf input, .pd-vf1 input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 16px; color: var(--text); background: #fff; }
 .pd *, .pd *::before, .pd *::after { box-sizing: border-box; }
 .pd-hv { height: 100dvh; min-height: 0 !important; overflow: hidden !important; padding-bottom: 0 !important; }
-.pd { width: 100%; box-sizing: border-box; overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 140px; }
+.pd { width: 100%; box-sizing: border-box; overflow-x: hidden; max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--muted-background); color: var(--text); font-size: 15px; padding-bottom: 200px; }
 .pd-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--primary); color: #fff; }
 .pd-back { color: #fff; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 4px; white-space: nowrap; }
 .pd-ttl { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
@@ -526,7 +526,7 @@ const CSS = `
 .pd-allg { margin-top: 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 4px; padding: 5px 9px; font-weight: 700; font-size: 13px; }
 .pd-med { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
 .pd-med.late { border-left-color: #d97706; background: #fffbeb; } .pd-med.done { border-left-color: #16a34a; opacity: .7; }
-.pd-mt { display: block; } .pd-mt b { font-size: 15.5px; overflow-wrap: anywhere; }
+.pd-mt { display: block; } .pd-mt.sp { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .pd-mt b { font-size: 15.5px; overflow-wrap: anywhere; }
 .pd-narc { margin-left: 6px; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 4px; color: #fff; vertical-align: 2px; } .pd-narc.n { background: #dc2626; } .pd-narc.s { background: #7c3aed; }
 .pd-mb { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .pd-med.scanned { border-color: #16a34a; background: #f0fdf4; } .pd-sc { border: 0; background: #16a34a; color: #fff; width: 22px; height: 22px; border-radius: 50%; font-weight: 700; font-size: 13px; margin-right: 6px; cursor: pointer; padding: 0; flex: none; }
