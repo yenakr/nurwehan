@@ -46,12 +46,12 @@ const CSS = `
   .nr-pop-f { display: flex; gap: 6px; justify-content: flex-end; padding: 6px 10px; border-top: 1px solid var(--border); }
   .nr-pop-n { color: var(--sub-text); padding: 6px; }
   .nr-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f3f6fa; }
-  .nr-top .pt { margin-left: auto; font-weight: 700; }
+  .nr-top .pt1 { margin-right: 6px; color: var(--sub-text); } .nr-top .pt1 b { color: var(--text); }
   .nr-top .pt span { color: var(--sub-text); font-weight: 400; margin-right: 6px; }
   .nr-top button, .nr-top input { font: inherit; font-size: 12.5px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
   .nr-top button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
   .nr-sr { display: inline-flex; gap: 4px; align-items: center; }
-  .nr-3 { display: grid; grid-template-columns: 170px 130px 230px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
+  .nr-3 { display: grid; grid-template-columns: 170px 260px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
   .nr-3 > div { overflow: auto; border-right: 1px solid var(--border); }
   .nr-3 > div:last-child { border-right: 0; }
   .nr-3 h4 { margin: 0; padding: 5px 8px; background: #dfe7f1; border-bottom: 1px solid var(--border); font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
@@ -81,17 +81,6 @@ const hourOf = (s: string) => Number((s.split(' ')[1] || '').slice(0, 2));
 const SPECIAL = /(낙상|출혈|notify|Notify|보고|보류|호흡곤란|발열|응급|rapid|CPR|억제|욕창|투약 보류|통증)/;
 const isRed = (r: Row) => { const h = hourOf(full(r.time || '')); return r.shift === 'N' || h >= 22 || (h >= 0 && h < 6) || SPECIAL.test(`${r.focus || ''} ${r.text || ''}`.slice(0, 120)); };
 const dutyOf = () => { const h = vnow().getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
-
-const ACTS = ['검체', '처치', '정보제공', '투약', '관찰', '교육·상담', '기타'];
-const ACT_TPL: Record<string, string[]> = {
-  검체: ['혈액 검체 채취하여 검사실로 보냄.', '소변 검체 받아 검사실로 보냄.', '객담 검체 채취함. 깊게 기침하여 뱉도록 설명함.', '검체 채취 전 환자 확인 시행함.', '검사 결과 확인하여 의사에게 보고함.'],
-  처치: ['드레싱 시행함. 삼출물 없고 발적 없음.', '체위 변경함. 압박 부위 발적 없음.', 'IV site 관찰함. 부종, 발적 없음.', '정맥주사 라인 확보함.', '산소 적용함. 호흡곤란 호소 없음.', '냉찜질 적용함.'],
-  정보제공: ['검사 목적과 방법에 대해 설명함. 이해하였다고 함.', '투약 목적과 부작용에 대해 설명함.', '낙상 예방 교육함. 호출벨 사용법 설명함.', '금식 필요성과 시간 안내함.', '퇴원 후 주의사항 설명함.'],
-  투약: ['처방 약 투약함. 부작용 호소 없음.', '투약 전 환자 확인 및 알러지 확인함.', '투약 후 반응 관찰함.', 'PRN 약 투약함. 1시간 후 효과 확인 예정.'],
-  관찰: ['활력징후 측정함. 안정적임.', '의식 명료함. 지남력 정상임.', '통증 사정함. NRS 점.', '섭취량, 배설량 확인함.'],
-  '교육·상담': ['질환과 치료 계획에 대해 상담함.', '보호자 교육 시행함. 이해하였다고 함.', '식이 교육 시행함.'],
-  기타: ['의사에게 notify 함.', '보호자에게 상태 설명함.', '타 부서로 이동함.'],
-};
 
 // 진단과 무관하게 늘 쓰는 기본 간호 항목
 const GEN: Record<string, string[]> = {
@@ -146,7 +135,6 @@ const DXT: Record<string, string[]> = {
 };
 const nz = (x: string) => x.replace(/\s/g, '');
 const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
-const actOf = (r: Row) => r.act || (/채혈|검체|배양|cultur|specimen/i.test(`${r.focus} ${r.text}`) ? '검체' : /교육|설명|안내|상담|정보/.test(`${r.focus} ${r.text}`.slice(0, 160)) ? '정보제공' : /투여|투약|주사|복용/.test(r.text || '') ? '투약' : /드레싱|처치|체위|교환|삽입|제거|세척|흡인/.test(r.text || '') ? '처치' : '관찰');
 
 export default function NursingRecord({ data, setData, userName, duty, today }: {
   data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string;
@@ -159,10 +147,8 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   const [pf, setPf] = useState('');
   const [pt, setPt] = useState('');
   const [dxSel, setDxSel] = useState('');
-  const [actSel, setActSel] = useState('');
   const [time, setTime] = useState(stamp);
-  const [focus, setFocus] = useState('');
-  const [act, setAct] = useState('');
+  const [focus, setFocus] = useState('SR');
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [edit, setEdit] = useState<number | null>(null);
@@ -175,7 +161,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
   const own = DXT[nz(focus)] || [];
   const prev = [...new Set(data.notes.filter(n => n.focus === focus && n.text).map(n => n.text.replace(/\s+/g, ' ').trim()))].slice(0, 8);
   const [tq, setTq] = useState('');
-  const gen = GEN[focus] || [];
+  const gen = focus === 'SR' ? ['활력징후', '섭취/배설', '활동/체위'].flatMap(g => GEN[g] || []) : GEN[focus] || [];
   const hits = (() => {
     const k = tq.trim().toLowerCase();
     if (!k) return [];
@@ -183,23 +169,17 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     PHRASES.forEach(p => { (p.n || []).forEach((t, x) => out.push({ key: `n${p.focus}${x}`, text: t, tag: p.focus })); (['d', 'a', 'r'] as const).forEach(c => p[c].forEach((t, x) => out.push({ key: `${c}${p.focus}${x}`, text: t, tag: p.focus, k: c.toUpperCase() as 'D' | 'A' | 'R' }))); });
     Object.entries(DXT).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `x${g}${x}`, text: t, tag: g })));
     Object.entries(GEN).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `g${g}${x}`, text: t, tag: g })));
-    Object.entries(ACT_TPL).forEach(([g, l]) => l.forEach((t, x) => out.push({ key: `a${g}${x}`, text: t, tag: g })));
     return out.filter(h => h.text.toLowerCase().includes(k)).slice(0, 60);
   })();
 
-  const dxList = useMemo(() => {
-    const s = new Set<string>();
-    (data.care || []).forEach(c => c.dx && s.add(c.dx));
-    data.notes.forEach(n => n.focus && s.add(n.focus));
-    return [...s];
-  }, [data.care, data.notes]);
+  const dxList = useMemo(() => ['SR', ...new Set((data.care || []).map(c => c.dx).filter(Boolean))], [data.care]);
 
   const rows = useMemo(() => data.notes
     .map((r, i) => ({ r, i, t: full(r.time || '') }))
     .filter(x => (sh === 'all' || (sh === 'D' ? hourOf(x.t) >= 6 && hourOf(x.t) < 14 : sh === 'E' ? hourOf(x.t) >= 14 && hourOf(x.t) < 22 : hourOf(x.t) >= 22 || hourOf(x.t) < 6)) && (!qq.trim() || `${x.r.focus} ${x.r.text} ${x.r.author}`.toLowerCase().includes(qq.trim().toLowerCase())))
-    .filter(x => (!dxSel || x.r.focus === dxSel) && (!actSel || actOf(x.r) === actSel))
+    .filter(x => !dxSel || x.r.focus === dxSel)
     .filter(x => (!pf || x.t.slice(0, 10) >= pf) && (!pt || x.t.slice(0, 10) <= pt))
-    .sort((a, b) => b.t.localeCompare(a.t)), [data.notes, sh, qq, pf, pt, dxSel, actSel]);
+    .sort((a, b) => b.t.localeCompare(a.t)), [data.notes, sh, qq, pf, pt, dxSel]);
 
   const put = (s: string, k: 'D' | 'A' | 'R') => setText(t => {
     const head = `${k})\n`;
@@ -229,7 +209,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     setErr(''); setFocus(f => f || '수행 내역'); setText(t => `${t ? `${t}\n\n` : ''}D)\n${lines.join('\n')}`); setDp(false);
   };
 
-  const reset = () => { setFbMode(false); setCtx(null); setText(''); setFocus(''); setAct(''); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
+  const reset = () => { setFbMode(false); setCtx(null); setText(''); setFocus('SR'); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
   const flash = (m: string) => { setInfo(m); setTimeout(() => setInfo(''), 1800); };
   const save = () => {
     if (!text.trim()) { setErr('내용을 입력하세요'); return; }
@@ -238,19 +218,19 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     const orig = fbMode && edit !== null ? data.notes[edit] : null;
     const fbTag = `${userName} ${stamp()}`;
     const row: Row = orig
-      ? { ...orig, focus: focus.trim(), text: text.trim(), ...(act ? { act } : {}), fb: [...(orig.fb || '').split('|').filter(Boolean), fbTag].join('|') }
-      : { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift, ...(act ? { act } : {}) };
+      ? { ...orig, focus: focus.trim(), text: text.trim(), fb: [...(orig.fb || '').split('|').filter(Boolean), fbTag].join('|') }
+      : { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift };
     setData(d => ({ ...d, notes: edit === null ? [...d.notes, row] : d.notes.map((n, k) => (k === edit ? row : n)) }));
     try { sessionStorage.removeItem(dkey); } catch {}
     reset();
   };
   const tmp = () => {
-    try { sessionStorage.setItem(dkey, JSON.stringify({ time, focus, act, text })); flash('임시저장됨'); } catch { flash('임시저장 실패'); }
+    try { sessionStorage.setItem(dkey, JSON.stringify({ time, focus, text })); flash('임시저장됨'); } catch { flash('임시저장 실패'); }
   };
   const load = () => {
     try {
       const j = JSON.parse(sessionStorage.getItem(dkey) || 'null');
-      if (j) { setTime(j.time); setFocus(j.focus); setAct(j.act); setText(j.text); flash('임시저장 불러옴'); } else flash('임시저장 내용이 없어요');
+      if (j) { setTime(j.time); setFocus(j.focus); setText(j.text); flash('임시저장 불러옴'); } else flash('임시저장 내용이 없어요');
     } catch { flash('불러오기 실패'); }
   };
   const del = () => {
@@ -263,15 +243,14 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
     const r = data.notes[i]; if (!r) return;
     if (r.author !== userName) return;
     setFbMode(false);
-    setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setAct(r.act || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
+    setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
   };
   // 우클릭 → 피드백: 남이 쓴 기록도 고칠 수 있고, 누가 고쳤는지 기록에 남는다
   const openFb = (i: number) => {
     const r = data.notes[i]; setCtx(null); if (!r) return;
-    setFbMode(true); setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setAct(r.act || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
+    setFbMode(true); setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
   };
   const pickDx = (d: string) => { setDxSel(v => (v === d ? '' : d)); setFocus(d); };
-  const pickAct = (a: string) => { setActSel(v => (v === a ? '' : a)); setAct(a); };
 
   let lastDay = '';
   return (
@@ -286,15 +265,13 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
         </>
       )}
       <div className="nr-top">
+        <span className="pt1">{i0.ward} {i0.ptNo} <b>{i0.name}</b></span>
         <b>기록분류</b>
         {(['all', 'D', 'E', 'N'] as const).map(k => <button key={k} type="button" className={sh === k ? 'on' : ''} onClick={() => setSh(k)}>{k === 'all' ? '전체' : k}</button>)}
-        <span className="pt"><span>{i0.ward} {i0.ptNo}</span>{i0.name}</span>
-      </div>
-      <div className="nr-top">
         <b>기록일시</b>
         <input type="date" value={pf} onChange={e => setPf(e.target.value)} aria-label="조회 시작일" />~<input type="date" value={pt} onChange={e => setPt(e.target.value)} aria-label="조회 종료일" />
         <form className="nr-sr" style={{ marginLeft: 'auto' }} onSubmit={e => { e.preventDefault(); setQq(q); }}>
-          <b>검색</b><input value={q} onChange={e => setQ(e.target.value)} aria-label="검색" style={{ width: 180 }} />
+          <b>검색</b><input value={q} onChange={e => setQ(e.target.value)} aria-label="검색" style={{ width: 150 }} />
           <button type="submit" aria-label="검색"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
         </form>
       </div>
@@ -303,14 +280,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
           <h4>간호진단/문제</h4>
           <ul>
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
-            {dxList.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>없음</li>}
-            <li className="hd">기본 간호</li>
-            {Object.keys(GEN).filter(d => !dxList.includes(d)).map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
-          </ul>
-        </div>
-        <div>
-          <h4>활동구분</h4>
-          <ul>{ACTS.map(a => <li key={a} className={actSel === a ? 'on' : ''} onClick={() => pickAct(a)}>{a}</li>)}</ul>
+                      </ul>
         </div>
         <div>
           <h4>내용</h4>
@@ -323,26 +293,26 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
               {phs.flatMap(ph => (ph.n || []).map(t => <li key={`n${ph.focus}${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>))}
               {phs.flatMap(ph => (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${ph.focus}${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>)))}
               {own.map(t => <li key={`o${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
-              {prev.map(t => <li key={`p${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}<em>이전 기록</em></li>)}
               {gen.map(t => <li key={`g${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
-              {actSel && (ACT_TPL[actSel] || []).map(t => <li key={`a${t}`} className="tp" onClick={() => put(t, 'D')}>{t}</li>)}
-              {phs.length === 0 && own.length === 0 && !actSel && gen.length === 0 && prev.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+              {prev.length > 0 && <li className="hd">이전 기록</li>}
+              {prev.map(t => <li key={`p${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
+              {phs.length === 0 && own.length === 0 && gen.length === 0 && prev.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
             </>}
           </ul>
         </div>
         <div className="tb">
           <h4>기록조회</h4>
           <table>
-            <colgroup><col style={{ width: 108 }} /><col style={{ width: 110 }} /><col style={{ width: 64 }} /><col /><col style={{ width: 70 }} /></colgroup>
-            <thead><tr><th>일시</th><th>간호진단/문제</th><th>활동</th><th>내용</th><th>작성자</th></tr></thead>
+            <colgroup><col style={{ width: 108 }} /><col style={{ width: 110 }} /><col /><col style={{ width: 70 }} /></colgroup>
+            <thead><tr><th>일시</th><th>간호진단/문제</th><th>내용</th><th>작성자</th></tr></thead>
             <tbody>
               {rows.flatMap(({ r, i, t }) => {
                 const day = t.slice(0, 10); const out = [];
-                if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={5}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
-                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { if (r.author !== userName) { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); } }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td>{actOf(r)}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
+                if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={4}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
+                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { if (r.author !== userName) { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); } }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
                 return out;
               })}
-              {rows.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
             </tbody>
           </table>
         </div>
@@ -359,7 +329,7 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
         <div className="r1">
           <select value={wshift} onChange={e => setWshift(e.target.value as 'D' | 'E' | 'N')} aria-label="근무"><option value="D">D 전체</option><option value="E">E 전체</option><option value="N">N 전체</option></select>
           <button type="button" onClick={() => setFree(v => !v)} style={{ padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 4, background: free ? 'var(--primary)' : '#fff', color: free ? '#fff' : 'inherit', cursor: 'pointer' }}>직접입력</button>
-          {free ? <input style={{ width: 200 }} placeholder="간호진단/문제" value={focus} onChange={e => setFocus(e.target.value)} /> : <span>{focus || <i style={{ color: 'var(--sub-text)', fontStyle: 'normal' }}>간호진단/문제 선택</i>}{act ? ` · ${act}` : ''}</span>}
+          {free ? <input style={{ width: 200 }} placeholder="간호진단/문제" value={focus} onChange={e => setFocus(e.target.value)} /> : <span>{focus}</span>}
           <button type="button" onClick={draft} style={{ padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 4, background: '#fff', cursor: 'pointer' }}>수행내용 불러오기</button>
         </div>
         {dp && (

@@ -994,10 +994,13 @@ export default function EhrNurse({
                     const labs = g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료' && it.r.pri !== 'D/C');
                     const ap = data.appts.filter(a2 => a2.st !== '취소' && a2.st !== '진료완료');
                     return labs.length + ap.length === 0 ? <p className="ns-nnone">No data to display</p> : (
-                      <ul>
-                        {labs.map((it, k) => <li key={`l${k}`}><span>{it.r.name}</span><i>{it.r.t1 || date}</i></li>)}
-                        {ap.map((a2, k) => <li key={`a${k}`}><span>{a2.purpose || a2.dept}</span><i>{a2.date} {a2.time}</i></li>)}
-                      </ul>
+                      <table className="ns-rt">
+                        <thead><tr><th>검사명</th><th>처방일</th><th>예약일시</th></tr></thead>
+                        <tbody>
+                          {labs.map((it, k) => <tr key={`l${k}`}><td>{it.r.name}</td><td>{date}</td><td>{it.r.t1 || ''}</td></tr>)}
+                          {ap.map((a2, k) => <tr key={`a${k}`}><td>{a2.purpose || a2.dept}</td><td /><td>{a2.date} {a2.time}</td></tr>)}
+                        </tbody>
+                      </table>
                     );
                   })()}
                 </section>
