@@ -135,8 +135,7 @@ export default function GroupRec({ cat, hours, defHour, get, onSave, onClose }: 
     }
     if (!Object.keys(out).length) { setMsg('저장할 항목을 선택해 주세요'); return; }
     onSave(out, h);
-    setMsg(`${Object.keys(out).length}개 항목을 ${h}시 칸에 저장했습니다`);
-    reset();
+    onClose?.(); // 저장되면 창을 닫는다
   };
   const del = () => {
     const out: Record<string, string> = {};
