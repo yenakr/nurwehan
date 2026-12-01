@@ -454,7 +454,7 @@ export default function EhrNurse({
   const [mhT, setMhT] = useState('');
   const [nfTab, setNfTab] = useState<'memo' | 'lab'>('memo');
   const [rt, setRt] = useState<'meal' | 'sched' | 'cons' | 'appt'>('meal');
-  const [fTab, setFTab] = useState<'obs' | 'state' | 'lab' | 'io'>('obs');
+  const [fTab, setFTab] = useState<'obs' | 'state' | 'lab' | 'io' | 'resp' | 'civ'>('obs');
   const [fColl, setFColl] = useState<string[]>([]);
   const [fHidOpen, setFHidOpen] = useState<string | null>(null);
   const [fGuide, setFGuide] = useState<string | null>(null);
@@ -506,6 +506,12 @@ export default function EhrNurse({
   const FG: { g: string; items: string[] }[] = [
     ...CATALOG.map(c => ({ g: c.g, items: c.items.filter(itemOn) })).filter(c => c.items.length > 0),
     ...(cfgOn.some(x => ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)', '소변 (mL)', '배액 (mL)', '기타 배출 (mL)', '기타 배출 (mL)'].includes(x)) ? [{ g: 'I/O Total', items: ['I/O Total (mL)'] }] : []),
+  ];
+  const IOG: { g: string; items: string[] }[] = [
+    { g: 'I/O Total', items: ['Intake 전체 (mL)', 'Output 전체 (mL)', 'Net Balance (mL)'] },
+    { g: '신체계측', items: ['체중 (kg)', '복부둘레 (cm)'] },
+    { g: 'Intake', items: ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'] },
+    { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'] },
   ];
   const IN = ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'];
   const OUT = ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'];
@@ -1109,7 +1115,7 @@ export default function EhrNurse({
 
       <div className="ns-bbar">
         <div>
-          {([['환자정보', 'patinfo'], ['검사결과', 'labres'], ['간호기록', 'notes'], ['Flowsheet', 'flowsheet'], ['투약기록', 'medrec'], ['협진', 'consult'], ['상병등록', 'dxhist'], ['수술이력', 'surghist'], ['퇴원정보', 'discharge'], ['의료진', 'staff']] as const).map(([k, id]) => <button key={id} type="button" onClick={() => openMenu(id)}>{k} ›</button>)}
+          {([['일일관리', ''], ['마약처방', ''], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
         <div className="ns-bbr">
           <button type="button" className="ns-bp" onClick={() => openMenu('notes')}>간호활동</button>
@@ -1303,7 +1309,7 @@ export default function EhrNurse({
               })()
             ) : w === 'flowsheet' ? (
               <div className="ns-fl" onClick={() => setFCtx(null)}>
-                <div className="ns-fl-t" ref={flowRef} hidden={fTab === 'io' || fTab === 'lab'}
+                <div className="ns-fl-t" ref={flowRef} hidden={fTab === 'lab' || fTab === 'resp' || fTab === 'civ'}
                   onMouseDown={e => { if ((e.target as HTMLElement).closest('input,button')) return; drag.current = { x: e.clientX, l: e.currentTarget.scrollLeft }; }}
                   onMouseMove={e => { if (drag.current && e.buttons === 1) e.currentTarget.scrollLeft = drag.current.l - (e.clientX - drag.current.x); }}
                   onMouseUp={() => { drag.current = null; }} onMouseLeave={() => { drag.current = null; }}>
@@ -1320,13 +1326,19 @@ export default function EhrNurse({
                           const key = d + h + (sum || '');
                           if (sum) {
                             let v = '';
-                            if (it === 'I/O Total (mL)') v = [...IN, ...OUT].some(x => sumAny(x, d, sum)) ? String(IN.reduce((a, x) => a + sumItem(x, d, sum), 0) - OUT.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
+                            if (it === 'I/O Total (mL)' || it === 'Net Balance (mL)') v = [...IN, ...OUT].some(x => sumAny(x, d, sum)) ? String(IN.reduce((a, x) => a + sumItem(x, d, sum), 0) - OUT.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
+                            else if (it === 'Intake 전체 (mL)') v = IN.some(x => sumAny(x, d, sum)) ? String(IN.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
+                            else if (it === 'Output 전체 (mL)') v = OUT.some(x => sumAny(x, d, sum)) ? String(OUT.reduce((a, x) => a + sumItem(x, d, sum), 0)) : '';
                             else if (IN.includes(it) || OUT.includes(it)) v = sumAny(it, d, sum) ? String(sumItem(it, d, sum)) : '';
                             return <td key={key} className={isIO ? 'ns-fl-sumc' : 'ns-fl-sumg'} style={{ cursor: 'default' }}>{v}</td>;
                           }
                           const c = fGet(it, d, h);
                           const on = fEdit?.it === it && fEdit.h === h && fEdit.d === d;
-                          if (it === 'I/O Total (mL)') {
+                          if (it === 'Intake 전체 (mL)' || it === 'Output 전체 (mL)') {
+                            const L = it.startsWith('Intake') ? IN : OUT;
+                            return <td key={key} style={{ cursor: 'default', background: '#faeeb4', fontWeight: 700 }}>{L.some(x => fGet(x, d, h)) ? L.reduce((a, x) => a + fNum(x, d, h), 0) : ''}</td>;
+                          }
+                          if (it === 'I/O Total (mL)' || it === 'Net Balance (mL)') {
                             const anyIO = [...IN, ...OUT].some(x => fGet(x, d, h));
                             return <td key={key} style={{ cursor: 'default', background: '#f6f8fb', fontWeight: 700 }}>{anyIO ? ioTotal(d, h) : ''}</td>;
                           }
@@ -1369,7 +1381,7 @@ export default function EhrNurse({
                             );
                           });
                         }
-                        return FG.map(g => {
+                        return (fTab === 'io' ? IOG : FG.filter(x => !['Intake', 'Output', 'I/O Total'].includes(x.g))).map(g => {
                           const closed = fColl.includes(g.g);
                           const isIO = g.g === 'I/O Total' || g.items.some(x => IN.includes(x) || OUT.includes(x));
                           const tog = <><button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {FLB[g.g] || g.g}</button>{NFG.some(c => c.g === g.g) && <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${g.g}`); }}>그룹기록</button>}</>;
@@ -1440,22 +1452,30 @@ export default function EhrNurse({
                     <button type="button" style={{ marginTop: 6 }} onClick={() => setFHist(null)}>닫기</button>
                   </div>
                 )}
-                <div className="ns-fl-b">
-                  {([['obs', '임상관찰'], ['io', 'I/O'], ['state', '간호사정']] as const).map(([k, l]) => <button key={k} type="button" className={fTab === k ? 'ns-on' : ''} onClick={() => setFTab(k)}>{l}</button>)}
+                <div className="ns-fl-tabs">
+                  {([['obs', '임상관찰'], ['io', 'I/O'], ['state', '간호사정'], ['lab', 'Lab'], ['resp', '호흡치료'], ['civ', 'CIV Medication']] as const).map(([k, l]) => <button key={k} type="button" className={fTab === k ? 'on' : ''} onClick={() => setFTab(k)}>{l}</button>)}
                 </div>
-                {fTab === 'io' && <div className="ns-fl-x">{(() => {
-                  const num = (t?: string) => (t || '').match(/\d+(?:\.\d+)?/g)?.reduce((a, x) => a + Number(x), 0) || 0;
-                  const days = FDAYS.slice(-7);
-                  const rows = days.flatMap(d => (['D', 'E', 'N'] as const).map(sh => {
-                    const rec = data.io.filter(r => (r.time || '').slice(0, 10) === d && (r.time || '').trim().slice(-1) === sh);
-                    const i1 = rec.reduce((a, r) => a + num(r.intake), 0) + IN.reduce((a, x) => a + sumItem(x, d, sh), 0);
-                    const o1 = rec.reduce((a, r) => a + num(r.output), 0) + OUT.reduce((a, x) => a + sumItem(x, d, sh), 0);
-                    return { d, sh, i1, o1, has: rec.length > 0 || sumAny('IV (mL)', d, sh) };
-                  }));
-                  return <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>일자</th><th>근무</th><th>Intake (mL)</th><th>Output (mL)</th><th>I/O Total (mL)</th></tr></thead><tbody>{rows.map(r => <tr key={r.d + r.sh}><td>{r.d.slice(5)}</td><td>{r.sh}</td><td>{r.has ? r.i1 : ''}</td><td>{r.has ? r.o1 : ''}</td><td style={{ background: '#fff7c2', fontWeight: 700 }}>{r.has ? r.i1 - r.o1 : ''}</td></tr>)}</tbody></table>;
+                {fTab === 'lab' && <div className="ns-fl-x">{data.labs.filter(l => l.value).length ? (
+                  <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>검사명</th><th>결과</th><th>단위</th><th>일시</th></tr></thead><tbody>{data.labs.filter(l => l.value).map((l, k) => <tr key={k}><td>{l.name}</td><td>{l.value}</td><td>{l.unit}</td><td>{l.time}</td></tr>)}</tbody></table>
+                ) : <p className="ns-nnone">No data to display</p>}</div>}
+                {fTab === 'resp' && <div className="ns-fl-x">{(() => {
+                  const rr = data.orders.filter(o => o.pri !== 'D/C' && o.st !== '취소' && /O2|산소|nebul|네뷸|흡입|inhal|suction|석션/i.test(o.name || ''));
+                  return rr.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{rr.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">No data to display</p>;
                 })()}</div>}
-                <div className="ns-fl-sc">{([['vitals', '환자 V/S'], ['bst', '혈당'], ['labres', '검사결과'], ['notes', '간호기록']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => openMenu(k)}>{l}</button>)}<button type="button" onClick={() => setFCfg(v => !v)}>항목 설정</button></div>
-                {fTab === 'lab' && <div className="ns-fl-x">{data.labs.length ? data.labs.slice(0, 12).map((l, k) => <p key={k}>{l.name} {l.value} {l.unit}</p>) : <p className="ns-nnone">No data to display</p>}</div>}
+                {fTab === 'civ' && <div className="ns-fl-x">{(() => {
+                  const cv = data.orders.filter(o => o.pri !== 'D/C' && o.st !== '취소' && /^(CIV|IVF)$/i.test((o.route || '').trim()));
+                  return cv.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>약명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{cv.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">No data to display</p>;
+                })()}</div>}
+                <div className="ns-fl-sc">
+                  <button type="button" onClick={() => setFCfg(v => !v)}>환자별 항목설정 &rsaquo;</button>
+                  <button type="button" disabled>신체계측 &rsaquo;</button>
+                  <button type="button" disabled>CPR &rsaquo;</button>
+                  <button type="button" onClick={() => openMenu('vitals')}>V/S 참조 &rsaquo;</button>
+                  <button type="button" onClick={() => setFTab('io')}>I/O 참조 &rsaquo;</button>
+                  <button type="button" disabled>마취기록지 &rsaquo;</button>
+                  <button type="button" onClick={() => openMenu('labres')}>검사결과 &rsaquo;</button>
+                  <button type="button" className="ns-fl-end" onClick={() => onClose()}>종료</button>
+                </div>
               </div>
             ) : w === 'overview' ? (
               (() => {
@@ -1768,6 +1788,11 @@ export default function EhrNurse({
         :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) select, :where(.ns-nwin, .ns-nr, .ns-nu, .ns-nmenu, .ns-otw, .ns-nbox) input:where(:not([type=checkbox], [type=radio])) { padding: 3px 8px; }
         .ns-nbox button, .ns-nmenu button, .ns-fl-b button, .ns-nwin button, .ns-ntabs button, .ns-ngrp button, .ns-nf button, .ns-dd button { white-space: nowrap; word-break: keep-all; }
         .ns-fl-b { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ns-fl-tabs { display: flex; border-top: 1px solid var(--border); background: #f6f8fb; }
+        .ns-fl-tabs button { border: 0; background: transparent; padding: 7px 16px; font: inherit; font-size: 12.5px; cursor: pointer; border-top: 2px solid transparent; white-space: nowrap; }
+        .ns-fl-tabs button.on { background: #fff; color: var(--primary); font-weight: 700; border-top-color: var(--primary); }
+        .ns-fl-sc .ns-fl-end { margin-left: auto; }
+        .ns-fl-sc button:disabled { background: #eceff3; color: #94a3b8; border-color: #dde2e8; cursor: default; }
         .ns-fl-b button { flex: 0 0 auto; }
         .ns-rt th, .ns-nwin th { white-space: nowrap; }
         .ns-nbox h4, .ns-nf h4, .ns-nwin header { word-break: keep-all; }
@@ -1992,6 +2017,7 @@ export default function EhrNurse({
         .ns-ndq { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; margin-bottom: 8px; background: var(--background); color: var(--text); }
         .ns-bbar { position: sticky; bottom: 0; z-index: 40; margin-left: 240px; box-shadow: 0 -2px 6px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #dfe6ee; border-top: 1px solid var(--border); }
         .ns-bbar > div { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ns-bbar button.ns-bdis, .ns-bbar button:disabled { background: #eceff3; color: #94a3b8; border-color: #dde2e8; cursor: default; }
         .ns-bbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; }
         .ns-bbar .ns-cm { position: relative; display: inline-block; } .ns-cmm { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.18); display: flex; flex-direction: column; min-width: 150px; padding: 4px; } .ns-cmm button { text-align: left; border: 0; background: none; padding: 7px 10px; font: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap; } .ns-cmm button:hover { background: #eaf0f7; }
         .ns-bp { background: var(--primary); color: #fff; border-color: var(--primary); }
