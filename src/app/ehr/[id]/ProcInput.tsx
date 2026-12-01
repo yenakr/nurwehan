@@ -21,6 +21,8 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
   const [place, setPlace] = useState(i.ward || '');
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
+  const [dk, setDk] = useState<'pre' | 'plan'>('pre');
+  const [hist, setHist] = useState(false);
 
   // 전처방: 오늘 유효한 비투약 처방 중 재료가 따르는 것
   const pre = useMemo(() => {
@@ -40,6 +42,13 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
       const mi = MAT_INFO.get(name);
       return { sel: false, act, code: mi?.code || '', name, spec: mi?.spec || '', unit: mi?.unit || 'ea', qty: String(qty) };
     })]);
+  };
+  const xls = () => {
+    const head = ['코드', '처치/재료명', '규격', '단위', '실시횟수'];
+    const csv = [head, ...rows.map(r => [r.code, r.name, r.spec, r.unit, r.qty])].map(l => l.map(v => `"${(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `처치재료_${date}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
   const save = () => {
     const use = rows.filter(r => Number(r.qty) > 0);
@@ -62,6 +71,9 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
         .pi-q { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f6f8fb; }
         .pi-q label { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
         .pi-q input { padding: 3px 6px; font-size: 12.5px; border: 1px solid var(--border); border-radius: 4px; }
+        .pi-qb { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+        .pi-h { max-height: 160px; overflow: auto; border-top: 1px solid var(--border); }
+        .pi-h table { min-width: 0 !important; width: 100%; border-collapse: collapse; } .pi-h th, .pi-h td { border: 1px solid #e3e8ef; padding: 3px 6px; } .pi-h th { background: #eaf0f7; position: sticky; top: 0; }
         .pi-m { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
         .pi-l { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
         .pi-tb { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--border); }
@@ -90,7 +102,11 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
       <div className="pi-q">
         <label>환자명 <input value={i.name || ''} readOnly style={{ width: 90 }} /></label>
         <label>입원일자 <input value={(i.admit || '').replace(/-/g, '').slice(0, 8)} readOnly style={{ width: 90 }} /></label>
-        <label>처방일 <input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label><input type="radio" name="pi-dk" checked={dk === 'pre'} onChange={() => setDk('pre')} />처방일</label>
+        <label><input type="radio" name="pi-dk" checked={dk === 'plan'} onChange={() => setDk('plan')} />예정일</label>
+        <label>처치 처방일자 <input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label><input type="checkbox" disabled />타부서조회</label>
+        <button type="button" className="pi-qb" onClick={() => { setMsg(''); setHist(false); }}>조회(F2)</button>
       </div>
       <div className="pi-m">
         <div className="pi-l">
@@ -112,25 +128,38 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
         </div>
         <div className="pi-r">
           <table>
-            <thead><tr><th><input type="checkbox" aria-label="전체 선택" checked={rows.length > 0 && rows.every(r => r.sel)} onChange={e => setRows(r => r.map(x => ({ ...x, sel: e.target.checked })))} /></th><th>상태</th><th>처치/불출장소</th><th>코드</th><th>처치/재료명</th><th>규격</th><th>단위</th><th>실시횟수</th></tr></thead>
+            <thead><tr><th><input type="checkbox" aria-label="전체 선택" checked={rows.length > 0 && rows.every(r => r.sel)} onChange={e => setRows(r => r.map(x => ({ ...x, sel: e.target.checked })))} /></th><th>상태</th><th>처치/불출장소</th><th>코드</th><th>처치/재료명</th><th>규격</th><th>단위</th><th>보험</th><th>D/C</th><th>CMM</th><th>실시횟수</th></tr></thead>
             <tbody>
               {rows.map((r, k) => (
                 <tr key={k}>
                   <td><input type="checkbox" aria-label="선택" checked={r.sel} onChange={e => setRows(rs => rs.map((x, j) => (j === k ? { ...x, sel: e.target.checked } : x)))} /></td>
-                  <td>U</td><td>{place}</td><td>{r.code}</td><td>{r.name}<small style={{ display: 'block', color: 'var(--sub-text)' }}>{r.act}</small></td><td>{r.spec}</td><td>{r.unit}</td>
+                  <td>U</td><td>{place}</td><td>{r.code}</td><td>{r.name}<small style={{ display: 'block', color: 'var(--sub-text)' }}>{r.act}</small></td><td>{r.spec}</td><td>{r.unit}</td><td>급여</td><td /><td />
                   <td><input type="number" min={0} value={r.qty} onChange={e => setRows(rs => rs.map((x, j) => (j === k ? { ...x, qty: e.target.value } : x)))} aria-label="실시횟수" /></td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={8} className="pi-none">No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={11} className="pi-none">No data to display</td></tr>}
             </tbody>
           </table>
         </div>
       </div>
+      {hist && (
+        <div className="pi-h">
+          <table>
+            <thead><tr><th>일시</th><th>행위</th><th>재료명</th><th>수량</th><th>단위</th><th>등록자</th></tr></thead>
+            <tbody>
+              {data.mat.length ? [...data.mat].reverse().map((m, k) => <tr key={k}><td>{m.time}</td><td>{m.act}</td><td>{m.item}</td><td>{m.qty}</td><td>{m.unit}</td><td>{m.by}</td></tr>) : <tr><td colSpan={6} className="pi-none">No data to display</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="pi-b">
         {msg && <span className="pi-msg">{msg}</span>}
         <label>처치/불출장소 <input value={place} onChange={e => setPlace(e.target.value)} /></label>
         <button type="button" className="p" onClick={save} disabled={rows.length === 0}>처방내림</button>
+        <button type="button" onClick={() => setHist(v => !v)} className={hist ? 'p' : ''}>저장내역</button>
+        <button type="button" disabled>처치재료반납</button>
         <button type="button" onClick={() => setRows(r => r.filter(x => !x.sel))} disabled={!rows.some(r => r.sel)}>삭제</button>
+        <button type="button" onClick={xls} disabled={rows.length === 0}>엑셀</button>
         <button type="button" onClick={onClose}>종료 (Esc)</button>
       </div>
     </div>
