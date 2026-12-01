@@ -828,6 +828,7 @@ export default function EhrNurse({
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
                   const subHead = kind === 'med' && (idx === 0 || subOf(arr[idx - 1].r) !== subOf(r)) ? <tr key={`sh${it.i}`} className="ns-subh"><td colSpan={COLS}>[{SUBS[subOf(r)]}]</td></tr> : null;
+                  const wide = kind === 'base' && !r.dose && !r.unit && !r.cnt && !r.route; // 식이 같은 줄은 용량·단위·횟수·경로 칸 없이 한 줄로 길게
                   const stop = r.pri === 'D/C' || r.st === '취소';
                   const done = slots(r);
                   const times = kind === 'prn' || kind === 'lab' ? [] : timesFor(r, kind);
@@ -861,8 +862,8 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
-                        <td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td>
+                        <td className="ns-otn" colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
                         {Array.from({ length: N }, (_, k) => <td key={k} className="ns-ocs-c">{cellFor(k)}</td>)}
