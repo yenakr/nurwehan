@@ -119,8 +119,7 @@ export default function Header() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark.png" alt="" width={44} height={44} style={{ display: 'block' }} />
-            <span className="logo-text">NUR위한</span>
+            <img src="/logo-word.png" alt="NUR위한" height={34} style={{ display: 'block', height: 34, width: 'auto', background: '#fff', borderRadius: 8, padding: '2px 6px' }} />
           </Link>
 
           <nav className="desktop-nav">
