@@ -2,6 +2,7 @@
 
 import DietWin from './DietWin';
 import Handoff from './Handoff';
+import WardLists from './WardLists';
 import DocMemo from './DocMemo';
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
@@ -80,6 +81,10 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'unauth', label: '미인증기록' },
   { id: 'dietmgt', label: '식사발행/식이관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
+  { id: 'wl:proc', label: '처치종류별 환자관리' },
+  { id: 'wl:round', label: 'Rounding Note' },
+  { id: 'wl:ulcer', label: '욕창환자 관리리스트' },
+  { id: 'wl:cls', label: '환자분류' },
 ];
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
@@ -90,9 +95,9 @@ const STUBS: { id: string; label: string }[] = [
   { id: 's:matret', label: '처치/재료반납' }, { id: 's:matpub', label: '처치재료 발행 현황' }, { id: 's:rxuse', label: '처방성 물품 사용현황조회' }, { id: 's:rxq', label: '처방조회' },
   { id: 's:rxpt', label: '처방별시행환자조회' }, { id: 's:inj', label: '주사처방현황조회' }, { id: 's:retchk', label: '간호반납확인' }, { id: 's:pillid', label: '약품식별 의뢰/조회' },
   { id: 's:narc', label: '마약관리' }, { id: 's:blood', label: '혈액관리' }, { id: 's:path', label: '병리검사 바코드 출력' }, { id: 's:bchk', label: '병동일괄채혈(간호)' },
-  { id: 's:sched', label: '일정관리' }, { id: 's:dna', label: '간호활동(Daily Nursing Activity)' }, { id: 's:proc', label: '처치종류별 환자관리' }, { id: 's:mealq', label: '식사내역조회' },
-  { id: 's:wl', label: '간호단위 WORKLIST' }, { id: 's:rev', label: '심사요청' }, { id: 's:round', label: 'Rounding Note' }, { id: 's:wprint', label: '병동일괄출력' },
-  { id: 's:team', label: '병실팀관리' }, { id: 's:ulcer', label: '욕창환자 관리리스트' }, { id: 's:cls', label: '환자분류' },
+  { id: 's:sched', label: '일정관리' }, { id: 's:dna', label: '간호활동(Daily Nursing Activity)' }, { id: 's:mealq', label: '식사내역조회' },
+  { id: 's:wl', label: '간호단위 WORKLIST' }, { id: 's:rev', label: '심사요청' }, { id: 's:wprint', label: '병동일괄출력' },
+  { id: 's:team', label: '병실팀관리' }, 
 ];
 
 const CATS: { name: string; items: string[] }[] = [
@@ -101,7 +106,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth'] },
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp'] },
   { name: '예약', items: ['adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 's:proc', 'dietmgt', 's:mealq', 's:wl', 'wardpt', 's:rev', 's:round', 's:wprint', 's:team', 's:ulcer', 's:cls', 'handover'] },
+  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 'wl:proc', 'dietmgt', 's:mealq', 's:wl', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
   { name: '정보조회', items: ['overview', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'futsch', 'dir', 'druginfo'] },
   { name: '출력·퇴원', items: ['qr', 'sticker'] },
@@ -410,7 +415,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist', 'handoff'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1545,6 +1550,8 @@ export default function EhrNurse({
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
               <DocReqWin data={data} setData={setData} userName={userName} duty={duty} />
+            ) : w.startsWith('wl:') ? (
+              <WardLists kind={w.slice(3) as 'round' | 'cls' | 'ulcer' | 'proc'} roster={roster} ward={i.ward || ''} caseId={caseId} data={data} />
             ) : w === 'handoff' ? (
               <Handoff data={data} setData={setData} memo={sticky >= 0 ? data.memos[sticky].text || '' : ''} onMemo={setSticky} />
             ) : w === 'memohist' ? (

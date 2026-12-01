@@ -1,0 +1,103 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { ChartData, Row } from '../types';
+
+type R = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null };
+type Pt = { r: R; d: ChartData };
+
+const score = (r?: Row) => (r ? Object.keys(r).filter(k => /^q\d+$/.test(k)).reduce((a, k) => a + Number(r[k] || 0), 0) : null);
+const bedOf = (p: Pt) => p.r.bed || p.d.info.bed || '';
+
+// 병동 전체 환자의 차트를 읽어 목록으로 보여 주는 화면들(Rounding Note, 환자분류, 욕창, 처치종류별)
+export type WardKind = 'round' | 'cls' | 'ulcer' | 'proc';
+export default function WardLists({ kind, roster, ward, caseId, data }: { kind: WardKind; roster: R[]; ward: string; caseId: string; data: ChartData }) {
+  const [pts, setPts] = useState<Pt[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const mine = roster.filter(r => r.ward && r.ward === ward).slice(0, 30);
+      const got: Pt[] = [];
+      for (const r of mine) {
+        if (r.id === caseId) { got.push({ r, d: data }); continue; }
+        try {
+          const res = await fetch(`/api/ehr/${r.id}/pda`, { cache: 'no-store' });
+          if (res.ok) { const j = (await res.json()) as { data: ChartData }; got.push({ r, d: j.data }); }
+        } catch { /* 건너뜀 */ }
+      }
+      if (!off) setPts(got.sort((a, b) => bedOf(a).localeCompare(bedOf(b))));
+    })();
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ward, caseId]);
+  const none = (n: number) => <tr><td colSpan={n} className="wl-n">No data to display</td></tr>;
+  const vit = (d: ChartData) => [...d.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
+  const memo = (d: ChartData) => (d.memos.find(m => m.type === '간호메모')?.text || '').replace(/\*\*|==/g, '').split('\n')[0];
+  let body: React.ReactNode = null;
+  if (!pts) body = <div className="wl-n" style={{ padding: 20 }}>불러오는 중</div>;
+  else if (kind === 'round') {
+    body = (
+      <table>
+        <thead><tr><th>병상</th><th>환자명</th><th>진단명</th><th>V/S</th><th>간호진단</th><th>간호메모</th></tr></thead>
+        <tbody>
+          {pts.map(p => { const v = vit(p.d); return (
+            <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name} {p.r.ageSex}</td><td className="l">{p.d.info.dx}</td>
+              <td>{v ? `${v.bp || '-'}, ${v.hr || '-'}, ${v.bt || '-'}, ${v.spo2 || '-'}%` : ''}</td>
+              <td className="l">{p.d.care.map(c => c.dx).join(', ')}</td><td className="l">{memo(p.d)}</td></tr>
+          ); })}
+          {pts.length === 0 && none(6)}
+        </tbody>
+      </table>
+    );
+  } else if (kind === 'cls') {
+    body = (
+      <table>
+        <thead><tr><th>병상</th><th>환자명</th><th>낙상(Morse)</th><th>욕창(Braden)</th><th>격리</th><th>금식</th></tr></thead>
+        <tbody>
+          {pts.map(p => (
+            <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name} {p.r.ageSex}</td><td>{score((p.d.forms?.morse || [])[0]) ?? ''}</td><td>{score((p.d.forms?.braden || [])[0]) ?? ''}</td>
+              <td>{p.d.info.isolation || (/격리/.test(p.d.info.dx || '') ? '격리' : '')}</td><td>{p.d.orders.some(o => /^NPO|금식/i.test(o.name || '') && o.pri !== 'D/C') ? 'NPO' : ''}</td></tr>
+          ))}
+          {pts.length === 0 && none(6)}
+        </tbody>
+      </table>
+    );
+  } else if (kind === 'ulcer') {
+    const list = pts.map(p => ({ p, b: score((p.d.forms?.braden || [])[0]), w: p.d.wounds.filter(w => /욕창/.test(`${w.kind} ${w.site}`)) })).filter(x => (x.b !== null && x.b <= 18) || x.w.length);
+    body = (
+      <table>
+        <thead><tr><th>병상</th><th>환자명</th><th>Braden</th><th>욕창 부위</th><th>상태</th></tr></thead>
+        <tbody>
+          {list.map(({ p, b, w }) => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name} {p.r.ageSex}</td><td>{b ?? ''}</td><td className="l">{w.map(x => x.site).join(', ')}</td><td className="l">{w.map(x => x.look || x.dress).filter(Boolean).join(', ')}</td></tr>)}
+          {list.length === 0 && none(5)}
+        </tbody>
+      </table>
+    );
+  } else {
+    const rows = pts.flatMap(p => [
+      ...p.d.lines.filter(l => l.st !== '제거').map(l => ({ k: l.kind, p, s: `${l.site}${l.ins ? ` (삽입 ${l.ins})` : ''}` })),
+      ...p.d.wounds.map(w => ({ k: w.kind || '드레싱', p, s: w.site })),
+    ]).sort((a, b) => a.k.localeCompare(b.k));
+    body = (
+      <table>
+        <thead><tr><th>처치종류</th><th>병상</th><th>환자명</th><th>부위</th></tr></thead>
+        <tbody>
+          {rows.map((x, k) => <tr key={k}><td className="l">{x.k}</td><td>{bedOf(x.p)}</td><td>{x.p.r.name}</td><td className="l">{x.s}</td></tr>)}
+          {rows.length === 0 && none(4)}
+        </tbody>
+      </table>
+    );
+  }
+  return (
+    <div className="wl">
+      <div className="wl-h">{ward}</div>
+      {body}
+      <style>{`
+        .wl { padding: 10px 12px; font-size: 12.5px; } .wl-h { font-weight: 700; margin-bottom: 8px; }
+        .wl table { width: 100%; border-collapse: collapse; min-width: 0 !important; }
+        .wl th { background: #eaf0f7; padding: 5px 8px; border: 1px solid var(--border); white-space: nowrap; }
+        .wl td { padding: 5px 8px; border: 1px solid var(--border); text-align: center; } .wl td.l { text-align: left; } .wl .wl-n { color: var(--sub-text); text-align: center; padding: 14px; }
+      `}</style>
+    </div>
+  );
+}
