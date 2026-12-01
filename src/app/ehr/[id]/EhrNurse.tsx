@@ -2139,6 +2139,7 @@ export default function EhrNurse({
         .ns-nwin header button { color: #fff; font-size: 22px; line-height: 1; padding: 0 6px; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
+        .ns-nwb:has(.dw-f, .dm-b, .wl-foot, .gr-ft, .nf-act, .rw .bar, .ns-fl-sc) { padding-bottom: 0; } .ns-nwb:has(.dw-f, .dm-b, .wl-foot) > div { padding-bottom: 0 !important; }
         .ns-ndq { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; margin-bottom: 8px; background: var(--background); color: var(--text); }
         .ns-bbar { position: sticky; bottom: 0; z-index: 40; margin-left: 240px; box-shadow: 0 -2px 6px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #dfe6ee; border-top: 1px solid var(--border); }
         .ns-bbar > div { display: flex; flex-wrap: wrap; gap: 4px; }
