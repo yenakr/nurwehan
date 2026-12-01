@@ -277,6 +277,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
       )}
       <div className="nr-top">
         <span className="pt1">{i0.ward} {i0.ptNo} <b>{i0.name}</b></span>
+        <button type="button" onClick={() => { setSh('all'); setPf(''); setPt(''); setQ(''); setQq(''); setCtx(null); }}>새로고침</button>
         <b>기록분류</b>
         {(['all', 'D', 'E', 'N'] as const).map(k => <button key={k} type="button" className={sh === k ? 'on' : ''} onClick={() => setSh(k)}>{k === 'all' ? '전체' : k}</button>)}
         <b>기록일시</b>
@@ -337,7 +338,9 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
           <button type="button" onClick={tmp}>임시저장</button>
           <button type="button" onClick={load}>불러오기</button>
           <button type="button" className="p" onClick={save}>저장</button>
-          <button type="button" className="d" onClick={del}>삭제</button>
+          <button type="button" onClick={reset}>초기화</button>
+          <button type="button" disabled title="준비 중">서명</button>
+          <button type="button" className="d" onClick={del}>기록 삭제</button>
         </div>
         <div className="r1">
           <select value={wshift} onChange={e => setWshift(e.target.value as 'D' | 'E' | 'N')} aria-label="근무"><option value="D">D 전체</option><option value="E">E 전체</option><option value="N">N 전체</option></select>
