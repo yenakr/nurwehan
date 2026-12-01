@@ -59,12 +59,11 @@ export function StaffWin({ data, setData, userName, duty, draft }: P & { draft?:
           <div className="sw-p">
             <h4>{dn} 의료진</h4>
             <table className="sw-t">
-              <thead><tr><th>구분</th><th>직위</th><th>성명</th><th>내선</th><th /></tr></thead>
+              <thead><tr><th>구분</th><th>직위</th><th>성명</th><th>내선</th></tr></thead>
               <tbody>
                 {staff.map(s => (
-                  <tr key={s.rank + s.name} className={to?.name === s.name ? 'on' : ''}>
+                  <tr key={s.rank + s.name} className={to?.name === s.name ? 'on' : ''} onClick={() => { setTo(s); setMsg(''); }}>
                     <td>{mine(s) && <em>{mine(s)}</em>}</td><td>{s.rank}</td><td><b>{s.name}</b></td><td>{s.ext}</td>
-                    <td><button type="button" onClick={() => { setTo(s); setMsg(''); }}>Notify</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -196,6 +195,7 @@ function NxCss() {
     <style>{`
       .nx { padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
       .nx h4 { margin: 6px 0 0; font-size: 13px; color: var(--sub-text); }
+      .sw-t tbody tr { cursor: pointer; } .sw-t tbody tr:hover td { background: #eef3fa; }
       .nx-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
       .nx-row label { display: flex; flex-direction: column; gap: 3px; font-weight: 700; font-size: 12px; }
       .nx-row select, .nx-row input { padding: 7px 8px; min-height: 34px; }
