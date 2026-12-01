@@ -898,7 +898,6 @@ export default function EhrNurse({
           {tabs.map(id => (
             <span key={id} className={win === id || win2 === id ? 'ns-on' : ''}>
               <button type="button" title={win === id ? '누르면 최소화' : '누르면 열기'} onClick={() => { if (win === id) onClose(); else openMenu(id); }}>{winLabel(id)}</button>
-              {win && win !== id && win2 !== id && isOwn(id) && isOwn(win) && <button type="button" aria-label="나란히 보기" title="현재 창 옆에 나란히 열기" onClick={() => setWin2(id)}>▯▯</button>}
               {win2 === id && <button type="button" aria-label="분할 해제" title="분할 해제" onClick={() => setWin2(null)}>▢</button>}
               {win === id && <button type="button" aria-label="최소화" title="최소화" onClick={() => onClose()}>&minus;</button>}
               <button type="button" aria-label="탭 닫기" title="닫기" onClick={() => closeTab(id)}>&times;</button>
@@ -1111,7 +1110,7 @@ export default function EhrNurse({
               </tbody>
             </table>
           </div>
-          <div className="ns-nbox">
+          <div className="ns-nbox ns-nmemo">
             <h4>간호메모</h4>
             <div key={i.ptNo || 'x'}><RichMemo value={sticky >= 0 ? data.memos[sticky].text || '' : ''} onChange={setSticky} /></div>
             <div className="ns-mact"><button type="button" onClick={() => openMenu('memohist')}>이력조회</button><button type="button" className="p" onClick={saveSticky}>저장</button></div>
@@ -1910,7 +1909,7 @@ export default function EhrNurse({
         .ns-fl-pop { display: inline-block; margin-left: 12px; font-weight: 500; font-size: 12px; position: sticky; left: 260px; }
         .ns-fl-pop button { margin-right: 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; font: inherit; font-size: 11.5px; cursor: pointer; }
         .ns-fl-sub { font-weight: 600; font-size: 12px; white-space: normal !important; max-width: 110px; }
-        .ns-fl-sc { display: flex; gap: 6px; margin-top: 8px; }
+        .ns-fl-sc { display: flex; gap: 6px; margin-top: 8px; position: sticky; bottom: 0; z-index: 3; background: #fff; border-top: 1px solid var(--border); padding: 6px 0; }
         .ns-fl-sc button { font: inherit; font-size: 12px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #f6f8fb; cursor: pointer; }
         .ns-fl-x table { border-collapse: collapse; } .ns-fl-x th, .ns-fl-x td { border: 1px solid var(--border); padding: 3px 10px; }
         .ns-fl-v { background: #eef6ff; font-weight: 700; }
@@ -2001,6 +2000,7 @@ export default function EhrNurse({
         .ns-nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 12px; }
         .ns-nr { padding-top: 12px; width: 240px; box-sizing: border-box; }
         .ns-nr { position: relative; }
+        .ns-nr .ns-nbox.ns-nmemo { background: none; border: 0; box-shadow: none; padding: 2px 0; }
         .ns-nr .ns-nbox { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
         .ns-nr .ns-nbox h4 { color: var(--primary); }
         .ns-nr .ns-nbox:first-of-type h4 { padding-right: 30px; }

@@ -18,29 +18,29 @@ export default function DocMemo({ data, setData }: { data: ChartData; setData: D
       return { ...d, memos: k < 0 ? [...d.memos, { type: T, text: v }] : d.memos.map((m, j) => (j === k ? { ...m, text: v } : m)) };
     });
   };
-  const hist = data.memos.filter(m => m.type === '진료메모').reverse();
+  const [f1, setF1] = useState(''); const [f2, setF2] = useState(''); const [ap, setAp] = useState(['', '']);
+  const hist = data.memos.filter(m => m.type === '진료메모').map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!ap[0] || (m.time || '').slice(0, 10) >= ap[0]) && (!ap[1] || (m.time || '').slice(0, 10) <= ap[1])).reverse();
   return (
     <div className="dm">
       <h4>공통 메모</h4>
       <textarea value={v} onChange={e => setV(e.target.value)} onBlur={save} aria-label="공통 메모" />
+      <div className="dm-b"><button type="button" className="p" onClick={save} disabled={v === cur}>저장</button></div>
       <h4>진료메모 이력</h4>
-      <div className="dm-l">
-        {hist.length === 0 && <div className="dm-n">No data to display</div>}
-        {hist.map((m, k) => (
-          <div key={k} className="dm-r">
-            <span>{m.time}</span><span>{m.author}</span>
-            <p>{m.cat && <b>[{catOf(m.cat, '진료메모')}] </b>}{m.title && <strong>{m.title} </strong>}{m.text}</p>
-          </div>
-        ))}
-      </div>
+      <div className="dm-q"><b>조회기간</b><input type="date" value={f1} onChange={e => setF1(e.target.value)} />~<input type="date" value={f2} onChange={e => setF2(e.target.value)} /><button type="button" onClick={() => setAp([f1, f2])}>이력조회</button></div>
+      <table className="dm-t">
+        <thead><tr><th style={{ width: 50 }}>No.</th><th>메모내용</th><th style={{ width: 80 }}>등록자</th><th style={{ width: 130 }}>등록일시</th></tr></thead>
+        <tbody>
+          {hist.length === 0 && <tr><td colSpan={4} className="dm-n">No data to display</td></tr>}
+          {hist.map(({ m, n }) => <tr key={n}><td>{n}</td><td className="l">{m.cat && <b>[{catOf(m.cat, '진료메모')}] </b>}{m.title && <strong>{m.title} </strong>}{m.text}</td><td>{m.author}</td><td>{m.time}</td></tr>)}
+        </tbody>
+      </table>
       <style>{`
         .dm { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; font-size: 13px; box-sizing: border-box; }
         .dm h4 { margin: 4px 0 0; font-size: 13px; color: var(--primary); }
         .dm textarea { width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; font: inherit; line-height: 1.55; background: #fffef8; }
-        .dm-l { border-top: 1px solid var(--border); }
-        .dm-r { display: grid; grid-template-columns: 120px 70px minmax(0, 1fr); gap: 8px; padding: 6px 4px; border-bottom: 1px solid #eef1f5; }
-        .dm-r span { color: var(--sub-text); font-size: 12px; }
-        .dm-r p { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+        .dm-b { display: flex; justify-content: flex-end; } .dm button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 14px; font: inherit; cursor: pointer; } .dm button.p { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; } .dm button:disabled { opacity: .45; cursor: default; }
+        .dm-q { display: flex; align-items: center; gap: 6px; } .dm-q input { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; font: inherit; }
+        .dm-t { width: 100%; border-collapse: collapse; min-width: 0 !important; } .dm-t th { background: #eaf0f7; padding: 5px 8px; border: 1px solid var(--border); } .dm-t td { padding: 5px 8px; border: 1px solid var(--border); text-align: center; } .dm-t td.l { text-align: left; white-space: pre-wrap; }
         .dm-n { padding: 16px; text-align: center; color: var(--sub-text); }
       `}</style>
     </div>

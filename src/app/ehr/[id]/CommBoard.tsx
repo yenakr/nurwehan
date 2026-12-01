@@ -21,6 +21,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [f, setF] = useState('전체');
+  const [open, setOpen] = useState(-1);
   const mine = data.memos.map((m, k) => ({ m, k })).filter(x => x.m.type === kind);
   const rows = mine.filter(x => f === '전체' || catOf(x.m.cat, kind) === f).reverse();
   const add = () => {
@@ -50,16 +51,16 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         <textarea value={text} onChange={e => setText(e.target.value)} placeholder="내용" aria-label="내용" />
         <div className="ac"><button type="button" className="p" onClick={add} disabled={!text.trim()}>등록</button></div>
       </div>
-      <div className="cb-l">
-        {rows.length === 0 && <div className="cb-none">No data to display</div>}
-        {rows.map(({ m, k }) => (
-          <div key={k} className="cb-p">
-            <div><b>[{catOf(m.cat, kind)}]</b><i>{m.time} {m.author}{m.shift ? ` (${m.shift})` : ''}</i>{m.author === userName && <button type="button" onClick={() => del(k)}>삭제</button>}</div>
-            {m.title && <h4>{m.title}</h4>}
-            <p>{m.text}</p>
-          </div>
-        ))}
-      </div>
+      <table className="cb-t">
+        <thead><tr><th style={{ width: 120 }}>분류</th><th>제목</th><th style={{ width: 90 }}>작성자</th><th style={{ width: 130 }}>작성일시</th></tr></thead>
+        <tbody>
+          {rows.length === 0 && <tr><td colSpan={4} className="cb-none">No data to display</td></tr>}
+          {rows.map(({ m, k }) => [
+            <tr key={k} className={open === k ? 'on' : ''} onClick={() => setOpen(open === k ? -1 : k)}><td>{catOf(m.cat, kind)}</td><td className="l">{m.title || (m.text || '').slice(0, 40)}</td><td>{m.author}</td><td>{m.time}</td></tr>,
+            open === k && <tr key={`${k}x`} className="cb-x"><td colSpan={4}><p>{m.text}</p>{m.author === userName && <button type="button" className="d" onClick={() => del(k)}>삭제</button>}</td></tr>,
+          ])}
+        </tbody>
+      </table>
       <style>{`
         .cb { display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
         .cb *, .cb *::before, .cb *::after { box-sizing: border-box; }
@@ -79,6 +80,12 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         .cb-w select, .cb-w input { height: 34px; }
         .cb-w textarea { grid-column: 1 / -1; padding: 8px 10px; resize: vertical; min-height: 72px; }
         .cb-w .ac { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+        .cb-t { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 0 !important; }
+        .cb-t th { background: #eaf0f7; padding: 6px 8px; border: 1px solid var(--border); white-space: nowrap; }
+        .cb-t td { padding: 6px 8px; border: 1px solid var(--border); text-align: center; } .cb-t td.l { text-align: left; }
+        .cb-t tbody tr:not(.cb-x) { cursor: pointer; } .cb-t tr.on td { background: #f1f6fc; }
+        .cb-x td { text-align: left !important; background: #fafbfc; } .cb-x p { margin: 0; white-space: pre-wrap; line-height: 1.55; }
+        .cb-x button.d { margin-top: 6px; height: 24px; padding: 0 8px; color: #c0392b; }
         .cb-l { display: flex; flex-direction: column; gap: 8px; }
         .cb-p { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; background: #fff; }
         .cb-p > div { display: flex; gap: 8px; align-items: center; font-size: 12px; flex-wrap: wrap; }
