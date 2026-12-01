@@ -415,6 +415,7 @@ export default function EhrNurse({
   };
   const dxMain = data.dxcode.find(r => r.kind === '주상병' && r.name);
   const [chip, setChip] = useState('');
+  const [pmOpen, setPmOpen] = useState(false);
   const [cat, setCat] = useState('');
   const [admW, setAdmW] = useState('');
   const [notifyDraft, setNotifyDraft] = useState('');
@@ -918,10 +919,16 @@ export default function EhrNurse({
           </div>
           <div className="ns-npt">
             <div className="ns-nph">
-              <b>{i.name || '이름 없음'}</b>
-              {i.ageSex && <span className="ns-nsx">{i.ageSex}</span>}
-              {i.blood && <span className="ns-nsx" title="혈액형">{i.blood}</span>}
-              {i.ptNo && <span className="ns-nno">{i.ptNo}</span>}
+              <div className="ns-nh1">
+                <span className="ns-nbl">{i.blood || ''}</span>
+                <b>{i.name || '이름 없음'}</b>
+                {i.ageSex && <span className="ns-nsx">{i.ageSex}</span>}
+              </div>
+              <div className="ns-nh2">
+                {i.ptNo && <span className="ns-nno">{i.ptNo}</span>}
+                <span>{[DEPTS.find(x => x.code === i.dept)?.code || i.dept, i.ins || '본원'].filter(Boolean).join(' /')}</span>
+                <span>{[i.doctor, i.attending].filter(Boolean).join('/')}</span>
+              </div>
               <span className="ns-nkind">
                 {(() => {
                   const cur = i.ward === '외래' ? '외래' : i.ward === '응급실' ? '응급' : '병동';
@@ -930,6 +937,33 @@ export default function EhrNurse({
                   return [['외래', '외래'], ['병동', wardTo], ['응급', '응급']].map(([k, v]) => <button key={k} type="button" className={`${cur === k ? 'on' : ''} k${k}`} aria-pressed={cur === k} onClick={() => router.push(skillMode ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(v)}`)}>{k}</button>);
                 })()}
               </span>
+              <div className="ns-nic">
+                {(() => {
+                  const iso = i.iso && i.iso !== '해당 없음' && i.iso !== '없음' ? i.iso : '';
+                  const alg = i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? i.allergy : '';
+                  return <>
+                    <button type="button" className={`ns-ci ${iso ? 'on-g' : ''} ${chip === '감염' ? 'sel' : ''}`} disabled={!iso} title={iso ? `격리 ${iso}` : ''} onClick={() => setChip(chip === '감염' ? '' : '감염')}>감염</button>
+                    <button type="button" className={`ns-ci ${alg ? 'on-o' : ''} ${chip === '알레르기' ? 'sel' : ''}`} disabled={!alg} onClick={() => setChip(chip === '알레르기' ? '' : '알레르기')}>알레르기</button>
+                    <span style={{ flex: 1 }} />
+                    <button type="button" className="ns-ci ns-cp" disabled title="검체 바코드" aria-label="검체 바코드">|||</button>
+                    <span className="ns-cpw">
+                      <button type="button" className="ns-ci ns-cp on-p" aria-label="출력" title="출력" onClick={() => setPmOpen(v => !v)}>&#9113;</button>
+                      {pmOpen && (
+                        <span className="ns-cmm" role="menu" onMouseLeave={() => setPmOpen(false)}>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); openMenu('qr'); }}>환자 QR</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); openMenu('sticker'); }}>스티커 출력</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printOrders(); }}>처방출력</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printBed(); }}>침상카드</button>
+                          <button type="button" role="menuitem" onClick={() => { setPmOpen(false); printWarn(); }}>주의라벨</button>
+                        </span>
+                      )}
+                    </span>
+                    <button type="button" className="ns-ci ns-cp" disabled title="검사결과 보기" aria-label="검사결과 앱 1">PACS</button>
+                    <button type="button" className="ns-ci ns-cp" disabled title="검사결과 보기" aria-label="검사결과 앱 2">ECG</button>
+                  </>;
+                })()}
+              </div>
+              {(chip === '감염' || chip === '알레르기') && <p className="ns-nicp">{chip === '감염' ? `격리 ${i.iso}` : `알레르기 ${i.allergy}`}</p>}
             </div>
             <dl className="ns-nkv">
               {i.ward && <><dt>병실</dt><dd>{[i.ward, i.bed].filter(Boolean).join(' ')}</dd></>}
@@ -946,15 +980,13 @@ export default function EhrNurse({
             </dl>
             <div className="ns-ngrp"><div className="ns-nlinks">
               <button type="button" onClick={() => win && closeTab(win)}>OCS</button>
-              {([['환자정보', 'patinfo'], ['QR', 'qr'], ['검사결과', 'labres'], ['상병등록', 'dxhist'], ['수술이력', 'surghist'], ['방종이력', 'vacc']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => openMenu(id)}>{k}</button>)}
+              {([['환자정보', 'patinfo'], ['검사결과', 'labres'], ['상병등록', 'dxhist'], ['수술이력', 'surghist'], ['방종이력', 'vacc']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => openMenu(id)}>{k}</button>)}
               {['PACS', 'CIS', '통합치료계획', '타병원', 'PROMS'].map(k => <button key={k} type="button" disabled>{k}</button>)}
             </div></div>
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
                 { k: 'CPR', c: data.cpr.length ? 'red' : '', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
                 ...flags.map(f => ({ k: f, c: 'org', t: `${f} 고위험` })),
-                i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? { k: '약물이상반응', c: 'org', t: `알러지: ${i.allergy}` } : { k: '약물이상반응', c: '', t: '등록된 약물이상반응 없음' },
-                ...(i.iso && i.iso !== '해당 없음' && i.iso !== '없음' ? [{ k: i.iso, c: 'org', t: `격리: ${i.iso}` }] : []),
                 ...(i.npo === '1' ? [{ k: '금식', c: 'org', t: '금식 중' }] : []),
                 { k: '건강보험', c: 'blue', t: '' },
               ];
@@ -1769,8 +1801,19 @@ export default function EhrNurse({
         .ns-arw { padding: 4px 10px; border: 1px solid var(--border); background: var(--background); color: var(--primary); font-weight: 700; border-radius: 4px; }
         .ns-npt b { font-size: 20px; }
         .ns-npt span { color: var(--sub-text); }
-        .ns-npt { display: block !important; padding: 0 !important; overflow: hidden; }
-        .ns-nph { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
+        .ns-npt { display: block !important; padding: 0 !important; overflow: visible; } .ns-npt .ns-nph { border-radius: 8px 8px 0 0; } .ns-npt .ns-nkv { border-radius: 0 0 8px 8px; }
+        .ns-nph { display: grid !important; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; background: var(--primary) !important; }
+        .ns-nph .ns-nh1 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ns-nph .ns-nh1 b { font-size: 20px; } .ns-nph .ns-nbl { font-weight: 700; color: #fff; font-size: 12px; width: 100%; }
+        .ns-nph .ns-nh2 { grid-column: 1; display: flex; flex-wrap: wrap; gap: 2px 8px; color: #fff; font-size: 12.5px; font-weight: 700; } .ns-nph .ns-nh2 span { color: #fff; }
+        .ns-nph .ns-nh2 .ns-nno { margin-left: 0; font-size: 14px; border: 0; padding: 0; color: #fff; }
+        .ns-nph .ns-nkind { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; margin-top: 0 !important; }
+        .ns-nph .ns-nic { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; background: #fff; margin: 8px -12px -10px; padding: 6px 10px; }
+        .ns-ci { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
+        .ns-ci:disabled { cursor: default; } .ns-ci.on-g { background: #6b7280; color: #fff; } .ns-ci.on-o { background: #ea580c; color: #fff; } .ns-ci.on-p, .ns-ci.ns-cp { background: var(--primary); color: #fff; border-color: var(--primary); font-size: 14px; }
+        .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 9px; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
+        .ns-cpw { position: relative; display: inline-block; } .ns-cpw .ns-cmm { right: 0; left: auto; top: 38px; bottom: auto; }
+        .ns-nicp { grid-column: 1 / -1; margin: 12px 0 0; padding: 6px 8px; background: #fff7ed; color: #9a3412; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
+        .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
         .ns-nph b { font-size: 18px; color: #fff; }
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
         .ns-nph .ns-nno { margin-left: auto; font-size: 12px; font-weight: 700; color: #e8c97a; border: 1px solid rgba(232,201,122,.5); border-radius: 4px; padding: 1px 7px; }
