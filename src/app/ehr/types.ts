@@ -1,4 +1,5 @@
 import { SCENARIO_DAY } from './ordday';
+import { composeHandover, HANDOVER_MARK } from './handoverText';
 export type Row = Record<string, string>;
 
 export type ChartData = {
@@ -122,6 +123,16 @@ export function migrate(raw: unknown): ChartData {
     if (k >= 0) { const cur = rest[k].text || ''; rest[k] = { ...rest[k], text: [cur, ...add.filter(x => !cur.includes(x))].filter(Boolean).join('\n') }; }
     else rest.push({ type: '간호메모', text: add.join('\n'), time: hand[0].time || '', author: hand[0].author || '', shift: hand[0].shift || '' });
     out.memos = rest;
+  }
+  // 간호메모에 인수인계지 항목([진료]…[기타])이 아직 없으면 한 번 채워 넣는다
+  if (info.name) {
+    const k = out.memos.findIndex(m => m.type === '간호메모');
+    const cur = k >= 0 ? out.memos[k].text || '' : '';
+    if (!cur.includes(HANDOVER_MARK)) {
+      const text = composeHandover(out, cur);
+      if (k >= 0) out.memos = out.memos.map((m, j) => (j === k ? { ...m, text } : m));
+      else out.memos = [...out.memos, { type: '간호메모', text, time: '', author: '', shift: '' }];
+    }
   }
   out.forms = r.forms && typeof r.forms === 'object' && !Array.isArray(r.forms) ? (r.forms as Record<string, Row[]>) : {};
 
