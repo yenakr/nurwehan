@@ -70,7 +70,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [rf, setRf] = useState('');
-  const [queue, setQueue] = useState<{ idx: number; name: string }[]>([]); // 스캔해서 확인된 투약 (한 번에 수행)
+  const [queue, setQueue] = useState<{ idx: number; name: string; when?: string }[]>([]); // 스캔해서 확인된 투약 (한 번에 수행)
   const back = () => setMode(pid ? 'patient' : 'home');
   const scan = async (text: string) => {
     const raw = text.trim();
@@ -106,8 +106,8 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       setKind('med');
       if (s.id !== pid) setMsg({ t: '환자 불일치, 다른 환자의 약이에요', ok: false });
       else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약, ${s.name}`, ok: false });
-      else if (queue.some(x => x.idx === s.idx)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
-      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name}${s.when ? `, ${s.when.replace('@', ' ')}` : ''}, 확인됨`, ok: true }); }
+      else if (queue.some(x => x.idx === s.idx && x.when === s.when)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
+      else { setQueue(q => [...q, { idx: s.idx, name: s.name, when: s.when }]); setMsg({ t: `${o.name}${s.when ? `, ${s.when.replace('@', ' ')}` : ''}, 확인됨`, ok: true }); }
       setMode('patient');
       return;
     }
@@ -127,7 +127,20 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return true;
   };
   const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name, ...(narcOf(check?.o?.name) === '마약' ? { cosign: cosign.trim() } : {}) }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
-  const queued = queue.map(q => ({ ...q, o: view?.orders[q.idx] })).filter((q): q is { idx: number; name: string; o: Row } => !!q.o && (q.o.name || '') === q.name);
+  const queued = queue.map(q => ({ ...q, o: view?.orders[q.idx] })).filter((q): q is { idx: number; name: string; when?: string; o: Row } => !!q.o && (q.o.name || '') === q.name);
+  // 약 라벨의 투약 일시(날짜@시각)가 지금 줄 차례의 예정 시각과 맞는지 확인한다
+  const slotCk = (q: (typeof queued)[number]) => {
+    if (!q.when) return { ok: true, why: '' };
+    const [d, t] = q.when.split('@');
+    if (d !== ymd(now)) return { ok: false, why: `다른 날짜(${d}) 라벨이에요` };
+    if (t === 'PRN') return { ok: q.o.pri === 'PRN', why: q.o.pri === 'PRN' ? '' : 'PRN 처방이 아니에요' };
+    const sorted = queued.filter(x => x.idx === q.idx).map(x => (x.when || '').split('@')[1]).sort();
+    const k = sorted.indexOf(t);
+    const due = timesFor(q.o, 'med')[slotsOf(q.o).length + k] || '';
+    if (!due) return { ok: false, why: '오늘 예정 투약이 모두 끝났어요' };
+    return due === t ? { ok: true, why: '' } : { ok: false, why: `지금 차례는 ${due} 투약이에요` };
+  };
+  const slotBad = queued.some(q => !slotCk(q).ok);
   const needCo = queued.some(q => narcOf(q.o.name) === '마약');
   const coOk = !needCo || (cosign.trim().length >= 2 && cosign.trim() !== userName);
   const giveAll = async () => {
@@ -135,7 +148,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     setBusy(true);
     const t0 = vnow();
     for (const q of queued) {
-      const ev = { id: crypto.randomUUID(), date: ymd(t0), time: hm(t0), duty: dutyOf(t0), by: userName, type: 'give', idx: String(q.idx), name: q.name, ...(narcOf(q.o.name) === '마약' ? { cosign: cosign.trim() } : {}) };
+      const ev = { id: crypto.randomUUID(), date: ymd(t0), time: hm(t0), duty: dutyOf(t0), by: userName, type: 'give', idx: String(q.idx), name: q.name, ...(q.when ? { slot: q.when } : {}), ...(narcOf(q.o.name) === '마약' ? { cosign: cosign.trim() } : {}) };
       const r = await fetch(`/api/ehr/${pid}/pda`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: ev }) });
       if (!r.ok) { setBusy(false); setMsg({ t: '저장에 실패했어요. 다시 시도해 주세요', ok: false }); await load(pid); setQueue(qq => qq.filter(x => !queued.slice(0, queued.indexOf(q)).some(y => y.idx === x.idx))); return; }
     }
@@ -241,17 +254,19 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           {rowsOf([['환자', 'ok', `${info?.name || ''} ${info?.ptNo || ''}`.trim()]])}
           {queued.map(q => {
             const o = q.o;
-            const due = timesFor(o, 'med')[slotsOf(o).length] || '';
-            const prn = o.pri === 'PRN';
-            const tOk = prn || !due || Math.abs(minOf(hm(now)) - minOf(due)) <= 60;
+            const sc = slotCk(q);
+            const due = q.when ? q.when.split('@')[1] : timesFor(o, 'med')[slotsOf(o).length] || '';
+            const prn = o.pri === 'PRN' || due === 'PRN';
+            const tOk = sc.ok && (prn || !due || Math.abs(minOf(hm(now)) - minOf(due)) <= 60);
             return (
               <div key={q.idx} className="pd-cfi">
                 {rowsOf([
                   ['약', 'ok', o.name || ''],
                   ['용량', 'ok', `${o.dose || '-'}${o.unit || ''}`],
                   ['경로', 'ok', o.route || '-'],
-                  ['시간', tOk ? 'ok' : 'warn', prn ? 'PRN' : due ? `예정 ${due} 현재 ${hm(now)}` : '오늘 예정 완료'],
+                  ['시간', !sc.ok ? 'bad' : tOk ? 'ok' : 'warn', prn ? 'PRN' : due ? `예정 ${due} 현재 ${hm(now)}` : '오늘 예정 완료'],
                 ])}
+                {!sc.ok && <p className="pd-warn">{sc.why}</p>}
                 {HIGH.test(o.name || '') && <p className="pd-warn">고위험 약물, 용량과 속도 재확인</p>}
               </div>
             );
@@ -264,7 +279,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
           )}
           <div className="pd-sticky">
             <button type="button" className="pd-ghost" onClick={() => setCf(false)}>취소</button>
-            <button type="button" className="pd-go" disabled={busy || !coOk} onClick={async () => { await giveAll(); setCf(false); }}>{busy ? '저장 중…' : `수행 ${queued.length}`}</button>
+            <button type="button" className="pd-go" disabled={busy || !coOk || slotBad} onClick={async () => { await giveAll(); setCf(false); }}>{busy ? '저장 중…' : slotBad ? '수행 불가' : `수행 ${queued.length}`}</button>
           </div>
           <style>{`.pd-cf { position: fixed; inset: 0; z-index: 60; background: var(--background, #fff); overflow: auto; padding: 12px 14px 90px; box-sizing: border-box; } .pd-cfi { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); } .pd-cf .pd-sticky { position: fixed; left: 0; right: 0; bottom: 0; }`}</style>
         </div>
