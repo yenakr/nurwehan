@@ -415,6 +415,7 @@ export default function EhrNurse({
   const dxMain = data.dxcode.find(r => r.kind === '주상병' && r.name);
   const [chip, setChip] = useState('');
   const [pmOpen, setPmOpen] = useState(false);
+  const [actOn, setActOn] = useState(false);
   const [cat, setCat] = useState('');
   const [admW, setAdmW] = useState('');
   const [notifyDraft, setNotifyDraft] = useState('');
@@ -794,6 +795,7 @@ export default function EhrNurse({
     const COLS = 8 + N;
     let seq = 0;
     return (
+      <>
       <div className="ns-otw ns-ocs">
         <table className="ns-ot">
           <thead>
@@ -857,6 +859,38 @@ export default function EhrNurse({
           </tbody>
         </table>
       </div>
+      {actOn && (() => {
+        const days = (d0?: string) => { const t = Date.parse(d0 || ''); return Number.isNaN(t) ? 0 : Math.max(1, Math.floor((Date.parse(todayS) - t) / 86400000) + 1); };
+        const acts = [
+          ...data.lines.filter(l => l.st !== '제거' && !l.out).map(l => {
+            const k = `${l.kind}|${l.site}`;
+            if (/IV|정맥|catheter|PICC|CVC/i.test(l.kind || '')) return { k, n: /PICC|CVC|중심/i.test(l.kind || '') ? '중심정맥관' : '말초정맥관', c: '', w: l.site || '', d: `IV set change (${days(l.ins)}일 사용)` };
+            if (/L-?tube|비위관|NG/i.test(l.kind || '')) return { k, n: l.kind, c: '', w: l.site || '', d: '삽입 길이 및 고정 상태, 흡인물 양상 관찰' };
+            if (/Foley|도뇨/i.test(l.kind || '')) return { k, n: l.kind, c: '', w: l.site || '', d: '소변량 및 색 관찰, 요도 주위 피부 관찰' };
+            return { k, n: l.kind, c: '', w: l.site || '', d: '배액량 및 양상 관찰, 삽입 부위 관찰' };
+          }),
+          ...data.wounds.map(w => ({ k: `${w.kind}|${w.site}`, n: w.kind || '드레싱', c: '', w: w.site || '', d: '상처 상태 및 삼출물 관찰, 드레싱 교환' })),
+        ];
+        const doneOf = (k: string) => (data.memos.find(m => m.type === 'nact' && m.key === k && m.date === todayS)?.cols || '').split(',').filter(Boolean);
+        const tog = (k: string, c: number) => setData(d => {
+          const j = d.memos.findIndex(m => m.type === 'nact' && m.key === k && m.date === todayS);
+          const cur = j < 0 ? [] : (d.memos[j].cols || '').split(',').filter(Boolean);
+          const nx = (cur.includes(String(c)) ? cur.filter(x => x !== String(c)) : [...cur, String(c)]).join(',');
+          return { ...d, memos: j < 0 ? [...d.memos, { type: 'nact', key: k, date: todayS, cols: nx }] : d.memos.map((m, q) => (q === j ? { ...m, cols: nx } : m)) };
+        });
+        return (
+          <div className="ns-act">
+            <table>
+              <thead><tr><th>항목</th><th>Checklist</th><th>위치</th><th>세부활동</th>{[1, 2, 3, 4, 5, 6].map(c => <th key={c}>{c}회</th>)}</tr></thead>
+              <tbody>
+                {acts.map(a => <tr key={a.k}><td className="l">{a.n}</td><td>{a.c}</td><td>{a.w}</td><td className="l">{a.d}</td>{[1, 2, 3, 4, 5, 6].map(c => <td key={c} className="ns-ac" onClick={() => tog(a.k, c)}>{doneOf(a.k).includes(String(c)) ? '/' : ''}</td>)}</tr>)}
+                {acts.length === 0 && <tr><td colSpan={10} className="ns-nnone">No data to display</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
+      </>
     );
   };
 
@@ -1156,7 +1190,7 @@ export default function EhrNurse({
           {([['일일관리', ''], ['마약처방', ''], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
         <div className="ns-bbr">
-          <button type="button" className="ns-bp" onClick={() => openMenu('notes')}>간호활동</button>
+          <button type="button" className={actOn ? 'ns-bp' : ''} aria-pressed={actOn} onClick={() => setActOn(v => !v)}>간호활동</button>
           <button type="button" onClick={printOrders}>처방출력</button>
           <span className="ns-cm">
             <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>공통출력</button>
@@ -2097,6 +2131,11 @@ export default function EhrNurse({
         .ns-bbar button.ns-bdis, .ns-bbar button:disabled { background: #eceff3; color: #94a3b8; border-color: #dde2e8; cursor: default; }
         .ns-bbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; }
         .ns-bbar .ns-cm { position: relative; display: inline-block; } .ns-cmm { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.18); display: flex; flex-direction: column; min-width: 150px; padding: 4px; } .ns-cmm button { text-align: left; border: 0; background: none; padding: 7px 10px; font: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap; } .ns-cmm button:hover { background: #eaf0f7; }
+        .ns-act { margin-top: 8px; border: 1px solid var(--border); border-radius: 4px; overflow-x: auto; background: #fff; }
+        .ns-act table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px !important; }
+        .ns-act th { background: var(--muted-background); border: 1px solid var(--border); padding: 4px 8px; white-space: nowrap; font-weight: 600; }
+        .ns-act td { border: 1px solid var(--border); padding: 4px 8px; text-align: center; height: 26px; } .ns-act td.l { text-align: left; } .ns-act td.ns-ac { cursor: pointer; width: 60px; }
+        .ns-bp.ns-bon { background: #0a3560; border-color: #0a3560; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
         .ns-bp { background: var(--primary); color: #fff; border-color: var(--primary); }
         @media (max-width: 980px) {
           .ns-ngrid { grid-template-columns: 1fr; }
