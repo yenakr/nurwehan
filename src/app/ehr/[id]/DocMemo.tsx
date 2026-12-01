@@ -1,30 +1,31 @@
 'use client';
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { vnow } from '../vclock';
 import type { ChartData } from '../types';
 import { catOf } from './CommBoard';
 
-const T = '공통메모';
+const p2 = (n: number) => String(n).padStart(2, '0');
+const stamp = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`; };
 
-// 진료메모: 위는 공통 메모(메모장), 아래는 진료메모 이력
-export default function DocMemo({ data, setData }: { data: ChartData; setData: Dispatch<SetStateAction<ChartData>> }) {
-  const cur = data.memos.find(m => m.type === T)?.text || '';
+// 진료메모: 메모장은 하나, 저장할 때마다 아래 이력에 남는다
+export default function DocMemo({ data, setData, userName }: { data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string }) {
+  const all = data.memos.filter(m => m.type === '진료메모');
+  const cur = all.length ? all[all.length - 1].text || '' : '';
   const [v, setV] = useState(cur);
   useEffect(() => { setV(cur); }, [cur]);
   const save = () => {
-    if (v === cur) return;
-    setData(d => {
-      const k = d.memos.findIndex(m => m.type === T);
-      return { ...d, memos: k < 0 ? [...d.memos, { type: T, text: v }] : d.memos.map((m, j) => (j === k ? { ...m, text: v } : m)) };
-    });
+    const t = v.trim();
+    if (!t || t === cur) return;
+    setData(d => ({ ...d, memos: [...d.memos, { type: '진료메모', text: t, time: stamp(), author: userName }] }));
   };
   const [f1, setF1] = useState(''); const [f2, setF2] = useState(''); const [ap, setAp] = useState(['', '']);
   const hist = data.memos.filter(m => m.type === '진료메모').map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!ap[0] || (m.time || '').slice(0, 10) >= ap[0]) && (!ap[1] || (m.time || '').slice(0, 10) <= ap[1])).reverse();
   return (
     <div className="dm">
-      <h4>공통 메모</h4>
-      <textarea value={v} onChange={e => setV(e.target.value)} onBlur={save} aria-label="공통 메모" />
-      <div className="dm-b"><button type="button" className="p" onClick={save} disabled={v === cur}>저장</button></div>
+      <h4>진료메모</h4>
+      <textarea value={v} onChange={e => setV(e.target.value)} aria-label="진료메모" />
+      <div className="dm-b"><button type="button" className="p" onClick={save} disabled={!v.trim() || v.trim() === cur}>저장</button></div>
       <h4>진료메모 이력</h4>
       <div className="dm-q"><b>조회기간</b><input type="date" value={f1} onChange={e => setF1(e.target.value)} />~<input type="date" value={f2} onChange={e => setF2(e.target.value)} /><button type="button" onClick={() => setAp([f1, f2])}>이력조회</button></div>
       <table className="dm-t">
