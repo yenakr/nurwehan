@@ -1008,12 +1008,12 @@ export default function EhrNurse({
           <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('m0')}>메모<em>{fold.m0 ? '▸' : '▾'}</em></button></div>
           {!fold.m0 && <>
           <div className="ns-nbox ns-mbox ns-mdoc">
-            <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모<small>{memoOf('진료메모').length}</small></button>
+            <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모</button>
             {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}</p>)}
             {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
-            <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통<small>{memoOf('간호의사소통').length}</small></button>
+            <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통</button>
             {<>
               {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}</p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
@@ -1706,7 +1706,7 @@ export default function EhrNurse({
             ) : w === 'druginfo' ? (
               <Fragment key={drugQ}><DrugInfo data={data} initial={drugQ} /></Fragment>
             ) : w === 'docmemo' ? (
-              <DocMemo data={data} setData={setData} />
+              <DocMemo data={data} setData={setData} userName={userName} />
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
