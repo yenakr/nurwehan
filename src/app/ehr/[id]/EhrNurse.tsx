@@ -1801,18 +1801,21 @@ export default function EhrNurse({
         .ns-arw { padding: 4px 10px; border: 1px solid var(--border); background: var(--background); color: var(--primary); font-weight: 700; border-radius: 4px; }
         .ns-npt b { font-size: 20px; }
         .ns-npt span { color: var(--sub-text); }
-        .ns-npt { display: block !important; padding: 0 !important; overflow: visible; } .ns-npt .ns-nph { border-radius: 8px 8px 0 0; } .ns-npt .ns-nkv { border-radius: 0 0 8px 8px; }
+        .ns-npt { display: block !important; padding: 0 !important; overflow: visible; } .ns-npt .ns-nph { border-radius: 8px 8px 0 0; } .ns-npt .ns-nkv { border-radius: 0 0 8px 8px; padding: 12px 14px; gap: 6px 14px; }
         .ns-nph { display: grid !important; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; background: var(--primary) !important; }
         .ns-nph .ns-nh1 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ns-nph .ns-nh1 b { font-size: 20px; } .ns-nph .ns-nbl { font-weight: 700; color: #fff; font-size: 12px; width: 100%; }
         .ns-nph .ns-nh2 { grid-column: 1; display: flex; flex-wrap: wrap; gap: 2px 8px; color: #fff; font-size: 12.5px; font-weight: 700; } .ns-nph .ns-nh2 span { color: #fff; }
         .ns-nph .ns-nh2 .ns-nno { margin-left: 0; font-size: 14px; border: 0; padding: 0; color: #fff; }
         .ns-nph .ns-nkind { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; margin-top: 0 !important; }
-        .ns-nph .ns-nic { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; background: #fff; margin: 8px -12px -10px; padding: 6px 10px; }
-        .ns-ci { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
+        .ns-nph .ns-nic { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; background: #fff; margin: 8px -12px 0; padding: 8px 12px; border-bottom: 1px solid #cfdbec; }
+        .ns-npt .ns-nph { padding: 10px 12px 0 !important; row-gap: 3px; }
+        .ns-nph .ns-nkind button { width: 54px; padding: 2px 0 !important; text-align: center; }
+        .ns-nph .ns-nic { justify-content: flex-start; flex-wrap: wrap; }
+        .ns-ci { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
         .ns-ci:disabled { cursor: default; } .ns-ci.on-g { background: #6b7280; color: #fff; } .ns-ci.on-o { background: #ea580c; color: #fff; } .ns-ci.on-p, .ns-ci.ns-cp { background: var(--primary); color: #fff; border-color: var(--primary); font-size: 14px; }
         .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 9px; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
-        .ns-cpw { position: relative; display: inline-block; } .ns-cpw .ns-cmm { right: 0; left: auto; top: 38px; bottom: auto; }
-        .ns-nicp { grid-column: 1 / -1; margin: 12px 0 0; padding: 6px 8px; background: #fff7ed; color: #9a3412; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
+        .ns-cpw { position: relative; display: inline-block; } .ns-cpw .ns-cmm { right: 0; left: auto; top: 34px; bottom: auto; }
+        .ns-nicp { grid-column: 1 / -1; margin: 8px 0 10px; padding: 6px 8px; background: #fff7ed; color: #9a3412; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
         .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
         .ns-nph b { font-size: 18px; color: #fff; }
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
