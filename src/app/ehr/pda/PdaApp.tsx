@@ -129,7 +129,19 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return true;
   };
   const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name, ...(narcOf(check?.o?.name) === '마약' ? { cosign: cosign.trim() } : {}) }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
+  const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
+  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name}, ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
+  const saveVit = async () => {
+    if (!(Object.values(vf) as string[]).some(x => x.trim())) { setMsg({ t: '입력된 수치가 없어요', ok: false }); return; }
+    const L: Record<string, string> = { sbp: 'SBP', dbp: 'DBP', hr: 'PR', rr: 'RR', bt: 'BT', spo2: 'SpO₂' };
+    const rows = (Object.keys(vf) as string[]).filter(k => (vf as Record<string, string>)[k].trim()).map(k => [L[k], (vf as Record<string, string>)[k]] as [string, string]);
+    if (await send({ type: 'vit', ...vf }, '미인증 서명 완료', [['환자', info?.name || ''], ...rows])) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
+  };
+
   const now = vnow();
+  const info = chart?.info;
+  // 날이 바뀌었으면 PC와 같이 지난 수행을 기록으로 넘긴 뒤 오늘 처방만 보여 준다
+  const view = chart ? rollover(chart, ymd(now)) : null;
   const queued = queue.map(q => ({ ...q, o: view?.orders[q.idx] })).filter((q): q is { idx: number; name: string; when?: string; o: Row } => !!q.o && (q.o.name || '') === q.name);
   // 약 라벨의 투약 일시(날짜@시각)가 지금 줄 차례의 예정 시각과 맞는지 확인한다
   const slotCk = (q: (typeof queued)[number]) => {
@@ -160,18 +172,6 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     setDone({ title: '미인증 서명 완료', rows: [['환자', info?.name || ''], ...queued.map(q => [q.o.name || '', [q.o.dose && `${q.o.dose}${q.o.unit || ''}`, q.o.route].filter(Boolean).join(' ')] as [string, string]), ['시각', `${ymd(t0)} ${hm(t0)}`], ['수행자', userName]] });
     setMode('done');
   };
-  const giveSpec = async () => { if (res) await send({ type: 'spec', idx: String(res.idx), name: res.name }, '채취 기록 완료', [['환자', info?.name || ''], ['검사', res.name]]); };
-  const giveBlood = async () => { if (res) await send({ type: 'blood', idx: String(res.idx), name: res.name, bno: bagNo(res.idx), cosign: cosign.trim() }, '수혈 시작 기록 완료', [['환자', info?.name || ''], ['혈액', `${res.name}, ${bagNo(res.idx)}`], ['확인자', cosign.trim()]]); };
-  const saveVit = async () => {
-    if (!(Object.values(vf) as string[]).some(x => x.trim())) { setMsg({ t: '입력된 수치가 없어요', ok: false }); return; }
-    const L: Record<string, string> = { sbp: 'SBP', dbp: 'DBP', hr: 'PR', rr: 'RR', bt: 'BT', spo2: 'SpO₂' };
-    const rows = (Object.keys(vf) as string[]).filter(k => (vf as Record<string, string>)[k].trim()).map(k => [L[k], (vf as Record<string, string>)[k]] as [string, string]);
-    if (await send({ type: 'vit', ...vf }, '미인증 서명 완료', [['환자', info?.name || ''], ...rows])) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
-  };
-
-  const info = chart?.info;
-  // 날이 바뀌었으면 PC와 같이 지난 수행을 기록으로 넘긴 뒤 오늘 처방만 보여 준다
-  const view = chart ? rollover(chart, ymd(now)) : null;
   const items = view ? group(viewOrders(view, ymd(now), ymd(now))) : null;
   const ok = (r: Row) => r.pri !== 'D/C' && r.st !== '취소';
   const meds = items ? items.med.filter(it => ok(it.r)) : [];
