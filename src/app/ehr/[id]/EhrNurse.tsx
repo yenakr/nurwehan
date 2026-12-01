@@ -1834,7 +1834,10 @@ export default function EhrNurse({
         .ns-ocb td { background: #cfe3e8; color: #1f3b45; text-align: center; font-weight: 800; padding: 5px; letter-spacing: 2px; }
         .ns-ocq { text-align: center; color: var(--sub-text); width: 34px; }
         .ns-ocn { min-width: 74px; }
-        .ns-ocs-c { text-align: center; white-space: nowrap; padding: 3px 4px !important; }
+        .ns-ocs-c { text-align: center; white-space: nowrap; padding: 0 !important; }
+        .ns-ocs-c > .ns-sl { display: block; width: 100%; height: 100%; min-height: 28px; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; }
+        .ns-ocs-c > .ns-sl-wait { opacity: 1; color: var(--muted, #94a3b8); background: transparent; }
+        .ns-ocs-c > .ns-sl-next { background: rgba(14,74,132,.08); }
         .ns-ocg i { display: block; font-style: normal; font-size: 11px; font-weight: 700; }
         .ns-ot td.ns-otn .ns-onote { display: block; margin-top: 2px; color: #c0267c; font-size: 12.5px; font-weight: 400; }
         .ns-ocm td { border-top: 0 !important; color: #c0267c; font-size: 12.5px; padding-top: 0 !important; }
