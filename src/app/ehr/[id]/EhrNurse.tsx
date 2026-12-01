@@ -1,6 +1,7 @@
 'use client';
 
 import DietWin from './DietWin';
+import DocMemo from './DocMemo';
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
 import { SAMPLES, WARDS } from '../samples';
@@ -920,13 +921,13 @@ export default function EhrNurse({
           {!fold.m0 && <>
           <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모<small>{memoOf('진료메모').length}</small></button>
-            {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+            {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}</p>)}
             {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
           </div>
           <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통<small>{memoOf('간호의사소통').length}</small></button>
             {<>
-              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}<i>{(m.time || '').slice(-5)} {m.author}</i></p>)}
+              {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}</p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
             </>}
           </div>
@@ -1565,7 +1566,7 @@ export default function EhrNurse({
             ) : w === 'druginfo' ? (
               <Fragment key={drugQ}><DrugInfo data={data} initial={drugQ} /></Fragment>
             ) : w === 'docmemo' ? (
-              <CommBoard kind="진료메모" data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'docmemo')} jumpMsg={qMsg} />
+              <DocMemo data={data} setData={setData} />
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
@@ -1724,12 +1725,10 @@ export default function EhrNurse({
         .ns-nu .ns-ngrp { padding: 6px 12px 6px; }
         .ns-nu .ns-ngrp .ns-nlinks { gap: 3px; padding-top: 5px; }
         .ns-nu .ns-ngrp .ns-nlinks button { padding: 1px 7px; font-size: 11.5px; line-height: 1.5; }
-        .ns-nu .ns-mbox { margin: 8px 0 0; padding: 7px 10px 8px; border: 1px solid var(--border); border-left-width: 4px; border-radius: 8px; background: #fff; }
-        .ns-nu .ns-mdoc { border-left-color: #2563eb; }
-        .ns-nu .ns-mdoc .ns-gh { color: #1d4ed8; }
-        .ns-nu .ns-mnur { border-left-color: #0d9488; }
-        .ns-nu .ns-mnur .ns-gh { color: #0f766e; }
+        .ns-nu .ns-mbox { margin: 8px 0 0; padding: 7px 10px 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+        .ns-nu .ns-mdoc .ns-gh, .ns-nu .ns-mnur .ns-gh { color: var(--primary); }
         .ns-nu .ns-mbox p { margin: 6px 0 0; font-size: 12.5px; padding-bottom: 5px; border-bottom: 1px dashed var(--border); }
+        .ns-nu .ns-mbox p:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 4px; }
         .ns-nu .ns-mbox .ns-nsr { margin-top: 6px; }
         .ns-nu .ns-mbox .ns-nsr input { padding: 4px 8px; }
         .ns-nu .ns-mbox .ns-nsr button { padding: 3px 10px; }
@@ -1777,7 +1776,7 @@ export default function EhrNurse({
         .ns-fl-g1 { position: sticky; left: 0; z-index: 2; background: #c9d9ee !important; min-width: 96px; vertical-align: top; text-align: left !important; }
         .ns-fl-tg { border: 0; background: transparent; font: inherit; font-weight: 800; color: #17324f; cursor: pointer; padding: 0; }
         .ns-fl .ns-fl-c2 { left: 96px; }
-        .ns-mc { color: #1d4ed8; font-weight: 700; }
+        .ns-mc { color: var(--primary); font-weight: 700; }
         .ns-mcs { font: inherit; font-size: 11.5px; max-width: 86px; padding: 2px 2px; }
         .ns-fl-un { font-style: italic; text-decoration: underline dotted; }
         .ns-fl-bb { margin-left: 8px; border: 1px solid #5b6f8a; background: #fff; border-radius: 3px; font: inherit; font-size: 11.5px; padding: 1px 8px; cursor: pointer; }
