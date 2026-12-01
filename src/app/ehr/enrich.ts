@@ -8,7 +8,7 @@ import { buildHistory } from './history';
 const ymd = (v?: string) => (v || '').slice(0, 10);
 
 // 샘플 데이터 버전: 올리면 이전 버전으로 저장된 미제출 샘플 차트는 정리되고 새 데이터로 다시 열린다.
-export const SAMPLE_VER = '30';
+export const SAMPLE_VER = '31';
 
 
 export function enrich(s: Sample): Sample {

@@ -113,6 +113,16 @@ export function migrate(raw: unknown): ChartData {
   const out = base as unknown as ChartData;
   out.vitals = (out.vitals || []).map(withBp);
   out.info = info;
+  // 인수인계는 따로 두지 않고 간호메모 한 곳에 합친다 (인수인계지는 간호메모 내용을 보여 줌)
+  const hand = (out.memos || []).filter(m => m.type === '인수인계');
+  if (hand.length) {
+    const add = hand.map(m => (m.text || '').trim()).filter(Boolean);
+    const rest = out.memos.filter(m => m.type !== '인수인계');
+    const k = rest.findIndex(m => m.type === '간호메모');
+    if (k >= 0) { const cur = rest[k].text || ''; rest[k] = { ...rest[k], text: [cur, ...add.filter(x => !cur.includes(x))].filter(Boolean).join('\n') }; }
+    else rest.push({ type: '간호메모', text: add.join('\n'), time: hand[0].time || '', author: hand[0].author || '', shift: hand[0].shift || '' });
+    out.memos = rest;
+  }
   out.forms = r.forms && typeof r.forms === 'object' && !Array.isArray(r.forms) ? (r.forms as Record<string, Row[]>) : {};
 
   const meds = Array.isArray(r.meds) ? (r.meds as Row[]) : [];
