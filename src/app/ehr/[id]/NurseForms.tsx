@@ -275,7 +275,7 @@ export default function NurseForm({ kind, data, setData, userName }: Props) {
         .nf-bp { display: flex; align-items: center; gap: 4px; }
         .nf-bp input { min-width: 0; }
         .nf-add { padding: 7px 16px; min-height: 34px; border: 1px solid var(--primary); background: transparent; color: var(--primary); font-weight: 700; border-radius: 4px; cursor: pointer; }
-        .nf-act { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+        .nf-act { position: sticky; bottom: 0; z-index: 3; background: #fff; padding: 8px 0; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
         .nf-act span { margin-right: auto; font-weight: 700; }
         .nf-act span.err { color: #dc2626; }
         .nf-act span.warn { color: #b9770e; }

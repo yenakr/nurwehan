@@ -1979,6 +1979,7 @@ export default function EhrNurse({
         .ns-ot th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
         .ns-ot td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
         .ns-ot td.ns-otn { min-width: 180px; }
+        .ns-ot td:not(.ns-otn) { white-space: nowrap; word-break: keep-all; }
         .ns-ot td.ns-otn b { display: block; }
         .ns-ot td.ns-otn i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); }
         .ns-ot td.ns-otn em { display: block; font-style: normal; font-size: 12px; color: #b9770e; }

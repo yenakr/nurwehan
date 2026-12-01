@@ -29,7 +29,7 @@ const CSS = `
   .rw button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 4px 12px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .rw button.p { background: var(--primary); border-color: var(--primary); color: #fff; }
   .rw button:disabled { opacity: .45; cursor: default; }
-  .rw .bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  .rw .bar { position: sticky; bottom: 0; z-index: 3; background: #fff; padding: 8px 0; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
   .rw .msg { color: #1a7f4b; font-weight: 700; margin-right: auto; }
   .rw .none { padding: 14px; text-align: center; color: var(--sub-text); }
   .rw .box { border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
