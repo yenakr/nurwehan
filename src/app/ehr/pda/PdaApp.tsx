@@ -129,6 +129,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     return true;
   };
   const give = async () => { if (res) await send({ type: 'give', idx: String(res.idx), name: res.name, ...(narcOf(check?.o?.name) === '마약' ? { cosign: cosign.trim() } : {}) }, '미인증 서명 완료', [['환자', info?.name || ''], ['약', res.name], ['용량', `${check?.o?.dose || ''}${check?.o?.unit || ''}`], ['경로', check?.o?.route || '']]); };
+  const now = vnow();
   const queued = queue.map(q => ({ ...q, o: view?.orders[q.idx] })).filter((q): q is { idx: number; name: string; when?: string; o: Row } => !!q.o && (q.o.name || '') === q.name);
   // 약 라벨의 투약 일시(날짜@시각)가 지금 줄 차례의 예정 시각과 맞는지 확인한다
   const slotCk = (q: (typeof queued)[number]) => {
@@ -168,7 +169,6 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
     if (await send({ type: 'vit', ...vf }, '미인증 서명 완료', [['환자', info?.name || ''], ...rows])) setVf({ sbp: '', dbp: '', hr: '', rr: '', bt: '', spo2: '' });
   };
 
-  const now = vnow();
   const info = chart?.info;
   // 날이 바뀌었으면 PC와 같이 지난 수행을 기록으로 넘긴 뒤 오늘 처방만 보여 준다
   const view = chart ? rollover(chart, ymd(now)) : null;
