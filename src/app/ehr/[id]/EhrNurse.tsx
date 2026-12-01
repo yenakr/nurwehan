@@ -1606,7 +1606,7 @@ export default function EhrNurse({
             ) : w === 'docreq' ? (
               <DocReqWin data={data} setData={setData} userName={userName} duty={duty} />
             ) : w.startsWith('wl:') ? (
-              <WardLists kind={w.slice(3) as 'round' | 'cls' | 'ulcer' | 'proc' | 'work'} roster={roster} ward={i.ward || ''} caseId={caseId} data={data} />
+              <WardLists kind={w.slice(3) as 'round' | 'cls' | 'ulcer' | 'proc' | 'work'} roster={roster} ward={i.ward || ''} caseId={caseId} data={data} onClose={onClose} />
             ) : w === 'handoff' ? (
               <Handoff data={data} setData={setData} memo={sticky >= 0 ? data.memos[sticky].text || '' : ''} onMemo={setSticky} />
             ) : w === 'memohist' ? (
