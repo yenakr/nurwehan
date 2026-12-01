@@ -789,7 +789,7 @@ export default function EhrNurse({
                         <td className="ns-otn" onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         <td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td>
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
-                        <td className="ns-otst">{status}{isChanged(r) && !stop && <button type="button" className="ns-sl ns-sl-late" title={`이전 ${ackOf(r.name || '')?.text || ''} → 현재 ${ordTxt(r)}`} onClick={() => ordAck(r)}>변경됨, 확인</button>}</td>
+                        <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
                         {Array.from({ length: N }, (_, k) => <td key={k} className="ns-ocs-c">{cellFor(k)}</td>)}
                       </tr>
                     </Fragment>
@@ -1015,7 +1015,6 @@ export default function EhrNurse({
             <button type="button" className="ns-cmp" onClick={() => setCmp(true)}>처방비교</button>
           </div>
           {ordMsg && <p className="ns-nerr">{ordMsg}</p>}
-          {chgCnt > 0 && <p className="ns-nerr">변경된 처방 {chgCnt}건이 있어요. 내용을 확인하고 &apos;변경됨, 확인&apos;을 눌러 주세요.</p>}
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
@@ -1856,6 +1855,7 @@ export default function EhrNurse({
         .ns-ot td.ns-otn i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); }
         .ns-ot td.ns-otn em { display: block; font-style: normal; font-size: 12px; color: #b9770e; }
         .ns-ot td.ns-ots { min-width: 130px; }
+        .ns-chg { display: block; color: #dc2626; font-size: 11.5px; }
         .ns-ot td.ns-otst .ns-sl { display: block; margin: 2px auto; }
         .ns-ot td.ns-otst { text-align: center; white-space: normal; font-weight: 700; color: var(--sub-text); }
         .ns-ot tr.ns-x b { text-decoration: line-through; opacity: .6; }
