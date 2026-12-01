@@ -3,17 +3,18 @@ import { rollover } from './ordday';
 
 // PDA(바코드/QR) 연동: QR 내용 규칙과 수행 이벤트 적용 (PC와 서버가 같은 함수를 쓴다)
 export const patientQr = (id: string) => `NURW|P|${id}`;
-export const medQr = (id: string, idx: number, name: string) => `NURW|M|${id}|${idx}|${name.slice(0, 40)}`;
+// 약 QR: 환자번호 · 처방번호 · 투약 일시(날짜@시각, PRN은 @PRN) · 약명
+export const medQr = (id: string, idx: number, name: string, when = '') => `NURW|M|${id}|${idx}|${when ? `${when}|` : ''}${name.slice(0, 40)}`;
 export const specQr = (id: string, idx: number, name: string) => `NURW|S|${id}|${idx}|${name.slice(0, 40)}`;
 export const bloodQr = (id: string, idx: number, name: string) => `NURW|B|${id}|${idx}|${name.slice(0, 40)}`;
 // 혈액번호는 처방 위치로 정해 같은 처방은 항상 같은 번호가 나온다 (연습용)
 export const bagNo = (idx: number) => `2026-${String(118000 + idx * 37).padStart(6, '0')}`;
-export type Scan = { kind: 'P'; id: string } | { kind: 'M' | 'S' | 'B'; id: string; idx: number; name: string } | null;
+export type Scan = { kind: 'P'; id: string } | { kind: 'M' | 'S' | 'B'; id: string; idx: number; name: string; when?: string } | null;
 export function parseQr(s: string): Scan {
   const a = (s || '').trim().split('|');
   if (a[0] !== 'NURW') return null;
   if (a[1] === 'P' && a[2]) return { kind: 'P', id: a[2] };
-  if ((a[1] === 'M' || a[1] === 'S' || a[1] === 'B') && a[2] && /^\d+$/.test(a[3] || '')) return { kind: a[1], id: a[2], idx: Number(a[3]), name: a.slice(4).join('|') };
+  if ((a[1] === 'M' || a[1] === 'S' || a[1] === 'B') && a[2] && /^\d+$/.test(a[3] || '')) { const w = /^\d{4}-\d{2}-\d{2}@(\d{2}:\d{2}|PRN)$/.test(a[4] || '') ? a[4] : ''; return { kind: a[1], id: a[2], idx: Number(a[3]), name: a.slice(w ? 5 : 4).join('|'), ...(w ? { when: w } : {}) }; }
   return null;
 }
 

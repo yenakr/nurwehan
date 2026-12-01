@@ -106,7 +106,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       if (s.id !== pid) setMsg({ t: '환자 불일치 · 다른 환자의 약이에요', ok: false });
       else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약 · ${s.name}`, ok: false });
       else if (queue.some(x => x.idx === s.idx)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
-      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name} · 확인됨`, ok: true }); }
+      else { setQueue(q => [...q, { idx: s.idx, name: s.name }]); setMsg({ t: `${o.name}${s.when ? ` · ${s.when.replace('@', ' ')}` : ''} · 확인됨`, ok: true }); }
       setMode('patient');
       return;
     }
