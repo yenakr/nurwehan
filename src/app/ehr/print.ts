@@ -60,13 +60,21 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   const RO = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'IVF', 'CIV', 'INH', 'TOP', 'PR', 'NG', 'L-tube'];
   const ro = (r: Row) => { const k = RO.indexOf((r.route || '').toUpperCase()); return k < 0 ? RO.length : k; };
   meds.sort((x, y) => KO.indexOf(kindOf(x)) - KO.indexOf(kindOf(y)) || ro(x) - ro(y));
+  // 시간대 순으로 나누고, 같은 시각 안에서는 종류·경로별로 묶는다. PRN은 맨 뒤에 따로.
+  const ents = meds.flatMap(r => {
+    const times = r.pri === 'PRN' ? [''] : timesFor(r, 'med').length ? timesFor(r, 'med') : [''];
+    return times.map(t => ({ r, t, prn: r.pri === 'PRN' }));
+  });
+  const slot = (e: { t: string; prn: boolean }) => (e.prn ? 2 : e.t ? 0 : 1);
+  ents.sort((x, y) => slot(x) - slot(y) || x.t.localeCompare(y.t) || KO.indexOf(kindOf(x.r)) - KO.indexOf(kindOf(y.r)) || ro(x.r) - ro(y.r));
   let lastG = '';
-  meds.forEach(r => {
-    const g = `${isHome(r) ? '지참약' : kindOf(r)}, ${ROUTE_KO[(r.route || '').toUpperCase()] || (r.route || '기타').toUpperCase()}`;
+  ents.forEach(({ r, t, prn }) => {
+    const rl = ROUTE_KO[(r.route || '').toUpperCase()] || (r.route || '기타').toUpperCase();
+    const g = `${prn ? 'PRN' : t ? ap(t) : '시간 미지정'}, ${isHome(r) ? '지참약' : kindOf(r)}, ${rl}`;
     if (g !== lastG) { labels.push(`<h3 class="rg">${esc(g)}</h3>`); lastG = g; }
     const idx = d.orders.indexOf(r);
-    const times = r.pri === 'PRN' ? [''] : timesFor(r, 'med').length ? timesFor(r, 'med') : [''];
-    const n = (r.cnt || '').replace(/[^0-9]/g, '') || String(times.filter(Boolean).length || 1);
+    const times = [t];
+    const n = (r.cnt || '').replace(/[^0-9]/g, '') || String(timesFor(r, 'med').length || 1);
     const rt = (r.route || '').toUpperCase();
     times.forEach(t => labels.push(`<div class="tk">
 <div class="l1"><b>${esc(room || `${i.ward || ''} ${i.bed || ''}`.trim())}</b><span>${esc(i.name || '')} ${esc(i.ptNo || '')}</span><em>${esc(md)}</em></div>
