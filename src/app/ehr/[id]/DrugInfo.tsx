@@ -105,16 +105,17 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
             {fmRows.length > 0 && (
               <div>
                 <div className="di-fh">
-                  <h4>원내 약품정보 <small>{fmRows.length}</small></h4>
+                  <h4>원내 약품정보</h4>
                   <a className="di-ext" target="_blank" rel="noopener noreferrer" href={`https://www.health.kr/searchDrug/search_total_result.asp?search_word=${encodeURIComponent(`${fmRows[0][1].replace(/\[.*?\]/g, '')} ${fmRows[0][2]}`.replace(/\s+/g, ' ').trim())}&search_flag=all`}>약학정보원 ↗</a>
                 </div>
                 <div className="di-fw">
                   <table className="di-fm">
-                    <thead><tr><th>약품명</th><th>규격</th><th>성분</th><th>분류</th><th>제조사</th><th>구분</th></tr></thead>
+                    <thead><tr><th>약품코드</th><th>약품명</th><th>규격</th><th>성분</th><th>분류</th><th>제조사</th><th>구분</th></tr></thead>
                     <tbody>
                       {fmRows.map(d => (
                         <tr key={d[0]}>
-                          <td className="n"><b>{d[1]}</b><code>{d[0]}</code></td>
+                          <td className="s">{d[0]}</td>
+                          <td className="n"><b>{d[1]}</b></td>
                           <td className="s">{d[2]}</td>
                           <td>{d[3]}</td>
                           <td><span>{d[4]}</span>{d[5] && <small>{d[5]}</small>}</td>
