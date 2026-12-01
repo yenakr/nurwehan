@@ -10,9 +10,10 @@ const score = (r?: Row) => (r ? Object.keys(r).filter(k => /^q\d+$/.test(k)).red
 const bedOf = (p: Pt) => p.r.bed || p.d.info.bed || '';
 
 // 병동 전체 환자의 차트를 읽어 목록으로 보여 주는 화면들(Rounding Note, 환자분류, 욕창, 처치종류별)
-export type WardKind = 'round' | 'cls' | 'ulcer' | 'proc';
+export type WardKind = 'round' | 'cls' | 'ulcer' | 'proc' | 'work';
 export default function WardLists({ kind, roster, ward, caseId, data }: { kind: WardKind; roster: R[]; ward: string; caseId: string; data: ChartData }) {
   const [pts, setPts] = useState<Pt[] | null>(null);
+  const [wt, setWt] = useState<'lab' | 'adm' | 'tf'>('lab');
   useEffect(() => {
     let off = false;
     (async () => {
@@ -73,6 +74,54 @@ export default function WardLists({ kind, roster, ward, caseId, data }: { kind: 
         </tbody>
       </table>
     );
+  } else if (kind === 'work') {
+    const labs = pts.flatMap(p => p.d.labs.filter(l => l.name).map(l => ({ p, l })));
+    const dc = pts.filter(p => p.d.dcnote.length > 0 || p.d.info.dcPlan);
+    const adm = pts.filter(p => (p.d.info.admit || '') === (data.info.vbase || '').slice(0, 10));
+    const tf = pts.flatMap(p => p.d.transfusion.filter(t => t.step === '시작' || t.blood).map(t => ({ p, t })));
+    body = (
+      <>
+        <div className="wl-t">{([['lab', '검사/수술'], ['adm', '입/퇴원,전입/전출'], ['tf', '수혈']] as const).map(([k, l]) => <button key={k} type="button" className={wt === k ? 'on' : ''} onClick={() => setWt(k)}>{l}</button>)}</div>
+        {wt === 'lab' && (
+          <table>
+            <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>검사명</th><th>검체</th><th>진행상황</th></tr></thead>
+            <tbody>
+              {labs.map(({ p, l }, k) => <tr key={k}><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td className="l">{l.name}</td><td>{l.sample}</td><td>{l.value ? '판독/결과' : '검사실시'}</td></tr>)}
+              {labs.length === 0 && none(6)}
+            </tbody>
+          </table>
+        )}
+        {wt === 'adm' && (
+          <>
+            <div className="wl-h">입원/전입환자 {adm.length}명</div>
+            <table>
+              <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>성별/나이</th><th>진단명</th><th>지정의</th></tr></thead>
+              <tbody>
+                {adm.map(p => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td>{p.r.ageSex}</td><td className="l">{p.d.info.dx}</td><td>{p.d.info.doctor}</td></tr>)}
+                {adm.length === 0 && none(6)}
+              </tbody>
+            </table>
+            <div className="wl-h" style={{ marginTop: 14 }}>퇴원/전출환자 {dc.length}명</div>
+            <table>
+              <thead><tr><th>병실-병상</th><th>환자명</th><th>환자번호</th><th>단계</th><th>퇴원약</th><th>외래예약</th></tr></thead>
+              <tbody>
+                {dc.map(p => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name}</td><td>{p.d.info.ptNo}</td><td>퇴원예정</td><td>{p.d.dcmed.length ? 'Y' : ''}</td><td>{p.d.appts.length ? 'Y' : ''}</td></tr>)}
+                {dc.length === 0 && none(6)}
+              </tbody>
+            </table>
+          </>
+        )}
+        {wt === 'tf' && (
+          <table>
+            <thead><tr><th>병실-병상</th><th>환자명</th><th>혈액</th><th>혈액번호</th><th>단계</th><th>일시</th></tr></thead>
+            <tbody>
+              {tf.map(({ p, t }, k) => <tr key={k}><td>{bedOf(p)}</td><td>{p.r.name}</td><td className="l">{t.blood}</td><td>{t.bno}</td><td>{t.step}</td><td>{t.time}</td></tr>)}
+              {tf.length === 0 && none(6)}
+            </tbody>
+          </table>
+        )}
+      </>
+    );
   } else {
     const rows = pts.flatMap(p => [
       ...p.d.lines.filter(l => l.st !== '제거').map(l => ({ k: l.kind, p, s: `${l.site}${l.ins ? ` (삽입 ${l.ins})` : ''}` })),
@@ -93,6 +142,7 @@ export default function WardLists({ kind, roster, ward, caseId, data }: { kind: 
       <div className="wl-h">{ward}</div>
       {body}
       <style>{`
+        .wl-t { display: flex; gap: 2px; margin-bottom: 8px; border-bottom: 1px solid var(--border); } .wl-t button { border: 1px solid var(--border); border-bottom: 0; background: #f3f6fa; padding: 5px 14px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 4px 4px 0 0; } .wl-t button.on { background: #fff; color: var(--primary); }
         .wl { padding: 10px 12px; font-size: 12.5px; } .wl-h { font-weight: 700; margin-bottom: 8px; }
         .wl table { width: 100%; border-collapse: collapse; min-width: 0 !important; }
         .wl th { background: #eaf0f7; padding: 5px 8px; border: 1px solid var(--border); white-space: nowrap; }
