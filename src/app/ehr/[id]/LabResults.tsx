@@ -60,11 +60,13 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
     return g;
   }, [items]);
   const pk = new Set(picked);
-  const togglePick = (n: string) => setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]));
-  const toggleGroup = (names: string[]) => setPicked(p => (names.every(n => p.includes(n)) ? p.filter(n => !names.includes(n)) : [...new Set([...p, ...names])]));
-  const inSel = (n: string) => !picked.length || pk.has(n);
+  const togglePick = (n: string, d?: string) => { if (d) setSel(d); togglePick0(n); };
+  const togglePick0 = (n: string) => setPicked(p => (p.includes(n) ? p.filter(x => x !== n) : [...p, n]));
+  const toggleGroup = (names: string[], d?: string) => { if (d) setSel(d); toggleGroup0(names); };
+  const toggleGroup0 = (names: string[]) => setPicked(p => (names.every(n => p.includes(n)) ? p.filter(n => !names.includes(n)) : [...new Set([...p, ...names])]));
+  const inSel = (n: string, d?: string) => !picked.length || (d ? (!picked.some(k => k.startsWith(`${d}|`)) || pk.has(`${d}|${n}`)) : picked.some(k => k.endsWith(`|${n}`)));
   const cur = sel && dates.includes(sel) ? sel : dates[dates.length - 1] || '';
-  const rows = done.filter(r => md(r.time) === cur && inSel(r.name || '') && (!abn || flagOf(r)));
+  const rows = done.filter(r => md(r.time) === cur && inSel(r.name || '', cur) && (!abn || flagOf(r)));
   const unack = done.filter(r => flagOf(r) && !r.ack).length;
   const ack = (r: Row) => setData(d => ({ ...d, labs: d.labs.map(x => (x === r ? { ...x, ack: `${vnow().toTimeString().slice(0, 5)} ${userName}` } : x)) }));
   const names = [...new Set([...done, ...hist].map(r => r.name || ''))].filter(n => n && inSel(n));
@@ -118,9 +120,9 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
           <thead><tr><th>처방일</th><th>SLIP</th><th>처방명</th><th>진행</th></tr></thead>
           <tbody>
             {grp.map(g => g.slips.map((sl, si) => sl.rows.map((x, ri) => (
-              <tr key={`${g.d}${sl.s}${x.n}`} className={`it ${pk.has(x.n) ? 'pk' : ''}`} onClick={() => togglePick(x.n)}>
-                {si === 0 && ri === 0 && <td className="dt" rowSpan={g.slips.reduce((a, b) => a + b.rows.length, 0)} onClick={e => { e.stopPropagation(); toggleGroup(g.slips.flatMap(z => z.rows.map(y => y.n))); }} style={{ cursor: 'pointer' }}>{g.d}</td>}
-                {ri === 0 && <td className={`sl ${sl.rows.every(y => pk.has(y.n)) ? 'on' : ''}`} rowSpan={sl.rows.length} onClick={e => { e.stopPropagation(); toggleGroup(sl.rows.map(y => y.n)); }} style={{ cursor: 'pointer' }}>{sl.s}</td>}
+              <tr key={`${g.d}${sl.s}${x.n}`} className={`it ${pk.has(`${g.d}|${x.n}`) ? 'pk' : ''}`} onClick={() => togglePick(`${g.d}|${x.n}`, g.d)}>
+                {si === 0 && ri === 0 && <td className="dt" rowSpan={g.slips.reduce((a, b) => a + b.rows.length, 0)} onClick={e => { e.stopPropagation(); toggleGroup(g.slips.flatMap(z => z.rows.map(y => `${g.d}|${y.n}`)), g.d); }} style={{ cursor: 'pointer' }}>{g.d}</td>}
+                {ri === 0 && <td className={`sl ${sl.rows.every(y => pk.has(`${g.d}|${y.n}`)) ? 'on' : ''}`} rowSpan={sl.rows.length} onClick={e => { e.stopPropagation(); toggleGroup(sl.rows.map(y => `${g.d}|${y.n}`), g.d); }} style={{ cursor: 'pointer' }}>{sl.s}</td>}
                 <td>{x.n}</td><td style={{ textAlign: 'center' }}><span className={`pg ${x.ok ? 'ok' : 'wt'}`} /></td>
               </tr>
             ))))}
@@ -162,7 +164,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
           <table>
             <thead><tr><th>처방일</th><th>검사명</th><th>검체</th><th>진행</th><th>접수·채혈</th><th>결과</th></tr></thead>
             <tbody>
-              {[...pending, ...done].filter(r => inSel(r.name || '')).map((r, k) => (
+              {[...pending, ...done].filter(r => inSel(r.name || '', md(r.time) || today)).map((r, k) => (
                 <tr key={k}>
                   <td>{md(r.time) || '-'}</td><td>{r.name}</td><td>{r.sample}</td>
                   <td><span className={`st ${r.value ? 'done' : 'wait'}`}>{r.value ? '완료' : '검사 대기'}</span></td>
