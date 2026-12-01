@@ -888,11 +888,11 @@ export default function EhrNurse({
               {(dxMain || i.dx) && <><dt>임상진단</dt><dd>{dxMain ? dxMain.name : i.dx}</dd></>}
               {data.surgery[0]?.name && <><dt>수술명</dt><dd>{data.surgery[0].name}</dd></>}
             </dl>
-            <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('g1')}>메뉴<em>{fold.g1 ? '▸' : '▾'}</em></button>{!fold.g1 && <div className="ns-nlinks">
+            <div className="ns-ngrp"><div className="ns-nlinks">
               <button type="button" onClick={() => win && closeTab(win)}>OCS</button>
               {([['환자정보', 'patinfo'], ['QR', 'qr'], ['검사결과', 'labres'], ['상병등록', 'dxhist'], ['수술이력', 'surghist'], ['방종이력', 'vacc']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => openMenu(id)}>{k}</button>)}
               {['PACS', 'CIS', '통합치료계획', '타병원', 'PROMS'].map(k => <button key={k} type="button" disabled>{k}</button>)}
-            </div>}</div>
+            </div></div>
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
                 { k: 'CPR', c: data.cpr.length ? 'red' : '', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
