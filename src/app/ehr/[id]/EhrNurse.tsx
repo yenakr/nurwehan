@@ -418,11 +418,18 @@ export default function EhrNurse({
   const [actOn, setActOn] = useState(false);
   // 화면 틀이 창 높이에 딱 맞도록 틀 위쪽 위치를 잰다. 영역별로 따로 스크롤한다
   useEffect(() => {
-    const upd = () => { const el = document.querySelector('.ns-nu'); if (el) document.documentElement.style.setProperty('--ns-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`); };
+    const root = document.documentElement;
+    const upd = () => {
+      const el = document.querySelector('.ns-nu'); if (!el) return;
+      const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+      root.style.setProperty('--ns-top', `${top}px`);
+      // 틀이 창에 다 들어가는 크기에서는 페이지 자체 스크롤을 없앤다
+      root.style.overflowY = window.innerWidth > 980 && window.innerHeight - top > 470 ? 'hidden' : '';
+    };
     upd();
     window.addEventListener('resize', upd);
     const t = setInterval(upd, 800);
-    return () => { window.removeEventListener('resize', upd); clearInterval(t); };
+    return () => { window.removeEventListener('resize', upd); clearInterval(t); root.style.overflowY = ''; };
   }, []);
   const [cat, setCat] = useState('');
   const [admW, setAdmW] = useState('');
