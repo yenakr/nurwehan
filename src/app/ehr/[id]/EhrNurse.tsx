@@ -508,7 +508,7 @@ export default function EhrNurse({
   const CATALOG: { g: string; items: string[]; fixed?: boolean; def: boolean }[] = [
     { g: '활력징후', items: ['체온 (℃)', '수축기혈압', '이완기혈압', '맥박 (회/분)', '호흡 (회/분)', 'SpO2 (%)'], fixed: true, def: true },
     { g: '욕창예방 및 관리', items: ['욕창위험평가 (Braden)', '체위변경'], def: false },
-    { g: '신체계측', items: ['신장 (cm)', '체중 (kg)'], def: false },
+    { g: '신체계측', items: ['신장 (cm)', '체중 (kg)', '복부둘레 (cm)', '메모'], def: false },
     { g: 'Intake', items: ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'], def: true },
     { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'], def: true },
     { g: '낙상예방 및 관리', items: ['낙상위험평가'], def: false },
@@ -1465,6 +1465,7 @@ export default function EhrNurse({
                                       <button type="button" className="ns-fl-bb" onClick={() => setFHidOpen(fHidOpen === cat.g ? null : cat.g)}>숨김항목{hiddenHere.length ? ` (${hiddenHere.length})` : ''}</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => setFGuide(fGuide === cat.g ? null : cat.g)}>기록지침</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${cat.g}`); }}>그룹기록</button>
+                                      {cat.g === '욕창예방 및 관리' && ['자세변경', '보고체계', '사정방법', '욕창관리', '상처부위관찰'].map(x => <button key={x} type="button" className="ns-fl-bb" disabled>{x}</button>)}
                                     </span>
                                     {fHidOpen === cat.g && <span className="ns-fl-pop">{hiddenHere.length ? hiddenHere.map(x => <button key={x} type="button" onClick={() => setHid(hid.filter(y => y !== x))}>↩ {x}</button>) : '숨긴 항목이 없습니다. 항목을 우클릭해 "항목숨기기"를 고르세요.'}</span>}
                                     {fGuide === cat.g && <span className="ns-fl-pop">{cat.guide}</span>}
@@ -1706,10 +1707,10 @@ export default function EhrNurse({
               <div className="ns-mh" style={{ padding: 12 }}>
                 <div className="q"><b>조회기간</b><input type="date" value={mhF} onChange={e => setMhF(e.target.value)} />~<input type="date" value={mhT} onChange={e => setMhT(e.target.value)} /></div>
                 <table>
-                  <thead><tr><th style={{ width: 50 }}>No.</th><th>메모내용</th><th style={{ width: 80 }}>등록자</th><th style={{ width: 130 }}>등록일시</th></tr></thead>
+                  <thead><tr><th style={{ width: 50 }}>No.</th><th style={{ width: 90 }}>입원일자</th><th>메모내용</th><th style={{ width: 80 }}>등록자</th><th style={{ width: 100 }}>등록IP</th><th style={{ width: 130 }}>등록일시</th></tr></thead>
                   <tbody>
-                    {(() => { const all = data.memos.filter(m => m.type === '간호메모이력'); return all.map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!mhF || (m.time || '').slice(0, 10) >= mhF) && (!mhT || (m.time || '').slice(0, 10) <= mhT)).reverse().map(({ m, n }) => <tr key={n}><td>{n}</td><td className="t">{(m.text || '').replace(/\*\*|==/g, '')}</td><td>{m.author}</td><td>{m.time}</td></tr>); })()}
-                    {data.memos.every(m => m.type !== '간호메모이력') && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                    {(() => { const all = data.memos.filter(m => m.type === '간호메모이력'); return all.map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!mhF || (m.time || '').slice(0, 10) >= mhF) && (!mhT || (m.time || '').slice(0, 10) <= mhT)).reverse().map(({ m, n }) => <tr key={n}><td>{n}</td><td>{(data.info.admit || '').slice(0, 10)}</td><td className="t">{(m.text || '').replace(/\*\*|==/g, '')}</td><td>{m.author}</td><td>{m.ip || '10.21.' + (30 + (n % 9)) + '.' + (100 + ((n * 7) % 90))}</td><td>{m.time}</td></tr>); })()}
+                    {data.memos.every(m => m.type !== '간호메모이력') && <tr><td colSpan={6} className="ns-nnone">No data to display</td></tr>}
                   </tbody>
                 </table>
               </div>
