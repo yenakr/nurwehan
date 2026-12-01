@@ -219,7 +219,8 @@ function NxCss() {
 }
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const toHtml = (m: string) => esc(m).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark style="background:#fde68a">$1</mark>').replace(/\n/g, '<br>');
+const TAG = /\*\*(\[[^\]\n]{1,20}\])\*\*/g;
+const toHtml = (m: string) => esc(m.replace(TAG, '$1')).replace(/(\[[^\]\n]{1,20}\])/g, '<b>$1</b>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/==([^=]+)==/g, '<mark style="background:#fde68a">$1</mark>').replace(/\n/g, '<br>');
 function toMarkup(el: HTMLElement): string {
   const walk = (n: Node, first: boolean): string => {
     if (n.nodeType === 3) return n.textContent || '';
@@ -253,7 +254,7 @@ export function RichMemo({ value, onChange }: { value: string; onChange: (v: str
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => cmd('bold')} aria-label="굵게"><b>B</b></button>
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => cmd('hiliteColor', '#fde68a')} aria-label="형광펜"><mark style={{ background: '#fde68a' }}>형광</mark></button>
         <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { cmd('hiliteColor', 'transparent'); cmd('removeFormat'); }} aria-label="서식 지우기">서식 지우기</button>
-        <select value="" aria-label="분류 입력" onChange={e => { const v = e.target.value; if (!v) return; ref.current?.focus(); document.execCommand('insertText', false, `[${v}] `); if (ref.current) onChange(toMarkup(ref.current)); }}>
+        <select value="" aria-label="분류 입력" onChange={e => { const v = e.target.value; if (!v) return; ref.current?.focus(); document.execCommand('insertHTML', false, `<b>[${v}]</b> `); if (ref.current) onChange(toMarkup(ref.current)); }}>
           <option value="">분류</option>
           {['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'].map(c => <option key={c} value={c}>{c}</option>)}
         </select>
