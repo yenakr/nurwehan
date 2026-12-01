@@ -136,8 +136,8 @@ const DXT: Record<string, string[]> = {
 const nz = (x: string) => x.replace(/\s/g, '');
 const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
 
-export default function NursingRecord({ data, setData, userName, duty, today }: {
-  data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string;
+export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [] }: {
+  data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string; grpItems?: string[];
 }) {
   const i0 = data.info;
   const dkey = `nr.draft.${i0.ptNo || i0.name || 'x'}`;
@@ -196,6 +196,9 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
       if (ts.length && o.name) out.push({ key: `o${i}`, text: `${ts.join(', ')} ${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} ${o.dose ? '투약함' : '수행함'}` });
     });
     data.transfusion.filter(t => t.step === '시작' && t.blood).forEach((t, i) => out.push({ key: `t${i}`, text: `${(t.time || '').slice(11, 16)} ${t.blood}${t.bno ? ` (${t.bno})` : ''} 수혈 시작함` }));
+    // Flowsheet 그룹기록(낙상·억제대 등)으로 입력한 항목을 시각별로 묶어 불러온다
+    const fl = data.memos.filter(m => m.type === 'flow' && m.date === (() => { const t = vnow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })() && m.text && grpItems.includes(m.item || ''));
+    [...new Set(fl.map(m => m.hour))].sort().forEach(h => out.push({ key: `f${h}`, text: `${h}시 ${fl.filter(m => m.hour === h).map(m => `${m.item} ${m.text}`).join(', ')}` }));
     const v = [...data.vitals].filter(x => x.time).pop();
     if (v) out.push({ key: 'v', text: `V/S ${v.time} BP ${v.sbp || '-'}/${v.dbp || '-'}mmHg, HR ${v.hr || '-'}, RR ${v.rr || '-'}, BT ${v.bt || '-'}℃, SpO2 ${v.spo2 || '-'}%${v.pain ? `, 통증 NRS ${v.pain}` : ''}` });
     return out;
@@ -280,6 +283,8 @@ export default function NursingRecord({ data, setData, userName, duty, today }: 
           <h4>간호진단/문제</h4>
           <ul>
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
+            <li className="hd">기본 간호</li>
+            {Object.keys(GEN).filter(d => !dxList.includes(d)).map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
                       </ul>
         </div>
         <div>
