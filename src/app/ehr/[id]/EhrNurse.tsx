@@ -416,6 +416,14 @@ export default function EhrNurse({
   const [chip, setChip] = useState('');
   const [pmOpen, setPmOpen] = useState(false);
   const [actOn, setActOn] = useState(false);
+  // 하단 버튼 줄 높이를 재서 그 위에 고정되는 패널들이 버튼 줄과 겹치지 않게 한다
+  useEffect(() => {
+    const upd = () => { const el = document.querySelector('.ns-bbar'); if (el) document.documentElement.style.setProperty('--ns-bb', `${Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top))}px`); };
+    upd();
+    window.addEventListener('resize', upd); window.addEventListener('scroll', upd, true);
+    const t = setInterval(upd, 500);
+    return () => { window.removeEventListener('resize', upd); window.removeEventListener('scroll', upd, true); clearInterval(t); };
+  }, []);
   const [cat, setCat] = useState('');
   const [admW, setAdmW] = useState('');
   const [notifyDraft, setNotifyDraft] = useState('');
@@ -2096,7 +2104,7 @@ export default function EhrNurse({
         .ns-nm { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 12px; }
         .ns-nr { padding-top: 12px; width: 240px; box-sizing: border-box; }
         .ns-nr { position: relative; }
-        .ns-nr .ns-nbox.ns-nmemo { position: fixed; right: 0; bottom: 40px; width: 240px; box-sizing: border-box; z-index: 38; background: #fff; border: 0; border-top: 2px solid var(--primary); border-radius: 0; box-shadow: 0 -3px 8px rgba(0,0,0,.1); padding: 8px 10px; max-height: 50vh; overflow: hidden; display: flex; flex-direction: column; }
+        .ns-nr .ns-nbox.ns-nmemo { position: fixed; right: 0; bottom: var(--ns-bb, 40px); width: 240px; box-sizing: border-box; z-index: 38; background: #fff; border: 0; border-top: 2px solid var(--primary); border-radius: 0; box-shadow: 0 -3px 8px rgba(0,0,0,.1); padding: 8px 10px; max-height: 50vh; overflow: hidden; display: flex; flex-direction: column; }
         .ns-nmemo .rm-ed { min-height: 90px; max-height: 22vh; overflow-y: auto; }
         .ns-nr { padding-bottom: 300px; }
         .ns-nr .ns-nbox { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
@@ -2149,7 +2157,7 @@ export default function EhrNurse({
         .ns-bbar button.ns-bdis, .ns-bbar button:disabled { background: #eceff3; color: #94a3b8; border-color: #dde2e8; cursor: default; }
         .ns-bbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; }
         .ns-bbar .ns-cm { position: relative; display: inline-block; } .ns-cmm { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.18); display: flex; flex-direction: column; min-width: 150px; padding: 4px; } .ns-cmm button { text-align: left; border: 0; background: none; padding: 7px 10px; font: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap; } .ns-cmm button:hover { background: #eaf0f7; }
-        .ns-act { position: fixed; left: 240px; right: 240px; bottom: 40px; z-index: 39; max-height: 36vh; overflow: auto; border-top: 2px solid var(--primary); background: #fff; box-shadow: 0 -3px 8px rgba(0,0,0,.1); }
+        .ns-act { position: fixed; left: 240px; right: 240px; bottom: var(--ns-bb, 40px); z-index: 39; max-height: 36vh; overflow: auto; border-top: 2px solid var(--primary); background: #fff; box-shadow: 0 -3px 8px rgba(0,0,0,.1); }
         .ns-act table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px !important; }
         .ns-act th { position: sticky; top: 0; background: var(--muted-background); border: 1px solid var(--border); padding: 4px 8px; white-space: nowrap; font-weight: 600; }
         .ns-act td { border: 1px solid var(--border); padding: 4px 8px; text-align: center; height: 26px; } .ns-act td.l { text-align: left; } .ns-act td.ns-ac { cursor: pointer; width: 60px; }
