@@ -1274,7 +1274,7 @@ export default function EhrEditor({
   return (
     <div className="ehr">
       <div className="bar">
-        <Link href="/" className="home" aria-label="홈">NUR위한</Link>
+        <Link href="/" className="home" aria-label="홈">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo-word.png" alt="NUR위한" style={{ display: 'block', height: 26, width: 'auto', background: '#fff', borderRadius: 6, padding: '1px 5px' }} /></Link>
         <span className="hsep">|</span>
         <b className="hehr">EHR</b>
         <span className="hwarn">
