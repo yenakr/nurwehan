@@ -29,6 +29,7 @@ const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 export default function PdaApp({ roster, userName, studentId = '', skill = false }: { roster: R[]; userName: string; studentId?: string; skill?: boolean }) {
   const [pid, setPid] = useState('');
   const [chart, setChart] = useState<ChartData | null>(null);
+  const [cf, setCf] = useState(false); // 수행 전 5R 확인 화면
   const [mode, setMode] = useState<'home' | 'scan' | 'patient' | 'result' | 'done'>('home');
   const [done, setDone] = useState<{ title: string; rows: [string, string][] } | null>(null);
   const [res, setRes] = useState<Res | null>(null);
@@ -227,11 +228,45 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       </div>
       {chart && mode === 'patient' && (
         <div className="pd-sticky pd-stk2">
-          {needCo && <label className="pd-co"><span>마약류 Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>}
           <div className="pd-stkr">
             {scanBtn('sm')}
-            {queued.length > 0 && <button type="button" className="pd-go pd-doall" disabled={busy || !coOk} onClick={giveAll}>{busy ? '저장 중…' : `수행 ${queued.length}`}</button>}
+            {queued.length > 0 && <button type="button" className="pd-go pd-doall" disabled={busy} onClick={() => setCf(true)}>{`수행 ${queued.length}`}</button>}
           </div>
+        </div>
+      )}
+
+      {cf && chart && queued.length > 0 && (
+        <div className="pd-cf" role="dialog" aria-modal="true">
+          <h2 className="pd-h">투약 확인</h2>
+          {rowsOf([['환자', 'ok', `${info?.name || ''} ${info?.ptNo || ''}`.trim()]])}
+          {queued.map(q => {
+            const o = q.o;
+            const due = timesFor(o, 'med')[slotsOf(o).length] || '';
+            const prn = o.pri === 'PRN';
+            const tOk = prn || !due || Math.abs(minOf(hm(now)) - minOf(due)) <= 60;
+            return (
+              <div key={q.idx} className="pd-cfi">
+                {rowsOf([
+                  ['약', 'ok', o.name || ''],
+                  ['용량', 'ok', `${o.dose || '-'}${o.unit || ''}`],
+                  ['경로', 'ok', o.route || '-'],
+                  ['시간', tOk ? 'ok' : 'warn', prn ? 'PRN' : due ? `예정 ${due} 현재 ${hm(now)}` : '오늘 예정 완료'],
+                ])}
+                {HIGH.test(o.name || '') && <p className="pd-warn">고위험 약물, 용량과 속도 재확인</p>}
+              </div>
+            );
+          })}
+          {needCo && (
+            <>
+              <label className="pd-vf1"><span>마약류 Co-Sign 확인자</span><input value={cosign} onChange={e => setCosign(e.target.value)} placeholder="이름/사번" aria-label="Co-Sign 확인자" /></label>
+              {cosign.trim() && !coOk && <p className="pd-warn">확인자는 실시자와 다른 사람이어야 해요</p>}
+            </>
+          )}
+          <div className="pd-sticky">
+            <button type="button" className="pd-ghost" onClick={() => setCf(false)}>취소</button>
+            <button type="button" className="pd-go" disabled={busy || !coOk} onClick={async () => { await giveAll(); setCf(false); }}>{busy ? '저장 중…' : `수행 ${queued.length}`}</button>
+          </div>
+          <style>{`.pd-cf { position: fixed; inset: 0; z-index: 60; background: var(--background, #fff); overflow: auto; padding: 12px 14px 90px; box-sizing: border-box; } .pd-cfi { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); } .pd-cf .pd-sticky { position: fixed; left: 0; right: 0; bottom: 0; }`}</style>
         </div>
       )}
       {msg && <div className={`pd-msg ${msg.ok ? 'ok' : 'bad'}`} onClick={() => setMsg(null)} role="status">{msg.t}</div>}
