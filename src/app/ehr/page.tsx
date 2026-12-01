@@ -27,15 +27,15 @@ export default async function EhrPage({ searchParams }: { searchParams: Promise<
         <div className="container" style={{ maxWidth: 980 }}>
           <h1 style={{ margin: '0 0 22px', fontSize: 24, textAlign: 'center' }}>어떤 EHR로 연습할까요?</h1>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 18 }}>
-            <a href="/ehr?go=1" style={{ ...card, borderColor: '#2563eb' }}>
+            <a href="/ehr?go=1" style={{ ...card, borderColor: 'var(--primary)' }}>
               <span style={{ fontSize: 40 }}>🏥</span>
               <b style={{ fontSize: 22 }}>널위한병원 EHR</b>
-              <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>가상의 병원 '널위한병원'의 병동·외래·응급 환자를 마음대로 열어 처방, 간호기록, 투약, Flowsheet 같은 EHR 화면을 익혀요.</span>
+              <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>병동, 외래, 응급 환자의 처방, 간호기록, 투약을 연습해요.</span>
             </a>
-            <a href="/ehr/skills" style={{ ...card, borderColor: '#16a34a' }}>
+            <a href="/ehr/skills" style={{ ...card, borderColor: 'var(--primary)' }}>
               <span style={{ fontSize: 40 }}>🎯</span>
-              <b style={{ fontSize: 22 }}>핵심술기 훈련 EHR</b>
-              <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>투약·욕창사정·활력징후 같은 술기 하나를 시나리오로 수행하고, 체크리스트와 AI 피드백으로 채점받거나 시험을 봐요.</span>
+              <b style={{ fontSize: 22 }}>핵심술기 EHR</b>
+              <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>술기 시나리오를 수행하고 체크리스트와 AI 피드백으로 채점해요.</span>
             </a>
           </div>
         </div>
