@@ -1111,7 +1111,7 @@ export default function EhrNurse({
               <div className="ns-figl">{bodyDots(data).length ? bodyDots(data).map((d, k) => <span key={k}><i style={{ background: d.c }} />{d.t}</span>) : <span className="ns-nnone">No data to display</span>}</div>
               <div className="ns-nfs">
                 <section className="ns-nfsec dx">
-                  <h4>간호진단 / 문제<b>{data.care.length}</b></h4>
+                  <h4>간호진단 / 문제</h4>
                   {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
                 </section>
                 <section className="ns-nfsec memo">
