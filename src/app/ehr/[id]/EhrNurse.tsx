@@ -1483,7 +1483,7 @@ export default function EhrNurse({
                             );
                           });
                         }
-                        return (fTab === 'io' ? IOG : FG.filter(x => !['Intake', 'Output', 'I/O Total'].includes(x.g))).map(g => {
+                        return (fTab === 'io' ? IOG.map(x => ({ ...x, items: x.items.filter(it => (it.startsWith('ivd:') ? itemOn('IV (mL)') : CATALOG.some(c => c.items.includes(it)) ? itemOn(it) : true)) })).filter(x => x.items.length) : FG.filter(x => !['Intake', 'Output', 'I/O Total'].includes(x.g))).map(g => {
                           const closed = fColl.includes(g.g);
                           const isIO = g.g === 'I/O Total' || g.items.some(x => IN.includes(x) || OUT.includes(x));
                           const tog = <><button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {FLB[g.g] || g.g}</button>{NFG.some(c => c.g === g.g) && <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${g.g}`); }}>그룹기록</button>}</>;
