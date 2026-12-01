@@ -459,7 +459,9 @@ export default function EhrNurse({
     { g: '신체계측', items: ['신장 (cm)', '체중 (kg)'], def: false },
     { g: 'Intake', items: ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'], def: true },
     { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'], def: true },
-    { g: '선택 항목', items: ['통증 (NRS)', 'GCS', '혈당 (mg/dL)', 'O2 (L/min)', '낙상위험평가', '억제대 적용', 'CVP (mmHg)'], def: false },
+    { g: '낙상예방 및 관리', items: ['낙상위험평가'], def: false },
+    { g: '신체억제대 적용 및 관리', items: ['억제대 적용'], def: false },
+    { g: '선택 항목', items: ['통증 (NRS)', 'GCS', '혈당 (mg/dL)', 'O2 (L/min)', 'CVP (mmHg)'], def: false },
   ];
   const cfgRow = data.memos.find(m => m.type === 'flowcfg');
   const cfgOn: string[] = cfgRow ? (cfgRow.text || '').split('|').filter(Boolean) : CATALOG.filter(c => c.def).flatMap(c => c.items);
@@ -1210,7 +1212,7 @@ export default function EhrNurse({
             ) : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
-              <NursingRecord data={data} setData={setData} userName={userName} duty={duty} today={date} />
+              <NursingRecord data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
             ) : w === 'patinfo' ? (
               <PatInfo data={data} />
             ) : w === 'dxhist' ? (
@@ -1324,7 +1326,7 @@ export default function EhrNurse({
                         return FG.map(g => {
                           const closed = fColl.includes(g.g);
                           const isIO = g.g === 'I/O Total' || g.items.some(x => IN.includes(x) || OUT.includes(x));
-                          const tog = <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {FLB[g.g] || g.g}</button>;
+                          const tog = <><button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(g.g) ? c.filter(x => x !== g.g) : [...c, g.g]))}>{closed ? '⊕' : '⊖'} {FLB[g.g] || g.g}</button>{NFG.some(c => c.g === g.g) && <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${g.g}`); }}>그룹기록</button>}</>;
                           if (closed) {
                             return (
                               <tr key={g.g}>
@@ -1359,7 +1361,7 @@ export default function EhrNurse({
                         {c.items.map(it => <label key={it}><input type="checkbox" checked={itemOn(it)} disabled={c.fixed} onChange={() => setCfg(cfgOn.includes(it) ? cfgOn.filter(x => x !== it) : [...cfgOn, it])} />{it}</label>)}
                       </div>
                     ))}
-                    <button type="button" style={{ marginTop: 6 }} onClick={() => setFCfg(false)}>닫기</button>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}><button type="button" className="ns-fl-cl" onClick={() => setFCfg(false)}>닫기</button></div>
                   </div>
                 )}
                 {fScale && SCALE_ITEMS[fScale.it] && <ScalePick kind={SCALE_ITEMS[fScale.it]} prev={scalePrev(fScale.it, fScale.d, fScale.h)} onClose={() => setFScale(null)} onPick={(t, ans, why) => {
@@ -1792,6 +1794,7 @@ export default function EhrNurse({
         .ns-fl-g td { background: #c9d9ee; color: #17324f; text-align: left; font-weight: 800; cursor: default; border-top: 2px solid #8fa9c9; padding: 0; }
         .ns-fl-gl { position: sticky; left: 0; display: inline-block; padding: 5px 10px; }
         .ns-fl-cfg { position: absolute; z-index: 6; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 10px 12px; max-width: 320px; font-size: 12.5px; }
+        .ns-fl-cfg .ns-fl-cl { background: var(--primary); color: #fff; border: 0; border-radius: 4px; padding: 4px 16px; font: inherit; font-weight: 700; cursor: pointer; }
         .ns-fl-cfg h5 { margin: 6px 0 2px; font-size: 12px; color: var(--primary); }
         .ns-fl-cfg label { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; }
         .ns-fl-h { font-size: 12px; color: var(--sub-text); margin: 6px 0; }
