@@ -85,29 +85,29 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
         <div className="wl-t">{([['lab', '검사/수술'], ['adm', '입/퇴원,전입/전출'], ['tf', '수혈']] as const).map(([k, l]) => <button key={k} type="button" className={wt === k ? 'on' : ''} onClick={() => setWt(k)}>{l}</button>)}</div>
         {wt === 'lab' && (
           <table>
-            <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>검사명</th><th>검체</th><th>진행상황</th></tr></thead>
+            <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>검사종류명</th><th>검사명</th><th>예약시간</th><th>예약장소</th><th>메모</th><th>전동</th><th>이송</th><th>완료</th><th>진행상황</th><th>처방결과</th></tr></thead>
             <tbody>
-              {labs.map(({ p, l }, k) => <tr key={k}><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td className="l">{l.name}</td><td>{l.sample}</td><td>{l.value ? '판독/결과' : '검사실시'}</td></tr>)}
-              {labs.length === 0 && none(6)}
+              {labs.map(({ p, l }, k) => <tr key={k}><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td>{l.sample || ''}</td><td className="l">{l.name}</td><td>{(l.time || '').slice(-5)}</td><td /><td /><td /><td /><td>{l.value ? 'Y' : ''}</td><td>{l.value ? '판독/결과' : '검사실시'}</td><td>{l.value ? '결과' : ''}</td></tr>)}
+              {labs.length === 0 && none(13)}
             </tbody>
           </table>
         )}
         {wt === 'adm' && (
           <>
-            <div className="wl-h">입원/전입환자 {adm.length}명</div>
+            <div className="wl-h">입원: {adm.length}, 전입: 0 / 퇴원: {dc.length}, 전출: 0</div>
             <table>
-              <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>성별/나이</th><th>진단명</th><th>지정의</th></tr></thead>
+              <thead><tr><th>진료과</th><th>병실</th><th>환자번호</th><th>환자명</th><th>성별</th><th>나이</th><th>경로</th><th>수속예정시간</th><th>수속시간</th><th>입실시간</th><th>진단명</th><th>입원목적</th><th>주치의</th><th>지정의</th><th>메모</th><th>구분</th></tr></thead>
               <tbody>
-                {adm.map(p => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td>{p.r.ageSex}</td><td className="l">{p.d.info.dx}</td><td>{p.d.info.doctor}</td></tr>)}
-                {adm.length === 0 && none(6)}
+                {adm.map(p => { const as = (p.r.ageSex || '').split('/'); return <tr key={p.r.id}><td>{p.d.info.dept}</td><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td><td>{(as[1] || '').trim()}</td><td>{(as[0] || '').trim()}</td><td>{p.d.info.route || ''}</td><td /><td /><td /><td className="l">{p.d.info.dx}</td><td>{p.d.info.purpose || ''}</td><td>{p.d.info.attending || ''}</td><td>{p.d.info.doctor}</td><td /><td>입원</td></tr>; })}
+                {adm.length === 0 && none(16)}
               </tbody>
             </table>
             <div className="wl-h" style={{ marginTop: 14 }}>퇴원/전출환자 {dc.length}명</div>
             <table>
-              <thead><tr><th>병실-병상</th><th>환자명</th><th>환자번호</th><th>단계</th><th>퇴원약</th><th>외래예약</th></tr></thead>
+              <thead><tr><th>병실-병상</th><th>환자명</th><th>환자번호</th><th>단계</th><th>퇴원심사</th><th>메모</th><th>퇴원약(예정)</th><th>퇴원약</th><th>퇴실종료시</th><th>외래예약</th><th>재입원예약</th></tr></thead>
               <tbody>
-                {dc.map(p => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name}</td><td>{p.d.info.ptNo}</td><td>퇴원예정</td><td>{p.d.dcmed.length ? 'Y' : ''}</td><td>{p.d.appts.length ? 'Y' : ''}</td></tr>)}
-                {dc.length === 0 && none(6)}
+                {dc.map(p => <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name}</td><td>{p.d.info.ptNo}</td><td>퇴원예정</td><td /><td /><td>{p.d.dcmed.length ? 'Y' : ''}</td><td>{p.d.dcmed.some(m => m.st === '확인') ? 'Y' : ''}</td><td /><td>{p.d.appts.length ? 'Y' : ''}</td><td /></tr>)}
+                {dc.length === 0 && none(11)}
               </tbody>
             </table>
           </>
@@ -143,8 +143,8 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
   const side = (
     <div className="wl-side">
       <div className="wl-t"><button type="button" className={st === 'a' ? 'on' : ''} onClick={() => setSt('a')}>전실</button><button type="button" className={st === 'b' ? 'on' : ''} onClick={() => setSt('b')}>전과/전동</button></div>
-      <table><thead><tr><th>병실-병상</th><th>환자명</th><th>{st === 'a' ? '전실병상' : '전과/전동'}</th></tr></thead><tbody>{none(3)}</tbody></table>
-      <div className="wl-h" style={{ marginTop: 12 }}>공지사항</div>
+      <table><thead><tr><th>환자번호</th><th>환자명</th><th>현재병실</th><th>예정병실</th><th>신청일</th><th>종료일</th></tr></thead><tbody>{none(6)}</tbody></table>
+      <div className="wl-h" style={{ marginTop: 12, display: 'flex', alignItems: 'center' }}>공지사항<span style={{ flex: 1 }} /><button type="button" disabled className="wl-g">등록</button></div>
       <table><thead><tr><th>번호</th><th>구분</th><th>중요도</th><th>제목</th><th>등록자</th></tr></thead><tbody>{none(5)}</tbody></table>
     </div>
   );
@@ -163,7 +163,7 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
       {wk ? <div className="wl-main"><div className="wl-l">{body}</div>{side}</div> : body}
       {wk && (
         <div className="wl-foot">
-          <button type="button" disabled className="wl-g">병동 SET 관리</button><button type="button" disabled className="wl-g">병동특성영역</button>
+          <button type="button" disabled className="wl-g">병동 SET 관리 &rsaquo;</button><button type="button" disabled className="wl-g">병동특성영역 &rsaquo;</button>
           <span style={{ flex: 1 }} />
           <button type="button" disabled className="wl-g">출력(엑셀)</button><button type="button" disabled className="wl-g">저장</button>
           <button type="button" onClick={onClose}>종료</button>

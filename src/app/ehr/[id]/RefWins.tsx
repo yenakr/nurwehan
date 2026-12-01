@@ -394,7 +394,7 @@ export function DcPlan({ data, setData, userName, onClose }: { data: ChartData; 
           </div>
           {tab === 'plan' ? (
             <>
-              <div className="rw-q"><b>퇴원상태</b><label><input type="checkbox" checked={v('dp_dead') === 'Y'} onChange={e => set('dp_dead', e.target.checked ? 'Y' : '')} />사망환자</label><label><input type="checkbox" checked={v('dp_tel') !== 'N'} onChange={e => set('dp_tel', e.target.checked ? 'Y' : 'N')} />전화방문 여부</label></div>
+              <div className="rw-q"><b>퇴원상태</b><label><input type="checkbox" checked={v('dp_dead') === 'Y'} onChange={e => set('dp_dead', e.target.checked ? 'Y' : '')} />사망환자</label><label><input type="checkbox" checked={v('dp_tel') !== 'N'} onChange={e => set('dp_tel', e.target.checked ? 'Y' : 'N')} />전화방문 여부</label><label><input type="checkbox" checked={v('dp_intl') === 'Y'} onChange={e => set('dp_intl', e.target.checked ? 'Y' : '')} />국제진료환자</label><label><b>전원병원</b><input type="text" value={v('dp_hosp')} onChange={e => set('dp_hosp', e.target.value)} style={{ width: 150 }} /></label></div>
               <div className="rw-q">{sel('dp_aware')}{sel('dp_how')}{sel('dp_vehicle')}{sel('dp_edu')}{sel('dp_guard')}</div>
               <div className="rw-q">
                 <label><b>환자상태</b><input type="text" value={v('dp_state')} onChange={e => set('dp_state', e.target.value)} style={{ width: 140 }} /></label>
@@ -432,7 +432,11 @@ export function DcPlan({ data, setData, userName, onClose }: { data: ChartData; 
       </div>
       <div className="bar">
         {(msg || v('dp_saved')) && <span className="msg" style={msg.startsWith('필수') ? { color: '#b45309' } : undefined}>{msg || `최종 저장 ${v('dp_saved')}`}</span>}
-        <button type="button" className="p" onClick={save}>저장</button>
+        <button type="button" disabled>가정간호 안내문 출력</button>
+        <button type="button" disabled>퇴원예고안내문 출력</button>
+        <button type="button" disabled>환자향후 일정조회 &rsaquo;</button>
+        <button type="button" disabled>SET 적용</button>
+                <button type="button" className="p" onClick={save}>저장</button>
         <button type="button" onClick={del}>삭제</button>
         <button type="button" onClick={onClose}>종료</button>
       </div>
