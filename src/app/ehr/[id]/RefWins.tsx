@@ -87,7 +87,10 @@ export function RxCompare({ data, onClose }: { data: ChartData; onClose: () => v
         <button type="button" onClick={() => setD(addD(D, 1))} aria-label="다음날">▶</button>
         <b style={{ marginLeft: 12 }}>구분</b>
         {['전체', '외래', '입원', '응급'].map(k => <label key={k}><input type="radio" name="rc-k" checked={k === (data.info.ward === '외래' ? '외래' : data.info.ward === '응급실' ? '응급' : '입원')} readOnly />{k}</label>)}
+        <label><input type="checkbox" disabled />Code</label>
+        <label><input type="checkbox" disabled />타과처방포함</label>
         <label style={{ marginLeft: 'auto' }}><input type="checkbox" checked={diffOnly} onChange={e => setDiffOnly(e.target.checked)} />변경된 처방만</label>
+        <button type="button" onClick={() => setD(d => d)}>조회(F2)</button>
       </div>
       <div className="rw-q">
         <b>환자명 : {data.info.name}({data.info.ptNo})</b>
@@ -96,6 +99,7 @@ export function RxCompare({ data, onClose }: { data: ChartData; onClose: () => v
           <label><input type="checkbox" checked={kinds.base} onChange={e => setKinds(k => ({ ...k, base: e.target.checked }))} />기본</label>
           <label><input type="checkbox" checked={kinds.med} onChange={e => setKinds(k => ({ ...k, med: e.target.checked }))} />약/주사</label>
           <label><input type="checkbox" checked={kinds.lab} onChange={e => setKinds(k => ({ ...k, lab: e.target.checked }))} />검사</label>
+          {['처치/재료', '수술료', '마취료', '재활', '처방', '투석', '수혈'].map(x => <label key={x} style={{ opacity: 0.45 }}><input type="checkbox" disabled />{x}</label>)}
         </span>
       </div>
       <div className="sc">
@@ -179,19 +183,19 @@ export function FutureSched({ data, onClose }: { data: ChartData; onClose: () =>
       <b className="l1">환자향후일정 목록</b>
       <div className="sc">
         <table>
-          <thead><tr><th>선택</th><th>순번</th><th>예약일시</th><th>구분</th><th>진료과</th><th>진료의</th><th>비고</th><th>수납</th></tr></thead>
+          <thead><tr><th>선택</th><th>순번</th><th>예약일시</th><th>구분</th><th>진료과</th><th>진료센터</th><th>위치</th><th>가야할곳</th><th>검사명</th><th>처방의</th><th>처방일자</th><th>진료의</th><th>접수일시</th><th>비고</th><th>수납</th></tr></thead>
           <tbody>
             {rows.map((r, k) => (
               <tr key={k}>
                 <td className="c"><input type="checkbox" checked={pick[k] !== false} onChange={e => setPick(p => ({ ...p, [k]: e.target.checked }))} aria-label="선택" /></td>
-                <td className="c">{k + 1}</td><td className="c">{r.at}</td><td className="c">{r.kind}</td><td className="c">{r.dept}</td><td className="c">{r.doc}</td><td>{r.purpose}</td><td className="c">{r.paid}</td>
+                <td className="c">{k + 1}</td><td className="c">{r.at}</td><td className="c">{r.kind}</td><td className="c">{r.dept}</td><td className="c" /><td className="c">{r.place}</td><td className="c" /><td className="c" /><td className="c">{r.doc}</td><td className="c" /><td className="c">{r.doc}</td><td className="c" /><td>{r.purpose}</td><td className="c">{r.paid}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={8} className="none">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={15} className="none">No data to display</td></tr>}
           </tbody>
         </table>
       </div>
-      <div className="bar"><button type="button" onClick={csv} disabled={rows.length === 0}>엑셀</button><button type="button" onClick={onClose}>종료 (Esc)</button></div>
+      <div className="bar"><button type="button" onClick={() => setPick(Object.fromEntries(rows.map((_, k) => [k, true])))}>전체선택</button><button type="button" onClick={() => setPick(Object.fromEntries(rows.map((_, k) => [k, false])))}>전체해제</button><label style={{ marginRight: 'auto' }}><input type="checkbox" disabled />당일접수포함</label><button type="button" disabled>출력(F9)</button><button type="button" onClick={csv} disabled={rows.length === 0}>엑셀</button><button type="button" onClick={onClose}>종료 (Esc)</button></div>
     </div>
   );
 }
