@@ -2118,7 +2118,7 @@ export default function EhrNurse({
         .ns-nr { padding-top: 12px; width: 240px; box-sizing: border-box; }
         .ns-nr { position: relative; }
         .ns-nr .ns-nbox.ns-nmemo { position: sticky; bottom: 0; margin-top: auto; z-index: 3; background: #fff; border: 0; border-top: 2px solid var(--primary); border-radius: 0; box-shadow: 0 -3px 8px rgba(0,0,0,.08); padding: 8px 10px; flex: none; }
-        .ns-nr .ns-nbox.ns-nmemo { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 160px; }
+        .ns-nr .ns-nbox.ns-nmemo { flex: none; display: flex; flex-direction: column; height: 33vh; min-height: 190px; box-sizing: border-box; }
         .ns-nmemo > div:not(.ns-mact) { flex: 1; display: flex; flex-direction: column; min-height: 0; }
         .ns-nmemo > div:not(.ns-mact) > * { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         .ns-nmemo .rm-ed { flex: 1; min-height: 90px; max-height: none; overflow-y: auto; }
