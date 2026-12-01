@@ -138,6 +138,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         .lr .lr-tb button.on { background: #fff; color: var(--primary); }
         .lr .lr-op { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
         .lr .lr-op label { display: inline-flex; align-items: center; gap: 4px; }
+        .lr .lr-op button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 2px 10px; font: inherit; cursor: pointer; } .lr .lr-op button:disabled { background: #eceff3; color: #94a3b8; cursor: default; }
         .lr .lr-sc { overflow: auto; max-height: 62vh; border: 1px solid var(--border); }
         .lr table { min-width: 0 !important; width: 100%; border-collapse: collapse; }
         .lr th { position: sticky; top: 0; background: #eaf0f7; z-index: 1; text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 12.5px; }
@@ -223,6 +224,20 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
               <label><input type="checkbox" checked={tAbn} onChange={e => setTAbn(e.target.checked)} />Abnormal Only</label>
               <label><input type="checkbox" checked={tRef} onChange={e => setTRef(e.target.checked)} />정상치</label>
               <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{shown.length}건 조회</span>
+            </div>
+            <div className="lr-op">
+              {['N/A', '1W', '1M', '3M', '6M', '1Y', '2Y', '3Y', '4Y', '5Y'].map(x => <button key={x} type="button" disabled>{x}</button>)}
+              <i style={{ flex: 1 }} />
+              {['PACS', 'C Report', 'BST조회'].map(x => <button key={x} type="button" disabled>{x} &rsaquo;</button>)}
+              <button type="button" disabled>Graph I</button><button type="button" disabled>Graph II</button>
+              <button type="button" onClick={() => {
+                const head = [...(tCode ? ['코드'] : []), '검사명', '단위', ...(tRef ? ['정상치'] : []), ...dates];
+                const body = shown.map(n => { const i0 = info(n); return [...(tCode ? [code(n)] : []), n, i0?.unit || '', ...(tRef ? [`${i0?.min || ''} ~ ${i0?.max || ''}`] : []), ...dates.map(d => cell(n, d)?.r.value || '')]; });
+                const csv = [head, ...body].map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+                const el = document.createElement('a');
+                el.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+                el.download = '검사결과_시계열.csv'; el.click(); URL.revokeObjectURL(el.href);
+              }}>엑셀</button>
             </div>
             <div className="lr-sc">
               <table>
