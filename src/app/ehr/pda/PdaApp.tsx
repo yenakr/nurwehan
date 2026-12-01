@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { ChartData, Row } from '../types';
 import { group, slotsOf, timesFor, viewOrders, rollover, type Item } from '../ordday';
-import { bagNo, isBloodName, parseQr } from '../pda';
+import { bagNo, isBloodName, nameTag, parseQr } from '../pda';
 import { narcOf } from '../narc';
 import { freqCode } from '../usage';
 import { offsetOf, setVOffset, vnow } from '../vclock';
@@ -100,12 +100,14 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
       return;
     }
     if (!pid) { setMsg({ t: '먼저 환자 팔찌를 스캔하세요', ok: false }); setMode('home'); return; }
+    // 새 QR은 약명 대신 확인 코드가 들어 있다. 처방의 약명과 맞으면 약명으로 바꿔서 쓴다
+    if (s.name.startsWith('~')) { const o0 = view?.orders[s.idx]; if (o0 && nameTag(o0.name || '') === s.name) s.name = o0.name || ''; }
     if (s.kind === 'M') {
       // 약은 여러 개를 연달아 찍어 확인해 두고, 마지막에 한 번에 수행한다
       const o = view?.orders[s.idx];
       setKind('med');
       if (s.id !== pid) setMsg({ t: '환자 불일치, 다른 환자의 약이에요', ok: false });
-      else if (!o || (o.name || '') !== s.name) setMsg({ t: `처방에 없는 약, ${s.name}`, ok: false });
+      else if (!o || (o.name || '') !== s.name) setMsg({ t: s.name.startsWith('~') ? '처방과 다른 약이에요' : `처방에 없는 약, ${s.name}`, ok: false });
       else if (queue.some(x => x.idx === s.idx && x.when === s.when)) setMsg({ t: '이미 스캔한 약이에요', ok: false });
       else { setQueue(q => [...q, { idx: s.idx, name: s.name, when: s.when }]); setMsg({ t: `${o.name}${s.when ? `, ${s.when.replace('@', ' ')}` : ''}, 확인됨`, ok: true }); }
       setMode('patient');

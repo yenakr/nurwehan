@@ -21,8 +21,10 @@ export default function Scanner({ onScan, hint }: { onScan: (v: string) => void;
     const det = new Ctor({ formats: ['qr_code'] });
     (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
         if (stop || !vref.current) { stream.getTracks().forEach(t => t.stop()); return; }
+        // 가까이 대도 초점이 맞도록 연속 자동초점을 켠다 (지원하는 기기만)
+        try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] }); } catch { /* 미지원 */ }
         vref.current.srcObject = stream;
         await vref.current.play();
         const loop = async () => {
