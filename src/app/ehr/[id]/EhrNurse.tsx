@@ -28,7 +28,7 @@ import { PatInfo, SurgHist, VaccHist, QrView } from './PatientViews';
 import { StaffWin, DocReqWin, RichMemo } from './NurseExtras';
 import { DEPTS, buildDirectory } from '../directory';
 import { confirmDialog } from '@/components/Dialog';
-import { Fragment, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type Groups } from '../ordday';
@@ -97,6 +97,8 @@ const MENUS: { id: string; label: string }[] = [
 ];
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
+// 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
+const SMALLW: Record<string, [number, number]> = { dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [760, 480], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -1325,7 +1327,7 @@ export default function EhrNurse({
       })()}
 
       {[win, win2 && win && win2 !== win ? win2 : null].map((w, wi) => w && (
-        <div key={wi} className={`ns-nwin ${win2 && win ? (wi ? 'ns-sp-b' : 'ns-sp-a') : maxed ? 'ns-max' : ''}`} role="dialog" aria-label={w} style={pos && !(win2 && win) ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', margin: 0 } : undefined}>
+        <div key={wi} className={`ns-nwin ${win2 && win ? (wi ? 'ns-sp-b' : 'ns-sp-a') : maxed ? 'ns-max' : ''}`} role="dialog" aria-label={w} style={(() => { const sz = !maxed && !(win2 && win) ? SMALLW[w] : undefined; const st: CSSProperties = { ...(pos && !(win2 && win) ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto', margin: 0 } : {}), ...(sz ? { width: `min(${sz[0]}px, 96vw)`, height: `min(${sz[1]}px, 92vh)` } : {}) }; return Object.keys(st).length ? st : undefined; })()}>
           <header
             onPointerDown={e => {
               if ((e.target as HTMLElement).closest('button')) return;
