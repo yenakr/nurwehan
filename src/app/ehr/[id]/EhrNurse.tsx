@@ -955,7 +955,10 @@ export default function EhrNurse({
       })()}
       {(
         <div className="ns-ntabs">
-          {tabs.map(id => (
+          <span className={!win ? 'ns-on' : ''}>
+            <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>To-Do List</button>
+          </span>
+          {tabs.filter(id => id !== 'todo').map(id => (
             <span key={id} className={win === id || win2 === id ? 'ns-on' : ''}>
               <button type="button" title={win === id ? '누르면 최소화' : '누르면 열기'} onClick={() => { if (win === id) onClose(); else openMenu(id); }}>{winLabel(id)}</button>
               {win2 === id && <button type="button" aria-label="분할 해제" title="분할 해제" onClick={() => setWin2(null)}>▢</button>}
