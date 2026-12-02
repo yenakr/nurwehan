@@ -455,7 +455,7 @@ export default function EhrNurse({
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
-  const [dctx, setDctx] = useState<{ x: number; y: number; name: string } | null>(null);
+  const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number } | null>(null);
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
@@ -705,6 +705,15 @@ export default function EhrNurse({
     setData(d => ({ ...d, notes: [...d.notes, { time: `${date} ${hm()}`, focus: '투약 보류', text: `D)\n${it.r.name} ${it.r.dose || ''}${it.r.unit || ''} ${it.r.route || ''} 투약 보류. 사유: ${reason}${note.trim() ? ` (${note.trim()})` : ''}\n\nA)\n담당의에게 보고 필요 여부 확인함.`, author: userName, shift: duty }] }));
   };
   const [ordMsg, setOrdMsg] = useState('');
+  // 1회추가: 같은 약을 1회만 더 주는 처방. 구분 칸에 '추가'로 나온다
+  const addOnce = (idx: number) => {
+    const o = data.orders[idx];
+    if (!o || !(o.dose || o.route)) return;
+    const n: Row = { ...o, pri: '추가', cnt: '1회', st: '', sd: todayStr, ed: '' };
+    Object.keys(n).forEach(k => { if (/^t\d+$/.test(k)) delete n[k]; });
+    setData(d => ({ ...d, orders: [...d.orders.slice(0, idx + 1), n, ...d.orders.slice(idx + 1)] }));
+    setOrdMsg(`${o.name} 1회 추가 처방을 냈습니다`);
+  };
   const ask = (it: Item) => {
     if (!live) { setOrdMsg('조회일이 오늘이 아니라 수행 처리할 수 없습니다'); return; }
     if (it.r.st === '추가') { setOrdMsg(`'${it.r.name}' 처방을 먼저 접수하세요`); return; }
@@ -871,7 +880,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className="ns-otn" colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '' }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className="ns-otn" colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -1182,7 +1191,7 @@ export default function EhrNurse({
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 470)), position: 'fixed', zIndex: 41 }}>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
-                    {([['1회추가', ''], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['추가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id) openMenu(id); setDctx(null); }}>{k}</button>)}
+                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['추가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else if (id) openMenu(id); setDctx(null); }}>{k}</button>)}
                   </div>
                 </>)}
         </main>

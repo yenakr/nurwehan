@@ -215,6 +215,8 @@ export function ChecklistWin({ data, setData, userName, onClose }: P) {
   const [nm, setNm] = useState('');
   const [hit, setHit] = useState<string[] | null>(null);
   const [pick, setPick] = useState<string[]>([]);
+  const [setOpen, setSetOpen] = useState(false);
+  const [hist, setHist] = useState(false);
   const [msg, setMsg] = useState('');
   const items = rows.length ? rows : CK_DEF.map(n => ({ name: n, done: '' }));
   const commit = (rs: Row[]) => putRows(setData, 'checklist', () => rs);
@@ -222,33 +224,45 @@ export function ChecklistWin({ data, setData, userName, onClose }: P) {
   const addPicked = () => {
     const add = pick.filter(n => !items.some(r => r.name === n)).map(n => ({ name: n, done: '' }));
     if (!add.length) { setMsg('추가할 체크리스트를 선택해 주세요'); return; }
-    commit([...items, ...add]); setPick([]); setMsg('추가되었습니다');
+    commit([...items, ...add]); setPick([]); setSetOpen(false); setMsg('추가되었습니다');
   };
   const list = (hit ?? CK_SETS);
   const find = () => { const k = nm.trim().toLowerCase(); setHit(k ? CK_SETS.filter(n => n.toLowerCase().includes(k)) : null); };
+  if (setOpen) {
+    return (
+      <div className="rw">
+        <div className="rw-q"><b>병동환자별 checklist set 등록</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span></div>
+        <div className="box">
+          <label>병동<select value={ward} onChange={e => setWard(e.target.value)}>{WARDS.map(w => <option key={w.name}>{w.name}</option>)}</select></label>
+          <label>체크리스트명<input type="text" value={nm} onChange={e => setNm(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') find(); }} /></label>
+          <button type="button" onClick={find}>조회</button>
+        </div>
+        <div className="sc"><table>
+          <thead><tr><th style={{ width: 50 }}>선택</th><th>체크리스트명</th></tr></thead>
+          <tbody>
+            {list.map(n => <tr key={n}><td className="c"><input type="checkbox" checked={pick.includes(n)} onChange={e => setPick(p => (e.target.checked ? [...p, n] : p.filter(x => x !== n)))} aria-label={n} /></td><td>{n}</td></tr>)}
+            {list.length === 0 && <tr><td colSpan={2} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table></div>
+        <div className="bar"><button type="button" className="p" onClick={addPicked}>저장</button><button type="button" onClick={() => { setSetOpen(false); setPick([]); }}>종료</button></div>
+        <style>{RW_CSS}</style>
+      </div>
+    );
+  }
   return (
     <div className="rw">
-      <div className="rw-q"><b>Checklist</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span></div>
-      <div className="sc" style={{ flex: 'none', maxHeight: 220 }}><table>
+      <div className="rw-q"><b>Checklist</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
+        <button type="button" onClick={() => { setSetOpen(true); setMsg(''); }}>추가</button>
+        <button type="button" aria-pressed={hist} className={hist ? 'p' : ''} onClick={() => setHist(v => !v)}>이력</button>
+      </div>
+      <div className="sc" style={{ flex: 'none', maxHeight: 260 }}><table>
         <thead><tr><th style={{ width: 50 }}>선택</th><th>항목</th><th>완료</th></tr></thead>
         <tbody>
-          {items.map((r, i) => <tr key={r.name}><td className="c"><input type="checkbox" checked={!!r.done} onChange={() => toggle(i)} aria-label={r.name} /></td><td>{r.name}</td><td className="c">{r.done}</td></tr>)}
+          {(hist ? items.filter(r => r.done) : items).map(r => { const i = items.indexOf(r); return <tr key={r.name}><td className="c"><input type="checkbox" checked={!!r.done} onChange={() => toggle(i)} aria-label={r.name} /></td><td>{r.name}</td><td className="c">{r.done}</td></tr>; })}
+          {hist && !items.some(r => r.done) && <tr><td colSpan={3} className="none">{NONE}</td></tr>}
         </tbody>
       </table></div>
-      <div className="box">
-        <h5>병동환자별 checklist set 등록</h5>
-        <label>병동<select value={ward} onChange={e => setWard(e.target.value)}>{WARDS.map(w => <option key={w.name}>{w.name}</option>)}</select></label>
-        <label>체크리스트명<input type="text" value={nm} onChange={e => setNm(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') find(); }} /></label>
-        <button type="button" onClick={find}>조회</button>
-      </div>
-      <div className="sc"><table>
-        <thead><tr><th style={{ width: 50 }}>선택</th><th>체크리스트명</th></tr></thead>
-        <tbody>
-          {list.map(n => <tr key={n}><td className="c"><input type="checkbox" checked={pick.includes(n)} onChange={e => setPick(p => (e.target.checked ? [...p, n] : p.filter(x => x !== n)))} aria-label={n} /></td><td>{n}</td></tr>)}
-          {list.length === 0 && <tr><td colSpan={2} className="none">{NONE}</td></tr>}
-        </tbody>
-      </table></div>
-      <div className="bar"><button type="button" className="p" onClick={addPicked}>추가</button><button type="button" onClick={onClose}>종료</button></div>
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
       <style>{RW_CSS}</style>
     </div>
   );
