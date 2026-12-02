@@ -13,6 +13,7 @@ import ProcInput from './ProcInput';
 import DxReg from './DxReg';
 import { USAGE_MAP, usageOf } from '../usage';
 import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransfer } from './RefWins';
+import { CautionWin, AllergyWin, ChecklistWin, DoseCalc, FeeWin, NarcQuery, MedGuide } from './ClinWins';
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
 import TodoList from './TodoList';
@@ -79,6 +80,13 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dcplan', label: '퇴원후 건강계획' },
   { id: 'usage', label: '용법조회' },
   { id: 'unauth', label: '미인증기록' },
+  { id: 'caution', label: 'Caution 관리' },
+  { id: 'allergy', label: '알레르기 관리' },
+  { id: 'chk', label: 'Checklist' },
+  { id: 'dose', label: '투약용량 계산' },
+  { id: 'fee', label: '수가정보조회' },
+  { id: 'narcq', label: '환자별 마약처방조회' },
+  { id: 'guide', label: '복약지도서' },
   { id: 'dietmgt', label: '식사발행/식이관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
   { id: 'wl:work', label: '간호단위 WORKLIST' },
@@ -111,10 +119,10 @@ const STUBS: { id: string; label: string }[] = [
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
-  { name: '정보조회', items: ['s:edu', 's:hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 's:cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 's:imgrsv', 's:round2', 'overview', 's:prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
+  { name: '정보조회', items: ['s:edu', 's:hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 's:cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 'fee', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 's:imgrsv', 's:round2', 'overview', 's:prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
-  { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth'] },
-  { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp'] },
+  { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth', 'caution', 'allergy', 'chk'] },
+  { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp', 'dose', 'narcq', 'guide'] },
   { name: '예약', items: ['adm', 'discharge'] },
   { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover'] },
   { name: '회송', items: [] },
@@ -442,7 +450,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1160,8 +1168,9 @@ export default function EhrNurse({
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
-                  <div className="ns-fl-m" style={{ left: dctx.x, top: dctx.y, position: 'fixed', zIndex: 41 }}>
+                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 470)), position: 'fixed', zIndex: 41 }}>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
+                    {([['1회추가', ''], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['추가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id) openMenu(id); setDctx(null); }}>{k}</button>)}
                   </div>
                 </>)}
         </main>
@@ -1201,7 +1210,7 @@ export default function EhrNurse({
 
       <div className="ns-bbar">
         <div>
-          {([['일일관리', ''], ['마약처방', ''], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
+          {([['일일관리', ''], ['마약처방', 'narcq'], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
         <div className="ns-bbr">
           <button type="button" className={actOn ? 'ns-bp' : ''} aria-pressed={actOn} onClick={() => setActOn(v => !v)}>간호활동</button>
@@ -1730,6 +1739,20 @@ export default function EhrNurse({
               </div>
             ) : w === 'usage' ? (
               <UsageWin onClose={onClose} />
+            ) : w === 'caution' ? (
+              <CautionWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'allergy' ? (
+              <AllergyWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'chk' ? (
+              <ChecklistWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'dose' ? (
+              <DoseCalc data={data} onClose={onClose} />
+            ) : w === 'fee' ? (
+              <FeeWin onClose={onClose} />
+            ) : w === 'narcq' ? (
+              <NarcQuery data={data} onClose={onClose} />
+            ) : w === 'guide' ? (
+              <MedGuide data={data} onClose={onClose} />
             ) : w === 'rxcmp' ? (
               <RxCompare data={data} onClose={onClose} />
             ) : w === 'futsch' ? (

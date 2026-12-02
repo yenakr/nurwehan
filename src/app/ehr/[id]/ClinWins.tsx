@@ -1,0 +1,407 @@
+'use client';
+
+import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { vnow } from '../vclock';
+import type { ChartData, Row } from '../types';
+import { narcOf } from '../narc';
+import { freqCode, usageOf } from '../usage';
+import { WARDS } from '../samples';
+import { DEPTS } from '../directory';
+import { RW_CSS } from './RefWins';
+
+type SD = Dispatch<SetStateAction<ChartData>>;
+type P = { data: ChartData; setData: SD; userName: string; onClose: () => void };
+
+const p2 = (n: number) => String(n).padStart(2, '0');
+const stamp = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`; };
+const today = () => stamp().slice(0, 10);
+const rowsOf = (d: ChartData, k: string): Row[] => d.forms?.[k] || [];
+const putRows = (setData: SD, k: string, f: (r: Row[]) => Row[]) => setData(d => ({ ...d, forms: { ...d.forms, [k]: f(d.forms?.[k] || []) } }));
+const NONE = 'No data to display';
+
+// ─── Caution 관리 (감염병 caution, 격리 현황) ───
+const CAUTIONS = ['CRE', 'CPE', 'MRSA', 'VRE', 'C. difficile', '결핵(TB)', 'Influenza', 'COVID-19', '옴', '수두', '기타'];
+export function CautionWin({ data, setData, userName, onClose }: P) {
+  const cau = rowsOf(data, 'caution');
+  const iso = rowsOf(data, 'isolation');
+  const [cat, setCat] = useState(CAUTIONS[0]);
+  const [cm, setCm] = useState('');
+  const [needIso, setNeedIso] = useState(false);
+  const [sel, setSel] = useState(-1);
+  const [all, setAll] = useState(false);
+  const [msg, setMsg] = useState('');
+  const cur = cau.map((r, i) => ({ r, i })).filter(({ r }) => r.st !== '해제');
+  const old = cau.map((r, i) => ({ r, i })).filter(({ r }) => r.st === '해제');
+  const add = () => {
+    if (cur.some(({ r }) => r.cat === cat)) { setMsg('이미 등록된 caution입니다'); return; }
+    putRows(setData, 'caution', rs => [...rs, { cat, time: stamp(), cmt: cm.trim(), iso: needIso ? 'Y' : '', st: '', by: userName }]);
+    setCm(''); setNeedIso(false); setMsg('등록되었습니다');
+  };
+  const release = () => {
+    if (sel < 0 || cau[sel]?.st === '해제') { setMsg('해제할 caution을 선택해 주세요'); return; }
+    putRows(setData, 'caution', rs => rs.map((r, i) => (i === sel ? { ...r, st: '해제', out: stamp() } : r)));
+    setSel(-1); setMsg('해제되었습니다');
+  };
+  const reqIso = () => {
+    if (iso.some(r => !r.out)) { setMsg('격리 중입니다'); return; }
+    putRows(setData, 'isolation', rs => [...rs, { req: stamp(), in: '', out: '', by: userName }]);
+    setMsg('격리가 의뢰되었습니다');
+  };
+  const enter = (i: number) => putRows(setData, 'isolation', rs => rs.map((r, j) => (j === i ? { ...r, in: stamp() } : r)));
+  const relIso = () => {
+    const k = iso.findIndex(r => !r.out);
+    if (k < 0) { setMsg('격리 중인 내역이 없습니다'); return; }
+    putRows(setData, 'isolation', rs => rs.map((r, j) => (j === k ? { ...r, out: stamp() } : r)));
+    setMsg('격리가 해제되었습니다');
+  };
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>Caution 현황</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span><button type="button" onClick={release}>Caution 해제</button></div>
+      <div className="sc" style={{ flex: 'none', maxHeight: 180 }}>
+        <table>
+          <thead><tr><th>순번</th><th>분류</th><th>등록일시</th><th>관리자 comment</th><th>격리필요</th></tr></thead>
+          <tbody>
+            {cur.map(({ r, i }, n) => <tr key={i} onClick={() => setSel(i)} style={{ cursor: 'pointer', background: sel === i ? '#e8f0f9' : undefined }}><td className="c">{n + 1}</td><td className="c"><b>{r.cat}</b></td><td className="c">{r.time}</td><td>{r.cmt}</td><td className="c">{r.iso === 'Y' ? '필요' : ''}</td></tr>)}
+            {cur.length === 0 && <tr><td colSpan={5} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="box">
+        <h5>감염병 검색/등록</h5>
+        <label>분류<select value={cat} onChange={e => setCat(e.target.value)}>{CAUTIONS.map(c => <option key={c}>{c}</option>)}</select></label>
+        <label>comment<input type="text" style={{ width: 220 }} value={cm} onChange={e => setCm(e.target.value)} /></label>
+        <label><input type="checkbox" checked={needIso} onChange={e => setNeedIso(e.target.checked)} />격리필요</label>
+        <button type="button" className="p" onClick={add}>등록</button>
+        <button type="button" style={{ marginLeft: 'auto' }} onClick={() => setAll(v => !v)} aria-pressed={all}>전체 감염병 조회</button>
+        {all && <div style={{ flex: '0 0 100%' }}>{CAUTIONS.map(c => <span key={c} style={{ display: 'inline-block', margin: '2px 10px 2px 0' }}>{c}</span>)}</div>}
+      </div>
+      <b>Caution 이력</b>
+      <div className="sc" style={{ flex: 'none', maxHeight: 130 }}>
+        <table>
+          <thead><tr><th>분류</th><th>등록일시</th><th>해제일시</th><th>관리자 comment</th><th>등록자</th></tr></thead>
+          <tbody>
+            {old.map(({ r, i }) => <tr key={i}><td className="c">{r.cat}</td><td className="c">{r.time}</td><td className="c">{r.out}</td><td>{r.cmt}</td><td className="c">{r.by}</td></tr>)}
+            {old.length === 0 && <tr><td colSpan={5} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="rw-q"><b>격리현황</b><span style={{ marginLeft: 'auto' }} /><button type="button" onClick={reqIso}>격리의뢰</button><button type="button" onClick={relIso}>격리해제</button></div>
+      <div className="sc" style={{ flex: 'none', maxHeight: 130 }}>
+        <table>
+          <thead><tr><th>의뢰일시</th><th>입실</th><th>퇴실</th><th>의뢰자</th></tr></thead>
+          <tbody>
+            {iso.map((r, i) => <tr key={i}><td className="c">{r.req}</td><td className="c">{r.in || (!r.out && <button type="button" onClick={() => enter(i)}>입실</button>)}</td><td className="c">{r.out}</td><td className="c">{r.by}</td></tr>)}
+            {iso.length === 0 && <tr><td colSpan={4} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 알레르기 관리 ───
+const ALG_TABS = ['감염', '약물이상반응', '일반'] as const;
+const GEN_KINDS = ['식품', '혈액', '환경', '기타'];
+export function AllergyWin({ data, setData, userName, onClose }: P) {
+  const [tab, setTab] = useState<(typeof ALG_TABS)[number]>('약물이상반응');
+  const al = rowsOf(data, 'allergy');
+  const [f, setF] = useState({ kind: '약물이상반응', drug: '', step: '확인', date: today(), info: '', sev: '중등도' });
+  const [ast, setAst] = useState({ drug: '', date: today(), res: 'SKIN(-)', cmt: '' });
+  const [g, setG] = useState({ kind: GEN_KINDS[0], text: '' });
+  const [msg, setMsg] = useState('');
+  const cau = rowsOf(data, 'caution');
+  const addDrug = () => {
+    if (!f.drug.trim()) { setMsg('약품명을 입력해 주세요'); return; }
+    putRows(setData, 'allergy', rs => [...rs, { tab: 'drug', ...f, by: userName }]);
+    setF({ ...f, drug: '', info: '' }); setMsg('저장되었습니다');
+  };
+  const addAst = () => {
+    if (!ast.drug.trim()) { setMsg('약물명을 입력해 주세요'); return; }
+    putRows(setData, 'allergy', rs => [...rs, { tab: 'ast', ...ast, by: userName }]);
+    setAst({ ...ast, drug: '', cmt: '' }); setMsg('저장되었습니다');
+  };
+  const addGen = () => {
+    if (!g.text.trim()) { setMsg('내용을 입력해 주세요'); return; }
+    putRows(setData, 'allergy', rs => [...rs, { tab: 'gen', ...g, date: today(), by: userName }]);
+    setG({ ...g, text: '' }); setMsg('저장되었습니다');
+  };
+  const del = (i: number) => putRows(setData, 'allergy', rs => rs.filter((_, j) => j !== i));
+  const part = (t: string) => al.map((r, i) => ({ r, i })).filter(({ r }) => r.tab === t);
+  return (
+    <div className="rw">
+      <div className="rw-q" role="tablist">
+        {ALG_TABS.map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'p' : ''} onClick={() => { setTab(t); setMsg(''); }}>{t}</button>)}
+        <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
+      </div>
+      {tab === '감염' && (
+        <div className="sc"><table>
+          <thead><tr><th>분류</th><th>등록일시</th><th>상태</th><th>관리자 comment</th></tr></thead>
+          <tbody>
+            {cau.map((r, i) => <tr key={i}><td className="c">{r.cat}</td><td className="c">{r.time}</td><td className="c">{r.st === '해제' ? '해제' : '현재'}</td><td>{r.cmt}</td></tr>)}
+            {cau.length === 0 && <tr><td colSpan={4} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table></div>
+      )}
+      {tab === '약물이상반응' && (
+        <>
+          <div className="box">
+            <h5>약물이상반응 입력</h5>
+            <label>구분<select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })}><option>약물이상반응</option><option>부작용</option></select></label>
+            <label>약품명<input type="text" value={f.drug} onChange={e => setF({ ...f, drug: e.target.value })} /></label>
+            <label>진행단계<select value={f.step} onChange={e => setF({ ...f, step: e.target.value })}><option>의심</option><option>확인</option></select></label>
+            <label>발생일<input type="date" value={f.date} onChange={e => setF({ ...f, date: e.target.value })} /></label>
+            <label>심각도<select value={f.sev} onChange={e => setF({ ...f, sev: e.target.value })}><option>경증</option><option>중등도</option><option>중증</option></select></label>
+            <label style={{ flex: '0 0 100%' }}>유해반응정보<input type="text" style={{ flex: 1 }} value={f.info} onChange={e => setF({ ...f, info: e.target.value })} /></label>
+            <button type="button" className="p" onClick={addDrug}>입력</button>
+          </div>
+          <div className="sc"><table>
+            <thead><tr><th>구분</th><th>약품명</th><th>진행단계</th><th>발생일</th><th>유해반응정보</th><th>심각도</th><th /></tr></thead>
+            <tbody>
+              {part('drug').map(({ r, i }) => <tr key={i}><td className="c">{r.kind}</td><td>{r.drug}</td><td className="c">{r.step}</td><td className="c">{r.date}</td><td>{r.info}</td><td className="c">{r.sev}</td><td className="c"><button type="button" onClick={() => del(i)}>삭제</button></td></tr>)}
+              {part('drug').length === 0 && <tr><td colSpan={7} className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+          <div className="box">
+            <h5>AST 시행여부</h5>
+            <label>약물명<input type="text" value={ast.drug} onChange={e => setAst({ ...ast, drug: e.target.value })} /></label>
+            <label>결과<select value={ast.res} onChange={e => setAst({ ...ast, res: e.target.value })}><option>SKIN(+)</option><option>SKIN(-)</option></select></label>
+            <label>발생일자<input type="date" value={ast.date} onChange={e => setAst({ ...ast, date: e.target.value })} /></label>
+            <label>comment<input type="text" value={ast.cmt} onChange={e => setAst({ ...ast, cmt: e.target.value })} /></label>
+            <button type="button" className="p" onClick={addAst}>입력</button>
+          </div>
+          <div className="sc"><table>
+            <thead><tr><th>SKIN(+)</th><th>SKIN(-)</th></tr></thead>
+            <tbody><tr>
+              {(['SKIN(+)', 'SKIN(-)'] as const).map(k => (
+                <td key={k} style={{ verticalAlign: 'top', width: '50%' }}>
+                  {part('ast').filter(({ r }) => r.res === k).map(({ r, i }) => <div key={i}>{r.drug} {r.date} {r.cmt} <button type="button" onClick={() => del(i)}>삭제</button></div>)}
+                </td>
+              ))}
+            </tr></tbody>
+          </table></div>
+        </>
+      )}
+      {tab === '일반' && (
+        <>
+          <div className="box">
+            <h5>알레르기 입력</h5>
+            <label>구분<select value={g.kind} onChange={e => setG({ ...g, kind: e.target.value })}>{GEN_KINDS.map(k => <option key={k}>{k}</option>)}</select></label>
+            <label>내용<input type="text" style={{ width: 260 }} value={g.text} onChange={e => setG({ ...g, text: e.target.value })} /></label>
+            <button type="button" className="p" onClick={addGen}>입력</button>
+          </div>
+          <div className="sc"><table>
+            <thead><tr><th>구분</th><th>내용</th><th>등록일</th><th>등록자</th><th /></tr></thead>
+            <tbody>
+              {part('gen').map(({ r, i }) => <tr key={i}><td className="c">{r.kind}</td><td>{r.text}</td><td className="c">{r.date}</td><td className="c">{r.by}</td><td className="c"><button type="button" onClick={() => del(i)}>삭제</button></td></tr>)}
+              {part('gen').length === 0 && <tr><td colSpan={5} className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+        </>
+      )}
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── Checklist (수술 전, 검사 전 확인 목록) ───
+const CK_DEF = ['MN NPO', 'AST'];
+const CK_SETS = ['CT(조영제 사용)', 'PET-CT'];
+export function ChecklistWin({ data, setData, userName, onClose }: P) {
+  const rows = rowsOf(data, 'checklist');
+  const [ward, setWard] = useState(data.info.ward || WARDS[0].name);
+  const [nm, setNm] = useState('');
+  const [hit, setHit] = useState<string[] | null>(null);
+  const [pick, setPick] = useState<string[]>([]);
+  const [msg, setMsg] = useState('');
+  const items = rows.length ? rows : CK_DEF.map(n => ({ name: n, done: '' }));
+  const commit = (rs: Row[]) => putRows(setData, 'checklist', () => rs);
+  const toggle = (i: number) => commit(items.map((r, j) => (j === i ? { ...r, done: r.done ? '' : `${stamp()} ${userName}` } : r)));
+  const addPicked = () => {
+    const add = pick.filter(n => !items.some(r => r.name === n)).map(n => ({ name: n, done: '' }));
+    if (!add.length) { setMsg('추가할 체크리스트를 선택해 주세요'); return; }
+    commit([...items, ...add]); setPick([]); setMsg('추가되었습니다');
+  };
+  const list = (hit ?? CK_SETS);
+  const find = () => { const k = nm.trim().toLowerCase(); setHit(k ? CK_SETS.filter(n => n.toLowerCase().includes(k)) : null); };
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>Checklist</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span></div>
+      <div className="sc" style={{ flex: 'none', maxHeight: 220 }}><table>
+        <thead><tr><th style={{ width: 50 }}>선택</th><th>항목</th><th>완료</th></tr></thead>
+        <tbody>
+          {items.map((r, i) => <tr key={r.name}><td className="c"><input type="checkbox" checked={!!r.done} onChange={() => toggle(i)} aria-label={r.name} /></td><td>{r.name}</td><td className="c">{r.done}</td></tr>)}
+        </tbody>
+      </table></div>
+      <div className="box">
+        <h5>병동환자별 checklist set 등록</h5>
+        <label>병동<select value={ward} onChange={e => setWard(e.target.value)}>{WARDS.map(w => <option key={w.name}>{w.name}</option>)}</select></label>
+        <label>체크리스트명<input type="text" value={nm} onChange={e => setNm(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') find(); }} /></label>
+        <button type="button" onClick={find}>조회</button>
+      </div>
+      <div className="sc"><table>
+        <thead><tr><th style={{ width: 50 }}>선택</th><th>체크리스트명</th></tr></thead>
+        <tbody>
+          {list.map(n => <tr key={n}><td className="c"><input type="checkbox" checked={pick.includes(n)} onChange={e => setPick(p => (e.target.checked ? [...p, n] : p.filter(x => x !== n)))} aria-label={n} /></td><td>{n}</td></tr>)}
+          {list.length === 0 && <tr><td colSpan={2} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="bar"><button type="button" className="p" onClick={addPicked}>추가</button><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 투약용량 계산 (주입속도/용량) ───
+const DOSE_PRESET: { name: string; vol: string; amt: string; unit: string }[] = [
+  { name: 'Insulin', vol: '100', amt: '100', unit: 'unit' },
+  { name: 'Heparin 25,000/5ml', vol: '500', amt: '25000', unit: 'unit' },
+  { name: 'Heparin 20,000/20ml', vol: '20', amt: '20000', unit: 'unit' },
+];
+const num = (s: string) => { const n = Number(s.replace(/,/g, '')); return Number.isFinite(n) ? n : NaN; };
+export function DoseCalc({ data, onClose }: { data: ChartData; onClose: () => void }) {
+  const wt0 = /(\d+(?:\.\d+)?)\s*kg/i.exec(`${data.info.weight || ''}`)?.[1] || (data.info.weight || '');
+  const [mode, setMode] = useState<'rate' | 'etc'>('rate');
+  const [f, setF] = useState({ vol: '', amt: '', unit: 'unit', wt: wt0, dose: '', perKg: true, rate: '' });
+  const [etc, setEtc] = useState('');
+  const set = (p: Partial<typeof f>) => setF(v => ({ ...v, ...p }));
+  const vol = num(f.vol), amt = num(f.amt), wt = num(f.wt);
+  const k = f.perKg ? wt : 1;
+  const ok = vol > 0 && amt > 0 && k > 0;
+  const calcRate = (dose: string) => { const d = num(dose); return ok && d >= 0 ? String(Math.round((d * k * vol / amt) * 100) / 100) : ''; };
+  const calcDose = (rate: string) => { const r = num(rate); return ok && r >= 0 ? String(Math.round((r * amt / (vol * k)) * 1000) / 1000) : ''; };
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>투약용량 계산</b>
+        <label><input type="radio" checked={mode === 'rate'} onChange={() => setMode('rate')} />주입속도/용량</label>
+        <label><input type="radio" checked={mode === 'etc'} onChange={() => setMode('etc')} />기타</label>
+      </div>
+      {mode === 'rate' ? (
+        <div className="box" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+          <div className="rw-q">{DOSE_PRESET.map(p => <button key={p.name} type="button" onClick={() => set({ vol: p.vol, amt: p.amt, unit: p.unit, dose: '', rate: '' })}>{p.name}</button>)}</div>
+          <div className="rw-q">
+            <label>수액량<input type="text" inputMode="decimal" style={{ width: 80 }} value={f.vol} onChange={e => set({ vol: e.target.value, rate: calcRate(f.dose) })} />mL</label>
+            <label>함량<input type="text" inputMode="decimal" style={{ width: 90 }} value={f.amt} onChange={e => set({ amt: e.target.value })} />
+              <select value={f.unit} onChange={e => set({ unit: e.target.value })}><option>unit</option><option>mg</option><option>mcg</option></select></label>
+            <label>체중<input type="text" inputMode="decimal" style={{ width: 70 }} value={f.wt} onChange={e => set({ wt: e.target.value })} />kg</label>
+          </div>
+          <div className="rw-q">
+            <label>주입용량<input type="text" inputMode="decimal" style={{ width: 80 }} value={f.dose} onChange={e => set({ dose: e.target.value, rate: calcRate(e.target.value) })} />
+              <select value={f.perKg ? 'k' : 'n'} onChange={e => set({ perKg: e.target.value === 'k' })}><option value="k">{f.unit}/kg/hr</option><option value="n">{f.unit}/hr</option></select></label>
+            <span>=</span>
+            <label>주입속도<input type="text" inputMode="decimal" style={{ width: 80 }} value={f.rate} onChange={e => set({ rate: e.target.value, dose: calcDose(e.target.value) })} />cc/hr</label>
+          </div>
+          {!ok && (f.dose || f.rate) && <span className="l3">수액량, 함량{f.perKg ? ', 체중' : ''}을 입력해 주세요</span>}
+        </div>
+      ) : (
+        <div className="box"><h5>기타</h5><textarea rows={6} value={etc} onChange={e => setEtc(e.target.value)} /></div>
+      )}
+      <div className="bar"><button type="button" onClick={() => { setF({ vol: '', amt: '', unit: 'unit', wt: wt0, dose: '', perKg: true, rate: '' }); setEtc(''); }}>초기화</button><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 수가정보조회 ───
+const FEE: [string, string, string, string, number, number, number, number, number][] = [
+  ['AA154', '초진 진찰료', '진찰', '의원', 17000, 17000, 22100, 17000, 34000],
+  ['L1001', 'CBC (일반혈액검사)', '검사', '검사', 4100, 4100, 5330, 4100, 8200],
+  ['L2020', 'Chemistry (AST/ALT)', '검사', '검사', 1800, 1800, 2340, 1800, 3600],
+  ['E6541', 'Chest PA', '영상', '방사선', 8650, 8650, 11245, 8650, 17300],
+  ['HC321', '기본 정맥주사', '처치', '처치', 2900, 2900, 3770, 2900, 5800],
+  ['KK010', '도뇨관 삽입', '처치', '처치', 4300, 4300, 5590, 4300, 8600],
+  ['M0111', '단순 드레싱', '처치', '처치', 3200, 3200, 4160, 3200, 6400],
+  ['IJ440', '산소요법(비강캐뉼라)', '처치', '처치', 1500, 1500, 1950, 1500, 3000],
+];
+export function FeeWin({ onClose }: { onClose: () => void }) {
+  const [q, setQ] = useState('');
+  const [k, setK] = useState('');
+  const hits = FEE.filter(r => !k || r[0].toLowerCase().includes(k) || r[1].toLowerCase().includes(k));
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>수가정보조회</b>
+        <label>처방코드/처방명<input type="text" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') setK(q.trim().toLowerCase()); }} /></label>
+        <button type="button" className="p" onClick={() => setK(q.trim().toLowerCase())}>조회</button>
+      </div>
+      <div className="sc"><table>
+        <thead><tr><th>처방코드</th><th>처방명</th><th>구분</th><th>모형</th><th>의료급여</th><th>산재</th><th>자보</th><th>일반</th><th>국제</th></tr></thead>
+        <tbody>
+          {hits.map(r => <tr key={r[0]}><td className="c">{r[0]}</td><td>{r[1]}</td><td className="c">{r[2]}</td><td className="c">{r[3]}</td>{r.slice(4).map((v, i) => <td key={i} style={{ textAlign: 'right' }}>{Number(v).toLocaleString()}</td>)}</tr>)}
+          {hits.length === 0 && <tr><td colSpan={9} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 환자별 마약처방조회 ───
+export function NarcQuery({ data, onClose }: { data: ChartData; onClose: () => void }) {
+  const rows = data.orders.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && narcOf(o.name)).map(o => ({ o, k: narcOf(o.name) }));
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>환자별 마약처방조회</b><span style={{ marginLeft: 'auto' }}>{data.info.name} {data.info.ptNo}</span></div>
+      <div className="sc"><table>
+        <thead><tr><th>구분</th><th>처방명</th><th>용량</th><th>경로</th><th>빈도</th><th>상태</th></tr></thead>
+        <tbody>
+          {rows.map(({ o, k }, i) => <tr key={i}><td className="c">{k}</td><td>{o.name}</td><td className="c">{o.dose}{o.unit}</td><td className="c">{o.route}</td><td className="c">{freqCode(o)}</td><td className="c">{o.st || ''}</td></tr>)}
+          {rows.length === 0 && <tr><td colSpan={6} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 복약지도서 ───
+const CAUTION_TXT: [RegExp, string][] = [
+  [/tylenol|acetaminophen|paracetamol/i, '간독성 주의, 하루 4g 초과 금지, 음주 시 복용 주의'],
+  [/aspirin|asa/i, '위장장애, 출혈 경향 주의, 식후 복용'],
+  [/ibuprofen|naproxen|diclofenac|celecoxib|NSAID/i, '위장장애, 신기능 저하 주의, 식후 복용'],
+  [/insulin|lantus|novorapid|fiasp/i, '저혈당 증상(식은땀, 떨림, 어지러움) 시 즉시 알리기, 식사 시간 지키기'],
+  [/warfarin|heparin|enoxaparin|clopidogrel/i, '출혈 경향 주의, 멍 또는 잇몸 출혈 시 알리기'],
+  [/amlodipine|nifedipine|losartan|valsartan|atenolol|bisoprolol/i, '어지러움, 기립성 저혈압 주의, 천천히 일어나기'],
+  [/omeprazole|esomeprazole|pantoprazole|famotidine|lansoprazole/i, '식전 복용, 두통 또는 설사 시 알리기'],
+  [/ondansetron|metoclopramide/i, '변비, 어지러움 가능'],
+  [/morphine|fentanyl|oxycodone|tramadol|pethidine/i, '졸음, 변비, 호흡 억제 주의, 마약류 관리 대상'],
+  [/amoxicillin|ceftriaxone|cefazolin|cefixime|piperacillin|vancomycin|levofloxacin/i, '발진, 설사, 알레르기 반응 시 즉시 알리기, 처방 기간 지키기'],
+  [/furosemide|spironolactone/i, '소변량 증가, 어지러움, 전해질 이상 주의'],
+  [/prednisolone|dexamethasone|methylprednisolone/i, '혈당 상승, 위장장애 주의, 임의 중단 금지'],
+];
+const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '복용 중 이상 증상이 있으면 간호사에게 알려 주세요';
+export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => void }) {
+  const i = data.info;
+  const meds = useMemo(() => data.orders.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && !/^check/i.test(o.name) && (o.dose || o.route) && o.st !== 'D/C'), [data.orders]);
+  const no = String(Number((i.ptNo || '0').replace(/\D/g, '')) % 1000 || 1);
+  const print = () => {
+    const w = window.open('', '_blank', 'width=800,height=900');
+    if (!w) return;
+    const esc = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>복약지도서</title><style>body{font:13px sans-serif;padding:24px}h2{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;text-align:left;vertical-align:top}th{background:#eee}</style><h2>${esc(i.name || '')}님 복약지도서</h2><p>환자번호 ${esc(i.ptNo || '')} / ${esc(i.ageSex || '')}<br>병동 ${esc(i.ward || '')} ${esc(i.bed || '')} / 처방일 ${today()} / 진료과 ${esc(DEPTS.find(x => x.code === i.dept)?.name || i.dept || '')}</p><table><tr><th>약품</th><th>용법</th><th>부작용 및 주의사항</th></tr>${meds.map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(`${o.dose || ''}${o.unit || ''} ${o.route || ''} ${freqCode(o)}`.trim())}</td><td>${esc(cautionOf(o.name || ''))}</td></tr>`).join('')}</table>`);
+    w.document.close(); w.focus(); w.print();
+  };
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>복약지도서</b><span style={{ marginLeft: 'auto' }} /><button type="button" onClick={print} disabled={meds.length === 0}>출력</button></div>
+      <div className="box" style={{ flexDirection: 'column', gap: 4 }}>
+        <h5 style={{ textAlign: 'center', fontSize: 16 }}>{i.name} 님 복약지도서</h5>
+        <div>투약번호 {no} / 병동 {i.ward} ({i.bed})</div>
+        <div>환자번호 {i.ptNo} / {i.ageSex}</div>
+        <div>처방일 {today()} / 진료과 {DEPTS.find(x => x.code === i.dept)?.name || i.dept}</div>
+      </div>
+      <div className="sc"><table>
+        <thead><tr><th>약품</th><th>용법</th><th>부작용 및 주의사항</th></tr></thead>
+        <tbody>
+          {meds.map((o, k) => <tr key={k}><td>{o.name}</td><td>{[o.dose && `${o.dose}${o.unit || ''}`, o.route, freqCode(o) || usageOf(o)].filter(Boolean).join(' ')}</td><td>{cautionOf(o.name || '')}</td></tr>)}
+          {meds.length === 0 && <tr><td colSpan={3} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
