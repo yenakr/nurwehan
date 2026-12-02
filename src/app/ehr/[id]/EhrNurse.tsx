@@ -346,6 +346,7 @@ export default function EhrNurse({
   const [dq, setDq] = useState('');
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [chk, setChk] = useState<Item | null>(null);
+  const [cert, setCert] = useState<{ idx: number; key: string } | null>(null);
   const [c5, setC5] = useState<Record<string, boolean>>({ g2: true, g3: true });
   const [dbl, setDbl] = useState('');
   const [pt, setPt] = useState('');
@@ -877,7 +878,7 @@ export default function EhrNurse({
                     }
                     if (k < done.length) {
                       const last = k === done.length - 1;
-                      if ((r.ua || '').split(',').includes(done[k])) return <button type="button" className="ns-sl ns-sl-done ns-sl-un" title="미인증 서명(PDA 액팅) — 누르면 인증" disabled={stop} onClick={() => certify(it.i, done[k])}><Sig v={r[done[k]] || ''} /></button>;
+                      if ((r.ua || '').split(',').includes(done[k])) return <button type="button" className="ns-sl ns-sl-done ns-sl-un" title="미인증 서명(PDA 액팅) — 누르면 5 rights 확인 후 인증" disabled={stop} onClick={() => { setC5({}); setCert({ idx: it.i, key: done[k] }); }}><Sig v={r[done[k]] || ''} /></button>;
                       return <button type="button" className="ns-sl ns-sl-done" title={last ? '누르면 취소' : ''} disabled={stop || !last} onClick={() => unSlot(it)}><Sig v={r[done[k]] || ''} />{r[`v${done[k].slice(1)}`] ? ` (확인 ${r[`v${done[k].slice(1)}`]})` : ''}</button>;
                     }
                     if (kind === 'prn') return k === done.length && !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>+ 투약</button> : null;
@@ -1283,6 +1284,33 @@ export default function EhrNurse({
 
       {cmp && <OrderCompare data={data} today={date} onClose={() => setCmp(false)} />}
 
+      {cert && (() => {
+        const r = data.orders[cert.idx] || {};
+        const pdaAt = (r[cert.key] || '').split('/')[0].trim() || '-';
+        const need = ['p', 'd', 'q', 'r', 't'];
+        const ok = need.every(k => c5[k]);
+        const row = (k: string, label: string) => <label className="ns-ncb"><input type="checkbox" checked={!!c5[k]} onChange={e => setC5(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>;
+        return (
+          <div className="ns-nmd" role="dialog" aria-label="미인증 투약 확인">
+            <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setCert(null)} />
+            <div className="ns-nmb">
+              <header><b>미인증 투약 확인</b><button type="button" onClick={() => setCert(null)}>닫기</button></header>
+              <div className="ns-nmc">
+                <div className="ns-nstep"><b>PDA 스캔 기록</b><span>{pdaAt} {data.info.name}</span></div>
+                {row('p', `환자: ${data.info.name || ''}`)}
+                {row('d', `약물: ${r.name || ''}`)}
+                {row('q', `용량: ${r.dose || ''}${r.unit || ''}`)}
+                {row('r', `경로: ${r.route || '-'}`)}
+                {row('t', `시간: ${pdaAt} (PDA 스캔 기준)`)}
+                <div className="ns-nfa">
+                  <button type="button" onClick={() => setCert(null)}>취소</button>
+                  <button type="button" className="ns-go" disabled={!ok} onClick={() => { certify(cert.idx, cert.key); setCert(null); }}>투약서명</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {chk && (() => {
         const r = chk.r;
         const al = (i.allergy || '').replace(/\(.*\)/, '').trim();
