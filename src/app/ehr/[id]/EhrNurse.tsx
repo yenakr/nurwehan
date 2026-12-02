@@ -493,6 +493,7 @@ export default function EhrNurse({
   const [grpH, setGrpH] = useState('');
   const [grpI, setGrpI] = useState('');
   const [usageQ, setUsageQ] = useState('');
+  const [chkMode, setChkMode] = useState<'set' | 'hist' | ''>('');
   const [fCtx, setFCtx] = useState<{ x: number; y: number; it: string; d: string; h: string } | null>(null);
   const ALLH = Array.from({ length: 24 }, (_, k) => String(k).padStart(2, '0'));
   const [fShift, setFShift] = useState<'all' | 'D' | 'E' | 'N'>('all');
@@ -1200,7 +1201,13 @@ export default function EhrNurse({
         <aside className={`ns-nr ${rOpen ? '' : 'ns-nrc'}`}>
           <button type="button" className={`ns-figb ns-rfold ${rOpen ? '' : 'ns-rfc'}`} aria-expanded={rOpen} title={rOpen ? '접기' : '펼치기'} onClick={() => setROpen(v => !v)}>{rOpen ? '▶' : '◀'}</button>
           {rOpen && <>
-          {cl.length === 0 && <div className="ns-nbox"><h4>체크리스트</h4><p className="ns-nnone">No data to display</p></div>}
+          <div className="ns-nbox">
+            <h4 className="ns-nch">체크리스트<span><button type="button" onClick={() => { setChkMode('set'); openMenu('chk'); }}>추가</button><button type="button" onClick={() => { setChkMode('hist'); openMenu('chk'); }}>이력</button></span></h4>
+            {(data.forms?.checklist || []).length === 0 && cl.length === 0 && <p className="ns-nnone">No data to display</p>}
+            {(data.forms?.checklist || []).map((c, k) => (
+              <label key={`${c.name}${k}`} className="ns-ncb"><input type="checkbox" checked={!!c.done} onChange={() => setData(d => ({ ...d, forms: { ...d.forms, checklist: (d.forms?.checklist || []).map((x, j) => (j === k ? { ...x, done: x.done ? '' : `${hm()} ${userName}` } : x)) } }))} />{c.name}</label>
+            ))}
+          </div>
           {cl.map(g => (
             <div key={g.title} className="ns-nbox">
               <h4>체크리스트, {g.title}</h4>
@@ -1722,7 +1729,7 @@ export default function EhrNurse({
             ) : w === 'care' ? (
               <CarePlanWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'chk' ? (
-              <ChecklistWin data={data} setData={setData} userName={userName} onClose={onClose} />
+              <ChecklistWin key={chkMode} initMode={chkMode} data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'dose' ? (
               <DoseCalc data={data} onClose={onClose} />
             ) : w === 'fee' ? (
@@ -1900,6 +1907,9 @@ export default function EhrNurse({
         .ns-nph .ns-nkind button { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #cbd5e1; cursor: pointer; }
         .ns-nph .ns-nkind button.on { color: #fff; border-color: transparent; background: #6b7280; }
         .ns-nph .ns-nkind button.on.k병동 { background: #16a34a; } .ns-nph .ns-nkind button.on.k응급 { background: #dc2626; }
+        .ns-nch { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .ns-nch span { display: inline-flex; gap: 3px; }
+        .ns-nch button { font: inherit; font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
         .ns-lbw { padding: 0 12px 10px; }
         .ns-lbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
         .ns-lbs .ns-lb { padding: 3px 1px; font-size: 11px; line-height: 1.2; min-height: 26px; text-align: center; white-space: normal; word-break: keep-all; min-width: 0; }

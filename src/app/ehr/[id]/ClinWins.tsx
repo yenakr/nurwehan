@@ -211,14 +211,14 @@ export function AllergyWin({ data, setData, userName, onClose }: P) {
 // ─── Checklist (수술 전, 검사 전 확인 목록) ───
 const CK_DEF = ['MN NPO', 'AST'];
 const CK_SETS = ['CT(조영제 사용)', 'PET-CT'];
-export function ChecklistWin({ data, setData, userName, onClose }: P) {
+export function ChecklistWin({ data, setData, userName, onClose, initMode }: P & { initMode?: 'set' | 'hist' | '' }) {
   const rows = rowsOf(data, 'checklist');
   const [ward, setWard] = useState(data.info.ward || WARDS[0].name);
   const [nm, setNm] = useState('');
   const [hit, setHit] = useState<string[] | null>(null);
   const [pick, setPick] = useState<string[]>([]);
-  const [setOpen, setSetOpen] = useState(false);
-  const [hist, setHist] = useState(false);
+  const [setOpen, setSetOpen] = useState(initMode === 'set');
+  const [hist, setHist] = useState(initMode === 'hist');
   const [msg, setMsg] = useState('');
   const items: Row[] = rows.length ? rows : CK_DEF.map(n => ({ name: n, done: "" }));
   const commit = (rs: Row[]) => putRows(setData, 'checklist', () => rs);
