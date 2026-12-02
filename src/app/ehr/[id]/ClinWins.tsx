@@ -8,6 +8,8 @@ import { freqCode, usageOf } from '../usage';
 import { WARDS } from '../samples';
 import { DEPTS } from '../directory';
 import { RW_CSS } from './RefWins';
+import { NANDA } from '../nanda';
+import { CARE_DX } from '../phrases';
 
 type SD = Dispatch<SetStateAction<ChartData>>;
 type P = { data: ChartData; setData: SD; userName: string; onClose: () => void };
@@ -415,6 +417,99 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
         </tbody>
       </table></div>
       <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
+
+// ─── 간호계획 (간호진단/문제 - 간호결과 - 간호중재). 병동 F-O-I 에서 골라 적용 ───
+export function CarePlanWin({ data, setData, userName }: P) {
+  const [foi, setFoi] = useState(false);
+  const [sel, setSel] = useState<number[]>([]);
+  const [q, setQ] = useState('');
+  const [dx, setDx] = useState('');
+  const [rs, setRs] = useState<string[]>([]);
+  const [pl, setPl] = useState<string[]>([]);
+  const [msg, setMsg] = useState('');
+  const lib = CARE_DX.find(c => c.dx === dx);
+  const all = useMemo(() => {
+    const m = new Map<string, boolean>();
+    CARE_DX.forEach(c => m.set(c.dx, true));
+    NANDA.forEach(g => g.items.forEach(([ko]) => { if (!m.has(ko)) m.set(ko, false); }));
+    return [...m.entries()].map(([ko, tpl]) => ({ ko, tpl }));
+  }, []);
+  const k = q.trim().toLowerCase();
+  const list = k ? all.filter(r => r.ko.toLowerCase().includes(k)) : all;
+  const results = lib ? [...lib.goal, ...lib.evalu] : [];
+  const tog = (a: string[], set: (v: string[]) => void, v: string) => set(a.includes(v) ? a.filter(x => x !== v) : [...a, v]);
+  const apply = () => {
+    if (!dx) { setMsg('간호진단/문제를 선택해 주세요'); return; }
+    const r: Row = { dt: stamp(), dx, goal: rs.join('\n'), plan: pl.join('\n'), data: '', eval: '', by: userName };
+    setData(d => ({ ...d, care: [r, ...d.care] }));
+    setFoi(false); setDx(''); setRs([]); setPl([]); setMsg('적용되었습니다');
+  };
+  const del = () => {
+    if (!sel.length) { setMsg('삭제할 행을 선택해 주세요'); return; }
+    setData(d => ({ ...d, care: d.care.filter((_, i) => !sel.includes(i)) }));
+    setSel([]); setMsg('삭제되었습니다');
+  };
+  if (foi) {
+    return (
+      <div className="rw">
+        <div className="rw-q"><b>병동 F-O-I</b>
+          <label>검색<input type="text" value={q} onChange={e => setQ(e.target.value)} /></label>
+          <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
+        </div>
+        <div className="cp3">
+          <div className="sc"><table>
+            <thead><tr><th>간호진단/문제</th></tr></thead>
+            <tbody>
+              {list.map(r => <tr key={r.ko} className={dx === r.ko ? 'on' : ''} onClick={() => { setDx(r.ko); setRs([]); setPl([]); }} style={{ cursor: 'pointer' }}><td>{r.ko}{r.tpl ? ' *' : ''}</td></tr>)}
+              {list.length === 0 && <tr><td className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+          <div className="sc"><table>
+            <thead><tr><th style={{ width: 36 }}>선택</th><th>간호결과</th></tr></thead>
+            <tbody>
+              {results.map(t => <tr key={t}><td className="c"><input type="checkbox" checked={rs.includes(t)} onChange={() => tog(rs, setRs, t)} aria-label={t} /></td><td>{t}</td></tr>)}
+              {results.length === 0 && <tr><td colSpan={2} className="none">{dx ? '예시 문구 없음' : NONE}</td></tr>}
+            </tbody>
+          </table></div>
+          <div className="sc"><table>
+            <thead><tr><th style={{ width: 36 }}>선택</th><th>간호중재</th></tr></thead>
+            <tbody>
+              {(lib?.plan || []).map(t => <tr key={t}><td className="c"><input type="checkbox" checked={pl.includes(t)} onChange={() => tog(pl, setPl, t)} aria-label={t} /></td><td>{t}</td></tr>)}
+              {!(lib?.plan || []).length && <tr><td colSpan={2} className="none">{dx ? '예시 문구 없음' : NONE}</td></tr>}
+            </tbody>
+          </table></div>
+        </div>
+        <div className="bar"><button type="button" className="p" onClick={apply}>적용</button><button type="button" onClick={() => { setFoi(false); setMsg(''); }}>닫기</button></div>
+        <style>{RW_CSS}</style>
+        <style>{`.cp3{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;flex:1;min-height:0}.cp3 tr.on td{background:#dbe8f7;font-weight:700}`}</style>
+      </div>
+    );
+  }
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>간호계획</b>
+        <button type="button" onClick={() => { setFoi(true); setMsg(''); }}>병동 F-O-I</button>
+        <button type="button" onClick={del}>삭제</button>
+        <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
+      </div>
+      <div className="sc"><table>
+        <thead><tr><th style={{ width: 36 }}>선택</th><th style={{ width: 110 }}>일시</th><th>간호진단/문제</th><th>간호결과</th><th>간호중재</th><th style={{ width: 60 }}>작성자</th></tr></thead>
+        <tbody>
+          {data.care.map((c, i) => (
+            <tr key={i}>
+              <td className="c"><input type="checkbox" checked={sel.includes(i)} onChange={() => setSel(v => (v.includes(i) ? v.filter(x => x !== i) : [...v, i]))} aria-label="선택" /></td>
+              <td>{c.dt || ''}</td><td>{c.dx}</td>
+              <td style={{ whiteSpace: 'pre-line' }}>{[c.goal, c.eval].filter(Boolean).join('\n')}</td>
+              <td style={{ whiteSpace: 'pre-line' }}>{c.plan}</td><td>{c.by || ''}</td>
+            </tr>
+          ))}
+          {data.care.length === 0 && <tr><td colSpan={6} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
       <style>{RW_CSS}</style>
     </div>
   );
