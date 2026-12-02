@@ -80,7 +80,7 @@
         "ck": ""
       },
       {
-        "name": "Message",
+        "name": "Message: 처방 변경 있을 시 확인 후 시행",
         "dose": "",
         "unit": "",
         "cnt": "",
@@ -89,11 +89,7 @@
         "ck": "1"
       },
       {
-        "kind": "memo",
-        "name": "※ 처방 변경 있을 시 확인 후 시행"
-      },
-      {
-        "name": "Message",
+        "name": "Message: 보호자 면담은 주치의 회진 후 진행",
         "dose": "",
         "unit": "",
         "cnt": "",
@@ -101,10 +97,6 @@
         "st": "",
         "ck": "1",
         "pri": "추가"
-      },
-      {
-        "kind": "memo",
-        "name": "※ 보호자 면담은 주치의 회진 후 진행"
       },
       {
         "kind": "sec",

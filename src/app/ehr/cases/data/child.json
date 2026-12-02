@@ -134,7 +134,7 @@
         "ck": "1"
       },
       {
-        "name": "Message",
+        "name": "Message: 통증 NRS 4 이상 시 PRN 투여 후 재평가",
         "dose": "",
         "unit": "",
         "cnt": "",
@@ -143,11 +143,7 @@
         "ck": "1"
       },
       {
-        "kind": "memo",
-        "name": "※ 통증 NRS 4 이상 시 PRN 투여 후 재평가"
-      },
-      {
-        "name": "Message",
+        "name": "Message: 낙상 주의, 보행 시 보조",
         "dose": "",
         "unit": "",
         "cnt": "",
@@ -155,10 +151,6 @@
         "st": "",
         "ck": "1",
         "pri": "추가"
-      },
-      {
-        "kind": "memo",
-        "name": "※ 낙상 주의, 보행 시 보조"
       },
       {
         "kind": "sec",
