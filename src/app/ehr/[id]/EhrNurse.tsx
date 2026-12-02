@@ -1055,7 +1055,7 @@ export default function EhrNurse({
             </dl>
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
-                { k: 'CPR', c: data.cpr.length ? 'red' : '', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
+                { k: 'CPR', c: 'red', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
                 ...flags.map(f => ({ k: f, c: 'org', t: `${f} 고위험` })),
                 ...(i.npo === '1' ? [{ k: '금식', c: 'org', t: '금식 중' }] : []),
                 { k: '사전연명의료', c: i.advdir ? 'red' : '', t: i.advdir ? '사전연명의료 의향 있음' : '' },
@@ -1901,7 +1901,8 @@ export default function EhrNurse({
         .ns-nph .ns-nkind button.on { color: #fff; border-color: transparent; background: #6b7280; }
         .ns-nph .ns-nkind button.on.k병동 { background: #16a34a; } .ns-nph .ns-nkind button.on.k응급 { background: #dc2626; }
         .ns-lbw { padding: 0 12px 10px; }
-        .ns-lbs { display: flex; flex-wrap: wrap; gap: 4px; }
+        .ns-lbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .ns-lbs .ns-lb { padding: 3px 1px; font-size: 11px; line-height: 1.2; min-height: 26px; text-align: center; white-space: normal; word-break: keep-all; min-width: 0; }
         .ns-lb:disabled { cursor: default; }
         .ns-lb { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
         .ns-lb.red { background: #dc2626; border-color: #dc2626; color: #fff; }
