@@ -61,8 +61,8 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
           .oc .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
           .oc .bar input[type=date] { padding: 4px 6px; font: inherit; }
           .oc .bar button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 3px 10px; font: inherit; cursor: pointer; }
-          .oc .lg { display: flex; gap: 6px; margin-left: auto; }
-          .oc .lg span { padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+          .oc .lg { display: flex; gap: 12px; margin-left: auto; font-size: 12.5px; color: #475569; }
+          .oc .lg span { padding: 0; }
           .oc .sc { max-height: 62vh; overflow: auto; padding: 0 16px 12px; }
           .oc table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 13px; }
           .oc th { position: sticky; top: 0; background: #eaf0f7; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1; }
@@ -70,15 +70,14 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
           .oc td { padding: 4px 8px; border-bottom: 1px solid #eef1f5; }
           .oc td.nm { min-width: 220px; }
           .oc td.mid { width: 64px; text-align: center; padding: 0; }
-          .oc td.mid b { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; }
-          .oc tr.k신규 td { background: rgba(16,185,129,.13); } .oc tr.k신규 b { background: #10b981; color: #fff; }
-          .oc tr.k중지 td { background: rgba(239,68,68,.12); } .oc tr.k중지 b { background: #ef4444; color: #fff; }
-          .oc tr.k변경 td { background: rgba(245,158,11,.14); } .oc tr.k변경 b { background: #f59e0b; color: #fff; }
-          .oc tr.k유지 td { color: var(--sub-text); } .oc tr.k유지 b { background: #e5e7eb; color: #64748b; }
+          .oc td.mid b { font-weight: 400; font-size: 12px; }
+          .oc tr.k신규 td { background: #eef7f1; } .oc tr.k신규 b { color: #1f6b43; }
+          .oc tr.k중지 td { background: #fbeeee; } .oc tr.k중지 b { color: #a32626; }
+          .oc tr.k변경 td { background: #fbf4e6; } .oc tr.k변경 b { color: #8a5a0b; }
+          .oc tr.k유지 td { color: var(--sub-text); } .oc tr.k유지 b { color: #94a3b8; }
           .oc td.df { font-weight: 800; color: #1d4ed8; }
           .oc td.l { border-left: 2px solid #94a3b8; }
           .oc .none { text-align: center; color: var(--sub-text); padding: 20px; }
-          .oc .s1 { background: rgba(16,185,129,.2); color: #047857; } .oc .s2 { background: rgba(239,68,68,.18); color: #b91c1c; } .oc .s3 { background: rgba(245,158,11,.22); color: #92400e; } .oc .s4 { background: #eef1f5; color: #64748b; }
         `}</style>
         <header><b>처방 비교</b><button type="button" onClick={onClose}>닫기</button></header>
         <div className="bar">
