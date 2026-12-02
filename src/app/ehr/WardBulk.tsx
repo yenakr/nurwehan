@@ -8,7 +8,7 @@ import { withBp, type ChartData, type Row } from './types';
 
 export type BulkPt = { self?: boolean; key: string; bed: string; name: string; ageSex: string; id?: string; make: () => { title: string; subject: string | null; data: unknown } };
 
-const COLS: { key: string; label: string; ph: string }[] = [
+const VS: { key: string; label: string; ph: string }[] = [
   { key: 'sbp', label: '수축기', ph: '120' },
   { key: 'dbp', label: '이완기', ph: '80' },
   { key: 'hr', label: '맥박', ph: '72' },
@@ -17,9 +17,16 @@ const COLS: { key: string; label: string; ph: string }[] = [
   { key: 'spo2', label: 'SpO₂', ph: '98' },
   { key: 'pain', label: '통증', ph: '0' },
 ];
+const BODY: { key: string; label: string; ph: string }[] = [
+  { key: 'height', label: '신장 (cm)', ph: '165' },
+  { key: 'weight', label: '체중 (kg)', ph: '60' },
+  { key: 'waist', label: '복부둘레 (cm)', ph: '80' },
+  { key: 'bmemo', label: '메모', ph: '' },
+];
 const nowHM = () => { const d = vnow(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-export default function WardBulk({ pts, onClose, onSelf }: { pts: BulkPt[]; onClose: () => void; onSelf?: (row: Row) => void }) {
+export default function WardBulk({ pts, onClose, onSelf, mode = 'vs' }: { pts: BulkPt[]; onClose: () => void; onSelf?: (row: Row) => void; mode?: 'vs' | 'body' }) {
+  const COLS = mode === 'body' ? BODY : VS;
   const router = useRouter();
   const [time, setTime] = useState(nowHM);
   const [vals, setVals] = useState<Record<string, Row>>({});
@@ -68,7 +75,7 @@ export default function WardBulk({ pts, onClose, onSelf }: { pts: BulkPt[]; onCl
         .wbk .bar input { width: 84px; }
       `}</style>
       <div className="bar">
-        <b style={{ fontSize: 14 }}>활력징후 일괄 입력</b>
+        <b style={{ fontSize: 14 }}>{mode === 'body' ? '신체계측 일괄입력' : '활력징후 일괄 입력'}</b>
         <input value={time} onChange={e => setTime(e.target.value)} aria-label="측정 시간" />
         <button type="button" onClick={() => setVals({})}>비우기</button>
       </div>
@@ -80,7 +87,7 @@ export default function WardBulk({ pts, onClose, onSelf }: { pts: BulkPt[]; onCl
               <tr key={p.key}>
                 <td className="pt"><b>{p.bed}</b></td>
                 <td className="pt">{p.name} {p.ageSex}</td>
-                {COLS.map(c => <td key={c.key}><input value={vals[p.key]?.[c.key] || ''} inputMode="decimal" onChange={e => set(p.key, c.key, e.target.value)} aria-label={`${p.bed} ${c.label}`} /></td>)}
+                {COLS.map(c => <td key={c.key}><input value={vals[p.key]?.[c.key] || ''} inputMode={c.key === 'bmemo' ? 'text' : 'decimal'} onChange={e => set(p.key, c.key, e.target.value)} aria-label={`${p.bed} ${c.label}`} /></td>)}
               </tr>
             ))}
           </tbody>
