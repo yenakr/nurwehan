@@ -1,696 +1,723 @@
 {
- "key": "gs2",
- "subject": "외과",
- "title": "일반외과, 복강경 담낭절제술 후 1일",
- "data": {
-  "info": {
-   "allergy": "무",
-   "iso": "없음",
-   "npo": "0",
-   "surg": "1",
-   "informant": "환자",
-   "religion": "무교",
-   "marital": "기혼",
-   "lang": "한국어",
-   "insight": "유",
-   "orderDate": "2026-11-20",
-   "sampleKey": "gs2",
-   "bed": "802-1",
-   "ptNo": "0034",
-   "name": "임수정",
-   "ageSex": "44/F",
-   "ward": "81병동",
-   "dept": "GS",
-   "doctor": "백외과",
-   "admit": "2026-11-18",
-   "dx": "Acute cholecystitis with gallstone, s/p laparoscopic cholecystectomy",
-   "height": "160",
-   "weight": "61.0",
-   "purpose": "operation",
-   "job": "교사",
-   "cc": "우상복부 통증",
-   "onset": "2026-11-17",
-   "hpi": "3일 전부터 식후 우상복부 통증과 오심이 반복되고 발열이 있어 내원. 복부 초음파상 담석을 동반한 급성 담낭염 소견으로 수술함.",
-   "pmh": "특이사항 없음",
-   "fh": "특이사항 없음",
-   "social": "직장인, 가족과 거주",
-   "drink": "무",
-   "smoke": "무",
-   "pe": "입원 시: 혈압 128/78 (mmHg)  맥박 94 (/min)  호흡 18 (/min)  체온 37.9 (℃)\nAbdomen: RUQ tenderness (+), Murphy sign (+)",
-   "plan": "- 복강경 담낭절제술 후 금식 → 단계식\n- 항생제, 진통제, 조기 보행\n- 수술 부위 관찰",
-   "route": "외래",
-   "method": "휠체어",
-   "pain": "NRS 4 (수술 부위)",
-   "bedsore": "20",
-   "fall": "20",
-   "disDate": "2026-11-22",
-   "disMethod": "보행",
-   "disPlace": "자택",
-   "disGuardian": "남편",
-   "disTarget": "환자, 남편"
+  "key": "gs2",
+  "subject": "외과",
+  "title": "일반외과, 복강경 담낭절제술 후 1일",
+  "data": {
+    "info": {
+      "allergy": "무",
+      "iso": "없음",
+      "npo": "0",
+      "surg": "1",
+      "informant": "환자",
+      "religion": "무교",
+      "marital": "기혼",
+      "lang": "한국어",
+      "insight": "유",
+      "orderDate": "2026-11-20",
+      "sampleKey": "gs2",
+      "bed": "802-1",
+      "ptNo": "0034",
+      "name": "임수정",
+      "ageSex": "44/F",
+      "ward": "81병동",
+      "dept": "GS",
+      "doctor": "백외과",
+      "admit": "2026-11-18",
+      "dx": "Acute cholecystitis with gallstone, s/p laparoscopic cholecystectomy",
+      "height": "160",
+      "weight": "61.0",
+      "purpose": "operation",
+      "job": "교사",
+      "cc": "우상복부 통증",
+      "onset": "2026-11-17",
+      "hpi": "3일 전부터 식후 우상복부 통증과 오심이 반복되고 발열이 있어 내원. 복부 초음파상 담석을 동반한 급성 담낭염 소견으로 수술함.",
+      "pmh": "특이사항 없음",
+      "fh": "특이사항 없음",
+      "social": "직장인, 가족과 거주",
+      "drink": "무",
+      "smoke": "무",
+      "pe": "입원 시: 혈압 128/78 (mmHg)  맥박 94 (/min)  호흡 18 (/min)  체온 37.9 (℃)\nAbdomen: RUQ tenderness (+), Murphy sign (+)",
+      "plan": "- 복강경 담낭절제술 후 금식 → 단계식\n- 항생제, 진통제, 조기 보행\n- 수술 부위 관찰",
+      "route": "외래",
+      "method": "휠체어",
+      "pain": "NRS 4 (수술 부위)",
+      "bedsore": "20",
+      "fall": "20",
+      "disDate": "2026-11-22",
+      "disMethod": "보행",
+      "disPlace": "자택",
+      "disGuardian": "남편",
+      "disTarget": "환자, 남편"
+    },
+    "progress": [
+      {
+        "time": "2026-11-20 08:45",
+        "dept": "GS",
+        "text": "S) 수술 부위 통증은 견딜 만함. 가스 배출함.\nO) BT 37.2, BP 120/74, HR 80. Port site clean, 삼출 없음.\nA) 수술 후 1일 경과 양호.\nP) 죽식 시작, 조기 보행, 내일 퇴원 예정.",
+        "author": "백외과"
+      }
+    ],
+    "orders": [
+      {
+        "kind": "sec",
+        "name": "▶ 기본처방 ◀"
+      },
+      {
+        "name": "Check V/S q [4] hrs",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "Check I/O q [8] hrs",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "Op site dressing check",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "t1": "1"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 처방 변경 있을 시 확인 후 시행"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "pri": "추가"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 보호자 면담은 주치의 회진 후 진행"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 식사 처방 ◀"
+      },
+      {
+        "name": "NPO",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "",
+        "pri": "D/C"
+      },
+      {
+        "name": "Soft diet",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": ""
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 주사약 ◀"
+      },
+      {
+        "name": "Cefazolin inj 1g/V (유한양행)",
+        "dose": "1",
+        "unit": "g",
+        "cnt": "3회",
+        "route": "IV",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "06:00/최",
+        "t2": "14:00/박",
+        "t3": "22:00/"
+      },
+      {
+        "name": "Keromin inj 30mg/1ml/A (하나)",
+        "dose": "30",
+        "unit": "mg",
+        "cnt": "2회",
+        "route": "IV",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "06:00/최",
+        "t2": "18:00/"
+      },
+      {
+        "name": "Onseran inj 4mg/2ml/A (유한양행)",
+        "dose": "4",
+        "unit": "mg",
+        "cnt": "1회",
+        "route": "IV",
+        "st": "",
+        "ck": "",
+        "pri": "PRN"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 구역·구토 시. 최소투여간격 8시간."
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 검 사 ◀"
+      },
+      {
+        "name": "CBC, CRP, LFT",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "접수",
+        "ck": ""
+      }
+    ],
+    "mar": [
+      {
+        "time": "2026-11-20 06:05",
+        "name": "Cefazolin inj 1g/V (유한양행)",
+        "dose": "1g",
+        "route": "IV",
+        "slot": "06:00",
+        "by": "최간호",
+        "wb": "확인"
+      }
+    ],
+    "vitals": [
+      {
+        "time": "11-18 15:00",
+        "bp": "128/78",
+        "hr": "88",
+        "rr": "18",
+        "bt": "37.6",
+        "spo2": "98",
+        "pain": "5"
+      },
+      {
+        "time": "11-18 21:00",
+        "bp": "126/76",
+        "hr": "84",
+        "rr": "18",
+        "bt": "37.4",
+        "spo2": "98",
+        "pain": "4"
+      },
+      {
+        "time": "11-19 10:30",
+        "bp": "124/74",
+        "hr": "78",
+        "rr": "16",
+        "bt": "36.8",
+        "spo2": "99",
+        "pain": "0"
+      },
+      {
+        "time": "11-19 14:30",
+        "bp": "120/72",
+        "hr": "86",
+        "rr": "18",
+        "bt": "36.9",
+        "spo2": "98",
+        "pain": "4"
+      },
+      {
+        "time": "11-19 19:00",
+        "bp": "124/76",
+        "hr": "90",
+        "rr": "18",
+        "bt": "37.5",
+        "spo2": "98",
+        "pain": "5"
+      },
+      {
+        "time": "11-19 23:00",
+        "bp": "118/70",
+        "hr": "80",
+        "rr": "18",
+        "bt": "37.0",
+        "spo2": "98",
+        "pain": "3"
+      },
+      {
+        "time": "11-20 04:00",
+        "bp": "118/72",
+        "hr": "82",
+        "rr": "18",
+        "bt": "37.2",
+        "spo2": "98",
+        "pain": "4"
+      },
+      {
+        "time": "11-20 08:00",
+        "bp": "120/74",
+        "hr": "80",
+        "rr": "16",
+        "bt": "37.2",
+        "spo2": "99",
+        "pain": "4"
+      }
+    ],
+    "io": [
+      {
+        "time": "2026-11-19 E",
+        "intake": "IV 600",
+        "output": "소변 450",
+        "note": ""
+      },
+      {
+        "time": "2026-11-20 D",
+        "intake": "PO 300 / IV 300",
+        "output": "소변 400",
+        "note": ""
+      }
+    ],
+    "labs": [
+      {
+        "name": "WBC",
+        "value": "13.2",
+        "unit": "10^3/uL",
+        "min": "4.0",
+        "max": "10.0",
+        "sample": "Blood",
+        "time": "11-20 05:30"
+      },
+      {
+        "name": "CRP",
+        "value": "5.4",
+        "unit": "mg/dL",
+        "min": "0",
+        "max": "0.5",
+        "sample": "Blood",
+        "time": "11-20 05:30"
+      },
+      {
+        "name": "AST",
+        "value": "34",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-20 05:30"
+      },
+      {
+        "name": "WBC",
+        "value": "15.8",
+        "unit": "10^3/uL",
+        "min": "4.0",
+        "max": "10.0",
+        "sample": "Blood",
+        "time": "11-18 14:30"
+      },
+      {
+        "name": "CRP",
+        "value": "9.6",
+        "unit": "mg/dL",
+        "min": "0",
+        "max": "0.5",
+        "sample": "Blood",
+        "time": "11-18 14:30"
+      },
+      {
+        "name": "ALT",
+        "value": "38",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-18 14:30"
+      },
+      {
+        "name": "T-bili",
+        "value": "1.1",
+        "unit": "mg/dL",
+        "min": "0.2",
+        "max": "1.2",
+        "sample": "Blood",
+        "time": "11-18 14:30"
+      }
+    ],
+    "notes": [
+      {
+        "time": "11-20 10:00",
+        "focus": "급성 통증",
+        "text": "D)\n\"움직일 때 배가 당겨요\" 함. NRS 4, 안정 시 2. 수술 부위 삼출 없음.\n\nA)\n복강경 수술 후 부위 통증, 진통제로 조절 가능.\n\nR)\n처방 진통제 투여하고 복부 지지하며 기침하는 방법 시범 보임. 40분 후 NRS 2로 감소함.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 11:30",
+        "focus": "조기 이상",
+        "text": "D)\n수술 후 첫 보행 시도. 침상 끝에서 3분 앉은 후 일어남. 어지럼 없고 BP 120/74.\n\nA)\n보조 하에 보행 가능.\n\nR)\n간호사 보조로 병실 복도 20m 보행함. 보행 후 통증 증가 없음.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-19 19:30",
+        "focus": "수술 후 간호",
+        "text": "D)\nOP 후 회복실에서 병동으로 이송됨. 의식 명료, 활력징후 안정. 복부 통증 NRS 5 호소함.\n\nA)\nimp) Acute cholecystitis s/p lap cholecystectomy. 수술 부위 드레싱 상태, 삼출 없음 확인. 진통제 처방 확인 후 투여함.\n\nR)\n30분 후 통증 NRS 3으로 감소, 금식 및 침상안정 설명함.",
+        "author": "김간호",
+        "shift": "E"
+      },
+      {
+        "time": "11-20 14:30",
+        "focus": "구역",
+        "text": "D)\n점심 식사(Soft diet) 후 구역감 호소함. 구토는 없음.\n\nA)\nOnseran 4mg 투여 처방 확인 후 투여함. 식사량 1/2 섭취 확인함.\n\nR)\n투여 후 구역 호전, 오후 간식은 소량씩 먹도록 안내함.",
+        "author": "박간호",
+        "shift": "D"
+      }
+    ],
+    "care": [
+      {
+        "dx": "급성 통증",
+        "data": "수술 부위 NRS 4, 움직일 때 악화",
+        "goal": "NRS 3 이하 유지",
+        "plan": "통증 사정, 진통제 투여, 복부 지지 교육",
+        "eval": ""
+      },
+      {
+        "dx": "감염 위험성",
+        "data": "Port 4곳, WBC 13.2, CRP 5.4",
+        "goal": "퇴원 시까지 상처 감염 징후 없음",
+        "plan": "무균 드레싱, 항생제 투여, 상처 관찰",
+        "eval": ""
+      },
+      {
+        "dx": "지식부족 (수술 후 관리)",
+        "data": "담낭절제술 처음 경험, 수술 후 식이와 상처 관리 방법 질문함",
+        "goal": "퇴원 전 수술 후 주의사항을 말로 설명할 수 있음",
+        "plan": "저지방 식이, 상처 관찰, 발열·황달·복통 시 내원 교육",
+        "eval": ""
+      }
+    ],
+    "consent": [
+      {
+        "name": "입원 동의서",
+        "date": "2026-11-18",
+        "st": "서명완료",
+        "doctor": "백외과",
+        "signer": "환자",
+        "sig": "임수정",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      },
+      {
+        "name": "개인정보 수집·이용 동의서",
+        "date": "2026-11-18",
+        "st": "서명완료",
+        "doctor": "백외과",
+        "signer": "환자",
+        "sig": "임수정",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      }
+    ],
+    "forms": {
+      "morse": [
+        {
+          "time": "11-18 21:00",
+          "q0": "0",
+          "q1": "0",
+          "q2": "0",
+          "q3": "1",
+          "q4": "0",
+          "q5": "0"
+        }
+      ],
+      "braden": [
+        {
+          "time": "11-18 21:00",
+          "q0": "4",
+          "q1": "3",
+          "q2": "3",
+          "q3": "3",
+          "q4": "3",
+          "q5": "3"
+        }
+      ],
+      "pain": [
+        {
+          "time": "11-18 21:00",
+          "nrs": "4",
+          "site": "우상복부 수술 부위",
+          "quality": "당기는 듯",
+          "pattern": "움직일 때, 기침",
+          "worse": "복부 지지, 진통제",
+          "better": "진통제 투여",
+          "act": "복부 지지 시범",
+          "re": "2"
+        }
+      ]
+    },
+    "handover": [
+      {
+        "time": "11-20 07:00",
+        "s": "수술 부위 통증 NRS 4, 진통제 후 호전",
+        "b": "44세 여성, 복강경 담낭절제술 후 1일",
+        "a": "BT 37.2, BP 120/74, Port site 삼출 없음",
+        "r": "조기 보행, 죽식 진행, 내일 퇴원 교육",
+        "author": "최간호"
+      }
+    ],
+    "history": [
+      {
+        "dept": "GS",
+        "date": "2026-11-18",
+        "dx": "Acute cholecystitis with gallstone",
+        "code": "K80.0",
+        "kind": "입원"
+      }
+    ],
+    "imaging": [
+      {
+        "time": "11-18 08:40",
+        "name": "Abdomen ultrasound",
+        "result": "Multiple gallstones with GB wall thickening. Pericholecystic fluid.",
+        "st": "판독완료"
+      }
+    ],
+    "specimen": [
+      {
+        "time": "11-19 05:30",
+        "test": "CBC, CRP, LFT",
+        "tube": "EDTA/SST",
+        "st": "결과",
+        "by": "최간호"
+      }
+    ],
+    "edu": [
+      {
+        "time": "11-20 11:30",
+        "topic": "수술 후 복부 지지와 기침 요령",
+        "target": "환자",
+        "method": "시범",
+        "under": "충분",
+        "by": "박간호"
+      },
+      {
+        "time": "11-20 11:30",
+        "topic": "조기 보행의 필요성",
+        "target": "환자",
+        "method": "구두",
+        "under": "충분",
+        "by": "박간호"
+      }
+    ],
+    "appts": [
+      {
+        "date": "2026-12-01",
+        "time": "11:00",
+        "dept": "GS",
+        "doc": "백외과",
+        "purpose": "퇴원 후 외래 (상처 확인)",
+        "st": "예약"
+      }
+    ],
+    "lines": [
+      {
+        "kind": "IV catheter",
+        "site": "Rt. arm 20G",
+        "ins": "2026-11-18",
+        "chg": "2026-11-22",
+        "out": "",
+        "st": "유지",
+        "note": "발적·통증 없음"
+      },
+      {
+        "kind": "수술 상처",
+        "site": "Laparoscopic port x4",
+        "ins": "2026-11-19",
+        "chg": "",
+        "out": "",
+        "st": "유지",
+        "note": "삼출 없음"
+      }
+    ],
+    "moves": [
+      {
+        "time": "11-18 10:30",
+        "type": "전동",
+        "from": "외래",
+        "to": "81병동 802호",
+        "reason": "급성 담낭염 수술 입원"
+      }
+    ],
+    "transport": [
+      {
+        "time": "11-18 10:30",
+        "from": "외래",
+        "to": "81병동 802호",
+        "mode": "휠체어",
+        "escort": "원무과 직원",
+        "st": "도착"
+      }
+    ],
+    "risk": [
+      {
+        "time": "11-20 08:30",
+        "kind": "낙상(Morse)",
+        "score": "20",
+        "level": "저위험",
+        "plan": "조기 보행 시 보조",
+        "author": "박간호"
+      },
+      {
+        "time": "11-20 08:30",
+        "kind": "욕창(Braden)",
+        "score": "20",
+        "level": "저위험",
+        "plan": "체위 변경 격려",
+        "author": "박간호"
+      }
+    ],
+    "nutrition": [
+      {
+        "time": "2026-11-18 22:00",
+        "text": "수술 후 NPO → soft diet. 식사량 1/2, 오심 없음.",
+        "author": "영양사"
+      }
+    ],
+    "surgery": [
+      {
+        "date": "2026-11-19",
+        "dept": "GS",
+        "name": "Laparoscopic cholecystectomy",
+        "anes": "전신마취",
+        "note": "급성 담낭염, 담낭벽 부종, 배액관 삽입 안 함. 출혈 최소."
+      }
+    ],
+    "wounds": [
+      {
+        "time": "11-20 09:00",
+        "site": "Umbilicus (12mm port)",
+        "kind": "수술 상처",
+        "size": "1.2",
+        "look": "삼출 없음, 발적 없음",
+        "dress": "Tegaderm 드레싱 유지",
+        "by": "박간호"
+      },
+      {
+        "time": "11-20 09:00",
+        "site": "RUQ (5mm port) x2",
+        "kind": "수술 상처",
+        "size": "0.5",
+        "look": "삼출 없음",
+        "dress": "Steri-strip 유지",
+        "by": "박간호"
+      }
+    ],
+    "memos": [
+      {
+        "time": "11-20 09:20",
+        "type": "진료메모",
+        "text": "회사 제출용 진단서를 요청하셨습니다. 퇴원 당일 발급 가능한지 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 09:00",
+        "type": "간호메모",
+        "text": "19:30 OP 후 복귀. 복부 통증 NRS 5 → 진통제 투여 후 NRS 3.\n23:00 가스 배출 없음, 구역 없음. 금식 유지.\n내일 아침 Soft diet 시작 여부 주치의 확인.\n야간 통증 NRS 4에서 진통제 1회 사용. 가스 배출 확인, 아침부터 Soft diet 시작 예정.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 08:30",
+        "type": "간호의사소통",
+        "text": "복강경 담낭절제술 후 가스 배출을 확인하였습니다. 구역은 없었습니다. Soft diet 시작해도 되는지 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D",
+        "title": "식이 시작 확인"
+      }
+    ],
+    "diet": [
+      {
+        "date": "2026-11-20",
+        "meal": "아침",
+        "type": "NPO → 물만 가능",
+        "amt": "-",
+        "note": "가스 배출 후 식이 시작 확인"
+      },
+      {
+        "date": "2026-11-20",
+        "meal": "점심",
+        "type": "Soft diet",
+        "amt": "1/2",
+        "note": "구역감으로 반 정도 섭취"
+      }
+    ],
+    "sched": [
+      {
+        "time": "09:00",
+        "kind": "처치",
+        "name": "수술 부위 드레싱 확인",
+        "prep": "Tegaderm 오염 여부 관찰",
+        "st": "완료"
+      },
+      {
+        "time": "16:00",
+        "kind": "교육",
+        "name": "퇴원 후 식이와 상처 관리 교육",
+        "prep": "유인물 준비",
+        "st": "예정"
+      }
+    ]
   },
-  "progress": [
-   {
-    "time": "2026-11-20 08:45",
-    "dept": "GS",
-    "text": "S) 수술 부위 통증은 견딜 만함. 가스 배출함.\nO) BT 37.2, BP 120/74, HR 80. Port site clean, 삼출 없음.\nA) 수술 후 1일 경과 양호.\nP) 죽식 시작, 조기 보행, 내일 퇴원 예정.",
-    "author": "백외과"
-   }
-  ],
-  "orders": [
-   {
-    "kind": "sec",
-    "name": "▶ 기본처방 ◀"
-   },
-   {
-    "name": "Check V/S q [4] hrs",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "Check I/O q [8] hrs",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "Op site dressing check",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1",
-    "t1": "1"
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 식사 처방 ◀"
-   },
-   {
-    "name": "NPO",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "",
-    "pri": "D/C"
-   },
-   {
-    "name": "Soft diet",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": ""
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 주사약 ◀"
-   },
-   {
-    "name": "Cefazolin inj 1g/V (유한양행)",
-    "dose": "1",
-    "unit": "g",
-    "cnt": "3회",
-    "route": "IV",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "06:00/최",
-    "t2": "14:00/박",
-    "t3": "22:00/"
-   },
-   {
-    "name": "Keromin inj 30mg/1ml/A (하나)",
-    "dose": "30",
-    "unit": "mg",
-    "cnt": "2회",
-    "route": "IV",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "06:00/최",
-    "t2": "18:00/"
-   },
-   {
-    "name": "Onseran inj 4mg/2ml/A (유한양행)",
-    "dose": "4",
-    "unit": "mg",
-    "cnt": "1회",
-    "route": "IV",
-    "st": "",
-    "ck": "",
-    "pri": "PRN"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 구역·구토 시. 최소투여간격 8시간."
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 검 사 ◀"
-   },
-   {
-    "name": "CBC, CRP, LFT",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "접수",
-    "ck": ""
-   }
-  ],
-  "mar": [
-   {
-    "time": "2026-11-20 06:05",
-    "name": "Cefazolin inj 1g/V (유한양행)",
-    "dose": "1g",
-    "route": "IV",
-    "slot": "06:00",
-    "by": "최간호",
-    "wb": "확인"
-   }
-  ],
-  "vitals": [
-   {
-    "time": "11-18 15:00",
-    "bp": "128/78",
-    "hr": "88",
-    "rr": "18",
-    "bt": "37.6",
-    "spo2": "98",
-    "pain": "5"
-   },
-   {
-    "time": "11-18 21:00",
-    "bp": "126/76",
-    "hr": "84",
-    "rr": "18",
-    "bt": "37.4",
-    "spo2": "98",
-    "pain": "4"
-   },
-   {
-    "time": "11-19 10:30",
-    "bp": "124/74",
-    "hr": "78",
-    "rr": "16",
-    "bt": "36.8",
-    "spo2": "99",
-    "pain": "0"
-   },
-   {
-    "time": "11-19 14:30",
-    "bp": "120/72",
-    "hr": "86",
-    "rr": "18",
-    "bt": "36.9",
-    "spo2": "98",
-    "pain": "4"
-   },
-   {
-    "time": "11-19 19:00",
-    "bp": "124/76",
-    "hr": "90",
-    "rr": "18",
-    "bt": "37.5",
-    "spo2": "98",
-    "pain": "5"
-   },
-   {
-    "time": "11-19 23:00",
-    "bp": "118/70",
-    "hr": "80",
-    "rr": "18",
-    "bt": "37.0",
-    "spo2": "98",
-    "pain": "3"
-   },
-   {
-    "time": "11-20 04:00",
-    "bp": "118/72",
-    "hr": "82",
-    "rr": "18",
-    "bt": "37.2",
-    "spo2": "98",
-    "pain": "4"
-   },
-   {
-    "time": "11-20 08:00",
-    "bp": "120/74",
-    "hr": "80",
-    "rr": "16",
-    "bt": "37.2",
-    "spo2": "99",
-    "pain": "4"
-   }
-  ],
-  "io": [
-   {
-    "time": "2026-11-19 E",
-    "intake": "IV 600",
-    "output": "소변 450",
-    "note": ""
-   },
-   {
-    "time": "2026-11-20 D",
-    "intake": "PO 300 / IV 300",
-    "output": "소변 400",
-    "note": ""
-   }
-  ],
-  "labs": [
-   {
-    "name": "WBC",
-    "value": "13.2",
-    "unit": "10^3/uL",
-    "min": "4.0",
-    "max": "10.0",
-    "sample": "Blood",
-    "time": "11-20 05:30"
-   },
-   {
-    "name": "CRP",
-    "value": "5.4",
-    "unit": "mg/dL",
-    "min": "0",
-    "max": "0.5",
-    "sample": "Blood",
-    "time": "11-20 05:30"
-   },
-   {
-    "name": "AST",
-    "value": "34",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-20 05:30"
-   },
-   {
-    "name": "WBC",
-    "value": "15.8",
-    "unit": "10^3/uL",
-    "min": "4.0",
-    "max": "10.0",
-    "sample": "Blood",
-    "time": "11-18 14:30"
-   },
-   {
-    "name": "CRP",
-    "value": "9.6",
-    "unit": "mg/dL",
-    "min": "0",
-    "max": "0.5",
-    "sample": "Blood",
-    "time": "11-18 14:30"
-   },
-   {
-    "name": "ALT",
-    "value": "38",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-18 14:30"
-   },
-   {
-    "name": "T-bili",
-    "value": "1.1",
-    "unit": "mg/dL",
-    "min": "0.2",
-    "max": "1.2",
-    "sample": "Blood",
-    "time": "11-18 14:30"
-   }
-  ],
-  "notes": [
-   {
-    "time": "11-20 10:00",
-    "focus": "급성 통증",
-    "text": "D)\n\"움직일 때 배가 당겨요\" 함. NRS 4, 안정 시 2. 수술 부위 삼출 없음.\n\nA)\n복강경 수술 후 부위 통증, 진통제로 조절 가능.\n\nR)\n처방 진통제 투여하고 복부 지지하며 기침하는 방법 시범 보임. 40분 후 NRS 2로 감소함.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 11:30",
-    "focus": "조기 이상",
-    "text": "D)\n수술 후 첫 보행 시도. 침상 끝에서 3분 앉은 후 일어남. 어지럼 없고 BP 120/74.\n\nA)\n보조 하에 보행 가능.\n\nR)\n간호사 보조로 병실 복도 20m 보행함. 보행 후 통증 증가 없음.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-19 19:30",
-    "focus": "수술 후 간호",
-    "text": "D)\nOP 후 회복실에서 병동으로 이송됨. 의식 명료, 활력징후 안정. 복부 통증 NRS 5 호소함.\n\nA)\nimp) Acute cholecystitis s/p lap cholecystectomy. 수술 부위 드레싱 상태, 삼출 없음 확인. 진통제 처방 확인 후 투여함.\n\nR)\n30분 후 통증 NRS 3으로 감소, 금식 및 침상안정 설명함.",
-    "author": "김간호",
-    "shift": "E"
-   },
-   {
-    "time": "11-20 14:30",
-    "focus": "구역",
-    "text": "D)\n점심 식사(Soft diet) 후 구역감 호소함. 구토는 없음.\n\nA)\nOnseran 4mg 투여 처방 확인 후 투여함. 식사량 1/2 섭취 확인함.\n\nR)\n투여 후 구역 호전, 오후 간식은 소량씩 먹도록 안내함.",
-    "author": "박간호",
-    "shift": "D"
-   }
-  ],
-  "care": [
-   {
-    "dx": "급성 통증",
-    "data": "수술 부위 NRS 4, 움직일 때 악화",
-    "goal": "NRS 3 이하 유지",
-    "plan": "통증 사정, 진통제 투여, 복부 지지 교육",
-    "eval": ""
-   },
-   {
-    "dx": "감염 위험성",
-    "data": "Port 4곳, WBC 13.2, CRP 5.4",
-    "goal": "퇴원 시까지 상처 감염 징후 없음",
-    "plan": "무균 드레싱, 항생제 투여, 상처 관찰",
-    "eval": ""
-   },
-   {
-    "dx": "지식부족 (수술 후 관리)",
-    "data": "담낭절제술 처음 경험, 수술 후 식이와 상처 관리 방법 질문함",
-    "goal": "퇴원 전 수술 후 주의사항을 말로 설명할 수 있음",
-    "plan": "저지방 식이, 상처 관찰, 발열·황달·복통 시 내원 교육",
-    "eval": ""
-   }
-  ],
-  "consent": [
-   {
-    "name": "입원 동의서",
-    "date": "2026-11-18",
-    "st": "서명완료",
-    "doctor": "백외과",
-    "signer": "환자",
-    "sig": "임수정",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   },
-   {
-    "name": "개인정보 수집·이용 동의서",
-    "date": "2026-11-18",
-    "st": "서명완료",
-    "doctor": "백외과",
-    "signer": "환자",
-    "sig": "임수정",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   }
-  ],
-  "forms": {
-   "morse": [
-    {
-     "time": "11-18 21:00",
-     "q0": "0",
-     "q1": "0",
-     "q2": "0",
-     "q3": "1",
-     "q4": "0",
-     "q5": "0"
-    }
-   ],
-   "braden": [
-    {
-     "time": "11-18 21:00",
-     "q0": "4",
-     "q1": "3",
-     "q2": "3",
-     "q3": "3",
-     "q4": "3",
-     "q5": "3"
-    }
-   ],
-   "pain": [
-    {
-     "time": "11-18 21:00",
-     "nrs": "4",
-     "site": "우상복부 수술 부위",
-     "quality": "당기는 듯",
-     "pattern": "움직일 때, 기침",
-     "worse": "복부 지지, 진통제",
-     "better": "진통제 투여",
-     "act": "복부 지지 시범",
-     "re": "2"
-    }
-   ]
-  },
-  "handover": [
-   {
-    "time": "11-20 07:00",
-    "s": "수술 부위 통증 NRS 4, 진통제 후 호전",
-    "b": "44세 여성, 복강경 담낭절제술 후 1일",
-    "a": "BT 37.2, BP 120/74, Port site 삼출 없음",
-    "r": "조기 보행, 죽식 진행, 내일 퇴원 교육",
-    "author": "최간호"
-   }
-  ],
-  "history": [
-   {
-    "dept": "GS",
-    "date": "2026-11-18",
-    "dx": "Acute cholecystitis with gallstone",
-    "code": "K80.0",
-    "kind": "입원"
-   }
-  ],
-  "imaging": [
-   {
-    "time": "11-18 08:40",
-    "name": "Abdomen ultrasound",
-    "result": "Multiple gallstones with GB wall thickening. Pericholecystic fluid.",
-    "st": "판독완료"
-   }
-  ],
-  "specimen": [
-   {
-    "time": "11-19 05:30",
-    "test": "CBC, CRP, LFT",
-    "tube": "EDTA/SST",
-    "st": "결과",
-    "by": "최간호"
-   }
-  ],
-  "edu": [
-   {
-    "time": "11-20 11:30",
-    "topic": "수술 후 복부 지지와 기침 요령",
-    "target": "환자",
-    "method": "시범",
-    "under": "충분",
-    "by": "박간호"
-   },
-   {
-    "time": "11-20 11:30",
-    "topic": "조기 보행의 필요성",
-    "target": "환자",
-    "method": "구두",
-    "under": "충분",
-    "by": "박간호"
-   }
-  ],
-  "appts": [
-   {
-    "date": "2026-12-01",
-    "time": "11:00",
-    "dept": "GS",
-    "doc": "백외과",
-    "purpose": "퇴원 후 외래 (상처 확인)",
-    "st": "예약"
-   }
-  ],
-  "lines": [
-   {
-    "kind": "IV catheter",
-    "site": "Rt. 전완 20G",
-    "ins": "2026-11-18",
-    "chg": "2026-11-22",
-    "out": "",
-    "st": "유지",
-    "note": "발적·통증 없음"
-   },
-   {
-    "kind": "수술 상처",
-    "site": "Laparoscopic port x4",
-    "ins": "2026-11-19",
-    "chg": "",
-    "out": "",
-    "st": "유지",
-    "note": "삼출 없음"
-   }
-  ],
-  "moves": [
-   {
-    "time": "11-18 10:30",
-    "type": "전동",
-    "from": "외래",
-    "to": "81병동 802호",
-    "reason": "급성 담낭염 수술 입원"
-   }
-  ],
-  "transport": [
-   {
-    "time": "11-18 10:30",
-    "from": "외래",
-    "to": "81병동 802호",
-    "mode": "휠체어",
-    "escort": "원무과 직원",
-    "st": "도착"
-   }
-  ],
-  "risk": [
-   {
-    "time": "11-20 08:30",
-    "kind": "낙상(Morse)",
-    "score": "20",
-    "level": "저위험",
-    "plan": "조기 보행 시 보조",
-    "author": "박간호"
-   },
-   {
-    "time": "11-20 08:30",
-    "kind": "욕창(Braden)",
-    "score": "20",
-    "level": "저위험",
-    "plan": "체위 변경 격려",
-    "author": "박간호"
-   }
-  ],
-  "nutrition": [
-   {
-    "time": "2026-11-18 22:00",
-    "text": "수술 후 NPO → soft diet. 식사량 1/2, 오심 없음.",
-    "author": "영양사"
-   }
-  ],
-  "surgery": [
-   {
-    "date": "2026-11-19",
-    "dept": "GS",
-    "name": "Laparoscopic cholecystectomy",
-    "anes": "전신마취",
-    "note": "급성 담낭염, 담낭벽 부종, 배액관 삽입 안 함. 출혈 최소."
-   }
-  ],
-  "wounds": [
-   {
-    "time": "11-20 09:00",
-    "site": "Umbilicus (12mm port)",
-    "kind": "수술 상처",
-    "size": "1.2",
-    "look": "삼출 없음, 발적 없음",
-    "dress": "Tegaderm 드레싱 유지",
-    "by": "박간호"
-   },
-   {
-    "time": "11-20 09:00",
-    "site": "RUQ (5mm port) x2",
-    "kind": "수술 상처",
-    "size": "0.5",
-    "look": "삼출 없음",
-    "dress": "Steri-strip 유지",
-    "by": "박간호"
-   }
-  ],
-  "memos": [
-   {
-    "time": "11-20 09:20",
-    "type": "진료메모",
-    "text": "회사 제출용 진단서를 요청하셨습니다. 퇴원 당일 발급 가능한지 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 09:00",
-    "type": "간호메모",
-    "text": "19:30 OP 후 복귀. 복부 통증 NRS 5 → 진통제 투여 후 NRS 3.\n23:00 가스 배출 없음, 구역 없음. 금식 유지.\n내일 아침 Soft diet 시작 여부 주치의 확인.\n야간 통증 NRS 4에서 진통제 1회 사용. 가스 배출 확인, 아침부터 Soft diet 시작 예정.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 08:30",
-    "type": "간호의사소통",
-    "text": "복강경 담낭절제술 후 가스 배출을 확인하였습니다. 구역은 없었습니다. Soft diet 시작해도 되는지 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D",
-    "title": "식이 시작 확인"
-   }
-  ],
-  "diet": [
-   {
-    "date": "2026-11-20",
-    "meal": "아침",
-    "type": "NPO → 물만 가능",
-    "amt": "-",
-    "note": "가스 배출 후 식이 시작 확인"
-   },
-   {
-    "date": "2026-11-20",
-    "meal": "점심",
-    "type": "Soft diet",
-    "amt": "1/2",
-    "note": "구역감으로 반 정도 섭취"
-   }
-  ],
-  "sched": [
-   {
-    "time": "09:00",
-    "kind": "처치",
-    "name": "수술 부위 드레싱 확인",
-    "prep": "Tegaderm 오염 여부 관찰",
-    "st": "완료"
-   },
-   {
-    "time": "16:00",
-    "kind": "교육",
-    "name": "퇴원 후 식이와 상처 관리 교육",
-    "prep": "유인물 준비",
-    "st": "예정"
-   }
-  ]
- },
- "ext": {
-  "dx": [
-   [
-    "주상병",
-    "K80.0",
-    "Calculus of gallbladder with acute cholecystitis"
-   ]
-  ],
-  "consult": [
-   [
-    "AN",
-    "수술 후 통증 조절에 대하여 고견 여쭙니다. 감사합니다. 배상",
-    "",
-    "접수"
-   ]
-  ],
-  "noti": [
-   [
-    "09:20",
-    "수술 부위 통증 NRS 4점입니다. 진통제 추가 처방 부탁드립니다.",
-    ""
-   ]
-  ],
-  "docreq": [
-   "진단서",
-   "1",
-   "병동 수령"
-  ],
-  "comm": "수술 후 첫 보행 시 보조가 필요합니다.",
-  "diet": [
-   "수술 후 단계식 (물 → 죽)",
-   "복강경 담낭절제술"
-  ],
-  "commTitle": "수술 후 첫 보행"
- }
+  "ext": {
+    "dx": [
+      [
+        "주상병",
+        "K80.0",
+        "Calculus of gallbladder with acute cholecystitis"
+      ]
+    ],
+    "consult": [
+      [
+        "AN",
+        "수술 후 통증 조절에 대하여 고견 여쭙니다. 감사합니다. 배상",
+        "",
+        "접수"
+      ]
+    ],
+    "noti": [
+      [
+        "09:20",
+        "수술 부위 통증 NRS 4점입니다. 진통제 추가 처방 부탁드립니다.",
+        ""
+      ]
+    ],
+    "docreq": [
+      "진단서",
+      "1",
+      "병동 수령"
+    ],
+    "comm": "수술 후 첫 보행 시 보조가 필요합니다.",
+    "diet": [
+      "수술 후 단계식 (물 → 죽)",
+      "복강경 담낭절제술"
+    ],
+    "commTitle": "수술 후 첫 보행"
+  }
 }

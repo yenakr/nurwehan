@@ -1,363 +1,390 @@
 {
- "key": "er2",
- "subject": "응급",
- "title": "응급, 발목 염좌 (KTAS 4)",
- "data": {
-  "info": {
-   "sampleKey": "er2",
-   "ptNo": "0022",
-   "name": "한지유",
-   "ageSex": "21/F",
-   "ward": "응급실",
-   "dept": "ER",
-   "doctor": "구급이",
-   "admit": "2026-11-20",
-   "visitTime": "15:10",
-   "vstatus": "진료중",
-   "ktas": "4",
-   "zone": "비응급",
-   "orderDate": "2026-11-20",
-   "allergy": "무",
-   "dx": "Ankle sprain, rt (grade II)",
-   "height": "165",
-   "weight": "56.0",
-   "iso": "없음",
-   "npo": "0",
-   "surg": "0",
-   "cc": "오른쪽 발목 통증, 부종, 체중 부하 불편",
-   "onset": "2026-11-20 14:40",
-   "hpi": "농구 중 착지하다가 오른쪽 발목을 안쪽으로 접질림. 즉시 통증과 부종이 생겼고 절뚝거리며 걸을 수 있으나 체중을 실으면 아픔. 과거 같은 부위 염좌 1회(2년 전).",
-   "pmh": "특이사항 무",
-   "fh": "특이사항 무",
-   "social": "대학생",
-   "drink": "가끔",
-   "smoke": "무",
-   "pe": "혈압 116/72 (mmHg)  맥박 84 (/min)  호흡 16 (/min)  체온 36.5 (℃)  SpO2 99%\nRt ankle: 외측 부종과 멍, 전거비인대 압통(+), 외과·내과 후방·5번 중족골 기저부 압통 없음, 발 맥박·감각 정상",
-   "plan": "- Ankle X-ray (Ottawa ankle rules: 4걸음 보행 가능, 뼈 압통 없음이나 확인 목적)\n- RICE, 부목(또는 보조기), 목발\n- 통증 조절, 퇴원 교육, 1주 후 정형외과 외래",
-   "route": "자가 내원",
-   "method": "휠체어",
-   "informant": "환자",
-   "pain": "NRS 5"
+  "key": "er2",
+  "subject": "응급",
+  "title": "응급, 발목 염좌 (KTAS 4)",
+  "data": {
+    "info": {
+      "sampleKey": "er2",
+      "ptNo": "0022",
+      "name": "한지유",
+      "ageSex": "21/F",
+      "ward": "응급실",
+      "dept": "ER",
+      "doctor": "구급이",
+      "admit": "2026-11-20",
+      "visitTime": "15:10",
+      "vstatus": "진료중",
+      "ktas": "4",
+      "zone": "비응급",
+      "orderDate": "2026-11-20",
+      "allergy": "무",
+      "dx": "Ankle sprain, rt (grade II)",
+      "height": "165",
+      "weight": "56.0",
+      "iso": "없음",
+      "npo": "0",
+      "surg": "0",
+      "cc": "오른쪽 발목 통증, 부종, 체중 부하 불편",
+      "onset": "2026-11-20 14:40",
+      "hpi": "농구 중 착지하다가 오른쪽 발목을 안쪽으로 접질림. 즉시 통증과 부종이 생겼고 절뚝거리며 걸을 수 있으나 체중을 실으면 아픔. 과거 같은 부위 염좌 1회(2년 전).",
+      "pmh": "특이사항 무",
+      "fh": "특이사항 무",
+      "social": "대학생",
+      "drink": "가끔",
+      "smoke": "무",
+      "pe": "혈압 116/72 (mmHg)  맥박 84 (/min)  호흡 16 (/min)  체온 36.5 (℃)  SpO2 99%\nRt ankle: 외측 부종과 멍, 전거비인대 압통(+), 외과·내과 후방·5번 중족골 기저부 압통 없음, 발 맥박·감각 정상",
+      "plan": "- Ankle X-ray (Ottawa ankle rules: 4걸음 보행 가능, 뼈 압통 없음이나 확인 목적)\n- RICE, 부목(또는 보조기), 목발\n- 통증 조절, 퇴원 교육, 1주 후 정형외과 외래",
+      "route": "자가 내원",
+      "method": "휠체어",
+      "informant": "환자",
+      "pain": "NRS 5"
+    },
+    "progress": [
+      {
+        "time": "2026-11-20 15:50",
+        "dept": "ER",
+        "text": "S) 아까보다 덜 아픔(NRS 4). 발가락 감각 정상.\nO) X-ray: 골절 소견 없음. 외측 인대 압통, 부종 중등도. 발 맥박 촉지, 모세혈관 재충혈 2초.\nA) Rt ankle sprain, grade II\nP) 부목 적용 후 Crutch gait training, 소염진통제, 정형외과 외래 1주 후.",
+        "author": "구급이"
+      },
+      {
+        "time": "2026-11-20 15:20",
+        "dept": "ER",
+        "text": "S) 농구하다 오른쪽 발목을 접질림, 체중 실을 때 아픔.\nO) 외측 부종·멍, 전거비인대 압통, 골 압통 없음.\nA) Ankle sprain, 골절 감별 필요\nP) Ankle X-ray (AP, Lat, Mortise), RICE.",
+        "author": "구급이"
+      }
+    ],
+    "orders": [
+      {
+        "kind": "sec",
+        "name": "▶ 응급 처방 ◀"
+      },
+      {
+        "name": "Check V/S",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "Ankle X-ray (AP, Lat, Mortise) Rt",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "RICE (Rest, Ice, Compression, Elevation)",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "Posterior splint / ankle brace apply",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "Crutch gait training",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 활력징후 변동 시 담당의에게 바로 보고 바람"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "pri": "추가"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 섭취량 감소 시 알려 주세요"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 약물 ◀"
+      },
+      {
+        "name": "Brufen 200mg/T (삼일)",
+        "dose": "2",
+        "unit": "T",
+        "cnt": "3회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "16:00/박"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 식후 복용, 위장 불편 시 보고"
+      },
+      {
+        "name": "Tylenol-ER 650mg/T (얀센)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "",
+        "route": "PO",
+        "st": "",
+        "ck": "",
+        "pri": "PRN"
+      },
+      {
+        "kind": "memo",
+        "name": "※ NRS 5 이상 시. 최소투여간격 6시간."
+      },
+      {
+        "name": "Tridol 50mg/C (유한양행)",
+        "dose": "1",
+        "unit": "C",
+        "cnt": "",
+        "route": "PO",
+        "st": "",
+        "ck": "",
+        "pri": "D/C"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 경한 통증으로 D/C"
+      }
+    ],
+    "mar": [
+      {
+        "time": "2026-11-20 16:00",
+        "name": "Brufen 200mg/T (삼일)",
+        "dose": "2T",
+        "route": "PO",
+        "slot": "16:00",
+        "by": "박간호",
+        "wb": "확인",
+        "note": "식후 복용 여부 확인함"
+      }
+    ],
+    "vitals": [
+      {
+        "time": "11-20 15:10",
+        "bp": "116/72",
+        "hr": "84",
+        "rr": "16",
+        "bt": "36.5",
+        "spo2": "99",
+        "pain": "5"
+      },
+      {
+        "time": "11-20 15:55",
+        "bp": "112/70",
+        "hr": "78",
+        "rr": "16",
+        "bt": "36.5",
+        "spo2": "99",
+        "pain": "4"
+      },
+      {
+        "time": "11-20 16:30",
+        "bp": "118/74",
+        "hr": "80",
+        "rr": "16",
+        "bt": "36.6",
+        "spo2": "99",
+        "pain": "4"
+      }
+    ],
+    "io": [],
+    "labs": [],
+    "notes": [
+      {
+        "time": "11-20 16:10",
+        "focus": "급성 통증",
+        "text": "D)\n\"가만히 있으면 괜찮은데 걸을 때 많이 아파요\" 함. Rt. 발목 외측 부종·멍 있으며 NRS 5. 발등 맥박 촉지되고 발가락 감각·움직임 정상, 모세혈관 재충혈 2초.\n\nA)\n수건으로 감싼 냉찜질 20분 시행하고 발을 심장보다 높게 거상함. 부목 적용 후 신경혈관 상태 재확인하고 처방 진통제 투여함.\n\nR)\n냉찜질·부목 후 NRS 3으로 감소함. 환자가 RICE 방법을 설명하고 목발 보행을 안전하게 시범 보임.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 16:30",
+        "focus": "목발 보행",
+        "text": "D)\n목발 높이가 맞지 않아 겨드랑이가 눌린다고 함. 목발 보행 경험 없음.\n\nA)\n목발 길이 조절(겨드랑이 아래 2~3 손가락 너비), 손잡이 위치 조정, 3점 보행 방법과 계단 오르내리기 시범 및 교육함.\n\nR)\n환자가 병실 복도를 목발로 20m 보행하며 3점 보행을 정확히 수행함.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 16:40",
+        "focus": "부목 적용 후 간호",
+        "text": "D)\n우측 발목 posterior splint 적용 후 발가락 색 정상, 맥박 촉지됨. 부종 약간 있음.\n\nA)\n발 거상하고 냉찜질 20분 적용함. 부목이 너무 조이면 알리도록 설명함.\n\nR)\n통증 NRS 4에서 3으로 감소함.",
+        "author": "박간호",
+        "shift": "D"
+      }
+    ],
+    "care": [
+      {
+        "dx": "급성 통증",
+        "data": "Rt. 발목 NRS 5, 체중 부하 시 악화, 부종",
+        "goal": "퇴원 시 NRS 3 이하",
+        "plan": "통증 사정, 냉찜질·거상·압박·휴식, 진통제 투여, 부목 적용",
+        "eval": "달성. NRS 3."
+      },
+      {
+        "dx": "말초신경혈관 기능장애 위험성",
+        "data": "발목 부종, 부목 적용",
+        "goal": "부목 적용 후 신경혈관 이상 없음",
+        "plan": "맥박·감각·움직임·온도 확인, 부종 심해지면 알리도록 교육",
+        "eval": "달성. 이상 없음."
+      },
+      {
+        "dx": "지식부족",
+        "data": "목발 사용 경험 없음, RICE 방법과 부목 관리 모름",
+        "goal": "퇴원 전 목발 보행과 RICE를 시범",
+        "plan": "Crutch gait training, 부목 관리와 위험 징후 교육",
+        "eval": "달성."
+      }
+    ],
+    "lines": [],
+    "wounds": [
+      {
+        "time": "11-20 15:30",
+        "site": "Rt. 발목 외측",
+        "kind": "기타",
+        "size": "5×4",
+        "look": "부종 중등도, 멍 있음, 피부 손상 없음",
+        "dress": "Posterior splint 적용",
+        "by": "박간호"
+      }
+    ],
+    "edu": [
+      {
+        "time": "11-20 16:30",
+        "topic": "목발 보행 (3점 보행, 계단)",
+        "target": "환자",
+        "method": "시범",
+        "under": "충분",
+        "by": "박간호"
+      },
+      {
+        "time": "11-20 16:20",
+        "topic": "RICE와 부목 관리, 발가락 저림·청색증 시 즉시 내원",
+        "target": "환자",
+        "method": "유인물",
+        "under": "충분",
+        "by": "박간호"
+      }
+    ],
+    "specimen": [],
+    "transport": [
+      {
+        "time": "11-20 15:25",
+        "from": "응급실",
+        "to": "영상의학과(X-ray)",
+        "mode": "휠체어",
+        "escort": "이송 직원",
+        "st": "복귀"
+      }
+    ],
+    "imaging": [
+      {
+        "time": "11-20 15:35",
+        "name": "Ankle X-ray (AP, Lat, Mortise) Rt",
+        "result": "No acute fracture or dislocation. Soft tissue swelling at lateral malleolus.",
+        "st": "판독완료"
+      }
+    ],
+    "consent": [
+      {
+        "name": "개인정보 수집·이용 동의서",
+        "date": "2026-11-20",
+        "st": "서명완료",
+        "doctor": "구급이",
+        "signer": "본인",
+        "sig": "한지유",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      }
+    ],
+    "appts": [
+      {
+        "date": "2026-11-27",
+        "time": "14:00",
+        "dept": "OS",
+        "doc": "하정형",
+        "purpose": "발목 염좌 추적 (인대 손상 정도 평가)",
+        "st": "예약"
+      }
+    ],
+    "memos": [
+      {
+        "time": "11-20 16:00",
+        "type": "진료메모",
+        "text": "보호자 동행이 어려운 상황입니다. 회사 제출용 진단서 발급을 요청하셨습니다.",
+        "author": "구급이",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 16:50",
+        "type": "진료메모",
+        "text": "귀가 후 목발 사용법과 냉찜질 방법을 설명했습니다. 외래 정형외과 진료 예약 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 09:00",
+        "type": "간호메모",
+        "text": "16:40 posterior splint 적용 후 발가락 색·맥박 정상. 냉찜질 20분 시행함.\n목발 보행 교육 완료(3점 보행 시범 후 재현 확인).\n귀가 전 정형외과 외래 예약 확인.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 08:30",
+        "type": "간호의사소통",
+        "text": "부목 적용 후 신경혈관 상태 정상입니다. 목발 교육을 마쳤고 귀가 가능 여부와 외래 일정 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D",
+        "title": "귀가 후 안내 확인"
+      }
+    ],
+    "history": [
+      {
+        "dept": "ER",
+        "date": "2024-11-20",
+        "dx": "Ankle sprain, rt",
+        "code": "S93.4",
+        "kind": "응급"
+      }
+    ]
   },
-  "progress": [
-   {
-    "time": "2026-11-20 15:50",
-    "dept": "ER",
-    "text": "S) 아까보다 덜 아픔(NRS 4). 발가락 감각 정상.\nO) X-ray: 골절 소견 없음. 외측 인대 압통, 부종 중등도. 발 맥박 촉지, 모세혈관 재충혈 2초.\nA) Rt ankle sprain, grade II\nP) 부목 적용 후 Crutch gait training, 소염진통제, 정형외과 외래 1주 후.",
-    "author": "구급이"
-   },
-   {
-    "time": "2026-11-20 15:20",
-    "dept": "ER",
-    "text": "S) 농구하다 오른쪽 발목을 접질림, 체중 실을 때 아픔.\nO) 외측 부종·멍, 전거비인대 압통, 골 압통 없음.\nA) Ankle sprain, 골절 감별 필요\nP) Ankle X-ray (AP, Lat, Mortise), RICE.",
-    "author": "구급이"
-   }
-  ],
-  "orders": [
-   {
-    "kind": "sec",
-    "name": "▶ 응급 처방 ◀"
-   },
-   {
-    "name": "Check V/S",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "Ankle X-ray (AP, Lat, Mortise) Rt",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "RICE (Rest, Ice, Compression, Elevation)",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "Posterior splint / ankle brace apply",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "Crutch gait training",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 약물 ◀"
-   },
-   {
-    "name": "Brufen 200mg/T (삼일)",
-    "dose": "2",
-    "unit": "T",
-    "cnt": "3회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "16:00/박"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 식후 복용, 위장 불편 시 보고"
-   },
-   {
-    "name": "Tylenol-ER 650mg/T (얀센)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "",
-    "route": "PO",
-    "st": "",
-    "ck": "",
-    "pri": "PRN"
-   },
-   {
-    "kind": "memo",
-    "name": "※ NRS 5 이상 시. 최소투여간격 6시간."
-   },
-   {
-    "name": "Tridol 50mg/C (유한양행)",
-    "dose": "1",
-    "unit": "C",
-    "cnt": "",
-    "route": "PO",
-    "st": "",
-    "ck": "",
-    "pri": "D/C"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 경한 통증으로 D/C"
-   }
-  ],
-  "mar": [
-   {
-    "time": "2026-11-20 16:00",
-    "name": "Brufen 200mg/T (삼일)",
-    "dose": "2T",
-    "route": "PO",
-    "slot": "16:00",
-    "by": "박간호",
-    "wb": "확인",
-    "note": "식후 복용 여부 확인함"
-   }
-  ],
-  "vitals": [
-   {
-    "time": "11-20 15:10",
-    "bp": "116/72",
-    "hr": "84",
-    "rr": "16",
-    "bt": "36.5",
-    "spo2": "99",
-    "pain": "5"
-   },
-   {
-    "time": "11-20 15:55",
-    "bp": "112/70",
-    "hr": "78",
-    "rr": "16",
-    "bt": "36.5",
-    "spo2": "99",
-    "pain": "4"
-   },
-   {
-    "time": "11-20 16:30",
-    "bp": "118/74",
-    "hr": "80",
-    "rr": "16",
-    "bt": "36.6",
-    "spo2": "99",
-    "pain": "4"
-   }
-  ],
-  "io": [],
-  "labs": [],
-  "notes": [
-   {
-    "time": "11-20 16:10",
-    "focus": "급성 통증",
-    "text": "D)\n\"가만히 있으면 괜찮은데 걸을 때 많이 아파요\" 함. Rt. 발목 외측 부종·멍 있으며 NRS 5. 발등 맥박 촉지되고 발가락 감각·움직임 정상, 모세혈관 재충혈 2초.\n\nA)\n수건으로 감싼 냉찜질 20분 시행하고 발을 심장보다 높게 거상함. 부목 적용 후 신경혈관 상태 재확인하고 처방 진통제 투여함.\n\nR)\n냉찜질·부목 후 NRS 3으로 감소함. 환자가 RICE 방법을 설명하고 목발 보행을 안전하게 시범 보임.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 16:30",
-    "focus": "목발 보행",
-    "text": "D)\n목발 높이가 맞지 않아 겨드랑이가 눌린다고 함. 목발 보행 경험 없음.\n\nA)\n목발 길이 조절(겨드랑이 아래 2~3 손가락 너비), 손잡이 위치 조정, 3점 보행 방법과 계단 오르내리기 시범 및 교육함.\n\nR)\n환자가 병실 복도를 목발로 20m 보행하며 3점 보행을 정확히 수행함.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 16:40",
-    "focus": "부목 적용 후 간호",
-    "text": "D)\n우측 발목 posterior splint 적용 후 발가락 색 정상, 맥박 촉지됨. 부종 약간 있음.\n\nA)\n발 거상하고 냉찜질 20분 적용함. 부목이 너무 조이면 알리도록 설명함.\n\nR)\n통증 NRS 4에서 3으로 감소함.",
-    "author": "박간호",
-    "shift": "D"
-   }
-  ],
-  "care": [
-   {
-    "dx": "급성 통증",
-    "data": "Rt. 발목 NRS 5, 체중 부하 시 악화, 부종",
-    "goal": "퇴원 시 NRS 3 이하",
-    "plan": "통증 사정, 냉찜질·거상·압박·휴식, 진통제 투여, 부목 적용",
-    "eval": "달성. NRS 3."
-   },
-   {
-    "dx": "말초신경혈관 기능장애 위험성",
-    "data": "발목 부종, 부목 적용",
-    "goal": "부목 적용 후 신경혈관 이상 없음",
-    "plan": "맥박·감각·움직임·온도 확인, 부종 심해지면 알리도록 교육",
-    "eval": "달성. 이상 없음."
-   },
-   {
-    "dx": "지식부족",
-    "data": "목발 사용 경험 없음, RICE 방법과 부목 관리 모름",
-    "goal": "퇴원 전 목발 보행과 RICE를 시범",
-    "plan": "Crutch gait training, 부목 관리와 위험 징후 교육",
-    "eval": "달성."
-   }
-  ],
-  "lines": [],
-  "wounds": [
-   {
-    "time": "11-20 15:30",
-    "site": "Rt. 발목 외측",
-    "kind": "기타",
-    "size": "5×4",
-    "look": "부종 중등도, 멍 있음, 피부 손상 없음",
-    "dress": "Posterior splint 적용",
-    "by": "박간호"
-   }
-  ],
-  "edu": [
-   {
-    "time": "11-20 16:30",
-    "topic": "목발 보행 (3점 보행, 계단)",
-    "target": "환자",
-    "method": "시범",
-    "under": "충분",
-    "by": "박간호"
-   },
-   {
-    "time": "11-20 16:20",
-    "topic": "RICE와 부목 관리, 발가락 저림·청색증 시 즉시 내원",
-    "target": "환자",
-    "method": "유인물",
-    "under": "충분",
-    "by": "박간호"
-   }
-  ],
-  "specimen": [],
-  "transport": [
-   {
-    "time": "11-20 15:25",
-    "from": "응급실",
-    "to": "영상의학과(X-ray)",
-    "mode": "휠체어",
-    "escort": "이송 직원",
-    "st": "복귀"
-   }
-  ],
-  "imaging": [
-   {
-    "time": "11-20 15:35",
-    "name": "Ankle X-ray (AP, Lat, Mortise) Rt",
-    "result": "No acute fracture or dislocation. Soft tissue swelling at lateral malleolus.",
-    "st": "판독완료"
-   }
-  ],
-  "consent": [
-   {
-    "name": "개인정보 수집·이용 동의서",
-    "date": "2026-11-20",
-    "st": "서명완료",
-    "doctor": "구급이",
-    "signer": "본인",
-    "sig": "한지유",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   }
-  ],
-  "appts": [
-   {
-    "date": "2026-11-27",
-    "time": "14:00",
-    "dept": "OS",
-    "doc": "하정형",
-    "purpose": "발목 염좌 추적 (인대 손상 정도 평가)",
-    "st": "예약"
-   }
-  ],
-  "memos": [
-   {
-    "time": "11-20 16:00",
-    "type": "진료메모",
-    "text": "보호자 동행이 어려운 상황입니다. 회사 제출용 진단서 발급을 요청하셨습니다.",
-    "author": "구급이",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 16:50",
-    "type": "진료메모",
-    "text": "귀가 후 목발 사용법과 냉찜질 방법을 설명했습니다. 외래 정형외과 진료 예약 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 09:00",
-    "type": "간호메모",
-    "text": "16:40 posterior splint 적용 후 발가락 색·맥박 정상. 냉찜질 20분 시행함.\n목발 보행 교육 완료(3점 보행 시범 후 재현 확인).\n귀가 전 정형외과 외래 예약 확인.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 08:30",
-    "type": "간호의사소통",
-    "text": "부목 적용 후 신경혈관 상태 정상입니다. 목발 교육을 마쳤고 귀가 가능 여부와 외래 일정 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D",
-    "title": "귀가 후 안내 확인"
-   }
-  ],
-  "history": [
-   {
-    "dept": "ER",
-    "date": "2024-11-20",
-    "dx": "Ankle sprain, rt",
-    "code": "S93.4",
-    "kind": "응급"
-   }
-  ]
- },
- "ext": {
-  "dx": [
-   [
-    "주상병",
-    "S93.4",
-    "Sprain and strain of ankle"
-   ]
-  ]
- }
+  "ext": {
+    "dx": [
+      [
+        "주상병",
+        "S93.4",
+        "Sprain and strain of ankle"
+      ]
+    ]
+  }
 }

@@ -1,689 +1,716 @@
 {
- "key": "er1",
- "subject": "응급",
- "title": "응급, 흉통, 심정지 (KTAS 1)",
- "data": {
-  "info": {
-   "sampleKey": "er1",
-   "ptNo": "0021",
-   "name": "오창수",
-   "ageSex": "63/M",
-   "ward": "응급실",
-   "dept": "ER",
-   "doctor": "배응급",
-   "admit": "2026-11-20",
-   "visitTime": "14:05",
-   "vstatus": "관찰",
-   "ktas": "1",
-   "zone": "응급",
-   "orderDate": "2026-11-20",
-   "allergy": "무",
-   "dx": "Acute inferior STEMI, ventricular fibrillation arrest, ROSC",
-   "height": "171",
-   "weight": "78.0",
-   "iso": "없음",
-   "npo": "1",
-   "surg": "0",
-   "cc": "가슴 답답함, 식은땀, 왼팔 방사통",
-   "onset": "2026-11-20 13:15",
-   "hpi": "1시간 전 안정 중 갑자기 가슴을 쥐어짜는 통증과 식은땀이 시작되고 왼팔로 뻗쳐 119로 내원함. 도착 후 심전도에서 II, III, aVF ST 상승 확인. 시술 준비 중 심실세동으로 심정지 발생, 제세동 2회 후 자발순환 회복(ROSC).",
-   "pmh": "고혈압(유) 10년, 이상지질혈증(유), 당뇨(무)",
-   "fh": "부) 심근경색 (58세)",
-   "social": "자영업",
-   "drink": "주 2~3회",
-   "smoke": "30갑년, 현재 흡연",
-   "pe": "도착 시: 혈압 168/98 (mmHg)  맥박 108 (/min)  호흡 22 (/min)  체온 36.7 (℃)  SpO2 95%\nGeneral: Diaphoretic, acutely ill  Chest: clear  Heart: regular, no murmur",
-   "plan": "- 12유도 ECG, Troponin, 응급 관상동맥조영술(PCI) 준비\n- Aspirin·Clopidogrel, NTG, O2, 헤파린\n- ROSC 후 목표체온관리 고려 및 중환자실 입실",
-   "route": "119 구급차",
-   "method": "들것",
-   "informant": "보호자(아내)",
-   "pain": "NRS 8"
+  "key": "er1",
+  "subject": "응급",
+  "title": "응급, 흉통, 심정지 (KTAS 1)",
+  "data": {
+    "info": {
+      "sampleKey": "er1",
+      "ptNo": "0021",
+      "name": "오창수",
+      "ageSex": "63/M",
+      "ward": "응급실",
+      "dept": "ER",
+      "doctor": "배응급",
+      "admit": "2026-11-20",
+      "visitTime": "14:05",
+      "vstatus": "관찰",
+      "ktas": "1",
+      "zone": "응급",
+      "orderDate": "2026-11-20",
+      "allergy": "무",
+      "dx": "Acute inferior STEMI, ventricular fibrillation arrest, ROSC",
+      "height": "171",
+      "weight": "78.0",
+      "iso": "없음",
+      "npo": "1",
+      "surg": "0",
+      "cc": "가슴 답답함, 식은땀, 왼팔 방사통",
+      "onset": "2026-11-20 13:15",
+      "hpi": "1시간 전 안정 중 갑자기 가슴을 쥐어짜는 통증과 식은땀이 시작되고 왼팔로 뻗쳐 119로 내원함. 도착 후 심전도에서 II, III, aVF ST 상승 확인. 시술 준비 중 심실세동으로 심정지 발생, 제세동 2회 후 자발순환 회복(ROSC).",
+      "pmh": "고혈압(유) 10년, 이상지질혈증(유), 당뇨(무)",
+      "fh": "부) 심근경색 (58세)",
+      "social": "자영업",
+      "drink": "주 2~3회",
+      "smoke": "30갑년, 현재 흡연",
+      "pe": "도착 시: 혈압 168/98 (mmHg)  맥박 108 (/min)  호흡 22 (/min)  체온 36.7 (℃)  SpO2 95%\nGeneral: Diaphoretic, acutely ill  Chest: clear  Heart: regular, no murmur",
+      "plan": "- 12유도 ECG, Troponin, 응급 관상동맥조영술(PCI) 준비\n- Aspirin·Clopidogrel, NTG, O2, 헤파린\n- ROSC 후 목표체온관리 고려 및 중환자실 입실",
+      "route": "119 구급차",
+      "method": "들것",
+      "informant": "보호자(아내)",
+      "pain": "NRS 8"
+    },
+    "progress": [
+      {
+        "time": "2026-11-20 14:45",
+        "dept": "ER",
+        "text": "S) 의식 회복, 가슴 통증 호소(NRS 5).\nO) ROSC 후 BP 98/60 (norepinephrine 시작), HR 92, SpO2 96% (O2 5L), ECG: inferior ST elevation 지속. Troponin I 2.4.\nA) Inferior STEMI + VF arrest, ROSC (심정지 시간 약 6분)\nP) 응급 PCI 위해 심혈관조영실 이동, 심장내과 협진, 중환자실 입실 예정.",
+        "author": "배응급"
+      },
+      {
+        "time": "2026-11-20 14:20",
+        "dept": "ER",
+        "text": "14:10 VF 발생. 즉시 CPR 시작, 제세동 200J x2, epinephrine 1mg x1, amiodarone 300mg 투여 후 14:16 ROSC 확인. 기도 유지(bag-mask), 삽관 불필요.",
+        "author": "배응급"
+      },
+      {
+        "time": "2026-11-20 14:10",
+        "dept": "ER",
+        "text": "S) 가슴이 쥐어짜듯 아프고 식은땀.\nO) BP 168/98, HR 108, ECG: II, III, aVF ST elevation 3mm, V4-6 ST depression.\nA) Inferior STEMI\nP) Aspirin 300mg, Clopidogrel 600mg, Heparin 4,000U IV, 응급 PCI 협진.",
+        "author": "배응급"
+      }
+    ],
+    "orders": [
+      {
+        "kind": "sec",
+        "name": "▶ 응급 처방 ◀"
+      },
+      {
+        "name": "Check V/S q 5min",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "12-lead ECG",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "Cardiac monitor, defibrillator pad apply",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "O2 5L/min mask (keep SpO2 ≥94%)",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "NPO",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": ""
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 처방 변경 있을 시 확인 후 시행"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "pri": "추가"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 보호자 면담은 주치의 회진 후 진행"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 약물 ◀"
+      },
+      {
+        "name": "Aspirin protect 100mg/T (바이엘)",
+        "dose": "3",
+        "unit": "T",
+        "cnt": "1회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "1",
+        "pri": "STAT",
+        "t1": "14:12/박"
+      },
+      {
+        "name": "PlaVIX 75mg/T (사노피아벤티스)",
+        "dose": "8",
+        "unit": "T",
+        "cnt": "1회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "1",
+        "pri": "STAT",
+        "t1": "14:12/박"
+      },
+      {
+        "name": "PINE inj 5000Unit/5ml/V (휴온스)",
+        "dose": "4000",
+        "unit": "U",
+        "cnt": "1회",
+        "route": "IV",
+        "st": "집계완료",
+        "ck": "",
+        "pri": "STAT",
+        "t1": "14:15/박"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 고위험 약물: 용량 이중확인"
+      },
+      {
+        "name": "Nitroglycerin 0.6mg/T (명문)",
+        "dose": "0.6",
+        "unit": "mg",
+        "cnt": "1회",
+        "route": "SL",
+        "st": "",
+        "ck": "",
+        "pri": "D/C"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 하벽 STEMI 우심실 경색 가능성, 저혈압 위험으로 D/C"
+      },
+      {
+        "name": "EPInephrine inj 1mg/1ml/A (대한)",
+        "dose": "1",
+        "unit": "mg",
+        "cnt": "1회",
+        "route": "IV",
+        "st": "집계완료",
+        "ck": "",
+        "pri": "STAT",
+        "t1": "14:12/박"
+      },
+      {
+        "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
+        "dose": "300",
+        "unit": "mg",
+        "cnt": "1회",
+        "route": "IV",
+        "st": "집계완료",
+        "ck": "",
+        "pri": "STAT",
+        "t1": "14:14/박"
+      },
+      {
+        "name": "Norpin inj 4mg/4ml/A (다림바이오텍)",
+        "dose": "0.1",
+        "unit": "mcg/kg/min",
+        "cnt": "지속",
+        "route": "CIV",
+        "st": "집계완료",
+        "ck": "",
+        "t1": "14:25/박"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 검 사 ◀"
+      },
+      {
+        "name": "Troponin I, CK-MB",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "CBC, BMP, PT/aPTT, ABGA",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      },
+      {
+        "name": "Chest X-ray portable",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      }
+    ],
+    "mar": [
+      {
+        "time": "2026-11-20 14:12",
+        "name": "Aspirin protect 100mg/T (바이엘)",
+        "dose": "3T",
+        "route": "PO",
+        "slot": "STAT",
+        "by": "박간호",
+        "wb": "확인",
+        "note": "씹어서 복용함"
+      },
+      {
+        "time": "2026-11-20 14:12",
+        "name": "PlaVIX 75mg/T (사노피아벤티스)",
+        "dose": "8T",
+        "route": "PO",
+        "slot": "STAT",
+        "by": "박간호",
+        "wb": "확인"
+      },
+      {
+        "time": "2026-11-20 14:15",
+        "name": "PINE inj 5000Unit/5ml/V (휴온스)",
+        "dose": "4000U",
+        "route": "IV",
+        "slot": "STAT",
+        "by": "박간호",
+        "wb": "확인",
+        "dbl": "최간호"
+      },
+      {
+        "time": "2026-11-20 14:12",
+        "name": "EPInephrine inj 1mg/1ml/A (대한)",
+        "dose": "1mg",
+        "route": "IV",
+        "slot": "STAT",
+        "by": "박간호",
+        "wb": "확인",
+        "dbl": "최간호",
+        "note": "CPR 중 투여"
+      },
+      {
+        "time": "2026-11-20 14:14",
+        "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
+        "dose": "300mg",
+        "route": "IV",
+        "slot": "STAT",
+        "by": "박간호",
+        "wb": "확인",
+        "dbl": "최간호",
+        "note": "두 번째 제세동 후 투여"
+      }
+    ],
+    "vitals": [
+      {
+        "time": "11-20 14:05",
+        "bp": "168/98",
+        "hr": "108",
+        "rr": "22",
+        "bt": "36.7",
+        "spo2": "95",
+        "pain": "8"
+      },
+      {
+        "time": "11-20 14:20",
+        "bp": "98/60",
+        "hr": "92",
+        "rr": "16",
+        "bt": "36.6",
+        "spo2": "96",
+        "pain": "5"
+      },
+      {
+        "time": "11-20 14:30",
+        "bp": "104/62",
+        "hr": "90",
+        "rr": "18",
+        "bt": "36.4",
+        "spo2": "97",
+        "pain": "5"
+      },
+      {
+        "time": "11-20 14:40",
+        "bp": "110/68",
+        "hr": "88",
+        "rr": "18",
+        "bt": "36.3",
+        "spo2": "98",
+        "pain": "4"
+      },
+      {
+        "time": "11-20 14:50",
+        "bp": "98/62",
+        "hr": "88",
+        "rr": "22",
+        "bt": "35.8",
+        "spo2": "97",
+        "pain": "0"
+      },
+      {
+        "time": "11-20 15:10",
+        "bp": "104/66",
+        "hr": "84",
+        "rr": "20",
+        "bt": "35.9",
+        "spo2": "98",
+        "pain": "0"
+      }
+    ],
+    "io": [
+      {
+        "time": "2026-11-20 D",
+        "intake": "IV 300",
+        "output": "소변 150 (Foley)",
+        "note": "시술 전 strict I&O"
+      }
+    ],
+    "labs": [
+      {
+        "name": "Troponin I",
+        "value": "0.08",
+        "unit": "ng/mL",
+        "min": "0",
+        "max": "0.04",
+        "sample": "Blood",
+        "time": "11-20 14:10"
+      },
+      {
+        "name": "Troponin I",
+        "value": "2.4",
+        "unit": "ng/mL",
+        "min": "0",
+        "max": "0.04",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "CK-MB",
+        "value": "28",
+        "unit": "ng/mL",
+        "min": "0",
+        "max": "5",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "K",
+        "value": "3.4",
+        "unit": "mmol/L",
+        "min": "3.5",
+        "max": "5.0",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "Glucose",
+        "value": "184",
+        "unit": "mg/dL",
+        "min": "70",
+        "max": "110",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "Creatinine",
+        "value": "1.0",
+        "unit": "mg/dL",
+        "min": "0.7",
+        "max": "1.3",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "ABGA pH",
+        "value": "7.28",
+        "unit": "",
+        "min": "7.35",
+        "max": "7.45",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      },
+      {
+        "name": "Lactate",
+        "value": "4.2",
+        "unit": "mmol/L",
+        "min": "0.5",
+        "max": "2.2",
+        "sample": "Blood",
+        "time": "11-20 14:30"
+      }
+    ],
+    "notes": [
+      {
+        "time": "11-20 14:50",
+        "focus": "심정지",
+        "text": "D)\n14:10 VF 발생, 의식·호흡 소실, 맥박 촉지 안 됨. 즉시 CPR 시작.\n\nA)\n가슴 압박(분당 100~120회, 깊이 5~6cm) 시행, 제세동 200J x2, epinephrine 1mg IV, amiodarone 300mg IV 투여, bag-mask 환기. 2분마다 리듬 확인 후 압박자 교대.\n\nR)\n14:16 자발순환 회복(ROSC), BP 98/60, HR 92, SpO2 96%. 의식 명료. 응급 PCI 위해 이동 준비.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 14:20",
+        "focus": "흉통",
+        "text": "D)\n14:05 가슴을 쥐어짜는 통증 NRS 8, 식은땀, 왼팔 방사통. BP 168/98, HR 108.\n\nA)\n침상 안정, O2 5L mask 적용, 12-lead ECG 시행, IV 2개 확보, 처방 약물(aspirin, clopidogrel) 투여 후 의사 확인.\n\nR)\nECG 결과 하벽 ST 상승 확인되어 심장내과 응급 콜. 통증 지속.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 15:20",
+        "focus": "시술 전 간호",
+        "text": "D)\nROSC 후 의식 stupor, 통증 자극에 반응함. 체온 35.8도, 저체온요법 시작 전 확인함.\n\nA)\nCAG 시술 준비로 양측 서혜부 제모, Foley 삽입 확인, 보호자(아내)에게 동의서 설명 보조함.\n\nR)\n시술실 이동 전 활력징후 안정, 이송 시 monitor 부착한 채 간호사 동행함.",
+        "author": "박간호",
+        "shift": "D"
+      }
+    ],
+    "care": [
+      {
+        "dx": "심박출량 감소",
+        "data": "VF 심정지, ROSC 후 BP 98/60, 혈중 젖산 4.2",
+        "goal": "이송 전까지 SBP 90 이상, 부정맥 재발 없음",
+        "plan": "심전도 모니터, 승압제 지속, 제세동기 대기, 활력징후 q5min, 심혈관조영실 인계",
+        "eval": "진행 중."
+      },
+      {
+        "dx": "불안",
+        "data": "\"죽는 줄 알았어요.\" 아내가 울고 있음",
+        "goal": "환자와 보호자가 상황을 이해하고 불안을 표현",
+        "plan": "검사·시술 계획 설명, 보호자에게 대기 장소 안내와 지지",
+        "eval": "진행 중."
+      }
+    ],
+    "lines": [
+      {
+        "kind": "IV catheter",
+        "site": "Rt. arm 18G",
+        "ins": "2026-11-20",
+        "chg": "2026-11-23",
+        "out": "",
+        "st": "유지",
+        "note": "응급 약물 투여"
+      },
+      {
+        "kind": "IV catheter",
+        "site": "Lt. arm 18G",
+        "ins": "2026-11-20",
+        "chg": "2026-11-23",
+        "out": "",
+        "st": "유지",
+        "note": "수액·승압제"
+      }
+    ],
+    "iv": [
+      {
+        "time": "14:25",
+        "fluid": "Norepinephrine 4mg + D5W 250mL",
+        "rate": "10",
+        "remain": "230",
+        "site": "Lt. arm 18G",
+        "st": "주입 중",
+        "by": "박간호"
+      }
+    ],
+    "edu": [
+      {
+        "time": "11-20 14:55",
+        "topic": "시술(PCI)의 목적과 과정, 보호자 대기 안내",
+        "target": "환자·보호자",
+        "method": "구두",
+        "under": "보통",
+        "by": "박간호"
+      }
+    ],
+    "specimen": [
+      {
+        "time": "11-20 14:10",
+        "test": "Troponin I, CK-MB, CBC, BMP, PT/aPTT",
+        "tube": "SST",
+        "st": "결과",
+        "by": "박간호"
+      },
+      {
+        "time": "11-20 14:30",
+        "test": "ABGA, Lactate",
+        "tube": "Heparin",
+        "st": "결과",
+        "by": "박간호"
+      }
+    ],
+    "transport": [
+      {
+        "time": "11-20 14:50",
+        "from": "응급실",
+        "to": "심혈관조영실",
+        "mode": "침대",
+        "escort": "의사, 응급실 간호사 (모니터·제세동기 동반)",
+        "st": "이송 중"
+      }
+    ],
+    "moves": [
+      {
+        "time": "11-20 15:10",
+        "type": "전과",
+        "from": "ER",
+        "to": "CV",
+        "reason": "STEMI, 응급 PCI 및 중환자실 입실"
+      }
+    ],
+    "cpr": [
+      {
+        "time": "14:10:00",
+        "ev": "의식·호흡 없음 확인",
+        "detail": "심전도 모니터상 VF, 맥박 촉지 안 됨. 응급 콜 요청(코드 블루).",
+        "by": "박간호"
+      },
+      {
+        "time": "14:10:20",
+        "ev": "CPR 시작",
+        "detail": "가슴 압박 시작, 제세동기 패드 부착, 백밸브마스크 환기 30:2",
+        "by": "박간호"
+      },
+      {
+        "time": "14:11:30",
+        "ev": "제세동",
+        "detail": "VF 확인, 200J biphasic 1회 시행, 즉시 CPR 재개",
+        "by": "배응급"
+      },
+      {
+        "time": "14:12:00",
+        "ev": "Epinephrine 1mg",
+        "detail": "IV Rt. arm, 이후 3~5분마다 반복 계획",
+        "by": "박간호"
+      },
+      {
+        "time": "14:13:40",
+        "ev": "제세동",
+        "detail": "VF 지속, 200J 2회째 시행, 압박 재개",
+        "by": "배응급"
+      },
+      {
+        "time": "14:14:00",
+        "ev": "Amiodarone",
+        "detail": "300mg IV bolus",
+        "by": "박간호"
+      },
+      {
+        "time": "14:16:10",
+        "ev": "ROSC",
+        "detail": "맥박 촉지(경동맥), BP 98/60, HR 92, 의식 회복",
+        "by": "배응급"
+      }
+    ],
+    "forms": {
+      "morse": [],
+      "braden": []
+    },
+    "handover": [
+      {
+        "time": "11-20 14:50",
+        "s": "14:10 VF 심정지, 제세동 2회 후 14:16 ROSC. 응급 PCI를 위해 심혈관조영실로 이송",
+        "b": "63세 남성, 하벽 STEMI, 고혈압·이상지질혈증, 흡연",
+        "a": "BP 98~110/60s (norepinephrine 0.1), HR 90, SpO2 97% (O2 5L), 의식 명료. 항혈소판제·헤파린 투여 완료",
+        "r": "이송 중 모니터·제세동기 동반, 승압제 속도 유지, 부정맥 재발 시 즉시 제세동",
+        "author": "박간호"
+      }
+    ],
+    "memos": [
+      {
+        "time": "11-20 14:55",
+        "type": "진료메모",
+        "text": "보호자 도착 대기 중입니다. 가족 면회를 요청하셨습니다.",
+        "author": "구급이",
+        "shift": "D",
+        "imp": "1"
+      },
+      {
+        "time": "11-20 09:00",
+        "type": "간호메모",
+        "text": "14:30 ROSC 확인. 저체온요법 준비, 체온 35.8℃.\n15:20 응급 CAG 이송 예정. 서혜부 제모 완료, Foley 삽입함.\n보호자(배우자) 대기실 안내, 시술 후 결과 설명 예정.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 08:30",
+        "type": "간호의사소통",
+        "text": "ROSC 후 체온 35.8℃로 저체온요법 시작 전입니다. CAG 동의서는 보호자(배우자)께서 작성하셨습니다. 중환자실 입실 시간 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D",
+        "title": "시술 전 확인 요청"
+      }
+    ],
+    "consent": [
+      {
+        "name": "침습적 시술·검사 동의서",
+        "date": "2026-11-20",
+        "st": "서명완료",
+        "doctor": "이순환",
+        "signer": "법정대리인",
+        "sig": "박영희",
+        "rel": "배우자",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      },
+      {
+        "name": "입원 동의서",
+        "date": "2026-11-20",
+        "st": "작성",
+        "doctor": "이순환",
+        "note": "보호자 서명 예정"
+      }
+    ],
+    "imaging": [
+      {
+        "time": "11-20 14:25",
+        "name": "Chest X-ray portable",
+        "result": "Borderline cardiomegaly, no pulmonary edema, no pneumothorax",
+        "st": "판독완료"
+      },
+      {
+        "time": "11-20 14:08",
+        "name": "12-lead ECG",
+        "result": "Sinus tachycardia, ST elevation II, III, aVF; reciprocal ST depression V4-6",
+        "st": "판독완료"
+      }
+    ],
+    "consult": [
+      {
+        "date": "2026-11-20",
+        "dept": "ER",
+        "doc": "배응급",
+        "req": "Inferior STEMI, VF arrest ROSC 상태입니다. 응급 PCI 의뢰드립니다. 감사합니다. 배상",
+        "rdept": "CV",
+        "reply": "협진 의뢰 감사드립니다. 즉시 시술 진행 예정이며, 중환자실 입실 부탁드립니다. 회신드립니다.",
+        "st": "회신완료"
+      }
+    ],
+    "history": [
+      {
+        "dept": "CV",
+        "date": "2026-05-04",
+        "dx": "Hypertension",
+        "code": "I10",
+        "kind": "외래"
+      }
+    ]
   },
-  "progress": [
-   {
-    "time": "2026-11-20 14:45",
-    "dept": "ER",
-    "text": "S) 의식 회복, 가슴 통증 호소(NRS 5).\nO) ROSC 후 BP 98/60 (norepinephrine 시작), HR 92, SpO2 96% (O2 5L), ECG: inferior ST elevation 지속. Troponin I 2.4.\nA) Inferior STEMI + VF arrest, ROSC (심정지 시간 약 6분)\nP) 응급 PCI 위해 심혈관조영실 이동, 심장내과 협진, 중환자실 입실 예정.",
-    "author": "배응급"
-   },
-   {
-    "time": "2026-11-20 14:20",
-    "dept": "ER",
-    "text": "14:10 VF 발생. 즉시 CPR 시작, 제세동 200J x2, epinephrine 1mg x1, amiodarone 300mg 투여 후 14:16 ROSC 확인. 기도 유지(bag-mask), 삽관 불필요.",
-    "author": "배응급"
-   },
-   {
-    "time": "2026-11-20 14:10",
-    "dept": "ER",
-    "text": "S) 가슴이 쥐어짜듯 아프고 식은땀.\nO) BP 168/98, HR 108, ECG: II, III, aVF ST elevation 3mm, V4-6 ST depression.\nA) Inferior STEMI\nP) Aspirin 300mg, Clopidogrel 600mg, Heparin 4,000U IV, 응급 PCI 협진.",
-    "author": "배응급"
-   }
-  ],
-  "orders": [
-   {
-    "kind": "sec",
-    "name": "▶ 응급 처방 ◀"
-   },
-   {
-    "name": "Check V/S q 5min",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "12-lead ECG",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "Cardiac monitor, defibrillator pad apply",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "O2 5L/min mask (keep SpO2 ≥94%)",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "NPO",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": ""
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 약물 ◀"
-   },
-   {
-    "name": "Aspirin protect 100mg/T (바이엘)",
-    "dose": "3",
-    "unit": "T",
-    "cnt": "1회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "1",
-    "pri": "STAT",
-    "t1": "14:12/박"
-   },
-   {
-    "name": "PlaVIX 75mg/T (사노피아벤티스)",
-    "dose": "8",
-    "unit": "T",
-    "cnt": "1회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "1",
-    "pri": "STAT",
-    "t1": "14:12/박"
-   },
-   {
-    "name": "PINE inj 5000Unit/5ml/V (휴온스)",
-    "dose": "4000",
-    "unit": "U",
-    "cnt": "1회",
-    "route": "IV",
-    "st": "집계완료",
-    "ck": "",
-    "pri": "STAT",
-    "t1": "14:15/박"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 고위험 약물: 용량 이중확인"
-   },
-   {
-    "name": "Nitroglycerin 0.6mg/T (명문)",
-    "dose": "0.6",
-    "unit": "mg",
-    "cnt": "1회",
-    "route": "SL",
-    "st": "",
-    "ck": "",
-    "pri": "D/C"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 하벽 STEMI 우심실 경색 가능성, 저혈압 위험으로 D/C"
-   },
-   {
-    "name": "EPInephrine inj 1mg/1ml/A (대한)",
-    "dose": "1",
-    "unit": "mg",
-    "cnt": "1회",
-    "route": "IV",
-    "st": "집계완료",
-    "ck": "",
-    "pri": "STAT",
-    "t1": "14:12/박"
-   },
-   {
-    "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
-    "dose": "300",
-    "unit": "mg",
-    "cnt": "1회",
-    "route": "IV",
-    "st": "집계완료",
-    "ck": "",
-    "pri": "STAT",
-    "t1": "14:14/박"
-   },
-   {
-    "name": "Norpin inj 4mg/4ml/A (다림바이오텍)",
-    "dose": "0.1",
-    "unit": "mcg/kg/min",
-    "cnt": "지속",
-    "route": "CIV",
-    "st": "집계완료",
-    "ck": "",
-    "t1": "14:25/박"
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 검 사 ◀"
-   },
-   {
-    "name": "Troponin I, CK-MB",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "CBC, BMP, PT/aPTT, ABGA",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   },
-   {
-    "name": "Chest X-ray portable",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   }
-  ],
-  "mar": [
-   {
-    "time": "2026-11-20 14:12",
-    "name": "Aspirin protect 100mg/T (바이엘)",
-    "dose": "3T",
-    "route": "PO",
-    "slot": "STAT",
-    "by": "박간호",
-    "wb": "확인",
-    "note": "씹어서 복용함"
-   },
-   {
-    "time": "2026-11-20 14:12",
-    "name": "PlaVIX 75mg/T (사노피아벤티스)",
-    "dose": "8T",
-    "route": "PO",
-    "slot": "STAT",
-    "by": "박간호",
-    "wb": "확인"
-   },
-   {
-    "time": "2026-11-20 14:15",
-    "name": "PINE inj 5000Unit/5ml/V (휴온스)",
-    "dose": "4000U",
-    "route": "IV",
-    "slot": "STAT",
-    "by": "박간호",
-    "wb": "확인",
-    "dbl": "최간호"
-   },
-   {
-    "time": "2026-11-20 14:12",
-    "name": "EPInephrine inj 1mg/1ml/A (대한)",
-    "dose": "1mg",
-    "route": "IV",
-    "slot": "STAT",
-    "by": "박간호",
-    "wb": "확인",
-    "dbl": "최간호",
-    "note": "CPR 중 투여"
-   },
-   {
-    "time": "2026-11-20 14:14",
-    "name": "Cordarone inj 150mg/3ml/A (사노피아벤티스)",
-    "dose": "300mg",
-    "route": "IV",
-    "slot": "STAT",
-    "by": "박간호",
-    "wb": "확인",
-    "dbl": "최간호",
-    "note": "두 번째 제세동 후 투여"
-   }
-  ],
-  "vitals": [
-   {
-    "time": "11-20 14:05",
-    "bp": "168/98",
-    "hr": "108",
-    "rr": "22",
-    "bt": "36.7",
-    "spo2": "95",
-    "pain": "8"
-   },
-   {
-    "time": "11-20 14:20",
-    "bp": "98/60",
-    "hr": "92",
-    "rr": "16",
-    "bt": "36.6",
-    "spo2": "96",
-    "pain": "5"
-   },
-   {
-    "time": "11-20 14:30",
-    "bp": "104/62",
-    "hr": "90",
-    "rr": "18",
-    "bt": "36.4",
-    "spo2": "97",
-    "pain": "5"
-   },
-   {
-    "time": "11-20 14:40",
-    "bp": "110/68",
-    "hr": "88",
-    "rr": "18",
-    "bt": "36.3",
-    "spo2": "98",
-    "pain": "4"
-   },
-   {
-    "time": "11-20 14:50",
-    "bp": "98/62",
-    "hr": "88",
-    "rr": "22",
-    "bt": "35.8",
-    "spo2": "97",
-    "pain": "0"
-   },
-   {
-    "time": "11-20 15:10",
-    "bp": "104/66",
-    "hr": "84",
-    "rr": "20",
-    "bt": "35.9",
-    "spo2": "98",
-    "pain": "0"
-   }
-  ],
-  "io": [
-   {
-    "time": "2026-11-20 D",
-    "intake": "IV 300",
-    "output": "소변 150 (Foley)",
-    "note": "시술 전 strict I&O"
-   }
-  ],
-  "labs": [
-   {
-    "name": "Troponin I",
-    "value": "0.08",
-    "unit": "ng/mL",
-    "min": "0",
-    "max": "0.04",
-    "sample": "Blood",
-    "time": "11-20 14:10"
-   },
-   {
-    "name": "Troponin I",
-    "value": "2.4",
-    "unit": "ng/mL",
-    "min": "0",
-    "max": "0.04",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "CK-MB",
-    "value": "28",
-    "unit": "ng/mL",
-    "min": "0",
-    "max": "5",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "K",
-    "value": "3.4",
-    "unit": "mmol/L",
-    "min": "3.5",
-    "max": "5.0",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "Glucose",
-    "value": "184",
-    "unit": "mg/dL",
-    "min": "70",
-    "max": "110",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "Creatinine",
-    "value": "1.0",
-    "unit": "mg/dL",
-    "min": "0.7",
-    "max": "1.3",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "ABGA pH",
-    "value": "7.28",
-    "unit": "",
-    "min": "7.35",
-    "max": "7.45",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   },
-   {
-    "name": "Lactate",
-    "value": "4.2",
-    "unit": "mmol/L",
-    "min": "0.5",
-    "max": "2.2",
-    "sample": "Blood",
-    "time": "11-20 14:30"
-   }
-  ],
-  "notes": [
-   {
-    "time": "11-20 14:50",
-    "focus": "심정지",
-    "text": "D)\n14:10 VF 발생, 의식·호흡 소실, 맥박 촉지 안 됨. 즉시 CPR 시작.\n\nA)\n가슴 압박(분당 100~120회, 깊이 5~6cm) 시행, 제세동 200J x2, epinephrine 1mg IV, amiodarone 300mg IV 투여, bag-mask 환기. 2분마다 리듬 확인 후 압박자 교대.\n\nR)\n14:16 자발순환 회복(ROSC), BP 98/60, HR 92, SpO2 96%. 의식 명료. 응급 PCI 위해 이동 준비.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 14:20",
-    "focus": "흉통",
-    "text": "D)\n14:05 가슴을 쥐어짜는 통증 NRS 8, 식은땀, 왼팔 방사통. BP 168/98, HR 108.\n\nA)\n침상 안정, O2 5L mask 적용, 12-lead ECG 시행, IV 2개 확보, 처방 약물(aspirin, clopidogrel) 투여 후 의사 확인.\n\nR)\nECG 결과 하벽 ST 상승 확인되어 심장내과 응급 콜. 통증 지속.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 15:20",
-    "focus": "시술 전 간호",
-    "text": "D)\nROSC 후 의식 stupor, 통증 자극에 반응함. 체온 35.8도, 저체온요법 시작 전 확인함.\n\nA)\nCAG 시술 준비로 양측 서혜부 제모, Foley 삽입 확인, 보호자(아내)에게 동의서 설명 보조함.\n\nR)\n시술실 이동 전 활력징후 안정, 이송 시 monitor 부착한 채 간호사 동행함.",
-    "author": "박간호",
-    "shift": "D"
-   }
-  ],
-  "care": [
-   {
-    "dx": "심박출량 감소",
-    "data": "VF 심정지, ROSC 후 BP 98/60, 혈중 젖산 4.2",
-    "goal": "이송 전까지 SBP 90 이상, 부정맥 재발 없음",
-    "plan": "심전도 모니터, 승압제 지속, 제세동기 대기, 활력징후 q5min, 심혈관조영실 인계",
-    "eval": "진행 중."
-   },
-   {
-    "dx": "불안",
-    "data": "\"죽는 줄 알았어요.\" 아내가 울고 있음",
-    "goal": "환자와 보호자가 상황을 이해하고 불안을 표현",
-    "plan": "검사·시술 계획 설명, 보호자에게 대기 장소 안내와 지지",
-    "eval": "진행 중."
-   }
-  ],
-  "lines": [
-   {
-    "kind": "IV catheter",
-    "site": "Rt. 전완 18G",
-    "ins": "2026-11-20",
-    "chg": "2026-11-23",
-    "out": "",
-    "st": "유지",
-    "note": "응급 약물 투여"
-   },
-   {
-    "kind": "IV catheter",
-    "site": "Lt. 전완 18G",
-    "ins": "2026-11-20",
-    "chg": "2026-11-23",
-    "out": "",
-    "st": "유지",
-    "note": "수액·승압제"
-   }
-  ],
-  "iv": [
-   {
-    "time": "14:25",
-    "fluid": "Norepinephrine 4mg + D5W 250mL",
-    "rate": "10",
-    "remain": "230",
-    "site": "Lt. 전완 18G",
-    "st": "주입 중",
-    "by": "박간호"
-   }
-  ],
-  "edu": [
-   {
-    "time": "11-20 14:55",
-    "topic": "시술(PCI)의 목적과 과정, 보호자 대기 안내",
-    "target": "환자·보호자",
-    "method": "구두",
-    "under": "보통",
-    "by": "박간호"
-   }
-  ],
-  "specimen": [
-   {
-    "time": "11-20 14:10",
-    "test": "Troponin I, CK-MB, CBC, BMP, PT/aPTT",
-    "tube": "SST",
-    "st": "결과",
-    "by": "박간호"
-   },
-   {
-    "time": "11-20 14:30",
-    "test": "ABGA, Lactate",
-    "tube": "Heparin",
-    "st": "결과",
-    "by": "박간호"
-   }
-  ],
-  "transport": [
-   {
-    "time": "11-20 14:50",
-    "from": "응급실",
-    "to": "심혈관조영실",
-    "mode": "침대",
-    "escort": "의사, 응급실 간호사 (모니터·제세동기 동반)",
-    "st": "이송 중"
-   }
-  ],
-  "moves": [
-   {
-    "time": "11-20 15:10",
-    "type": "전과",
-    "from": "ER",
-    "to": "CV",
-    "reason": "STEMI, 응급 PCI 및 중환자실 입실"
-   }
-  ],
-  "cpr": [
-   {
-    "time": "14:10:00",
-    "ev": "의식·호흡 없음 확인",
-    "detail": "심전도 모니터상 VF, 맥박 촉지 안 됨. 응급 콜 요청(코드 블루).",
-    "by": "박간호"
-   },
-   {
-    "time": "14:10:20",
-    "ev": "CPR 시작",
-    "detail": "가슴 압박 시작, 제세동기 패드 부착, 백밸브마스크 환기 30:2",
-    "by": "박간호"
-   },
-   {
-    "time": "14:11:30",
-    "ev": "제세동",
-    "detail": "VF 확인, 200J biphasic 1회 시행, 즉시 CPR 재개",
-    "by": "배응급"
-   },
-   {
-    "time": "14:12:00",
-    "ev": "Epinephrine 1mg",
-    "detail": "IV Rt. 전완, 이후 3~5분마다 반복 계획",
-    "by": "박간호"
-   },
-   {
-    "time": "14:13:40",
-    "ev": "제세동",
-    "detail": "VF 지속, 200J 2회째 시행, 압박 재개",
-    "by": "배응급"
-   },
-   {
-    "time": "14:14:00",
-    "ev": "Amiodarone",
-    "detail": "300mg IV bolus",
-    "by": "박간호"
-   },
-   {
-    "time": "14:16:10",
-    "ev": "ROSC",
-    "detail": "맥박 촉지(경동맥), BP 98/60, HR 92, 의식 회복",
-    "by": "배응급"
-   }
-  ],
-  "forms": {
-   "morse": [],
-   "braden": []
-  },
-  "handover": [
-   {
-    "time": "11-20 14:50",
-    "s": "14:10 VF 심정지, 제세동 2회 후 14:16 ROSC. 응급 PCI를 위해 심혈관조영실로 이송",
-    "b": "63세 남성, 하벽 STEMI, 고혈압·이상지질혈증, 흡연",
-    "a": "BP 98~110/60s (norepinephrine 0.1), HR 90, SpO2 97% (O2 5L), 의식 명료. 항혈소판제·헤파린 투여 완료",
-    "r": "이송 중 모니터·제세동기 동반, 승압제 속도 유지, 부정맥 재발 시 즉시 제세동",
-    "author": "박간호"
-   }
-  ],
-  "memos": [
-   {
-    "time": "11-20 14:55",
-    "type": "진료메모",
-    "text": "보호자 도착 대기 중입니다. 가족 면회를 요청하셨습니다.",
-    "author": "구급이",
-    "shift": "D",
-    "imp": "1"
-   },
-   {
-    "time": "11-20 09:00",
-    "type": "간호메모",
-    "text": "14:30 ROSC 확인. 저체온요법 준비, 체온 35.8℃.\n15:20 응급 CAG 이송 예정. 서혜부 제모 완료, Foley 삽입함.\n보호자(배우자) 대기실 안내, 시술 후 결과 설명 예정.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 08:30",
-    "type": "간호의사소통",
-    "text": "ROSC 후 체온 35.8℃로 저체온요법 시작 전입니다. CAG 동의서는 보호자(배우자)께서 작성하셨습니다. 중환자실 입실 시간 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D",
-    "title": "시술 전 확인 요청"
-   }
-  ],
-  "consent": [
-   {
-    "name": "침습적 시술·검사 동의서",
-    "date": "2026-11-20",
-    "st": "서명완료",
-    "doctor": "이순환",
-    "signer": "법정대리인",
-    "sig": "박영희",
-    "rel": "배우자",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   },
-   {
-    "name": "입원 동의서",
-    "date": "2026-11-20",
-    "st": "작성",
-    "doctor": "이순환",
-    "note": "보호자 서명 예정"
-   }
-  ],
-  "imaging": [
-   {
-    "time": "11-20 14:25",
-    "name": "Chest X-ray portable",
-    "result": "Borderline cardiomegaly, no pulmonary edema, no pneumothorax",
-    "st": "판독완료"
-   },
-   {
-    "time": "11-20 14:08",
-    "name": "12-lead ECG",
-    "result": "Sinus tachycardia, ST elevation II, III, aVF; reciprocal ST depression V4-6",
-    "st": "판독완료"
-   }
-  ],
-  "consult": [
-   {
-    "date": "2026-11-20",
-    "dept": "ER",
-    "doc": "배응급",
-    "req": "Inferior STEMI, VF arrest ROSC 상태입니다. 응급 PCI 의뢰드립니다. 감사합니다. 배상",
-    "rdept": "CV",
-    "reply": "협진 의뢰 감사드립니다. 즉시 시술 진행 예정이며, 중환자실 입실 부탁드립니다. 회신드립니다.",
-    "st": "회신완료"
-   }
-  ],
-  "history": [
-   {
-    "dept": "CV",
-    "date": "2026-05-04",
-    "dx": "Hypertension",
-    "code": "I10",
-    "kind": "외래"
-   }
-  ]
- },
- "ext": {
-  "dx": [
-   [
-    "주상병",
-    "I21.1",
-    "ST elevation (STEMI) myocardial infarction of inferior wall"
-   ],
-   [
-    "부상병",
-    "I49.0",
-    "Ventricular fibrillation and flutter"
-   ]
-  ]
- }
+  "ext": {
+    "dx": [
+      [
+        "주상병",
+        "I21.1",
+        "ST elevation (STEMI) myocardial infarction of inferior wall"
+      ],
+      [
+        "부상병",
+        "I49.0",
+        "Ventricular fibrillation and flutter"
+      ]
+    ]
+  }
 }

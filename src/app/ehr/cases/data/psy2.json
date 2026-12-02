@@ -1,618 +1,645 @@
 {
- "key": "psy2",
- "subject": "정신",
- "title": "정신, 알코올 금단 증상",
- "data": {
-  "info": {
-   "allergy": "무",
-   "iso": "없음",
-   "npo": "0",
-   "surg": "0",
-   "informant": "환자",
-   "religion": "무교",
-   "marital": "기혼",
-   "lang": "한국어",
-   "insight": "유",
-   "orderDate": "2026-11-20",
-   "sampleKey": "psy2",
-   "bed": "1001-2",
-   "ptNo": "0036",
-   "name": "신동혁",
-   "ageSex": "52/M",
-   "ward": "101병동",
-   "dept": "NP",
-   "doctor": "마음숙",
-   "admit": "2026-11-18",
-   "dx": "Alcohol withdrawal syndrome",
-   "height": "172",
-   "weight": "70.0",
-   "purpose": "treatment",
-   "job": "자영업",
-   "cc": "손 떨림, 불안, 불면",
-   "onset": "2026-11-17",
-   "hpi": "20년간 매일 소주 2병 음주. 3일 전 음주 중단 후 손 떨림, 식은땀, 불면, 불안이 심해져 입원함.",
-   "pmh": "알코올성 지방간(유)",
-   "fh": "부) 알코올 의존",
-   "social": "가족과 별거 중",
-   "drink": "매일 소주 2병",
-   "smoke": "1갑/일",
-   "pe": "혈압 150/94 (mmHg)  맥박 102 (/min)  호흡 20 (/min)  체온 37.2 (℃)\n양 손 진전(+), 발한(+), CIWA-Ar 14점",
-   "plan": "- Benzodiazepine 감량 요법\n- CIWA-Ar 사정 q4h\n- 비타민 B1 투여, 수분·영양 공급",
-   "route": "외래",
-   "method": "보행",
-   "pain": "NRS 0",
-   "bedsore": "20",
-   "fall": "40"
+  "key": "psy2",
+  "subject": "정신",
+  "title": "정신, 알코올 금단 증상",
+  "data": {
+    "info": {
+      "allergy": "무",
+      "iso": "없음",
+      "npo": "0",
+      "surg": "0",
+      "informant": "환자",
+      "religion": "무교",
+      "marital": "기혼",
+      "lang": "한국어",
+      "insight": "유",
+      "orderDate": "2026-11-20",
+      "sampleKey": "psy2",
+      "bed": "1001-2",
+      "ptNo": "0036",
+      "name": "신동혁",
+      "ageSex": "52/M",
+      "ward": "101병동",
+      "dept": "NP",
+      "doctor": "마음숙",
+      "admit": "2026-11-18",
+      "dx": "Alcohol withdrawal syndrome",
+      "height": "172",
+      "weight": "70.0",
+      "purpose": "treatment",
+      "job": "자영업",
+      "cc": "손 떨림, 불안, 불면",
+      "onset": "2026-11-17",
+      "hpi": "20년간 매일 소주 2병 음주. 3일 전 음주 중단 후 손 떨림, 식은땀, 불면, 불안이 심해져 입원함.",
+      "pmh": "알코올성 지방간(유)",
+      "fh": "부) 알코올 의존",
+      "social": "가족과 별거 중",
+      "drink": "매일 소주 2병",
+      "smoke": "1갑/일",
+      "pe": "혈압 150/94 (mmHg)  맥박 102 (/min)  호흡 20 (/min)  체온 37.2 (℃)\n양 손 진전(+), 발한(+), CIWA-Ar 14점",
+      "plan": "- Benzodiazepine 감량 요법\n- CIWA-Ar 사정 q4h\n- 비타민 B1 투여, 수분·영양 공급",
+      "route": "외래",
+      "method": "보행",
+      "pain": "NRS 0",
+      "bedsore": "20",
+      "fall": "40"
+    },
+    "progress": [
+      {
+        "time": "2026-11-20 09:00",
+        "dept": "NP",
+        "text": "S) 밤에 두 시간밖에 못 잠. 손 떨림 약간 있음.\nO) CIWA-Ar 9점, HR 92, BP 138/88. 지남력 정상.\nA) 금단 증상 호전 중.\nP) Diazepam 감량 유지, Thiamine 지속.",
+        "author": "마음숙"
+      }
+    ],
+    "orders": [
+      {
+        "kind": "sec",
+        "name": "▶ 기본처방 ◀"
+      },
+      {
+        "name": "Check V/S q [4] hrs",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "Check I/O q [8] hrs",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "name": "CIWA-Ar q [4] hrs",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "t1": "1"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "kind": "memo",
+        "name": "※ I/O 정확히 확인, 소변량 감소 시 보고"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "pri": "추가"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 금일 검사 결과 확인 후 처방 조정 예정"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 식사 처방 ◀"
+      },
+      {
+        "name": "일반식",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": ""
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 주사약 ◀"
+      },
+      {
+        "name": "Thiamine inj 50mg/2ml/A (제일)",
+        "dose": "100",
+        "unit": "mg",
+        "cnt": "1회",
+        "route": "IM",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "09:00/최"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 먹는약 ◀"
+      },
+      {
+        "name": "Diazepam 5mg/T (삼진)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "3회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "09:00/최",
+        "t2": "15:00/",
+        "t3": "21:00/"
+      },
+      {
+        "name": "Folic acid 신일 1mg/T (신일)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "1회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "1",
+        "t1": "09:00/최"
+      },
+      {
+        "name": "Ativan 1mg/T (일동)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "1회",
+        "route": "PO",
+        "st": "",
+        "ck": "",
+        "pri": "PRN"
+      },
+      {
+        "kind": "memo",
+        "name": "※ CIWA-Ar 15점 이상 시. 최소투여간격 4시간."
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 검 사 ◀"
+      },
+      {
+        "name": "LFT, GGT, CBC",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "접수",
+        "ck": ""
+      }
+    ],
+    "mar": [
+      {
+        "time": "2026-11-20 09:05",
+        "name": "Diazepam 5mg/T (삼진)",
+        "dose": "5mg",
+        "route": "PO",
+        "slot": "09:00",
+        "by": "최간호",
+        "wb": "확인",
+        "note": "CIWA-Ar 9점"
+      },
+      {
+        "time": "2026-11-20 09:05",
+        "name": "Thiamine inj 50mg/2ml/A (제일)",
+        "dose": "100mg",
+        "route": "IM",
+        "slot": "09:00",
+        "by": "최간호",
+        "wb": "확인"
+      }
+    ],
+    "vitals": [
+      {
+        "time": "11-18 20:00",
+        "bp": "158/98",
+        "hr": "108",
+        "rr": "20",
+        "bt": "37.2",
+        "spo2": "98",
+        "pain": "0"
+      },
+      {
+        "time": "11-19 04:00",
+        "bp": "146/90",
+        "hr": "98",
+        "rr": "18",
+        "bt": "36.9",
+        "spo2": "98",
+        "pain": "0"
+      },
+      {
+        "time": "11-19 16:00",
+        "bp": "138/86",
+        "hr": "90",
+        "rr": "18",
+        "bt": "36.8",
+        "spo2": "98",
+        "pain": "0"
+      },
+      {
+        "time": "11-19 20:00",
+        "bp": "150/92",
+        "hr": "104",
+        "rr": "20",
+        "bt": "37.2",
+        "spo2": "98",
+        "pain": "0"
+      },
+      {
+        "time": "11-20 04:00",
+        "bp": "142/90",
+        "hr": "96",
+        "rr": "18",
+        "bt": "36.9",
+        "spo2": "98",
+        "pain": "0"
+      },
+      {
+        "time": "11-20 08:00",
+        "bp": "138/88",
+        "hr": "92",
+        "rr": "18",
+        "bt": "36.8",
+        "spo2": "98",
+        "pain": "0"
+      }
+    ],
+    "io": [
+      {
+        "time": "2026-11-19 N",
+        "intake": "PO 700",
+        "output": "소변 800",
+        "note": ""
+      },
+      {
+        "time": "2026-11-20 D",
+        "intake": "PO 800",
+        "output": "소변 700",
+        "note": ""
+      },
+      {
+        "time": "2026-11-19 D",
+        "intake": "PO 1,800",
+        "output": "소변 1,400",
+        "note": "발한 중등도, 수분 섭취 격려"
+      }
+    ],
+    "labs": [
+      {
+        "name": "AST",
+        "value": "96",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-18 10:00"
+      },
+      {
+        "name": "ALT",
+        "value": "62",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-18 10:00"
+      },
+      {
+        "name": "GGT",
+        "value": "210",
+        "unit": "U/L",
+        "min": "0",
+        "max": "60",
+        "sample": "Blood",
+        "time": "11-18 10:00"
+      },
+      {
+        "name": "AST",
+        "value": "96",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-18 21:00"
+      },
+      {
+        "name": "ALT",
+        "value": "74",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-18 21:00"
+      },
+      {
+        "name": "GGT",
+        "value": "312",
+        "unit": "U/L",
+        "min": "10",
+        "max": "71",
+        "sample": "Blood",
+        "time": "11-18 21:00"
+      }
+    ],
+    "notes": [
+      {
+        "time": "11-20 10:00",
+        "focus": "급성 금단",
+        "text": "D)\n\"손이 떨리고 잠이 안 와요\" 함. 양 손 진전 경미, 발한 감소. CIWA-Ar 9점. 지남력 정상.\n\nA)\n금단 증상 호전 중이나 불면과 불안 지속.\n\nR)\n처방 Diazepam 투여하고 조용한 환경 제공함. 1시간 후 진전 감소, 환자가 \"좀 편해졌다\" 함.",
+        "author": "최간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 14:00",
+        "focus": "영양 불균형",
+        "text": "D)\n입원 3일간 식사량 1/3 정도. 체중 70kg, 얼굴 부종 없음.\n\nA)\n영양 섭취 부족, 비타민 보충 필요.\n\nR)\nThiamine 투여, 식사 시 간식 제공함. 점심 2/3 섭취함.",
+        "author": "박간호",
+        "shift": "E"
+      },
+      {
+        "time": "11-19 03:30",
+        "focus": "급성 금단",
+        "text": "D)\n손떨림과 식은땀 호소함. CIWA-Ar 14점. 지남력은 유지됨.\n\nA)\n처방된 Diazepam 5mg 투여하고 조용한 환경에서 지속 관찰함. 낙상 주의 안내함.\n\nR)\n1시간 후 CIWA-Ar 9점으로 감소하고 입면함.",
+        "author": "최간호",
+        "shift": "N"
+      }
+    ],
+    "care": [
+      {
+        "dx": "비효율적 알코올 금단 증후군 위험성",
+        "data": "진전, 발한, 불면, CIWA-Ar 9점",
+        "goal": "48시간 내 CIWA-Ar 8점 이하",
+        "plan": "CIWA-Ar 사정 q4h, 처방약 투여, 안정 환경 제공",
+        "eval": ""
+      },
+      {
+        "dx": "급성 혼동 위험성 (금단)",
+        "data": "음주력 소주 2병/일 10년, CIWA-Ar 14점, 손떨림",
+        "goal": "72시간 내 CIWA-Ar 8점 이하",
+        "plan": "CIWA-Ar q4h, 낙상 주의, 안정된 환경, 티아민 투여 확인",
+        "eval": ""
+      }
+    ],
+    "consent": [
+      {
+        "name": "입원 동의서",
+        "date": "2026-11-18",
+        "st": "서명완료",
+        "doctor": "마음숙",
+        "signer": "환자",
+        "sig": "신동혁",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      },
+      {
+        "name": "개인정보 수집·이용 동의서",
+        "date": "2026-11-18",
+        "st": "서명완료",
+        "doctor": "마음숙",
+        "signer": "환자",
+        "sig": "신동혁",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      }
+    ],
+    "forms": {
+      "morse": [
+        {
+          "time": "11-18 21:00",
+          "q0": "0",
+          "q1": "0",
+          "q2": "0",
+          "q3": "0",
+          "q4": "0",
+          "q5": "0"
+        }
+      ],
+      "braden": [
+        {
+          "time": "11-18 21:00",
+          "q0": "4",
+          "q1": "3",
+          "q2": "3",
+          "q3": "4",
+          "q4": "2",
+          "q5": "3"
+        }
+      ]
+    },
+    "handover": [
+      {
+        "time": "11-20 07:00",
+        "s": "불면 지속, 손 떨림 경미, CIWA-Ar 9점",
+        "b": "52세 남성, 알코올 금단, Diazepam 감량 중",
+        "a": "BP 138/88, HR 92, 지남력 정상",
+        "r": "CIWA-Ar q4h, 처방 투여, 안정 환경 유지",
+        "author": "최간호"
+      }
+    ],
+    "history": [
+      {
+        "dept": "NP",
+        "date": "2025-12-10",
+        "dx": "Alcohol dependence syndrome",
+        "code": "F10.2",
+        "kind": "외래"
+      },
+      {
+        "dept": "DIM",
+        "date": "2025-06-02",
+        "dx": "Alcoholic fatty liver",
+        "code": "K70.0",
+        "kind": "외래"
+      }
+    ],
+    "imaging": [
+      {
+        "time": "11-19 10:00",
+        "name": "Abdomen ultrasound",
+        "result": "Diffuse fatty liver.",
+        "st": "판독완료"
+      }
+    ],
+    "specimen": [
+      {
+        "time": "11-18 12:00",
+        "test": "LFT, GGT, CBC",
+        "tube": "SST/EDTA",
+        "st": "결과",
+        "by": "외래"
+      }
+    ],
+    "edu": [
+      {
+        "time": "11-20 15:00",
+        "topic": "음주 중단과 금단 증상 이해",
+        "target": "환자",
+        "method": "구두",
+        "under": "보통",
+        "by": "박간호"
+      },
+      {
+        "time": "11-19 16:00",
+        "topic": "영양 섭취와 비타민 보충",
+        "target": "환자",
+        "method": "구두",
+        "under": "충분",
+        "by": "박간호"
+      }
+    ],
+    "appts": [
+      {
+        "date": "2026-12-02",
+        "time": "15:00",
+        "dept": "NP",
+        "doc": "마음숙",
+        "purpose": "퇴원 후 외래 (금주 상담)",
+        "st": "예약"
+      }
+    ],
+    "lines": [
+      {
+        "kind": "IV catheter",
+        "site": "Rt. arm 22G",
+        "ins": "2026-11-18",
+        "chg": "2026-11-22",
+        "out": "",
+        "st": "유지",
+        "note": "발적·통증 없음"
+      }
+    ],
+    "moves": [
+      {
+        "time": "11-18 11:00",
+        "type": "전동",
+        "from": "외래",
+        "to": "101병동 1001호",
+        "reason": "알코올 금단 입원"
+      }
+    ],
+    "transport": [
+      {
+        "time": "11-18 11:00",
+        "from": "외래",
+        "to": "101병동 1001호",
+        "mode": "휠체어",
+        "escort": "원무과 직원",
+        "st": "도착"
+      }
+    ],
+    "risk": [
+      {
+        "time": "11-20 08:30",
+        "kind": "낙상(Morse)",
+        "score": "15",
+        "level": "저위험",
+        "plan": "어지럼 시 호출 교육",
+        "author": "박간호"
+      },
+      {
+        "time": "11-20 08:30",
+        "kind": "욕창(Braden)",
+        "score": "19",
+        "level": "저위험",
+        "plan": "활동 격려",
+        "author": "박간호"
+      }
+    ],
+    "nutrition": [
+      {
+        "time": "2026-11-18 22:00",
+        "text": "일반식, 입원 3일간 식사량 1/3. 간식 제공, 비타민 B1 투여.",
+        "author": "영양사"
+      }
+    ],
+    "memos": [
+      {
+        "time": "11-20 09:20",
+        "type": "진료메모",
+        "text": "보호자(아내)께서 면회 가능 여부를 문의하셨습니다. 금주 교육과 알코올 중독 상담 연계를 희망하십니다.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 09:00",
+        "type": "간호메모",
+        "text": "03:30 손떨림·식은땀 호소, CIWA-Ar 14 → Diazepam 5mg 투여 후 9점.\nCIWA-Ar q4h 시행, 낙상 주의 안내함.\n보호자(아내) 면회 가능 여부 문의 있음.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 08:30",
+        "type": "간호의사소통",
+        "text": "CIWA-Ar가 14점에서 9점으로 감소하였습니다. 손떨림이 지속되어 Diazepam 용량 유지 여부 확인 부탁드립니다. 보호자 면회도 문의하셨습니다.",
+        "author": "박간호",
+        "shift": "D",
+        "title": "금단 증상 경과"
+      }
+    ],
+    "diet": [
+      {
+        "date": "2026-11-20",
+        "meal": "아침",
+        "type": "일반식",
+        "amt": "3/4",
+        "note": "식욕 회복"
+      },
+      {
+        "date": "2026-11-20",
+        "meal": "점심",
+        "type": "일반식",
+        "amt": "4/4",
+        "note": ""
+      }
+    ],
+    "sched": [
+      {
+        "time": "14:00",
+        "kind": "상담",
+        "name": "정신건강의학과 금주 교육",
+        "prep": "면담 시간 안내",
+        "st": "예정"
+      }
+    ]
   },
-  "progress": [
-   {
-    "time": "2026-11-20 09:00",
-    "dept": "NP",
-    "text": "S) 밤에 두 시간밖에 못 잠. 손 떨림 약간 있음.\nO) CIWA-Ar 9점, HR 92, BP 138/88. 지남력 정상.\nA) 금단 증상 호전 중.\nP) Diazepam 감량 유지, Thiamine 지속.",
-    "author": "마음숙"
-   }
-  ],
-  "orders": [
-   {
-    "kind": "sec",
-    "name": "▶ 기본처방 ◀"
-   },
-   {
-    "name": "Check V/S q [4] hrs",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "Check I/O q [8] hrs",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1"
-   },
-   {
-    "name": "CIWA-Ar q [4] hrs",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "",
-    "ck": "1",
-    "t1": "1"
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 식사 처방 ◀"
-   },
-   {
-    "name": "일반식",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": ""
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 주사약 ◀"
-   },
-   {
-    "name": "Thiamine inj 50mg/2ml/A (제일)",
-    "dose": "100",
-    "unit": "mg",
-    "cnt": "1회",
-    "route": "IM",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "09:00/최"
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 먹는약 ◀"
-   },
-   {
-    "name": "Diazepam 5mg/T (삼진)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "3회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "09:00/최",
-    "t2": "15:00/",
-    "t3": "21:00/"
-   },
-   {
-    "name": "Folic acid 신일 1mg/T (신일)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "1회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "1",
-    "t1": "09:00/최"
-   },
-   {
-    "name": "Ativan 1mg/T (일동)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "1회",
-    "route": "PO",
-    "st": "",
-    "ck": "",
-    "pri": "PRN"
-   },
-   {
-    "kind": "memo",
-    "name": "※ CIWA-Ar 15점 이상 시. 최소투여간격 4시간."
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 검 사 ◀"
-   },
-   {
-    "name": "LFT, GGT, CBC",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "접수",
-    "ck": ""
-   }
-  ],
-  "mar": [
-   {
-    "time": "2026-11-20 09:05",
-    "name": "Diazepam 5mg/T (삼진)",
-    "dose": "5mg",
-    "route": "PO",
-    "slot": "09:00",
-    "by": "최간호",
-    "wb": "확인",
-    "note": "CIWA-Ar 9점"
-   },
-   {
-    "time": "2026-11-20 09:05",
-    "name": "Thiamine inj 50mg/2ml/A (제일)",
-    "dose": "100mg",
-    "route": "IM",
-    "slot": "09:00",
-    "by": "최간호",
-    "wb": "확인"
-   }
-  ],
-  "vitals": [
-   {
-    "time": "11-18 20:00",
-    "bp": "158/98",
-    "hr": "108",
-    "rr": "20",
-    "bt": "37.2",
-    "spo2": "98",
-    "pain": "0"
-   },
-   {
-    "time": "11-19 04:00",
-    "bp": "146/90",
-    "hr": "98",
-    "rr": "18",
-    "bt": "36.9",
-    "spo2": "98",
-    "pain": "0"
-   },
-   {
-    "time": "11-19 16:00",
-    "bp": "138/86",
-    "hr": "90",
-    "rr": "18",
-    "bt": "36.8",
-    "spo2": "98",
-    "pain": "0"
-   },
-   {
-    "time": "11-19 20:00",
-    "bp": "150/92",
-    "hr": "104",
-    "rr": "20",
-    "bt": "37.2",
-    "spo2": "98",
-    "pain": "0"
-   },
-   {
-    "time": "11-20 04:00",
-    "bp": "142/90",
-    "hr": "96",
-    "rr": "18",
-    "bt": "36.9",
-    "spo2": "98",
-    "pain": "0"
-   },
-   {
-    "time": "11-20 08:00",
-    "bp": "138/88",
-    "hr": "92",
-    "rr": "18",
-    "bt": "36.8",
-    "spo2": "98",
-    "pain": "0"
-   }
-  ],
-  "io": [
-   {
-    "time": "2026-11-19 N",
-    "intake": "PO 700",
-    "output": "소변 800",
-    "note": ""
-   },
-   {
-    "time": "2026-11-20 D",
-    "intake": "PO 800",
-    "output": "소변 700",
-    "note": ""
-   },
-   {
-    "time": "2026-11-19 D",
-    "intake": "PO 1,800",
-    "output": "소변 1,400",
-    "note": "발한 중등도, 수분 섭취 격려"
-   }
-  ],
-  "labs": [
-   {
-    "name": "AST",
-    "value": "96",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-18 10:00"
-   },
-   {
-    "name": "ALT",
-    "value": "62",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-18 10:00"
-   },
-   {
-    "name": "GGT",
-    "value": "210",
-    "unit": "U/L",
-    "min": "0",
-    "max": "60",
-    "sample": "Blood",
-    "time": "11-18 10:00"
-   },
-   {
-    "name": "AST",
-    "value": "96",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-18 21:00"
-   },
-   {
-    "name": "ALT",
-    "value": "74",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-18 21:00"
-   },
-   {
-    "name": "GGT",
-    "value": "312",
-    "unit": "U/L",
-    "min": "10",
-    "max": "71",
-    "sample": "Blood",
-    "time": "11-18 21:00"
-   }
-  ],
-  "notes": [
-   {
-    "time": "11-20 10:00",
-    "focus": "급성 금단",
-    "text": "D)\n\"손이 떨리고 잠이 안 와요\" 함. 양 손 진전 경미, 발한 감소. CIWA-Ar 9점. 지남력 정상.\n\nA)\n금단 증상 호전 중이나 불면과 불안 지속.\n\nR)\n처방 Diazepam 투여하고 조용한 환경 제공함. 1시간 후 진전 감소, 환자가 \"좀 편해졌다\" 함.",
-    "author": "최간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 14:00",
-    "focus": "영양 불균형",
-    "text": "D)\n입원 3일간 식사량 1/3 정도. 체중 70kg, 얼굴 부종 없음.\n\nA)\n영양 섭취 부족, 비타민 보충 필요.\n\nR)\nThiamine 투여, 식사 시 간식 제공함. 점심 2/3 섭취함.",
-    "author": "박간호",
-    "shift": "E"
-   },
-   {
-    "time": "11-19 03:30",
-    "focus": "급성 금단",
-    "text": "D)\n손떨림과 식은땀 호소함. CIWA-Ar 14점. 지남력은 유지됨.\n\nA)\n처방된 Diazepam 5mg 투여하고 조용한 환경에서 지속 관찰함. 낙상 주의 안내함.\n\nR)\n1시간 후 CIWA-Ar 9점으로 감소하고 입면함.",
-    "author": "최간호",
-    "shift": "N"
-   }
-  ],
-  "care": [
-   {
-    "dx": "비효율적 알코올 금단 증후군 위험성",
-    "data": "진전, 발한, 불면, CIWA-Ar 9점",
-    "goal": "48시간 내 CIWA-Ar 8점 이하",
-    "plan": "CIWA-Ar 사정 q4h, 처방약 투여, 안정 환경 제공",
-    "eval": ""
-   },
-   {
-    "dx": "급성 혼동 위험성 (금단)",
-    "data": "음주력 소주 2병/일 10년, CIWA-Ar 14점, 손떨림",
-    "goal": "72시간 내 CIWA-Ar 8점 이하",
-    "plan": "CIWA-Ar q4h, 낙상 주의, 안정된 환경, 티아민 투여 확인",
-    "eval": ""
-   }
-  ],
-  "consent": [
-   {
-    "name": "입원 동의서",
-    "date": "2026-11-18",
-    "st": "서명완료",
-    "doctor": "마음숙",
-    "signer": "환자",
-    "sig": "신동혁",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   },
-   {
-    "name": "개인정보 수집·이용 동의서",
-    "date": "2026-11-18",
-    "st": "서명완료",
-    "doctor": "마음숙",
-    "signer": "환자",
-    "sig": "신동혁",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   }
-  ],
-  "forms": {
-   "morse": [
-    {
-     "time": "11-18 21:00",
-     "q0": "0",
-     "q1": "0",
-     "q2": "0",
-     "q3": "0",
-     "q4": "0",
-     "q5": "0"
-    }
-   ],
-   "braden": [
-    {
-     "time": "11-18 21:00",
-     "q0": "4",
-     "q1": "3",
-     "q2": "3",
-     "q3": "4",
-     "q4": "2",
-     "q5": "3"
-    }
-   ]
-  },
-  "handover": [
-   {
-    "time": "11-20 07:00",
-    "s": "불면 지속, 손 떨림 경미, CIWA-Ar 9점",
-    "b": "52세 남성, 알코올 금단, Diazepam 감량 중",
-    "a": "BP 138/88, HR 92, 지남력 정상",
-    "r": "CIWA-Ar q4h, 처방 투여, 안정 환경 유지",
-    "author": "최간호"
-   }
-  ],
-  "history": [
-   {
-    "dept": "NP",
-    "date": "2025-12-10",
-    "dx": "Alcohol dependence syndrome",
-    "code": "F10.2",
-    "kind": "외래"
-   },
-   {
-    "dept": "DIM",
-    "date": "2025-06-02",
-    "dx": "Alcoholic fatty liver",
-    "code": "K70.0",
-    "kind": "외래"
-   }
-  ],
-  "imaging": [
-   {
-    "time": "11-19 10:00",
-    "name": "Abdomen ultrasound",
-    "result": "Diffuse fatty liver.",
-    "st": "판독완료"
-   }
-  ],
-  "specimen": [
-   {
-    "time": "11-18 12:00",
-    "test": "LFT, GGT, CBC",
-    "tube": "SST/EDTA",
-    "st": "결과",
-    "by": "외래"
-   }
-  ],
-  "edu": [
-   {
-    "time": "11-20 15:00",
-    "topic": "음주 중단과 금단 증상 이해",
-    "target": "환자",
-    "method": "구두",
-    "under": "보통",
-    "by": "박간호"
-   },
-   {
-    "time": "11-19 16:00",
-    "topic": "영양 섭취와 비타민 보충",
-    "target": "환자",
-    "method": "구두",
-    "under": "충분",
-    "by": "박간호"
-   }
-  ],
-  "appts": [
-   {
-    "date": "2026-12-02",
-    "time": "15:00",
-    "dept": "NP",
-    "doc": "마음숙",
-    "purpose": "퇴원 후 외래 (금주 상담)",
-    "st": "예약"
-   }
-  ],
-  "lines": [
-   {
-    "kind": "IV catheter",
-    "site": "Rt. 전완 22G",
-    "ins": "2026-11-18",
-    "chg": "2026-11-22",
-    "out": "",
-    "st": "유지",
-    "note": "발적·통증 없음"
-   }
-  ],
-  "moves": [
-   {
-    "time": "11-18 11:00",
-    "type": "전동",
-    "from": "외래",
-    "to": "101병동 1001호",
-    "reason": "알코올 금단 입원"
-   }
-  ],
-  "transport": [
-   {
-    "time": "11-18 11:00",
-    "from": "외래",
-    "to": "101병동 1001호",
-    "mode": "휠체어",
-    "escort": "원무과 직원",
-    "st": "도착"
-   }
-  ],
-  "risk": [
-   {
-    "time": "11-20 08:30",
-    "kind": "낙상(Morse)",
-    "score": "15",
-    "level": "저위험",
-    "plan": "어지럼 시 호출 교육",
-    "author": "박간호"
-   },
-   {
-    "time": "11-20 08:30",
-    "kind": "욕창(Braden)",
-    "score": "19",
-    "level": "저위험",
-    "plan": "활동 격려",
-    "author": "박간호"
-   }
-  ],
-  "nutrition": [
-   {
-    "time": "2026-11-18 22:00",
-    "text": "일반식, 입원 3일간 식사량 1/3. 간식 제공, 비타민 B1 투여.",
-    "author": "영양사"
-   }
-  ],
-  "memos": [
-   {
-    "time": "11-20 09:20",
-    "type": "진료메모",
-    "text": "보호자(아내)께서 면회 가능 여부를 문의하셨습니다. 금주 교육과 알코올 중독 상담 연계를 희망하십니다.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 09:00",
-    "type": "간호메모",
-    "text": "03:30 손떨림·식은땀 호소, CIWA-Ar 14 → Diazepam 5mg 투여 후 9점.\nCIWA-Ar q4h 시행, 낙상 주의 안내함.\n보호자(아내) 면회 가능 여부 문의 있음.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 08:30",
-    "type": "간호의사소통",
-    "text": "CIWA-Ar가 14점에서 9점으로 감소하였습니다. 손떨림이 지속되어 Diazepam 용량 유지 여부 확인 부탁드립니다. 보호자 면회도 문의하셨습니다.",
-    "author": "박간호",
-    "shift": "D",
-    "title": "금단 증상 경과"
-   }
-  ],
-  "diet": [
-   {
-    "date": "2026-11-20",
-    "meal": "아침",
-    "type": "일반식",
-    "amt": "3/4",
-    "note": "식욕 회복"
-   },
-   {
-    "date": "2026-11-20",
-    "meal": "점심",
-    "type": "일반식",
-    "amt": "4/4",
-    "note": ""
-   }
-  ],
-  "sched": [
-   {
-    "time": "14:00",
-    "kind": "상담",
-    "name": "정신건강의학과 금주 교육",
-    "prep": "면담 시간 안내",
-    "st": "예정"
-   }
-  ]
- },
- "ext": {
-  "dx": [
-   [
-    "주상병",
-    "F10.3",
-    "Alcohol withdrawal state"
-   ],
-   [
-    "부상병",
-    "K70.0",
-    "Alcoholic fatty liver"
-   ]
-  ],
-  "consult": [
-   [
-    "DIM",
-    "알코올성 간기능 이상에 대하여 고견 여쭙니다. 감사합니다. 배상",
-    "",
-    "접수"
-   ]
-  ],
-  "noti": [
-   [
-    "09:00",
-    "CIWA-Ar 9점이며 불면을 호소합니다. 처방 확인 부탁드립니다.",
-    ""
-   ]
-  ],
-  "comm": "면회 제한 환자입니다. 음주 관련 물품 반입 금지를 안내하였습니다.",
-  "diet": [
-   "일반식",
-   "알코올 의존"
-  ],
-  "commTitle": "면회 제한·반입 금지"
- }
+  "ext": {
+    "dx": [
+      [
+        "주상병",
+        "F10.3",
+        "Alcohol withdrawal state"
+      ],
+      [
+        "부상병",
+        "K70.0",
+        "Alcoholic fatty liver"
+      ]
+    ],
+    "consult": [
+      [
+        "DIM",
+        "알코올성 간기능 이상에 대하여 고견 여쭙니다. 감사합니다. 배상",
+        "",
+        "접수"
+      ]
+    ],
+    "noti": [
+      [
+        "09:00",
+        "CIWA-Ar 9점이며 불면을 호소합니다. 처방 확인 부탁드립니다.",
+        ""
+      ]
+    ],
+    "comm": "면회 제한 환자입니다. 음주 관련 물품 반입 금지를 안내하였습니다.",
+    "diet": [
+      "일반식",
+      "알코올 의존"
+    ],
+    "commTitle": "면회 제한·반입 금지"
+  }
 }
