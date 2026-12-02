@@ -445,8 +445,8 @@ export function DcPlan({ data, setData, userName, onClose }: { data: ChartData; 
 }
 
 // ─── 용법코드 조회 ───
-export function UsageWin({ onClose }: { onClose: () => void }) {
-  const [q, setQ] = useState('');
+export function UsageWin({ onClose, initQ = '' }: { onClose: () => void; initQ?: string }) {
+  const [q, setQ] = useState(initQ);
   const [kind, setKind] = useState(0);
   const rows = USAGE.filter(u => (!kind || u.kind === kind) && (!q.trim() || u.code.toLowerCase().includes(q.trim().toLowerCase()) || u.text.includes(q.trim())));
   return (

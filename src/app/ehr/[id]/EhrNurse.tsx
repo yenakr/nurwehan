@@ -492,6 +492,7 @@ export default function EhrNurse({
   const [fVal, setFVal] = useState('');
   const [grpH, setGrpH] = useState('');
   const [grpI, setGrpI] = useState('');
+  const [usageQ, setUsageQ] = useState('');
   const [fCtx, setFCtx] = useState<{ x: number; y: number; it: string; d: string; h: string } | null>(null);
   const ALLH = Array.from({ length: 24 }, (_, k) => String(k).padStart(2, '0'));
   const [fShift, setFShift] = useState<'all' | 'D' | 'E' | 'N'>('all');
@@ -1193,7 +1194,7 @@ export default function EhrNurse({
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 470)), position: 'fixed', zIndex: 41 }}>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
-                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['추가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else if (id) openMenu(id); setDctx(null); }}>{k}</button>)}
+                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['추가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
                   </div>
                 </>)}
         </main>
@@ -1720,7 +1721,7 @@ export default function EhrNurse({
                 {unauthOrders.length + unauthMar.length > 0 && <button type="button" className="ns-fl-pb" style={{ marginTop: 8 }} onClick={() => { unauthOrders.forEach(u => certify(u.i, u.k)); unauthMar.forEach(certifyMar); }}>전체 인증</button>}
               </div>
             ) : w === 'usage' ? (
-              <UsageWin onClose={onClose} />
+              <UsageWin key={usageQ} initQ={usageQ} onClose={onClose} />
             ) : w === 'caution' ? (
               <CautionWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'allergy' ? (
