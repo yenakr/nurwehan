@@ -388,7 +388,7 @@ const CAUTION_TXT: [RegExp, string][] = [
   [/furosemide|spironolactone/i, '소변량 증가, 어지러움, 전해질 이상 주의'],
   [/prednisolone|dexamethasone|methylprednisolone/i, '혈당 상승, 위장장애 주의, 임의 중단 금지'],
 ];
-const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '복용 중 이상 증상이 있으면 간호사에게 알려 주세요';
+const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '복용 중 이상 증상이 있으면 의료진에게 알려 주세요';
 // 환자에게 말로 설명하는 복용 방법
 const MEAL = (t: string) => (/식사직전|식전\s*(\d+\s*분|1시간)/.test(t) ? (t.match(/식전\s*(\d+\s*분|1시간)/)?.[0].replace(/\s/g, '').replace('식전', '식사 ') + ' 전에' || '식사 직전에') : /식후/.test(t) ? '식사 후에' : /취침/.test(t) ? '자기 전에' : '');
 export function howTo(o: Record<string, string | undefined>): string {
@@ -396,7 +396,7 @@ export function howTo(o: Record<string, string | undefined>): string {
   const dose = o.dose ? `${o.dose}${o.unit || ''}` : '';
   const n = Number((o.cnt || '').replace(/[^0-9]/g, '')) || 0;
   const u = USAGE_MAP.get(usageOf(o))?.text || '';
-  if (o.pri === 'PRN') return `필요할 때만 ${route === 'PO' ? `${dose ? dose + '씩 ' : ''}드세요` : '투여합니다'}. 증상이 있을 때 간호사에게 말씀해 주세요.`;
+  if (o.pri === 'PRN') return `필요할 때만 ${route === 'PO' ? `${dose ? dose + '씩 ' : ''}드세요` : '투여합니다'}. 증상이 있을 때 의료진에게 말씀해 주세요.`;
   if (o.pri === 'STAT') return route === 'PO' ? `지금 ${dose ? dose + ' ' : ''}한 번 드세요.` : '지금 즉시 한 번 투여합니다.';
   if (route === 'PO') {
     const when = n === 1 ? '아침' : n === 2 ? '아침, 저녁' : n === 3 ? '아침, 점심, 저녁' : n === 4 ? '아침, 점심, 저녁, 자기 전' : '';
@@ -404,9 +404,9 @@ export function howTo(o: Record<string, string | undefined>): string {
     return `하루 ${n || ''}${n ? '번' : ''} ${when}${when && meal ? ' ' : ''}${meal} ${dose ? dose + '씩 ' : ''}드세요.`.replace(/\s+/g, ' ').trim();
   }
   const times = n ? `하루 ${n}번 ` : '';
-  if (route === 'IV' || route === 'CIV' || route === 'IVF') return `${times}간호사가 혈관(정맥)으로 주사합니다. 주사 부위가 아프거나 붓거나 붉어지면 말씀해 주세요.`;
-  if (route === 'IM') return `${times}간호사가 근육에 주사합니다.`;
-  if (route === 'SC') return `${times}간호사가 피부 밑에 주사합니다.`;
+  if (route === 'IV' || route === 'CIV' || route === 'IVF') return `${times}의료진가 혈관(정맥)으로 주사합니다. 주사 부위가 아프거나 붓거나 붉어지면 말씀해 주세요.`;
+  if (route === 'IM') return `${times}의료진가 근육에 주사합니다.`;
+  if (route === 'SC') return `${times}의료진가 피부 밑에 주사합니다.`;
   if (route === 'SL') return `${times}혀 밑에 넣어 녹여 드세요. 삼키지 마세요.`;
   if (route === 'INH') return `${times}입으로 흡입합니다. 사용 후 입을 헹구세요.`;
   if (route === 'TOP') return `${times}피부에 얇게 바르세요.`;
@@ -461,7 +461,7 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
           {meds.length === 0 && <tr><td colSpan={4} style={{ textAlign: 'center', color: '#6b7280' }}>{NONE}</td></tr>}
         </tbody>
       </table>
-      <div className="nt">투약번호 {no}. 약을 먹고 이상한 증상이 있으면 바로 간호사에게 알려 주세요.</div>
+      <div className="nt">투약번호 {no}. 약을 먹고 이상한 증상이 있으면 바로 의료진에게 알려 주세요.</div>
       <div className="ft"><span>교육자</span><span>교육일 {today()}</span><span>환자/보호자 확인</span></div>
     </div>
   );
