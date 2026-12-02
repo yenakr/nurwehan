@@ -1,317 +1,344 @@
 {
- "key": "op2",
- "subject": "외래",
- "title": "외래, 담낭절제술 후 1주 경과 관찰",
- "data": {
-  "info": {
-   "sampleKey": "op2",
-   "ptNo": "0012",
-   "name": "문선영",
-   "ageSex": "45/F",
-   "ward": "외래",
-   "dept": "GS",
-   "doctor": "장일반",
-   "admit": "2026-11-20",
-   "visitTime": "10:20",
-   "vstatus": "접수",
-   "orderDate": "2026-11-20",
-   "allergy": "무",
-   "dx": "POD#7, laparoscopic cholecystectomy (acute cholecystitis)",
-   "height": "160",
-   "weight": "58.0",
-   "iso": "없음",
-   "npo": "0",
-   "surg": "1",
-   "cc": "수술 후 경과 관찰, Rt. 상복부 불편감",
-   "onset": "2026-11-12",
-   "hpi": "7일 전 급성 담낭염으로 복강경 담낭절제술 시행 후 퇴원함. 상처 통증은 경미하고 발열은 없으나 기름진 음식 후 Rt. 상복부가 더부룩하고 묽은 변을 하루 2회 봄.",
-   "pmh": "특이사항 무",
-   "fh": "무",
-   "social": "직장인",
-   "drink": "무",
-   "smoke": "무",
-   "pe": "혈압 118/74 (mmHg)  맥박 72 (/min)  호흡 16 (/min)  체온 36.6 (℃)\nAbdomen: soft, port 부위 상처 건조·청결, 압통 없음",
-   "plan": "- 상처 확인 및 실밥(skin glue) 상태 확인\n- 병리 결과 설명\n- 식이 지도(저지방), 증상 악화 시 내원",
-   "route": "외래",
-   "method": "보행",
-   "informant": "환자",
-   "job": "회사원",
-   "religion": "기독교",
-   "marital": "기혼",
-   "lang": "한국어",
-   "purpose": "treatment",
-   "insight": "유",
-   "pain": "NRS 1"
+  "key": "op2",
+  "subject": "외래",
+  "title": "외래, 담낭절제술 후 1주 경과 관찰",
+  "data": {
+    "info": {
+      "sampleKey": "op2",
+      "ptNo": "0012",
+      "name": "문선영",
+      "ageSex": "45/F",
+      "ward": "외래",
+      "dept": "GS",
+      "doctor": "장일반",
+      "admit": "2026-11-20",
+      "visitTime": "10:20",
+      "vstatus": "접수",
+      "orderDate": "2026-11-20",
+      "allergy": "무",
+      "dx": "POD#7, laparoscopic cholecystectomy (acute cholecystitis)",
+      "height": "160",
+      "weight": "58.0",
+      "iso": "없음",
+      "npo": "0",
+      "surg": "1",
+      "cc": "수술 후 경과 관찰, Rt. 상복부 불편감",
+      "onset": "2026-11-12",
+      "hpi": "7일 전 급성 담낭염으로 복강경 담낭절제술 시행 후 퇴원함. 상처 통증은 경미하고 발열은 없으나 기름진 음식 후 Rt. 상복부가 더부룩하고 묽은 변을 하루 2회 봄.",
+      "pmh": "특이사항 무",
+      "fh": "무",
+      "social": "직장인",
+      "drink": "무",
+      "smoke": "무",
+      "pe": "혈압 118/74 (mmHg)  맥박 72 (/min)  호흡 16 (/min)  체온 36.6 (℃)\nAbdomen: soft, port 부위 상처 건조·청결, 압통 없음",
+      "plan": "- 상처 확인 및 실밥(skin glue) 상태 확인\n- 병리 결과 설명\n- 식이 지도(저지방), 증상 악화 시 내원",
+      "route": "외래",
+      "method": "보행",
+      "informant": "환자",
+      "job": "회사원",
+      "religion": "기독교",
+      "marital": "기혼",
+      "lang": "한국어",
+      "purpose": "treatment",
+      "insight": "유",
+      "pain": "NRS 1"
+    },
+    "progress": [
+      {
+        "time": "2026-11-20 10:40",
+        "dept": "GS",
+        "text": "S) 상처는 거의 안 아픔. 기름진 음식 먹은 후 더부룩하고 묽은 변 하루 2회.\nO) BT 36.6, 4개 port 상처 모두 건조, 발적·삼출 없음, Rt. 상복부 압통 없음. 병리: chronic and acute cholecystitis, no malignancy.\nA) POD#7, 경과 양호, 담낭절제술 후 설사(식이 관련)\nP) 저지방 소량 자주 식사 2주, 증상 지속 시 재방문. 2주 후 외래 또는 필요 시.",
+        "author": "장일반"
+      }
+    ],
+    "orders": [
+      {
+        "kind": "sec",
+        "name": "▶ 처방 ◀"
+      },
+      {
+        "name": "Tylenol-ER 650mg/T (얀센)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": "",
+        "pri": "PRN"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 통증 시 하루 최대 3회"
+      },
+      {
+        "name": "Ursa 100mg/T (대웅)",
+        "dose": "1",
+        "unit": "T",
+        "cnt": "3회",
+        "route": "PO",
+        "st": "집계완료",
+        "ck": ""
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 처방 변경 있을 시 확인 후 시행"
+      },
+      {
+        "name": "Message",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "",
+        "ck": "1",
+        "pri": "추가"
+      },
+      {
+        "kind": "memo",
+        "name": "※ 보호자 면담은 주치의 회진 후 진행"
+      },
+      {
+        "kind": "sec",
+        "name": "▶ 처치 ◀"
+      },
+      {
+        "name": "Dressing (4 ports)",
+        "dose": "",
+        "unit": "",
+        "cnt": "",
+        "route": "",
+        "st": "집계완료",
+        "ck": "1"
+      }
+    ],
+    "mar": [],
+    "vitals": [
+      {
+        "time": "11-20 10:25",
+        "bp": "118/74",
+        "hr": "72",
+        "rr": "16",
+        "bt": "36.6",
+        "spo2": "99",
+        "pain": "1"
+      }
+    ],
+    "io": [],
+    "labs": [
+      {
+        "name": "WBC",
+        "value": "7.2",
+        "unit": "10^3/uL",
+        "min": "4.0",
+        "max": "10.0",
+        "sample": "Blood",
+        "time": "11-20 10:00"
+      },
+      {
+        "name": "CRP",
+        "value": "0.3",
+        "unit": "mg/dL",
+        "min": "0",
+        "max": "0.5",
+        "sample": "Blood",
+        "time": "11-20 10:00"
+      },
+      {
+        "name": "AST",
+        "value": "24",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-20 10:00"
+      },
+      {
+        "name": "ALT",
+        "value": "28",
+        "unit": "U/L",
+        "min": "0",
+        "max": "40",
+        "sample": "Blood",
+        "time": "11-20 10:00"
+      },
+      {
+        "name": "T-bili",
+        "value": "0.7",
+        "unit": "mg/dL",
+        "min": "0.2",
+        "max": "1.2",
+        "sample": "Blood",
+        "time": "11-20 10:00"
+      }
+    ],
+    "notes": [
+      {
+        "time": "11-20 11:00",
+        "focus": "퇴원 후 식이",
+        "text": "D)\n\"기름진 음식 먹으면 더부룩하고 화장실을 자주 가요\" 함. 하루 묽은 변 2회, 발열·황달 없고 상처 청결함.\n\nA)\n저지방·소량 자주 식사, 튀김·기름진 음식 제한, 점차 정상식 진행하도록 교육함. 설사 시 수분 섭취하고 발열·황달·심한 복통 시 즉시 내원하도록 설명함.\n\nR)\n환자가 피해야 할 음식 3가지와 즉시 내원해야 할 증상을 설명함.",
+        "author": "이간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 10:30",
+        "focus": "수술 부위 확인",
+        "text": "D)\n수술 후 7일 외래 방문함. 포트 4곳 상처 건조하고 발적·삼출 없음, 열감 없음. 통증 NRS 1 호소함.\n\nA)\n봉합사 제거 후 소독하고 방수 밴드 적용함. 기름진 음식 섭취 후 소화 불편감 질문함.\n\nR)\n저지방 식이 유지하도록 설명했고 이해했다고 함.",
+        "author": "박간호",
+        "shift": "D"
+      }
+    ],
+    "care": [
+      {
+        "dx": "지식부족",
+        "data": "담낭절제술 후 식이 변화와 주의 증상을 모름",
+        "goal": "내원 당일 식이 방법과 응급 증상을 설명",
+        "plan": "저지방 식이 교육, 설사 대처, 위험 징후 교육",
+        "eval": "달성."
+      }
+    ],
+    "wounds": [
+      {
+        "time": "11-20 10:45",
+        "site": "Umbilicus (12mm port)",
+        "kind": "수술 상처",
+        "size": "1.2",
+        "look": "건조, 발적·부종·삼출 없음, 접착제 일부 박리 중",
+        "dress": "노출 (드레싱 불필요)",
+        "by": "이간호"
+      },
+      {
+        "time": "11-20 10:45",
+        "site": "RUQ (5mm port) x3",
+        "kind": "수술 상처",
+        "size": "0.5",
+        "look": "건조, 발적·부종·삼출 없음, 접착제 부착 양호",
+        "dress": "노출 (드레싱 불필요)",
+        "by": "이간호"
+      }
+    ],
+    "edu": [
+      {
+        "time": "11-20 11:00",
+        "topic": "담낭절제술 후 저지방 식이와 단계적 식사 진행",
+        "target": "환자",
+        "method": "유인물",
+        "under": "충분",
+        "by": "이간호"
+      },
+      {
+        "time": "11-20 11:05",
+        "topic": "즉시 내원해야 할 증상 (발열, 황달, 심한 복통, 상처 삼출)",
+        "target": "환자",
+        "method": "구두",
+        "under": "충분",
+        "by": "이간호"
+      }
+    ],
+    "specimen": [
+      {
+        "time": "11-20 10:00",
+        "test": "CBC, CRP, 간기능",
+        "tube": "SST",
+        "st": "결과",
+        "by": "채혈실"
+      }
+    ],
+    "consent": [
+      {
+        "name": "개인정보 수집·이용 동의서",
+        "date": "2026-11-13",
+        "st": "서명완료",
+        "doctor": "장일반",
+        "signer": "본인",
+        "sig": "문선영",
+        "ck": "0,1,2,3,4",
+        "chk": "5/5 확인"
+      }
+    ],
+    "surgery": [
+      {
+        "date": "2026-11-13",
+        "dept": "GS",
+        "name": "Laparoscopic cholecystectomy",
+        "anes": "전신마취",
+        "note": "급성 담낭염, 담낭 괴저 없음, 병리 의뢰"
+      }
+    ],
+    "imaging": [
+      {
+        "time": "11-12 09:00",
+        "name": "Abdomen US",
+        "result": "Gallbladder wall thickening with stones, positive sonographic Murphy sign",
+        "st": "판독완료"
+      }
+    ],
+    "nutrition": [
+      {
+        "time": "2026-11-20 11:10",
+        "text": "저지방 식이(지방 30% 이하), 하루 5~6회 소량 식사, 유제품·기름진 고기·튀김 일시 제한, 점차 확대.",
+        "author": "영양사"
+      }
+    ],
+    "appts": [
+      {
+        "date": "2026-12-04",
+        "time": "10:00",
+        "dept": "GS",
+        "doc": "장일반",
+        "purpose": "2주 후 경과 (증상 지속 시)",
+        "st": "예약"
+      }
+    ],
+    "memos": [
+      {
+        "time": "11-20 10:45",
+        "type": "진료메모",
+        "text": "결과 설명 후 소견서 발급을 요청하셨습니다.",
+        "author": "최간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 09:00",
+        "type": "간호메모",
+        "text": "POD#7 외래. 포트 4곳 상처 건조, 발적·삼출 없음.\n봉합사 제거 후 방수 밴드 적용함. 저지방 식이 교육함.",
+        "author": "박간호",
+        "shift": "D"
+      },
+      {
+        "time": "11-20 08:30",
+        "type": "간호의사소통",
+        "text": "수술 후 7일째 상처 상태 양호하여 봉합사 제거하였습니다. 식이 교육 완료하였습니다. 다음 외래 일정 확인 부탁드립니다.",
+        "author": "박간호",
+        "shift": "D",
+        "title": "외래 경과 보고"
+      }
+    ],
+    "history": [
+      {
+        "dept": "GS",
+        "date": "2026-11-13",
+        "dx": "Acute cholecystitis, s/p lap cholecystectomy",
+        "code": "K81.0",
+        "kind": "입원"
+      }
+    ]
   },
-  "progress": [
-   {
-    "time": "2026-11-20 10:40",
-    "dept": "GS",
-    "text": "S) 상처는 거의 안 아픔. 기름진 음식 먹은 후 더부룩하고 묽은 변 하루 2회.\nO) BT 36.6, 4개 port 상처 모두 건조, 발적·삼출 없음, Rt. 상복부 압통 없음. 병리: chronic and acute cholecystitis, no malignancy.\nA) POD#7, 경과 양호, 담낭절제술 후 설사(식이 관련)\nP) 저지방 소량 자주 식사 2주, 증상 지속 시 재방문. 2주 후 외래 또는 필요 시.",
-    "author": "장일반"
-   }
-  ],
-  "orders": [
-   {
-    "kind": "sec",
-    "name": "▶ 처방 ◀"
-   },
-   {
-    "name": "Tylenol-ER 650mg/T (얀센)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": "",
-    "pri": "PRN"
-   },
-   {
-    "kind": "memo",
-    "name": "※ 통증 시 하루 최대 3회"
-   },
-   {
-    "name": "Ursa 100mg/T (대웅)",
-    "dose": "1",
-    "unit": "T",
-    "cnt": "3회",
-    "route": "PO",
-    "st": "집계완료",
-    "ck": ""
-   },
-   {
-    "kind": "sec",
-    "name": "▶ 처치 ◀"
-   },
-   {
-    "name": "Dressing (4 ports)",
-    "dose": "",
-    "unit": "",
-    "cnt": "",
-    "route": "",
-    "st": "집계완료",
-    "ck": "1"
-   }
-  ],
-  "mar": [],
-  "vitals": [
-   {
-    "time": "11-20 10:25",
-    "bp": "118/74",
-    "hr": "72",
-    "rr": "16",
-    "bt": "36.6",
-    "spo2": "99",
-    "pain": "1"
-   }
-  ],
-  "io": [],
-  "labs": [
-   {
-    "name": "WBC",
-    "value": "7.2",
-    "unit": "10^3/uL",
-    "min": "4.0",
-    "max": "10.0",
-    "sample": "Blood",
-    "time": "11-20 10:00"
-   },
-   {
-    "name": "CRP",
-    "value": "0.3",
-    "unit": "mg/dL",
-    "min": "0",
-    "max": "0.5",
-    "sample": "Blood",
-    "time": "11-20 10:00"
-   },
-   {
-    "name": "AST",
-    "value": "24",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-20 10:00"
-   },
-   {
-    "name": "ALT",
-    "value": "28",
-    "unit": "U/L",
-    "min": "0",
-    "max": "40",
-    "sample": "Blood",
-    "time": "11-20 10:00"
-   },
-   {
-    "name": "T-bili",
-    "value": "0.7",
-    "unit": "mg/dL",
-    "min": "0.2",
-    "max": "1.2",
-    "sample": "Blood",
-    "time": "11-20 10:00"
-   }
-  ],
-  "notes": [
-   {
-    "time": "11-20 11:00",
-    "focus": "퇴원 후 식이",
-    "text": "D)\n\"기름진 음식 먹으면 더부룩하고 화장실을 자주 가요\" 함. 하루 묽은 변 2회, 발열·황달 없고 상처 청결함.\n\nA)\n저지방·소량 자주 식사, 튀김·기름진 음식 제한, 점차 정상식 진행하도록 교육함. 설사 시 수분 섭취하고 발열·황달·심한 복통 시 즉시 내원하도록 설명함.\n\nR)\n환자가 피해야 할 음식 3가지와 즉시 내원해야 할 증상을 설명함.",
-    "author": "이간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 10:30",
-    "focus": "수술 부위 확인",
-    "text": "D)\n수술 후 7일 외래 방문함. 포트 4곳 상처 건조하고 발적·삼출 없음, 열감 없음. 통증 NRS 1 호소함.\n\nA)\n봉합사 제거 후 소독하고 방수 밴드 적용함. 기름진 음식 섭취 후 소화 불편감 질문함.\n\nR)\n저지방 식이 유지하도록 설명했고 이해했다고 함.",
-    "author": "박간호",
-    "shift": "D"
-   }
-  ],
-  "care": [
-   {
-    "dx": "지식부족",
-    "data": "담낭절제술 후 식이 변화와 주의 증상을 모름",
-    "goal": "내원 당일 식이 방법과 응급 증상을 설명",
-    "plan": "저지방 식이 교육, 설사 대처, 위험 징후 교육",
-    "eval": "달성."
-   }
-  ],
-  "wounds": [
-   {
-    "time": "11-20 10:45",
-    "site": "Umbilicus (12mm port)",
-    "kind": "수술 상처",
-    "size": "1.2",
-    "look": "건조, 발적·부종·삼출 없음, 접착제 일부 박리 중",
-    "dress": "노출 (드레싱 불필요)",
-    "by": "이간호"
-   },
-   {
-    "time": "11-20 10:45",
-    "site": "RUQ (5mm port) x3",
-    "kind": "수술 상처",
-    "size": "0.5",
-    "look": "건조, 발적·부종·삼출 없음, 접착제 부착 양호",
-    "dress": "노출 (드레싱 불필요)",
-    "by": "이간호"
-   }
-  ],
-  "edu": [
-   {
-    "time": "11-20 11:00",
-    "topic": "담낭절제술 후 저지방 식이와 단계적 식사 진행",
-    "target": "환자",
-    "method": "유인물",
-    "under": "충분",
-    "by": "이간호"
-   },
-   {
-    "time": "11-20 11:05",
-    "topic": "즉시 내원해야 할 증상 (발열, 황달, 심한 복통, 상처 삼출)",
-    "target": "환자",
-    "method": "구두",
-    "under": "충분",
-    "by": "이간호"
-   }
-  ],
-  "specimen": [
-   {
-    "time": "11-20 10:00",
-    "test": "CBC, CRP, 간기능",
-    "tube": "SST",
-    "st": "결과",
-    "by": "채혈실"
-   }
-  ],
-  "consent": [
-   {
-    "name": "개인정보 수집·이용 동의서",
-    "date": "2026-11-13",
-    "st": "서명완료",
-    "doctor": "장일반",
-    "signer": "본인",
-    "sig": "문선영",
-    "ck": "0,1,2,3,4",
-    "chk": "5/5 확인"
-   }
-  ],
-  "surgery": [
-   {
-    "date": "2026-11-13",
-    "dept": "GS",
-    "name": "Laparoscopic cholecystectomy",
-    "anes": "전신마취",
-    "note": "급성 담낭염, 담낭 괴저 없음, 병리 의뢰"
-   }
-  ],
-  "imaging": [
-   {
-    "time": "11-12 09:00",
-    "name": "Abdomen US",
-    "result": "Gallbladder wall thickening with stones, positive sonographic Murphy sign",
-    "st": "판독완료"
-   }
-  ],
-  "nutrition": [
-   {
-    "time": "2026-11-20 11:10",
-    "text": "저지방 식이(지방 30% 이하), 하루 5~6회 소량 식사, 유제품·기름진 고기·튀김 일시 제한, 점차 확대.",
-    "author": "영양사"
-   }
-  ],
-  "appts": [
-   {
-    "date": "2026-12-04",
-    "time": "10:00",
-    "dept": "GS",
-    "doc": "장일반",
-    "purpose": "2주 후 경과 (증상 지속 시)",
-    "st": "예약"
-   }
-  ],
-  "memos": [
-   {
-    "time": "11-20 10:45",
-    "type": "진료메모",
-    "text": "결과 설명 후 소견서 발급을 요청하셨습니다.",
-    "author": "최간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 09:00",
-    "type": "간호메모",
-    "text": "POD#7 외래. 포트 4곳 상처 건조, 발적·삼출 없음.\n봉합사 제거 후 방수 밴드 적용함. 저지방 식이 교육함.",
-    "author": "박간호",
-    "shift": "D"
-   },
-   {
-    "time": "11-20 08:30",
-    "type": "간호의사소통",
-    "text": "수술 후 7일째 상처 상태 양호하여 봉합사 제거하였습니다. 식이 교육 완료하였습니다. 다음 외래 일정 확인 부탁드립니다.",
-    "author": "박간호",
-    "shift": "D",
-    "title": "외래 경과 보고"
-   }
-  ],
-  "history": [
-   {
-    "dept": "GS",
-    "date": "2026-11-13",
-    "dx": "Acute cholecystitis, s/p lap cholecystectomy",
-    "code": "K81.0",
-    "kind": "입원"
-   }
-  ]
- },
- "ext": {
-  "dx": [
-   [
-    "주상병",
-    "K81.0",
-    "Acute cholecystitis"
-   ]
-  ]
- }
+  "ext": {
+    "dx": [
+      [
+        "주상병",
+        "K81.0",
+        "Acute cholecystitis"
+      ]
+    ]
+  }
 }
