@@ -1685,7 +1685,7 @@ export default function EhrNurse({
                 </section>
               </div>
             ) : w === 'bulk' ? (
-              <WardBulk mode="body" pts={bulkPts} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
+              <WardBulk head={<><label>병동 <select value={ward} onChange={e => setWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(w => <option key={w} value={w}>{w}</option>)}</select></label><label>팀 <select value={team} onChange={e => setTeam(e.target.value)}>{['전체', '1팀', '2팀'].map(t => <option key={t} value={t}>{t}</option>)}</select></label><label>duty <select value={duty} onChange={e => setDuty(e.target.value)}>{['D', 'E', 'N'].map(d => <option key={d} value={d}>{d}</option>)}</select></label></>} pts={bulkPts} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
             ) : w === 'staff' ? (
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
