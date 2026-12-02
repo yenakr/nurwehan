@@ -824,8 +824,9 @@ export default function EhrNurse({
   // 처방 조회: 실제 OCS처럼 한 장의 표에 구분 띠(기본처방/투약/PRN/검사)와 1~N회 칸을 둔다
   const slotN = (it: Item, kind: 'med' | 'base' | 'prn' | 'lab') => (kind === 'prn' || kind === 'lab' ? slots(it.r).length + (kind === 'prn' ? 1 : 0) : Math.max(timesFor(it.r, kind).length, slots(it.r).length));
   const ocs = () => {
+    const isMeal = (it: Item) => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(it.r.name || '');
     const parts: { label: string; items: Item[]; kind: 'med' | 'base' | 'prn' | 'lab' }[] = [
-      { label: '기본처방', items: g.base, kind: 'base' }, { label: '투 약', items: g.med, kind: 'med' },
+      { label: '기본처방', items: g.base.filter(it => !isMeal(it)), kind: 'base' }, { label: '식사 처방', items: g.base.filter(isMeal), kind: 'base' }, { label: '투 약', items: g.med, kind: 'med' },
       { label: '약주사 PRN', items: g.prn, kind: 'prn' }, { label: '진단검사', items: g.lab, kind: 'lab' },
     ];
     const N = Math.min(7, Math.max(3, ...parts.flatMap(pp => pp.items.map(it => slotN(it, pp.kind)))));
@@ -883,7 +884,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className="ns-otn" colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className={`ns-otn${/^message$/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -2096,6 +2097,7 @@ export default function EhrNurse({
         .ns-ocs-c > .ns-sl-wait { opacity: 1; color: var(--muted, #94a3b8); background: transparent; }
         .ns-ocs-c > .ns-sl-next { background: rgba(14,74,132,.08); }
         .ns-ocg i { display: block; font-style: normal; font-size: 11px; font-weight: 700; }
+        .ns-ot td.ns-msg { font-weight: 700; }
         .ns-ot td.ns-otn .ns-onote { display: block; margin-top: 2px; color: #c0267c; font-size: 12.5px; font-weight: 400; }
         .ns-ocm td { border-top: 0 !important; color: #c0267c; font-size: 12.5px; padding-top: 0 !important; }
         .ns-ocs .ns-subh td { background: #f2f6f8; font-weight: 700; color: #0e4a84; }
