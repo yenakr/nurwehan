@@ -853,11 +853,13 @@ export default function EhrNurse({
                   const wide = kind === 'base' && !r.dose && !r.unit && !r.cnt && !r.route; // 식이 같은 줄은 용량·단위·횟수·경로 칸 없이 한 줄로 길게
                   const stop = r.pri === 'D/C' || r.st === '취소';
                   const done = slots(r);
-                  const times = kind === 'prn' || kind === 'lab' ? [] : timesFor(r, kind);
+                  const meal = /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || '');
+                  const times = kind === 'prn' || kind === 'lab' || meal ? [] : timesFor(r, kind);
                   const n = Math.max(times.length, done.length);
                   const labDone = r.st === '완료' || r.st === '집계완료';
                   seq += 1;
                   const cellFor = (k: number) => {
+                    if (meal) return null;
                     if (kind === 'lab') {
                       if (k !== 0) return null;
                       return labDone ? <button type="button" className="ns-sl ns-sl-done" disabled={stop || r.st === '집계완료'} onClick={() => unSlot(it)}>{r.st}</button> : !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>완료 처리</button> : null;
@@ -878,7 +880,7 @@ export default function EhrNurse({
                     const late = !stop && isToday && inDuty && nowMin - (th * 60 + Number(t.slice(3))) > 60;
                     return <button type="button" className={`ns-sl ${next && !stop ? (late ? 'ns-sl-late' : 'ns-sl-next') : 'ns-sl-wait'}`} disabled={stop || !next} onClick={() => ask(it)}>{t}</button>;
                   };
-                  const status = stop ? (r.pri === 'D/C' ? 'D/C' : '취소') : r.st === '추가' ? <button type="button" className="ns-sl ns-sl-next" onClick={() => { patch(it.i, { st: '접수', rcv: `${hm()} ${userName}` }); ordAck(it.r); setOrdMsg(''); }}>접수</button> : kind === 'lab' ? r.st : n > 0 && done.length >= n ? '집계완료' : r.rcv ? <span title={`접수 ${r.rcv}`}>접수</span> : '';
+                  const status = stop ? (r.pri === 'D/C' ? 'D/C' : '취소') : r.st === '추가' ? <button type="button" className="ns-sl ns-sl-next" onClick={() => { patch(it.i, { st: '접수', rcv: `${hm()} ${userName}` }); ordAck(it.r); setOrdMsg(''); }}>접수</button> : kind === 'lab' ? r.st : meal ? '' : n > 0 && done.length >= n ? '집계완료' : r.rcv ? <span title={`접수 ${r.rcv}`}>접수</span> : '';
                   return (
                     <Fragment key={it.i}>
                       {subHead}
