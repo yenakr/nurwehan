@@ -1262,10 +1262,9 @@ export default function EhrNurse({
         const al = (i.allergy || '').replace(/\(.*\)/, '').trim();
         const warn = al && !/^(없음|무|none|-)$/i.test(al) && (r.name || '').toLowerCase().includes(al.toLowerCase());
         const high = HIGH.test(r.name || '');
-        const need = ['d', 'q', 'r', 't', ...(warn ? ['a'] : [])];
-        const ptOk = pt.trim() !== '' && pt.trim() === (i.ptNo || '').trim();
-        const ok = ptOk && need.every(k => c5[k]) && (!high || dbl.trim().length > 0);
-        const row = (k: string, label: string) => <label className="ns-ncb"><input type="checkbox" disabled={!ptOk} checked={!!c5[k]} onChange={e => setC5(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>;
+        const need = ['p', 'd', 'q', 'r', 't', ...(warn ? ['a'] : []), ...(high ? ['h'] : [])];
+        const ok = need.every(k => c5[k]);
+        const row = (k: string, label: string) => <label className="ns-ncb"><input type="checkbox" checked={!!c5[k]} onChange={e => setC5(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>;
         const REASONS = ['환자 거부', '금식·검사 예정', '구토·삼킴 곤란', '활력징후 이상', '처방 확인 필요', '약 미도착', '기타'];
         return (
           <div className="ns-nmd" role="dialog" aria-label="투약 확인">
@@ -1275,25 +1274,19 @@ export default function EhrNurse({
               <div className="ns-nmc">
                 {hold === null ? (
                   <>
-                    <div className="ns-nstep"><b>1. 환자 확인</b><span>{i.name}, 환자 팔찌의 환자번호를 입력</span></div>
-                    <input className="ns-ndq" value={pt} onChange={e => setPt(e.target.value)} aria-label="환자번호 확인" />
-                    {pt.trim() !== '' && !ptOk && <div className="ns-nwarn">환자번호가 달라요. 환자를 다시 확인하세요.</div>}
+                    <div className="ns-nstep"><b>1. 환자 확인</b></div>
+                    {row('p', `환자: ${i.name || ''}`)}
                     <div className="ns-nstep"><b>2. 약 확인</b><span>{r.name}</span></div>
                     {row('d', `약물: ${r.name}`)}
                     {row('q', `용량: ${r.dose || ''}${r.unit || ''}`)}
                     {row('r', `경로: ${r.route || '-'}`)}
                     {row('t', `시간: ${hm()}`)}
                     {warn && <div className="ns-nwarn">{row('a', `알러지 주의: ${i.allergy}. 처방의에게 확인했나요?`)}</div>}
-                    {high && (
-                      <div className="ns-nwarn">
-                        <p>고위험 약물: 용량, 농도, 펌프 설정을 둘이서 확인하고 확인한 사람 이름을 입력하세요.</p>
-                        <input className="ns-ndq" value={dbl} onChange={e => setDbl(e.target.value)} aria-label="이중확인자" />
-                      </div>
-                    )}
+                    {high && <div className="ns-nwarn">{row('h', '고위험 약물: 용량, 농도, 펌프 설정을 둘이서 확인')}</div>}
                     <div className="ns-nfa">
                       <button type="button" onClick={() => setHold('')}>보류·미투약</button>
                       <button type="button" onClick={() => setChk(null)}>취소</button>
-                      <button type="button" className="ns-go" disabled={!ok} onClick={() => { perform(chk); setChk(null); }}>투약 완료</button>
+                      <button type="button" className="ns-go" disabled={!ok} onClick={() => { perform(chk); setChk(null); }}>투약서명</button>
                     </div>
                   </>
                 ) : (

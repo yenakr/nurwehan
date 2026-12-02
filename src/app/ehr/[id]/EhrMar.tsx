@@ -119,7 +119,7 @@ export default function MarPanel({ data, author, onChange }: { data: ChartData; 
                   <div className="rs">
                     <select value={why} onChange={e => setWhy(e.target.value)} aria-label="미수행 사유">{REASONS.map(o => <option key={o}>{o}</option>)}</select>
                     <button type="button" className="sk" onClick={() => skip(med, s)}>미수행 기록</button>
-                    <button type="button" className="go" disabled={!ready} onClick={() => give(med, s, k)}>투약 완료</button>
+                    <button type="button" className="go" disabled={!ready} onClick={() => give(med, s, k)}>투약서명</button>
                   </div>
                 </div>
               );
