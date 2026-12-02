@@ -1023,19 +1023,6 @@ export default function EhrNurse({
                   </>;
                 })()}
               </div>
-              {(() => {
-                const fall = data.acu.some(r => /낙상/.test(r.risk || '')) || data.risk.some(r => /낙상/.test(r.kind || '') && /고위험/.test(r.level || ''));
-                const red = [i.cpr && 'CPR', fall && '낙상고위험', i.advdir && '사전연명의료', i.frail && '취약노인'].filter(Boolean) as string[];
-                const blue = [i.insType || '건강보험', i.rare && '희귀/난치', i.refer && 'refer'].filter(Boolean) as string[];
-                const gray = [i.cvr && 'CVR', i.lst && '연명의료', i.hira && '심평원조회', i.other && `타(${i.other})`].filter(Boolean) as string[];
-                return (
-                  <div className="ns-nbg" aria-label="환자 상태">
-                    {red.map(x => <span key={x} className="r">{x}</span>)}
-                    {blue.map(x => <span key={x} className="b">{x}</span>)}
-                    {gray.map(x => <span key={x} className="g">{x}</span>)}
-                  </div>
-                );
-              })()}
               {(chip === '감염' || chip === '알레르기') && <p className="ns-nicp">{chip === '감염' ? `격리 ${i.iso}` : `알레르기 ${i.allergy}`}</p>}
             </div>
             <dl className="ns-nkv">
@@ -1058,11 +1045,19 @@ export default function EhrNurse({
                 { k: 'CPR', c: data.cpr.length ? 'red' : '', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
                 ...flags.map(f => ({ k: f, c: 'org', t: `${f} 고위험` })),
                 ...(i.npo === '1' ? [{ k: '금식', c: 'org', t: '금식 중' }] : []),
+                { k: '사전연명의료', c: i.advdir ? 'red' : '', t: i.advdir ? '사전연명의료 의향 있음' : '' },
+                { k: '취약노인', c: i.frail ? 'red' : '', t: i.frail ? '취약노인' : '' },
                 { k: '건강보험', c: 'blue', t: '' },
+                { k: '희귀/난치', c: i.rare ? 'blue' : '', t: '' },
+                { k: 'refer', c: i.refer ? 'blue' : '', t: '' },
+                { k: 'CVR', c: i.cvr ? 'blk' : '', t: '' },
+                { k: '연명의료', c: i.lst ? 'blk' : '', t: '' },
+                { k: '심평원조회', c: i.hira ? 'blk' : '', t: '' },
+                { k: i.other ? `타(${i.other})` : '타(구리)', c: i.other ? 'blk' : '', t: '' },
               ];
               return (
                 <div className="ns-lbw">
-                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => setChip(chip === l.k ? '' : l.k)}>{l.k}</button>)}</div>
+                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue' || l.c === 'blk'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => setChip(chip === l.k ? '' : l.k)}>{l.k}</button>)}</div>
                   {chip && <p>{labs.find(x => x.k === chip)?.t}</p>}
                 </div>
               );
@@ -1869,7 +1864,6 @@ export default function EhrNurse({
         .ns-npt .ns-nph { padding: 10px 12px 0 !important; row-gap: 3px; }
         .ns-nph .ns-nkind button { width: 54px; padding: 2px 0 !important; text-align: center; }
         .ns-nph .ns-nic { justify-content: flex-start; flex-wrap: wrap; }
-        .ns-nbg { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .ns-nbg span { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; border: 1px solid; background: #fff; } .ns-nbg .r { color: #dc2626; border-color: #dc2626; } .ns-nbg .b { color: #1d4e89; border-color: #1d4e89; } .ns-nbg .g { color: #374151; border-color: #9ca3af; }
         .ns-ci { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
         .ns-ci:disabled { cursor: default; } .ns-ci.on-g { background: #6b7280; color: #fff; } .ns-ci.on-o { background: #ea580c; color: #fff; } .ns-ci.on-p, .ns-ci.ns-cp { background: var(--primary); color: #fff; border-color: var(--primary); font-size: 14px; }
         .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 9px; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
@@ -1903,6 +1897,8 @@ export default function EhrNurse({
         .ns-lb.red { background: #dc2626; border-color: #dc2626; color: #fff; }
         .ns-lb.org { background: #f97316; border-color: #f97316; color: #fff; }
         .ns-lb.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .ns-lb.blk { background: #374151; border-color: #374151; color: #fff; }
+        .ns-lb:disabled:not(.red):not(.org):not(.blue):not(.blk) { color: #9aa3b0; background: #f3f5f8; }
         .ns-lb.sel { outline: 2px solid rgba(14,74,132,.45); outline-offset: 1px; }
         .ns-lbw p { margin: 6px 0 0; font-size: 12px; color: var(--sub-text); }
         .ns-lnk { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
