@@ -13,6 +13,7 @@ import ProcInput from './ProcInput';
 import DxReg from './DxReg';
 import { USAGE_MAP, usageOf } from '../usage';
 import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransfer } from './RefWins';
+import NurseInitWin from './NurseInit';
 import { CautionWin, AllergyWin, ChecklistWin, CarePlanWin, DoseCalc, FeeWin, NarcQuery, MedGuide } from './ClinWins';
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
@@ -451,7 +452,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'care', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'care', 'nurseinfo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1723,6 +1724,8 @@ export default function EhrNurse({
               <CautionWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'allergy' ? (
               <AllergyWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'nurseinfo' ? (
+              <NurseInitWin data={data} setData={setData} />
             ) : w === 'care' ? (
               <CarePlanWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'chk' ? (
