@@ -98,7 +98,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [760, 480], usage: [900, 560] };
+const SMALLW: Record<string, [number, number]> = { dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },

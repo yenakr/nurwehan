@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { vnow } from '../vclock';
 import type { ChartData, Row } from '../types';
 import { narcOf } from '../narc';
-import { freqCode, usageOf } from '../usage';
+import { freqCode, usageOf, USAGE_MAP } from '../usage';
 import { WARDS } from '../samples';
 import { DEPTS } from '../directory';
 import { RW_CSS } from './RefWins';
@@ -389,35 +389,96 @@ const CAUTION_TXT: [RegExp, string][] = [
   [/prednisolone|dexamethasone|methylprednisolone/i, '혈당 상승, 위장장애 주의, 임의 중단 금지'],
 ];
 const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '복용 중 이상 증상이 있으면 간호사에게 알려 주세요';
+// 환자에게 말로 설명하는 복용 방법
+const MEAL = (t: string) => (/식사직전|식전\s*(\d+\s*분|1시간)/.test(t) ? (t.match(/식전\s*(\d+\s*분|1시간)/)?.[0].replace(/\s/g, '').replace('식전', '식사 ') + ' 전에' || '식사 직전에') : /식후/.test(t) ? '식사 후에' : /취침/.test(t) ? '자기 전에' : '');
+export function howTo(o: Record<string, string | undefined>): string {
+  const route = (o.route || '').trim().toUpperCase();
+  const dose = o.dose ? `${o.dose}${o.unit || ''}` : '';
+  const n = Number((o.cnt || '').replace(/[^0-9]/g, '')) || 0;
+  const u = USAGE_MAP.get(usageOf(o))?.text || '';
+  if (o.pri === 'PRN') return `필요할 때만 ${route === 'PO' ? `${dose ? dose + '씩 ' : ''}드세요` : '투여합니다'}. 증상이 있을 때 간호사에게 말씀해 주세요.`;
+  if (o.pri === 'STAT') return route === 'PO' ? `지금 ${dose ? dose + ' ' : ''}한 번 드세요.` : '지금 즉시 한 번 투여합니다.';
+  if (route === 'PO') {
+    const when = n === 1 ? '아침' : n === 2 ? '아침, 저녁' : n === 3 ? '아침, 점심, 저녁' : n === 4 ? '아침, 점심, 저녁, 자기 전' : '';
+    const meal = MEAL(u) || (n >= 1 && n <= 3 ? '식사 후에' : '');
+    return `하루 ${n || ''}${n ? '번' : ''} ${when}${when && meal ? ' ' : ''}${meal} ${dose ? dose + '씩 ' : ''}드세요.`.replace(/\s+/g, ' ').trim();
+  }
+  const times = n ? `하루 ${n}번 ` : '';
+  if (route === 'IV' || route === 'CIV' || route === 'IVF') return `${times}간호사가 혈관(정맥)으로 주사합니다. 주사 부위가 아프거나 붓거나 붉어지면 말씀해 주세요.`;
+  if (route === 'IM') return `${times}간호사가 근육에 주사합니다.`;
+  if (route === 'SC') return `${times}간호사가 피부 밑에 주사합니다.`;
+  if (route === 'SL') return `${times}혀 밑에 넣어 녹여 드세요. 삼키지 마세요.`;
+  if (route === 'INH') return `${times}입으로 흡입합니다. 사용 후 입을 헹구세요.`;
+  if (route === 'TOP') return `${times}피부에 얇게 바르세요.`;
+  return `${times}${dose ? dose + ' ' : ''}처방에 따라 사용합니다.`.trim();
+}
+
+const MG_CSS = `
+  .mg-paper { background: #fff; color: #1f2937; border: 1px solid #d5dbe3; box-shadow: 0 1px 6px rgba(15,23,42,.08); padding: 28px 34px 24px; max-width: 760px; width: 100%; margin: 0 auto; box-sizing: border-box; font-size: 13px; line-height: 1.55; }
+  .mg-paper h1 { margin: 0 0 4px; text-align: center; font-size: 22px; letter-spacing: .3em; font-weight: 700; }
+  .mg-paper .sub { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 16px; }
+  .mg-paper .inf { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #1f2937; border-bottom: 1px solid #9ca3af; }
+  .mg-paper .inf div { display: flex; padding: 5px 8px; border-bottom: 1px solid #e5e7eb; }
+  .mg-paper .inf div:nth-last-child(-n+2) { border-bottom: 0; }
+  .mg-paper .inf b { width: 64px; flex: none; color: #4b5563; font-weight: 600; }
+  .mg-paper table { width: 100%; border-collapse: collapse; margin-top: 16px; min-width: 0 !important; }
+  .mg-paper th { text-align: left; padding: 6px 8px; border-top: 2px solid #1f2937; border-bottom: 1px solid #9ca3af; font-weight: 700; background: transparent; position: static; white-space: nowrap; }
+  .mg-paper td { padding: 8px; border: 0; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .mg-paper td.n { width: 26px; color: #6b7280; }
+  .mg-paper td.d b { display: block; font-weight: 700; }
+  .mg-paper td.d span { color: #6b7280; font-size: 12px; }
+  .mg-paper .ft { margin-top: 18px; display: flex; justify-content: space-between; gap: 16px; color: #374151; }
+  .mg-paper .ft span { flex: 1; border-bottom: 1px solid #9ca3af; padding-bottom: 14px; }
+  .mg-paper .nt { margin-top: 14px; color: #6b7280; font-size: 12px; }
+`;
+
 export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => void }) {
   const i = data.info;
   const meds = useMemo(() => data.orders.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && !/^check/i.test(o.name) && (o.dose || o.route) && o.st !== 'D/C'), [data.orders]);
   const no = String(Number((i.ptNo || '0').replace(/\D/g, '')) % 1000 || 1);
+  const dept = DEPTS.find(x => x.code === i.dept)?.name || i.dept || '';
+  const ref = useRef<HTMLDivElement>(null);
+  const sheet = (
+    <div className="mg-paper" ref={ref}>
+      <h1>복 약 지 도 서</h1>
+      <div className="sub">{i.name} 님께 드리는 약 복용 안내문입니다.</div>
+      <div className="inf">
+        <div><b>성명</b>{i.name}</div><div><b>환자번호</b>{i.ptNo}</div>
+        <div><b>나이/성별</b>{i.ageSex}</div><div><b>병동</b>{i.ward} ({i.bed})</div>
+        <div><b>처방일</b>{today()}</div><div><b>진료과</b>{dept}</div>
+      </div>
+      <table>
+        <thead><tr><th /><th>약품</th><th>이렇게 드세요</th><th>알아 두세요</th></tr></thead>
+        <tbody>
+          {meds.map((o, k) => (
+            <tr key={k}>
+              <td className="n">{k + 1}</td>
+              <td className="d"><b>{o.name}</b><span>{[o.dose && `${o.dose}${o.unit || ''}`, o.route].filter(Boolean).join(' ')}</span></td>
+              <td>{howTo(o)}</td>
+              <td>{cautionOf(o.name || '')}</td>
+            </tr>
+          ))}
+          {meds.length === 0 && <tr><td colSpan={4} style={{ textAlign: 'center', color: '#6b7280' }}>{NONE}</td></tr>}
+        </tbody>
+      </table>
+      <div className="nt">투약번호 {no}. 약을 먹고 이상한 증상이 있으면 바로 간호사에게 알려 주세요.</div>
+      <div className="ft"><span>교육자</span><span>교육일 {today()}</span><span>환자/보호자 확인</span></div>
+    </div>
+  );
   const print = () => {
-    const w = window.open('', '_blank', 'width=800,height=900');
+    const w = window.open('', '_blank', 'width=860,height=1000');
     if (!w) return;
-    const esc = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>복약지도서</title><style>body{font:13px sans-serif;padding:24px}h2{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;text-align:left;vertical-align:top}th{background:#eee}</style><h2>${esc(i.name || '')}님 복약지도서</h2><p>환자번호 ${esc(i.ptNo || '')} / ${esc(i.ageSex || '')}<br>병동 ${esc(i.ward || '')} ${esc(i.bed || '')} / 처방일 ${today()} / 진료과 ${esc(DEPTS.find(x => x.code === i.dept)?.name || i.dept || '')}</p><table><tr><th>약품</th><th>용법</th><th>부작용 및 주의사항</th></tr>${meds.map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(`${o.dose || ''}${o.unit || ''} ${o.route || ''} ${freqCode(o)}`.trim())}</td><td>${esc(cautionOf(o.name || ''))}</td></tr>`).join('')}</table>`);
+    const html = ref.current?.outerHTML || '';
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>복약지도서</title><style>body{margin:0;padding:24px;font-family:'Malgun Gothic',sans-serif}${MG_CSS}.mg-paper{box-shadow:none;border:0;max-width:none;padding:0}@media print{body{padding:0}}</style>${html}`);
     w.document.close(); w.focus(); w.print();
   };
   return (
     <div className="rw">
       <div className="rw-q"><b>복약지도서</b><span style={{ marginLeft: 'auto' }} /><button type="button" onClick={print} disabled={meds.length === 0}>출력</button></div>
-      <div className="box" style={{ flexDirection: 'column', gap: 4 }}>
-        <h5 style={{ textAlign: 'center', fontSize: 16 }}>{i.name} 님 복약지도서</h5>
-        <div>투약번호 {no} / 병동 {i.ward} ({i.bed})</div>
-        <div>환자번호 {i.ptNo} / {i.ageSex}</div>
-        <div>처방일 {today()} / 진료과 {DEPTS.find(x => x.code === i.dept)?.name || i.dept}</div>
-      </div>
-      <div className="sc"><table>
-        <thead><tr><th>약품</th><th>용법</th><th>부작용 및 주의사항</th></tr></thead>
-        <tbody>
-          {meds.map((o, k) => <tr key={k}><td>{o.name}</td><td>{[o.dose && `${o.dose}${o.unit || ''}`, o.route, freqCode(o) || usageOf(o)].filter(Boolean).join(' ')}</td><td>{cautionOf(o.name || '')}</td></tr>)}
-          {meds.length === 0 && <tr><td colSpan={3} className="none">{NONE}</td></tr>}
-        </tbody>
-      </table></div>
+      <div className="sc" style={{ background: '#eef1f5', padding: 16 }}>{sheet}</div>
       <div className="bar"><button type="button" onClick={onClose}>종료</button></div>
       <style>{RW_CSS}</style>
+      <style>{MG_CSS}</style>
     </div>
   );
 }
