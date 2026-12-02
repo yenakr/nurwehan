@@ -177,6 +177,13 @@ const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[
   ] },
 ];
 const SCR: Record<string, string> = { todo: 'MNR101F1', notes: 'MNR210F1', patinfo: 'MNR120F1', dxhist: 'MNR130F1', surghist: 'MNR131F1', vacc: 'MNR132F1', labres: 'MNR310F1', medrec: 'MNR410F1', flowsheet: 'MNR281F1', overview: 'MNR110F1', vitals: 'MNR281F2', bst: 'MNR281F3', mat: 'MNR520F1', nact: 'MNR510F1', qr: 'MNR900F1', staff: 'MNR700F1', rxcmp: 'MDI604F1', futsch: 'SWF380F1', sticker: 'MNZ939F1', cmnreq: 'MDM610F1', dcplan: 'MNR320F1', usage: 'MDI120F1', unauth: 'MNR260F1' };
+// 서명은 성만 보여 주고, 마우스를 올리면 이름 전체가 뜬다
+function Sig({ v }: { v: string }) {
+  const j = v.indexOf('/');
+  if (j < 0) return <>{v}</>;
+  const name = v.slice(j + 1).replace(/^시스템\s*/, '').trim();
+  return <span title={name}>{v.slice(0, j)}/{Array.from(name)[0] || ''}</span>;
+}
 const hm = () => { const d = vnow(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const dutyNow = () => { const h = vnow().getHours(); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin|헤파린|potassium|kcl|칼륨|morphine|모르핀|fentanyl|펜타닐|midazolam|미다졸람|항암|digoxin|디곡신|warfarin|와파린|propofol|ketamine|마약)/i;
@@ -301,7 +308,7 @@ function BodyFig({ dots, width }: { dots: Dot[]; width: number }) {
 }
 
 export default function EhrNurse({
-  data, setData, userName, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel,
+  data, setData, userName: userNameRaw, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel,
 }: {
   data: ChartData;
   setData: Dispatch<SetStateAction<ChartData>>;
@@ -318,6 +325,7 @@ export default function EhrNurse({
   onLabel: () => void;
 }) {
   const router = useRouter();
+  const userName = userNameRaw.replace(/^시스템\s*/, '');
   const i = data.info;
   const skillMode = i.mode === 'skill';
   const SMP: typeof SAMPLES = skillMode ? [] : SAMPLES; // 핵심술기 EHR은 자율 EHR 환자와 섞이지 않는다
@@ -869,8 +877,8 @@ export default function EhrNurse({
                     }
                     if (k < done.length) {
                       const last = k === done.length - 1;
-                      if ((r.ua || '').split(',').includes(done[k])) return <button type="button" className="ns-sl ns-sl-done ns-sl-un" title="미인증 서명(PDA 액팅) — 누르면 인증" disabled={stop} onClick={() => certify(it.i, done[k])}>{r[done[k]]}</button>;
-                      return <button type="button" className="ns-sl ns-sl-done" title={last ? '누르면 취소' : ''} disabled={stop || !last} onClick={() => unSlot(it)}>{r[done[k]]}{r[`v${done[k].slice(1)}`] ? ` (확인 ${r[`v${done[k].slice(1)}`]})` : ''}</button>;
+                      if ((r.ua || '').split(',').includes(done[k])) return <button type="button" className="ns-sl ns-sl-done ns-sl-un" title="미인증 서명(PDA 액팅) — 누르면 인증" disabled={stop} onClick={() => certify(it.i, done[k])}><Sig v={r[done[k]] || ''} /></button>;
+                      return <button type="button" className="ns-sl ns-sl-done" title={last ? '누르면 취소' : ''} disabled={stop || !last} onClick={() => unSlot(it)}><Sig v={r[done[k]] || ''} />{r[`v${done[k].slice(1)}`] ? ` (확인 ${r[`v${done[k].slice(1)}`]})` : ''}</button>;
                     }
                     if (kind === 'prn') return k === done.length && !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>+ 투약</button> : null;
                     if (kind === 'base' && times.length === 0) return k === 0 && !stop && done.length === 0 ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>수행 기록</button> : null;
@@ -919,15 +927,21 @@ export default function EhrNurse({
         const tog = (k: string, c: number) => setData(d => {
           const j = d.memos.findIndex(m => m.type === 'nact' && m.key === k && m.date === todayS);
           const cur = j < 0 ? [] : (d.memos[j].cols || '').split(',').filter(Boolean);
-          const nx = (cur.includes(String(c)) ? cur.filter(x => x !== String(c)) : [...cur, String(c)]).join(',');
-          return { ...d, memos: j < 0 ? [...d.memos, { type: 'nact', key: k, date: todayS, cols: nx }] : d.memos.map((m, q) => (q === j ? { ...m, cols: nx } : m)) };
+          const had = cur.includes(String(c));
+          const nx = (had ? cur.filter(x => x !== String(c)) : [...cur, String(c)]).join(',');
+          let sg: Record<string, string> = {};
+          try { sg = JSON.parse((j < 0 ? '' : d.memos[j].sigs) || '{}'); } catch { /* 서명 정보 없음 */ }
+          if (had) delete sg[c]; else sg[c] = `${hm()}/${userName}`;
+          const sigs = JSON.stringify(sg);
+          return { ...d, memos: j < 0 ? [...d.memos, { type: 'nact', key: k, date: todayS, cols: nx, sigs }] : d.memos.map((m, q) => (q === j ? { ...m, cols: nx, sigs } : m)) };
         });
+        const sigOf = (k: string, c: number) => { try { return (JSON.parse(data.memos.find(m => m.type === 'nact' && m.key === k && m.date === todayS)?.sigs || '{}') as Record<string, string>)[c] || ''; } catch { return ''; } };
         return (
           <div className="ns-act">
             <table>
               <thead><tr><th>항목</th><th>Checklist</th><th>위치</th><th>세부활동</th>{[1, 2, 3, 4, 5, 6].map(c => <th key={c}>{c}회</th>)}</tr></thead>
               <tbody>
-                {acts.map(a => <tr key={a.k}><td className="l">{a.n}</td><td>{a.c}</td><td>{a.w}</td><td className="l">{a.d}</td>{[1, 2, 3, 4, 5, 6].map(c => <td key={c} className="ns-ac" onClick={() => tog(a.k, c)}>{doneOf(a.k).includes(String(c)) ? '/' : ''}</td>)}</tr>)}
+                {acts.map(a => <tr key={a.k}><td className="l">{a.n}</td><td>{a.c}</td><td>{a.w}</td><td className="l">{a.d}</td>{[1, 2, 3, 4, 5, 6].map(c => <td key={c} className="ns-ac" onClick={() => tog(a.k, c)}>{doneOf(a.k).includes(String(c)) ? (sigOf(a.k, c) ? <Sig v={sigOf(a.k, c)} /> : '/') : ''}</td>)}</tr>)}
                 {acts.length === 0 && <tr><td colSpan={10} className="ns-nnone">No data to display</td></tr>}
               </tbody>
             </table>
