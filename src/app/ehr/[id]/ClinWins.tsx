@@ -218,7 +218,7 @@ export function ChecklistWin({ data, setData, userName, onClose }: P) {
   const [setOpen, setSetOpen] = useState(false);
   const [hist, setHist] = useState(false);
   const [msg, setMsg] = useState('');
-  const items = rows.length ? rows : CK_DEF.map(n => ({ name: n, done: '' }));
+  const items: Row[] = rows.length ? rows : CK_DEF.map(n => ({ name: n, done: "" }));
   const commit = (rs: Row[]) => putRows(setData, 'checklist', () => rs);
   const toggle = (i: number) => commit(items.map((r, j) => (j === i ? { ...r, done: r.done ? '' : `${stamp()} ${userName}` } : r)));
   const addPicked = () => {
