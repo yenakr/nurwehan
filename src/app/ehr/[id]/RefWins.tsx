@@ -24,6 +24,8 @@ export const RW_CSS = `
   .rw th { background: #eaf0f7; border: 1px solid var(--border); padding: 4px 6px; white-space: nowrap; position: sticky; top: 0; }
   .rw td { border: 1px solid #e3e8ef; padding: 3px 6px; }
   .rw td.c { text-align: center; }
+  .rw tr.rw-hit td { background: #fff3b0; }
+  .rw tr.rw-hit td b { color: #b45309; }
   .rw .sc { overflow: auto; flex: 1; min-height: 0; border: 1px solid var(--border); }
   .rw .band td { background: #d4ecec; font-weight: 800; }
   .rw button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 4px 12px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -462,7 +464,7 @@ export function UsageWin({ onClose, initQ = '' }: { onClose: () => void; initQ?:
         <table>
           <thead><tr><th>번호</th><th>코드</th><th>적용구분</th><th>횟수</th><th>용법</th></tr></thead>
           <tbody>
-            {rows.map((u, k) => <tr key={u.code}><td className="c">{k + 1}</td><td className="c"><b>{u.code}</b></td><td className="c">{KIND_LABEL[u.kind]}</td><td className="c">{u.times || '-'}</td><td>{u.text}</td></tr>)}
+            {rows.map((u, k) => <tr key={u.code} className={q.trim() && u.code.toLowerCase() === q.trim().toLowerCase() ? 'rw-hit' : ''}><td className="c">{k + 1}</td><td className="c"><b>{u.code}</b></td><td className="c">{KIND_LABEL[u.kind]}</td><td className="c">{u.times || '-'}</td><td>{u.text}</td></tr>)}
             {rows.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
           </tbody>
         </table>
