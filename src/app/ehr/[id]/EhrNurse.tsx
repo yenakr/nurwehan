@@ -1966,6 +1966,8 @@ export default function EhrNurse({
         .ns-nu .ns-ngrp { padding: 6px 12px 6px; }
         .ns-nu .ns-ngrp .ns-nlinks { gap: 3px; padding-top: 5px; }
         .ns-nu .ns-ngrp .ns-nlinks button { padding: 1px 7px; font-size: 11.5px; line-height: 1.5; }
+        .ns-ngrp .ns-nlinks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+        .ns-ngrp .ns-nlinks button { padding: 2px 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .ns-nu .ns-mbox { margin: 8px 0 0; padding: 7px 10px 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
         .ns-nu .ns-mdoc .ns-gh, .ns-nu .ns-mnur .ns-gh { color: var(--primary); }
         .ns-nu .ns-mbox p { margin: 6px 0 0; font-size: 12.5px; padding-bottom: 5px; border-bottom: 1px dashed var(--border); }
