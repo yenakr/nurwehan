@@ -3,7 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { hasEhrAccess } from '@/lib/ehr-access';
 import { appendVitals } from '@/lib/ehr';
 
-const KEYS = ['time', 'bp', 'hr', 'rr', 'bt', 'spo2', 'pain', 'height', 'weight', 'waist', 'bmemo'];
+const KEYS = ['time', 'bp', 'hr', 'rr', 'bt', 'spo2', 'pain', 'cvd', 'stool', 'urine', 'weight', 'height', 'waist'];
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
