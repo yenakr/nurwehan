@@ -12,7 +12,7 @@ const ymd = (t: Date) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getD
 const addD = (ds: string, n: number) => { const t = new Date(`${ds}T00:00:00`); t.setDate(t.getDate() + n); return ymd(t); };
 type SD = Dispatch<SetStateAction<ChartData>>;
 
-const CSS = `
+export const RW_CSS = `
   .rw { display: flex; flex-direction: column; height: 100%; min-height: 0; font-size: 12.5px; gap: 8px; }
   .rw-q { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
   .rw label { display: inline-flex; gap: 5px; align-items: center; }
@@ -79,7 +79,7 @@ export function RxCompare({ data, onClose }: { data: ChartData; onClose: () => v
   const K = (a: Cell, c: 'qty' | 'unit' | 'cnt' | 'route' | 'note') => (a ? a[c] : '');
   return (
     <div className="rw">
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="rw-q">
         <b>처방일자</b>
         <button type="button" onClick={() => setD(addD(D, -1))} aria-label="전날">◀</button>
@@ -168,7 +168,7 @@ export function FutureSched({ data, onClose }: { data: ChartData; onClose: () =>
   };
   return (
     <div className="rw">
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="rw-q">
         <label><b>환자번호</b><input type="text" value={data.info.ptNo || ''} readOnly style={{ width: 100 }} /></label>
         <input type="text" value={data.info.name || ''} readOnly style={{ width: 80 }} />
@@ -215,7 +215,7 @@ export function Sticker({ data, onClose }: { data: ChartData; onClose: () => voi
   };
   return (
     <div className="rw">
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="box" style={{ flexDirection: 'column' }}>
         <label><b className="l3">* 등록정보</b><input type="text" value={i.ptNo || ''} readOnly style={{ width: 90 }} /><input type="text" value={i.name || ''} readOnly style={{ width: 70 }} /><input type="text" value={i.ageSex || ''} readOnly style={{ width: 80 }} /></label>
         <label style={{ marginLeft: 70 }}><input type="text" value={[i.ward, i.bed].filter(Boolean).join('-')} readOnly style={{ width: 120 }} /><input type="text" value={i.dept || ''} readOnly style={{ width: 90 }} /></label>
@@ -290,7 +290,7 @@ export function CommonReq({ data, setData, userName, onMat, onClose }: { data: C
   const chk = (a: string[], set: (v: string[]) => void, items: string[], cls: string) => items.map(x => <label key={x} className={cls}><input type="checkbox" checked={a.includes(x)} onChange={() => tg(a, set, x)} />{x}</label>);
   return (
     <div className="rw" style={{ overflow: 'auto' }}>
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="rw-q">
         <label><b>환자번호</b><input type="text" value={i.ptNo || ''} readOnly style={{ width: 90 }} /><input type="text" value={i.name || ''} readOnly style={{ width: 70 }} /></label>
         <label><b>성별/나이</b><input type="text" value={i.ageSex || ''} readOnly style={{ width: 80 }} /></label>
@@ -373,7 +373,7 @@ export function DcPlan({ data, setData, userName, onClose }: { data: ChartData; 
   );
   return (
     <div className="rw" style={{ overflow: 'auto' }}>
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="rw-q">
         <label><input type="radio" name="dp-m" checked={mode === 'plan'} onChange={() => setMode('plan')} />퇴원예정</label>
         <label><input type="radio" name="dp-m" checked={mode === 'done'} onChange={() => setMode('done')} />퇴원</label>
@@ -451,7 +451,7 @@ export function UsageWin({ onClose }: { onClose: () => void }) {
   const rows = USAGE.filter(u => (!kind || u.kind === kind) && (!q.trim() || u.code.toLowerCase().includes(q.trim().toLowerCase()) || u.text.includes(q.trim())));
   return (
     <div className="rw">
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <div className="rw-q">
         <b>적용구분</b>
         {[[0, '전체'], [1, '내복약'], [2, '주사약'], [3, '외용제']].map(([k, l]) => <label key={k}><input type="radio" name="us-k" checked={kind === k} onChange={() => setKind(k as number)} />{l}</label>)}
@@ -512,7 +512,7 @@ export function BedTransfer({ data, setData, roster, caseId, userName }: { data:
   };
   return (
     <div className="rw" style={{ marginTop: 14, borderTop: '2px solid var(--primary)', paddingTop: 8, height: 'auto' }}>
-      <style>{CSS}</style>
+      <style>{RW_CSS}</style>
       <b className="l1">전과전실 (병상배정)</b>
       <div className="rw-q">
         <label><b>현재 병상</b><input type="text" readOnly value={[i.ward, i.bed].filter(Boolean).join(' ')} style={{ width: 130 }} /></label>
