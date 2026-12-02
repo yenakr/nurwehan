@@ -57,7 +57,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'mat', label: '처치/재료입력' },
   { id: 'ret', label: '약품반납관리' },
   { id: 'consult', label: '협진' },
-  { id: 'bulk', label: '활력징후 일괄' },
+  { id: 'bulk', label: '신체계측 일괄입력' },
   { id: 'docreq', label: '서류 요청' },
   { id: 'handover', label: '인수인계지' },
   { id: 'adm', label: '입원(예정)/재원/퇴원(예정)환자조회' },
@@ -1684,7 +1684,7 @@ export default function EhrNurse({
                 </section>
               </div>
             ) : w === 'bulk' ? (
-              <WardBulk pts={bulkPts} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
+              <WardBulk mode="body" pts={bulkPts} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
             ) : w === 'staff' ? (
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
