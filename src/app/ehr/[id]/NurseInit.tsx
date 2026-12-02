@@ -71,6 +71,17 @@ const TABS: { t: string; s: Sec[] }[] = [
     { h: '근골격계', f: [{ k: 'msk', label: '근골격계', opts: NORM }] },
     { h: '호흡/순환기계', f: [{ k: 'cr', label: '호흡/순환기장애', opts: YN }, { k: 'edema', label: '부종', opts: YN }] },
     { h: '신경계', f: [{ k: 'loc', label: '의식상태', opts: ['명료', '기면', '혼미', '반혼수', '혼수', '측정불가'] }, { k: 'palsy', label: '마비', opts: YN }] },
+    { h: '신경계 상세정보', f: [
+      { k: 'gcsE', label: 'GCS Eye (E)', opts: ['4', '3', '2', '1'] },
+      { k: 'gcsV', label: 'GCS Verbal (V)', opts: ['5', '4', '3', '2', '1'] },
+      { k: 'gcsM', label: 'GCS Motor (M)', opts: ['6', '5', '4', '3', '2', '1'] },
+      { k: 'orient', label: '지남력', opts: ['정상', '시간 장애', '장소 장애', '사람 장애', '측정불가'] },
+      { k: 'pupil', label: '동공반사', opts: ['정상', '둔함', '소실', '측정불가'] },
+      { k: 'coord', label: 'Coordination', opts: ['정상', '이상', '측정불가'] },
+      { k: 'station', label: 'Station', opts: ['정상', '이상', '측정불가'] },
+      { k: 'gait', label: 'Gait', opts: ['정상', '이상', '측정불가'] },
+      { k: 'neuroCmt', label: '신경계 비고' },
+    ] },
   ] },
   { t: '(3) 감각, 정서, 교육', s: [
     { f: [{ k: 'sens', label: '감각이상', opts: YN }] },
