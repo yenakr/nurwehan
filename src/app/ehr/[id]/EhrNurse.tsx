@@ -1204,18 +1204,30 @@ export default function EhrNurse({
           <div className="ns-nbox">
             <h4 className="ns-nch">체크리스트<span><button type="button" onClick={() => { setChkMode('set'); openMenu('chk'); }}>추가</button><button type="button" onClick={() => { setChkMode('hist'); openMenu('chk'); }}>이력</button></span></h4>
             {(data.forms?.checklist || []).length === 0 && cl.length === 0 && <p className="ns-nnone">No data to display</p>}
-            {(data.forms?.checklist || []).map((c, k) => (
-              <label key={`${c.name}${k}`} className="ns-ncb"><input type="checkbox" checked={!!c.done} onChange={() => setData(d => ({ ...d, forms: { ...d.forms, checklist: (d.forms?.checklist || []).map((x, j) => (j === k ? { ...x, done: x.done ? '' : `${hm()} ${userName}` } : x)) } }))} />{c.name}</label>
-            ))}
+            {(data.forms?.checklist || []).length + cl.length > 0 && (
+              <table className="ns-rt ns-ckt">
+                <tbody>
+                  {(data.forms?.checklist || []).map((c, k) => (
+                    <tr key={`f${c.name}${k}`}>
+                      <td className="ns-ckk">추가</td>
+                      <td><label className="ns-ncb"><input type="checkbox" checked={!!c.done} onChange={() => setData(d => ({ ...d, forms: { ...d.forms, checklist: (d.forms?.checklist || []).map((x, j) => (j === k ? { ...x, done: x.done ? '' : `${hm()} ${userName}` } : x)) } }))} />{c.name}</label></td>
+                    </tr>
+                  ))}
+                  {cl.map(g => {
+                    const [kind, ...rest] = g.title.split(', ');
+                    return (
+                      <Fragment key={g.title}>
+                        <tr className="ns-ckh"><td className="ns-ckk">{kind}</td><td><b>{rest.join(', ')}</b></td></tr>
+                        {g.items.map(l => (
+                          <tr key={l}><td /><td><label className="ns-ncb"><input type="checkbox" checked={ck(`${g.title}/${l}`)} onChange={() => toggle(`${g.title}/${l}`)} />{l}</label></td></tr>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
           </div>
-          {cl.map(g => (
-            <div key={g.title} className="ns-nbox">
-              <h4>체크리스트, {g.title}</h4>
-              {g.items.map(l => (
-                <label key={l} className="ns-ncb"><input type="checkbox" checked={ck(`${g.title}/${l}`)} onChange={() => toggle(`${g.title}/${l}`)} />{l}</label>
-              ))}
-            </div>
-          ))}
           <div className="ns-nbox ns-nb0">
             <div className="ns-fl-b ns-one">
               {([['meal', '식사'], ['sched', '치료일정'], ['cons', '협진'], ['appt', '타과예약']] as const).map(([k, l]) => <button key={k} type="button" className={rt === k ? 'ns-on' : ''} onClick={() => setRt(k)}>{l}</button>)}
@@ -1907,6 +1919,9 @@ export default function EhrNurse({
         .ns-nph .ns-nkind button { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #cbd5e1; cursor: pointer; }
         .ns-nph .ns-nkind button.on { color: #fff; border-color: transparent; background: #6b7280; }
         .ns-nph .ns-nkind button.on.k병동 { background: #16a34a; } .ns-nph .ns-nkind button.on.k응급 { background: #dc2626; }
+        .ns-ckt td { vertical-align: top; }
+        .ns-ckt .ns-ckk { width: 38px; white-space: nowrap; color: var(--sub-text); font-weight: 700; }
+        .ns-ckt .ns-ckh td { background: #f6f8fb; }
         .ns-nch { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
         .ns-nch span { display: inline-flex; gap: 3px; }
         .ns-nch button { font: inherit; font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
