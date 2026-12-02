@@ -1213,8 +1213,8 @@ export default function EhrNurse({
             <div className="ns-fl-b ns-one">
               {([['meal', '식사'], ['sched', '치료일정'], ['cons', '협진'], ['appt', '타과예약']] as const).map(([k, l]) => <button key={k} type="button" className={rt === k ? 'ns-on' : ''} onClick={() => setRt(k)}>{l}</button>)}
             </div>
-            <table className="ns-rt">
-              <thead><tr>{(rt === 'meal' ? ['구분', '식이', '시작일', '종료일'] : rt === 'sched' ? ['시간', '구분', '내용'] : rt === 'cons' ? ['의뢰일자', '회신과', '회신의', '실시일자'] : ['예약일', '진료과', '의사']).map(h => <th key={h}>{h}</th>)}</tr></thead>
+            <table className={`ns-rt${rt === 'cons' ? ' ns-rtn' : ''}`}>
+              <thead><tr>{(rt === 'meal' ? ['구분', '식이', '시작일', '종료일'] : rt === 'sched' ? ['시간', '구분', '내용'] : rt === 'cons' ? ['의뢰일자', '희망과', '희망의', '실시일자'] : ['예약일', '진료과', '의사']).map(h => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>
                 {(rt === 'meal' ? [...data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]), ...data.memos.filter(m => m.type === '식사발행').map(m => [m.who, `${m.meal} ${m.name}`, m.date, m.end])] : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k} className={rt === 'meal' ? 'ns-rclk' : ''} onClick={rt === 'meal' ? () => openMenu('dietmgt') : undefined}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
                 {(rt === 'meal' ? [...data.dietord, ...data.memos.filter(m => m.type === '식사발행')] : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
@@ -1940,6 +1940,7 @@ export default function EhrNurse({
         .ns-rt { min-width: 0 !important; width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
         .ns-rt th, .ns-rt td { border: 1px solid var(--border); padding: 3px 5px; text-align: left; }
         .ns-rt th { background: #f6f8fb; }
+        .ns-rtn th, .ns-rtn td { white-space: nowrap; padding: 3px 3px; font-size: 11.5px; }
         .ns-fl-t { overflow: auto; cursor: grab; user-select: none; max-height: 70vh; }
         .ns-fl-t:active { cursor: grabbing; }
         .ns-fl .ns-fl-c { position: sticky; left: 0; z-index: 2; background: #f6f8fb; min-width: 150px; text-align: left; }
