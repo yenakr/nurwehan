@@ -462,6 +462,7 @@ export default function EhrNurse({
   const [recent, setRecent] = useState<string[]>([]);
   const [srSeed, setSrSeed] = useState<{ time: string; line: string } | null>(null);
   const openMenu = (id: string) => {
+    if (id === 'todo') { setWin2(null); onClose(); return; } // To-Do List = 기본창(처방조회), 열린 창은 내려 둔다
     if (id === 'handover') { router.push(`/ehr/handover?ward=${encodeURIComponent(ward)}&team=${encodeURIComponent(team)}`); return; }
     setTabs(t => (t.includes(id) ? t : [...t, id]));
     setRecent(r => [id, ...r.filter(x => x !== id)].slice(0, 8));
@@ -1208,7 +1209,7 @@ export default function EhrNurse({
         </aside>
       </div>
 
-      <div className="ns-bbar">
+      {!win && <div className="ns-bbar">
         <div>
           {([['일일관리', ''], ['마약처방', 'narcq'], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
@@ -1228,7 +1229,7 @@ export default function EhrNurse({
           <button type="button" onClick={printBed}>침상카드</button>
           <button type="button" onClick={onLabel}>투약라벨</button>
         </div>
-      </div>
+      </div>}
 
       {cmp && <OrderCompare data={data} today={date} onClose={() => setCmp(false)} />}
 
