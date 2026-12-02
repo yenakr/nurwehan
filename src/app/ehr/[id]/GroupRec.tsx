@@ -94,15 +94,15 @@ const KIND: Record<string, Kind> = {
   '배액량(mL)': { t: 'num', u: 'mL' },
 };
 
-export default function GroupRec({ cat, hours, defHour, get, onSave, onClose }: {
+export default function GroupRec({ cat, hours, defHour, initItem, get, onSave, onClose }: {
   cat: { g: string; guide: string; subs: Sub[] };
-  hours: string[]; defHour: string;
+  hours: string[]; defHour: string; initItem?: string;
   get: (it: string, h: string) => string;
   onSave: (vals: Record<string, string>, h: string) => void;
   onClose?: () => void;
 }) {
   const [h, setH] = useState(defHour);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() => Math.max(0, cat.subs.findIndex(x => !!initItem && (x.items.includes(initItem) || x.s === initItem))));
   const [on, setOn] = useState<Record<string, boolean>>({});
   const [opt, setOpt] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState('');

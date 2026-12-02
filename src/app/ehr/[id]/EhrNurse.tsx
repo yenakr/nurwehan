@@ -491,6 +491,7 @@ export default function EhrNurse({
   const [fEdit, setFEdit] = useState<{ it: string; d: string; h: string } | null>(null);
   const [fVal, setFVal] = useState('');
   const [grpH, setGrpH] = useState('');
+  const [grpI, setGrpI] = useState('');
   const [fCtx, setFCtx] = useState<{ x: number; y: number; it: string; d: string; h: string } | null>(null);
   const ALLH = Array.from({ length: 24 }, (_, k) => String(k).padStart(2, '0'));
   const [fShift, setFShift] = useState<'all' | 'D' | 'E' | 'N'>('all');
@@ -1336,7 +1337,7 @@ export default function EhrNurse({
           <div className="ns-nwb">
             {w.startsWith('grp:') ? (() => {
               const cat = NFG.find(c => c.g === w.slice(4));
-              return cat ? <Fragment key={cat.g + grpH}><GroupRec cat={cat} hours={ALLH} defHour={grpH || hm().slice(0, 2)} get={(it, h) => fGet(it, todayS, h)?.text || ''} onSave={(vals, h) => Object.entries(vals).forEach(([it, v]) => fSet(it, todayS, h, v))} onClose={onClose} /></Fragment> : null;
+              return cat ? <Fragment key={cat.g + grpH + grpI}><GroupRec cat={cat} hours={ALLH} initItem={grpI} defHour={grpH || hm().slice(0, 2)} get={(it, h) => fGet(it, todayS, h)?.text || ''} onSave={(vals, h) => Object.entries(vals).forEach(([it, v]) => fSet(it, todayS, h, v))} onClose={onClose} /></Fragment> : null;
             })() : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
@@ -1454,7 +1455,7 @@ export default function EhrNurse({
                                       <button type="button" className="ns-fl-tg" onClick={() => setFColl(c => (c.includes(cat.g) ? c.filter(x => x !== cat.g) : [...c, cat.g]))}>{closed ? '⊕' : '⊖'} {FLB[cat.g] || cat.g}</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => setFHidOpen(fHidOpen === cat.g ? null : cat.g)}>숨김항목{hiddenHere.length ? ` (${hiddenHere.length})` : ''}</button>
                                       <button type="button" className="ns-fl-bb" onClick={() => setFGuide(fGuide === cat.g ? null : cat.g)}>기록지침</button>
-                                      <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); openMenu(`grp:${cat.g}`); }}>그룹기록</button>
+                                      <button type="button" className="ns-fl-bb" onClick={() => { setGrpH(''); setGrpI(''); openMenu(`grp:${cat.g}`); }}>그룹기록</button>
                                       {cat.g === '욕창예방 및 관리' && ['자세변경', '보고체계', '사정방법', '욕창관리', '상처부위관찰'].map(x => <button key={x} type="button" className="ns-fl-bb" disabled>{x}</button>)}
                                     </span>
                                     {fHidOpen === cat.g && <span className="ns-fl-pop">{hiddenHere.length ? hiddenHere.map(x => <button key={x} type="button" onClick={() => setHid(hid.filter(y => y !== x))}>↩ {x}</button>) : '숨긴 항목이 없습니다. 항목을 우클릭해 "항목숨기기"를 고르세요.'}</span>}
@@ -1536,7 +1537,7 @@ export default function EhrNurse({
                     {NFG.some(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { setHid([...hid, fCtx.it]); setFCtx(null); }}>항목숨기기(U)</button>}
                     <button type="button" disabled>항목삭제(V)</button>
                     <hr />
-                    {NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { const cg = NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!; setGrpH(fCtx.h); openMenu(`grp:${cg.g}`); setFCtx(null); }}>그룹기록(W)</button>}
+                    {NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { const cg = NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!; setGrpH(fCtx.h); setGrpI(fCtx.it); openMenu(`grp:${cg.g}`); setFCtx(null); }}>그룹기록(W)</button>}
                     <button type="button" disabled>통증관리 기록시간 일괄 수정(X)</button>
                     <hr />
                     <button type="button" disabled>주의설정(Y)</button>
