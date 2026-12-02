@@ -1056,7 +1056,6 @@ export default function EhrNurse({
             <div className="ns-ngrp"><div className="ns-nlinks">
               <button type="button" onClick={() => win && closeTab(win)}>OCS</button>
               {([['환자정보', 'patinfo'], ['검사결과', 'labres'], ['상병등록', 'dxhist'], ['수술이력', 'surghist'], ['방종이력', 'vacc']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => openMenu(id)}>{k}</button>)}
-              {['PACS', 'CIS', '통합치료계획', '타병원', 'PROMS'].map(k => <button key={k} type="button" disabled>{k}</button>)}
             </div></div>
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
