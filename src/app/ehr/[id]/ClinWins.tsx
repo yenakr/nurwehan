@@ -425,7 +425,7 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
 // ─── 간호계획 (간호진단/문제 - 간호결과 - 간호중재). 병동 F-O-I 에서 골라 적용 ───
 export function CarePlanWin({ data, setData, userName }: P) {
   const [foi, setFoi] = useState(false);
-  const [sel, setSel] = useState<number[]>([]);
+  const [cur, setCur] = useState(0);
   const [q, setQ] = useState('');
   const [dx, setDx] = useState('');
   const [rs, setRs] = useState<string[]>([]);
@@ -444,14 +444,23 @@ export function CarePlanWin({ data, setData, userName }: P) {
   const tog = (a: string[], set: (v: string[]) => void, v: string) => set(a.includes(v) ? a.filter(x => x !== v) : [...a, v]);
   const apply = () => {
     if (!dx) { setMsg('간호진단/문제를 선택해 주세요'); return; }
-    const r: Row = { dt: stamp(), dx, goal: rs.join('\n'), plan: pl.join('\n'), data: '', eval: '', by: userName };
+    const r: Row = { dt: stamp(), dx, goal: rs.join('\n'), plan: pl.join('\n'), data: '', eval: '', st: '진행', by: userName };
     setData(d => ({ ...d, care: [r, ...d.care] }));
-    setFoi(false); setDx(''); setRs([]); setPl([]); setMsg('적용되었습니다');
+    setCur(0); setFoi(false); setDx(''); setRs([]); setPl([]); setMsg('적용되었습니다');
   };
+  const upd = (k: string, v: string) => setData(d => ({ ...d, care: d.care.map((c, i) => (i === cur ? { ...c, [k]: v } : c)) }));
+  const addBlank = () => { setData(d => ({ ...d, care: [{ dt: stamp(), dx: '', data: '', goal: '', plan: '', eval: '', st: '진행', by: userName }, ...d.care] })); setCur(0); };
   const del = () => {
-    if (!sel.length) { setMsg('삭제할 행을 선택해 주세요'); return; }
-    setData(d => ({ ...d, care: d.care.filter((_, i) => !sel.includes(i)) }));
-    setSel([]); setMsg('삭제되었습니다');
+    if (!data.care[cur]) { setMsg('삭제할 문제를 선택해 주세요'); return; }
+    setData(d => ({ ...d, care: d.care.filter((_, i) => i !== cur) }));
+    setCur(0); setMsg('삭제되었습니다');
+  };
+  const vsText = () => {
+    const v = data.vitals[data.vitals.length - 1];
+    if (!v) { setMsg('가져올 활력징후가 없습니다'); return; }
+    const t = [v.bp && `BP ${v.bp}`, v.hr && `PR ${v.hr}`, v.rr && `RR ${v.rr}`, v.bt && `BT ${v.bt}`, v.spo2 && `SpO2 ${v.spo2}%`].filter(Boolean).join(', ');
+    const c = data.care[cur];
+    upd('data', c?.data ? `${c.data}\n${t}` : t);
   };
   if (foi) {
     return (
@@ -489,28 +498,45 @@ export function CarePlanWin({ data, setData, userName }: P) {
       </div>
     );
   }
+  const c = data.care[cur];
   return (
     <div className="rw">
-      <div className="rw-q"><b>간호계획</b>
+      <div className="rw-q"><b>간호과정</b>
         <button type="button" onClick={() => { setFoi(true); setMsg(''); }}>병동 F-O-I</button>
+        <button type="button" onClick={addBlank}>직접 입력</button>
         <button type="button" onClick={del}>삭제</button>
         <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
       </div>
-      <div className="sc"><table>
-        <thead><tr><th style={{ width: 36 }}>선택</th><th style={{ width: 110 }}>일시</th><th>간호진단/문제</th><th>간호결과</th><th>간호중재</th><th style={{ width: 60 }}>작성자</th></tr></thead>
-        <tbody>
-          {data.care.map((c, i) => (
-            <tr key={i}>
-              <td className="c"><input type="checkbox" checked={sel.includes(i)} onChange={() => setSel(v => (v.includes(i) ? v.filter(x => x !== i) : [...v, i]))} aria-label="선택" /></td>
-              <td>{c.dt || ''}</td><td>{c.dx}</td>
-              <td style={{ whiteSpace: 'pre-line' }}>{[c.goal, c.eval].filter(Boolean).join('\n')}</td>
-              <td style={{ whiteSpace: 'pre-line' }}>{c.plan}</td><td>{c.by || ''}</td>
-            </tr>
-          ))}
-          {data.care.length === 0 && <tr><td colSpan={6} className="none">{NONE}</td></tr>}
-        </tbody>
-      </table></div>
+      <div className="cpw">
+        <div className="sc"><table>
+          <thead><tr><th style={{ width: 92 }}>일시</th><th>간호진단/문제</th><th style={{ width: 44 }}>상태</th></tr></thead>
+          <tbody>
+            {data.care.map((x, i) => (
+              <tr key={i} className={i === cur ? 'on' : ''} onClick={() => setCur(i)} style={{ cursor: 'pointer' }}>
+                <td>{x.dt || ''}</td><td>{x.dx || '(미입력)'}</td><td className="c">{x.st || '진행'}</td>
+              </tr>
+            ))}
+            {data.care.length === 0 && <tr><td colSpan={3} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table></div>
+        {c ? (
+          <div className="cpe">
+            <label>간호진단/문제<input type="text" value={c.dx || ''} onChange={e => upd('dx', e.target.value)} /></label>
+            <label>사정 (주관적, 객관적 자료)<textarea rows={3} value={c.data || ''} onChange={e => upd('data', e.target.value)} /></label>
+            <div className="cpb"><button type="button" onClick={vsText}>최근 활력징후 넣기</button></div>
+            <label>목표 (간호결과)<textarea rows={3} value={c.goal || ''} onChange={e => upd('goal', e.target.value)} /></label>
+            <label>간호중재<textarea rows={4} value={c.plan || ''} onChange={e => upd('plan', e.target.value)} /></label>
+            <label>평가<textarea rows={3} value={c.eval || ''} onChange={e => upd('eval', e.target.value)} /></label>
+            <div className="cpr">
+              <label>목표 달성<select value={c.ev || ''} onChange={e => upd('ev', e.target.value)}>{['', '달성', '부분 달성', '미달성'].map(o => <option key={o}>{o}</option>)}</select></label>
+              <label>상태<select value={c.st || '진행'} onChange={e => upd('st', e.target.value)}>{['진행', '해결', '중단'].map(o => <option key={o}>{o}</option>)}</select></label>
+              <span className="msg">입력 즉시 저장됩니다</span>
+            </div>
+          </div>
+        ) : <div className="cpe none">{NONE}</div>}
+      </div>
       <style>{RW_CSS}</style>
+      <style>{`.cpw{display:grid;grid-template-columns:minmax(220px,1fr) 1.6fr;gap:8px;flex:1;min-height:0}.cpw tr.on td{background:#dbe8f7}.cpe{overflow:auto;display:flex;flex-direction:column;gap:6px;border:1px solid var(--border);padding:8px}.cpe label{display:flex;flex-direction:column;gap:2px;align-items:stretch}.cpe .cpr{display:flex;gap:12px;align-items:flex-end}.cpe .cpr label{flex-direction:row;align-items:center}.cpe input[type=text]{width:100%;box-sizing:border-box}.cpe .cpb{margin-top:-2px}.cpe.none{align-items:center;justify-content:center;color:var(--sub-text)}@media(max-width:700px){.cpw{grid-template-columns:1fr}}`}</style>
     </div>
   );
 }
