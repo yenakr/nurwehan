@@ -16,7 +16,6 @@ import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransf
 import { CautionWin, AllergyWin, ChecklistWin, DoseCalc, FeeWin, NarcQuery, MedGuide } from './ClinWins';
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
-import TodoList from './TodoList';
 import { residentName } from '../names';
 import CursorLoading from './CursorLoading';
 import { narcOf } from '../narc';
@@ -142,34 +141,36 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const DOC_CATS = ['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'];
 const NUR_CATS = COMM_CATS;
 const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[] = [
-  { g: '낙상예방 및 관리', guide: '입원 시 및 상태 변화 시 낙상위험도를 평가하고, 고위험군은 낙상 예방 중재를 시행한 뒤 해당 시간 칸에 기록합니다.', subs: [
-    { s: '낙상위험평가', items: ['제외대상(고위험중재 대상)', '낙상 평가 사유', '낙상위험 평가도구(Morse)'] },
-    { s: '낙상예방교육 위험간호중재(성인)', items: ['환경 및 시설 관리', '낙상에 대한 직원들의 정보 공유', '환자·보호자에게 낙상 예방교육', '수면 전 배뇨 확인 및 화장실 다녀오기', '의식이 불안정한 환자는 보호자 상주', '신체보호대 적용(의사 order 시)', '환자 이송 시 기능원에게 낙상 주의사항 설명'] },
-  ] },
   { g: '욕창예방 및 관리', guide: 'Braden Scale로 욕창 위험을 평가하고 고위험군은 2시간마다 체위변경 후 피부 상태를 확인해 기록합니다.', subs: [
     { s: '욕창위험평가도구(성인)', items: ['욕창 평가 사유', '욕창위험 평가도구(Braden)'] },
+    { s: '평가 및 관리활동', items: ['Coccyx', 'Buttock (Rt)', 'Buttock (Lt)', 'Back', 'Occipital', 'Heel (Rt)', 'Heel (Lt)', 'Malleolus (Rt)', 'Malleolus (Lt)'] },
+  ] },
+  { g: '낙상예방 및 관리', guide: '입원 시 및 상태 변화 시 낙상위험도를 평가하고, 고위험군은 낙상 예방 중재를 시행한 뒤 해당 시간 칸에 기록합니다.', subs: [
+    { s: '낙상위험평가', items: ['제외대상(고위험중재 대상)', '낙상 평가 사유', '낙상위험 평가도구(Morse)'] },
+    { s: '낙상예방 표준간호중재', items: ['환경 및 시설 관리', '낙상에 대한 직원들의 정보 공유', '환자·보호자에게 낙상 예방교육', '수면 전 배뇨 확인 및 화장실 다녀오기', '의식이 불안정한 환자는 보호자 상주', '신체보호대 적용(의사 order 시)', '환자 이송 시 기능원에게 낙상 주의사항 설명'] },
+    { s: '낙상예방 고위험간호중재(성인)', items: ['고위험간호중재(성인)'] },
+    { s: '낙상예방 고위험간호중재(소아)', items: ['고위험간호중재(소아)'] },
+    { s: '낙상재평가 미시행사유', items: ['낙상재평가 미시행 사유'] },
+  ] },
+  { g: '신체보호대 관리', guide: '의사 처방에 따라 신체보호대를 적용하고, 적용 중에는 적용 부위와 환자 반응을 관찰해 손상을 예방합니다.', subs: [
+    { s: '신체보호대 관리', items: ['적용부위 관찰', '신체보호대 적용', '환자반응 사정', '손상예방'] },
+  ] },
+  { g: '수술/시술 후 환자사정', guide: '수술 또는 시술 후 환자 상태를 사정하여 해당 시간 칸에 기록합니다.', subs: [
+    { s: '시술 후', items: ['시술 후 환자사정'] },
+    { s: '수술 후', items: ['수술 후 환자사정'] },
+  ] },
+  { g: 'Line&Tube 관련사정', guide: '삽입된 라인과 튜브, 배액관의 고정 상태와 개방성, 삽입 부위를 확인하고 투석과 가스치료 내용을 기록합니다.', subs: [
+    { s: '튜브 관리', items: ['튜브 종류', '고정 상태 확인', '삽입 부위 피부 확인', '개방성 확인'] },
+    { s: '배액 확인', items: ['배액 양상', '배액량(mL)', '배액관 비움'] },
+    { s: '투석', items: ['HD'] },
+    { s: '가스치료', items: ['Oxygen Tx', 'Device (O2)', 'FiO2 (%)', 'O2 유량 (L/min)'] },
   ] },
   { g: '통증관리', guide: 'NRS(0~10)로 통증을 평가하고 중재 후 재평가 결과를 기록합니다.', subs: [
     { s: '통증평가', items: ['통증 평가 사유', '통증유무', '통증 시작시기', '통증강도(척도)', '통증위치', '통증강도(점수)', '통증양상'] },
     { s: '통증완화중재', items: ['비약물요법', '약물요법'] },
   ] },
-  { g: '신체억제대 적용 및 관리', guide: '의사 처방에 따라 신체억제대를 적용하고, 적용 중에는 2시간마다 순환·피부 상태를 확인하며 해제 가능 여부를 평가합니다.', subs: [
-    { s: '억제대 적용', items: ['억제대 적용 사유', '억제대 종류', '적용 부위', '보호자 설명 및 동의'] },
-    { s: '억제대 관리', items: ['말초순환 확인', '피부 상태 확인', '관절운동 및 체위변경', '해제 가능 여부 평가'] },
-  ] },
-  { g: '신경계', guide: '의식수준을 평가하여 해당 시간 칸에 기록합니다.', subs: [
-    { s: '의식수준', items: ['의식수준'] },
-  ] },
   { g: '감염관리', guide: '격리 대상 환자는 격리 종류에 맞는 표지·보호구·환경관리를 시행하고 환자·보호자 교육 후 기록합니다.', subs: [
     { s: '격리 및 예방', items: ['격리 종류', '격리 표지 부착', '개인보호구 착용 확인', '손위생 교육', '환경 소독'] },
-  ] },
-  { g: '산소요법 관리', guide: '산소 공급 방법과 유량을 확인하고 호흡 상태를 평가하여 기록합니다.', subs: [
-    { s: '산소 공급', items: ['산소 공급 방법', '산소 유량(L/min)', '가습기 물 확인'] },
-    { s: '호흡 평가', items: ['호흡음 청진', '호흡 양상', '기침·가래 배출 격려'] },
-  ] },
-  { g: '튜브·배액관 관리', guide: '삽입된 튜브와 배액관의 고정 상태, 개방성, 배액량과 삽입 부위를 확인하여 기록합니다.', subs: [
-    { s: '튜브 관리', items: ['튜브 종류', '고정 상태 확인', '삽입 부위 피부 확인', '개방성 확인'] },
-    { s: '배액 확인', items: ['배액 양상', '배액량(mL)', '배액관 비움'] },
   ] },
 ];
 const SCR: Record<string, string> = { todo: 'MNR101F1', notes: 'MNR210F1', patinfo: 'MNR120F1', dxhist: 'MNR130F1', surghist: 'MNR131F1', vacc: 'MNR132F1', labres: 'MNR310F1', medrec: 'MNR410F1', flowsheet: 'MNR281F1', overview: 'MNR110F1', vitals: 'MNR281F2', bst: 'MNR281F3', mat: 'MNR520F1', nact: 'MNR510F1', qr: 'MNR900F1', staff: 'MNR700F1', rxcmp: 'MDI604F1', futsch: 'SWF380F1', sticker: 'MNZ939F1', cmnreq: 'MDM610F1', dcplan: 'MNR320F1', usage: 'MDI120F1', unauth: 'MNR260F1' };
@@ -514,15 +515,18 @@ export default function EhrNurse({
     const k = FCOLS.findIndex(c => c.d === todayS && c.h >= pad(vnow().getHours()));
     el.scrollLeft = Math.max(0, (k < 0 ? FCOLS.length : k) * 52 - el.clientWidth / 2);
   }, [win, win2, fShift, FCOLS.length, todayS]);
+  const IN = ['Diet (mL)', '혈액 (mL)', 'IV (mL)', '기타 섭취 (mL)'];
+  const OUT = ['소변 (mL)', 'Stool (mL)', 'Hemovac (mL)', 'PCD (mL)', '신경계측정관 (mL)', '기타 배출 (mL)'];
   const CATALOG: { g: string; items: string[]; fixed?: boolean; def: boolean }[] = [
-    { g: '활력징후', items: ['체온 (℃)', '수축기혈압', '이완기혈압', '맥박 (회/분)', '호흡 (회/분)', 'SpO2 (%)'], fixed: true, def: true },
-    { g: '욕창예방 및 관리', items: ['욕창위험평가 (Braden)', '체위변경'], def: false },
+    { g: '활력징후', items: ['체온 (℃)', '수축기혈압', '이완기혈압', '맥박 (회/분)', '호흡 (회/분)', 'SpO2 (%)', 'Early Warning Score'], fixed: true, def: true },
+    { g: 'Physical assessment 및 care', items: ['위장계', '비뇨기계', '신경계', 'Seizure', '피부계', '호흡계', 'Ventilator'], def: true },
+    { g: '수혈', items: ['수혈 Flow', '혈액종류'], def: false },
+    { g: '자세 및 활동', items: ['Activity', '운동', '수면', 'Stimulation'], def: false },
+    { g: '섭취배설', items: ['Stool', 'Urine'], def: false },
     { g: '신체계측', items: ['신장 (cm)', '체중 (kg)', '복부둘레 (cm)', '메모'], def: false },
-    { g: 'Intake', items: ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'], def: true },
-    { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'], def: true },
-    { g: '낙상예방 및 관리', items: ['낙상위험평가'], def: false },
-    { g: '신체억제대 적용 및 관리', items: ['억제대 적용'], def: false },
-    { g: '선택 항목', items: ['통증 (NRS)', 'GCS', '혈당 (mg/dL)', 'O2 (L/min)', 'CVP (mmHg)'], def: false },
+    { g: 'Intake', items: IN, def: true },
+    { g: 'Output', items: OUT, def: true },
+    { g: '선택 항목', items: ['통증 (NRS)', '혈당 (mg/dL)', 'O2 (L/min)', 'CVP (mmHg)'], def: false },
   ];
   const cfgRow = data.memos.find(m => m.type === 'flowcfg');
   const cfgOn: string[] = cfgRow ? (cfgRow.text || '').split('|').filter(Boolean) : CATALOG.filter(c => c.def).flatMap(c => c.items);
@@ -531,7 +535,7 @@ export default function EhrNurse({
   const [fCfg, setFCfg] = useState(false);
   const FG: { g: string; items: string[] }[] = [
     ...CATALOG.map(c => ({ g: c.g, items: c.items.filter(itemOn) })).filter(c => c.items.length > 0),
-    ...(cfgOn.some(x => ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)', '소변 (mL)', '배액 (mL)', '기타 배출 (mL)', '기타 배출 (mL)'].includes(x)) ? [{ g: 'I/O Total', items: ['I/O Total (mL)'] }] : []),
+    ...(cfgOn.some(x => [...IN, ...OUT].includes(x)) ? [{ g: 'I/O Total', items: ['I/O Total (mL)'] }] : []),
   ];
   // IV 수액·주사는 약마다 한 줄로 보이고, 수행한 시각 칸에 용량(mL)이 나타난다
   const ivOrd = data.orders.filter(o => o.name && o.pri !== 'D/C' && o.st !== '취소' && /^(IV|CIV|IVF|IV-?DRIP)$/i.test((o.route || '').trim()) && /^(ml|cc|l)$/i.test((o.unit || '').trim())).slice(0, 12);
@@ -543,14 +547,12 @@ export default function EhrNurse({
   const IOG: { g: string; items: string[] }[] = [
     { g: 'I/O Total', items: ['Intake 전체 (mL)', 'Output 전체 (mL)', 'Net Balance (mL)'] },
     { g: '신체계측', items: ['체중 (kg)', '복부둘레 (cm)'] },
-    { g: 'Intake', items: [...ivOrd.map(o => `ivd:${o.name}`), 'IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'] },
-    { g: 'Output', items: ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'] },
+    { g: 'Output', items: OUT },
+    { g: 'Intake', items: [...ivOrd.map(o => `ivd:${o.name}`), ...IN] },
   ];
-  const IN = ['IV (mL)', 'Diet (mL)', '기타 섭취 (mL)'];
-  const OUT = ['소변 (mL)', '배액 (mL)', '기타 배출 (mL)'];
   const hid = (data.memos.find(m => m.type === 'flowhide')?.text || '').split('|').filter(Boolean);
   const setHid = (list: string[]) => setData(d => ({ ...d, memos: [...d.memos.filter(m => m.type !== 'flowhide'), { type: 'flowhide', text: list.join('|'), author: userName }] }));
-  const FLB: Record<string, string> = { 활력징후: 'V/S', '체온 (℃)': 'BT (℃)', 수축기혈압: 'SBP', 이완기혈압: 'DBP', '맥박 (회/분)': 'PR (/min)', '호흡 (회/분)': 'RR (/min)' };
+  const FLB: Record<string, string> = { 활력징후: 'V/S 및 event', '체온 (℃)': 'BT (℃)', 수축기혈압: 'SBP', 이완기혈압: 'DBP', '맥박 (회/분)': 'PR (/min)', '호흡 (회/분)': 'RR (/min)' };
   const VMAP: Record<string, string> = { '체온 (℃)': 'bt', '맥박 (회/분)': 'hr', '호흡 (회/분)': 'rr', 'SpO2 (%)': 'spo2' };
   const lastV = [...data.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
   const abn: string[] = (() => {
@@ -789,8 +791,6 @@ export default function EhrNurse({
   };
 
   const isToday = date === `${vnow().getFullYear()}-${pad(vnow().getMonth() + 1)}-${pad(vnow().getDate())}`;
-  const todo = todoOf(g, duty, isToday);
-  const [scope, setScope] = useState<'todo' | 'me' | 'ward'>('todo');
   const wardTodo = (() => {
     const pts: { id: string; bed: string; name: string; orders: Row[] }[] = list.map(r => ({ id: r.id, bed: r.bed || '', name: r.name || '', orders: r.ptNo === i.ptNo ? data.orders : r.orders || [] }));
     const have = new Set(roster.map(r => r.ptNo));
@@ -1023,6 +1023,19 @@ export default function EhrNurse({
                   </>;
                 })()}
               </div>
+              {(() => {
+                const fall = data.acu.some(r => /낙상/.test(r.risk || '')) || data.risk.some(r => /낙상/.test(r.kind || '') && /고위험/.test(r.level || ''));
+                const red = [i.cpr && 'CPR', fall && '낙상고위험', i.advdir && '사전연명의료', i.frail && '취약노인'].filter(Boolean) as string[];
+                const blue = [i.insType || '건강보험', i.rare && '희귀/난치', i.refer && 'refer'].filter(Boolean) as string[];
+                const gray = [i.cvr && 'CVR', i.lst && '연명의료', i.hira && '심평원조회', i.other && `타(${i.other})`].filter(Boolean) as string[];
+                return (
+                  <div className="ns-nbg" aria-label="환자 상태">
+                    {red.map(x => <span key={x} className="r">{x}</span>)}
+                    {blue.map(x => <span key={x} className="b">{x}</span>)}
+                    {gray.map(x => <span key={x} className="g">{x}</span>)}
+                  </div>
+                );
+              })()}
               {(chip === '감염' || chip === '알레르기') && <p className="ns-nicp">{chip === '감염' ? `격리 ${i.iso}` : `알레르기 ${i.allergy}`}</p>}
             </div>
             <dl className="ns-nkv">
@@ -1316,48 +1329,7 @@ export default function EhrNurse({
             {w.startsWith('grp:') ? (() => {
               const cat = NFG.find(c => c.g === w.slice(4));
               return cat ? <Fragment key={cat.g + grpH}><GroupRec cat={cat} hours={ALLH} defHour={grpH || hm().slice(0, 2)} get={(it, h) => fGet(it, todayS, h)?.text || ''} onSave={(vals, h) => Object.entries(vals).forEach(([it, v]) => fSet(it, todayS, h, v))} onClose={onClose} /></Fragment> : null;
-            })() : w === 'todo' ? (
-              <>
-                <div className="ns-nhd">
-                  <button type="button" className={`ns-arw ${scope === 'todo' ? 'ns-sel' : ''}`} onClick={() => setScope('todo')}>To-Do</button>
-                  <button type="button" className={`ns-arw ${scope === 'me' ? 'ns-sel' : ''}`} onClick={() => setScope('me')}>처방 업무</button>
-                  <button type="button" className={`ns-arw ${scope === 'ward' ? 'ns-sel' : ''}`} onClick={() => setScope('ward')}>{ward} {team} 전체</button>
-                </div>
-                {scope === 'todo' ? (
-                  <TodoList data={data} setData={setData} userName={userName} />
-                ) : scope === 'me' ? (
-                  <table className="ns-nlist ns-todo">
-                    <thead><tr><th>시간</th><th>구분</th><th>내용</th><th>상태</th><th /></tr></thead>
-                    <tbody>
-                      {todo.map((t, k) => (
-                        <tr key={k} className={t.state === '지연' ? 'ns-late' : t.state === '완료' ? 'ns-fin' : ''}>
-                          <td>{t.time}</td><td>{t.label}</td>
-                          <td><b>{t.name}</b>{t.detail && <span> {t.detail}</span>}</td>
-                          <td>{isToday ? t.state : ''}</td>
-                          <td>{isToday && t.state !== '완료' && t.first && t.label !== '검사' && <button type="button" className="ns-go" onClick={() => ask(t.it)}>수행</button>}</td>
-                        </tr>
-                      ))}
-                      {todo.length === 0 && <tr><td colSpan={5} className="ns-nnone">No data to display</td></tr>}
-                    </tbody>
-                  </table>
-                ) : (
-                  <table className="ns-nlist ns-todo">
-                    <thead><tr><th>시간</th><th>병상</th><th>환자</th><th>구분</th><th>내용</th><th>상태</th><th /></tr></thead>
-                    <tbody>
-                      {wardTodo.map((t, k) => (
-                        <tr key={k} className={t.state === '지연' ? 'ns-late' : ''}>
-                          <td>{t.time}</td><td>{t.p.bed}</td><td>{t.p.name}</td><td>{t.label}</td>
-                          <td><b>{t.name}</b>{t.detail && <span> {t.detail}</span>}</td>
-                          <td>{isToday ? t.state : ''}</td>
-                          <td>{t.p.id && t.p.name !== i.name && <button type="button" className="ns-go" onClick={() => router.push(`/ehr/${t.p.id}`)}>열기</button>}</td>
-                        </tr>
-                      ))}
-                      {wardTodo.length === 0 && <tr><td colSpan={7} className="ns-nnone">No data to display</td></tr>}
-                    </tbody>
-                  </table>
-                )}
-              </>
-            ) : w === 'qr' ? (
+            })() : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
               <NursingRecord seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
@@ -1813,12 +1785,6 @@ export default function EhrNurse({
       <style>{`
         .ns-nstep { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
         .ns-nstep span { color: var(--sub-text); font-size: 12px; }
-        .ns-nlist.ns-todo { table-layout: auto; }
-        .ns-nlist.ns-todo td, .ns-nlist.ns-todo th { text-align: center; white-space: nowrap; }
-        .ns-nlist.ns-todo td:nth-child(3), .ns-nlist.ns-todo th:nth-child(3) { text-align: left; white-space: normal; width: 55%; }
-        .ns-todo tr.ns-late td { background: rgba(239,68,68,.12); }
-        .ns-todo tr.ns-fin td { color: var(--sub-text); }
-        .ns-todo tbody tr { cursor: default; }
         .ns-hold { background: rgba(245,158,11,.18); color: #b9770e; }
         .ns-arw.ns-sel { background: var(--primary); color: #fff; }
         .ns-nav { margin-left: auto; display: flex; gap: 8px; align-items: center; padding: 4px 0; flex: none; }
@@ -1903,6 +1869,7 @@ export default function EhrNurse({
         .ns-npt .ns-nph { padding: 10px 12px 0 !important; row-gap: 3px; }
         .ns-nph .ns-nkind button { width: 54px; padding: 2px 0 !important; text-align: center; }
         .ns-nph .ns-nic { justify-content: flex-start; flex-wrap: wrap; }
+        .ns-nbg { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .ns-nbg span { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; border: 1px solid; background: #fff; } .ns-nbg .r { color: #dc2626; border-color: #dc2626; } .ns-nbg .b { color: #1d4e89; border-color: #1d4e89; } .ns-nbg .g { color: #374151; border-color: #9ca3af; }
         .ns-ci { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
         .ns-ci:disabled { cursor: default; } .ns-ci.on-g { background: #6b7280; color: #fff; } .ns-ci.on-o { background: #ea580c; color: #fff; } .ns-ci.on-p, .ns-ci.ns-cp { background: var(--primary); color: #fff; border-color: var(--primary); font-size: 14px; }
         .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 9px; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }

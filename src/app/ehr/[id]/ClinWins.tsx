@@ -305,15 +305,15 @@ export function DoseCalc({ data, onClose }: { data: ChartData; onClose: () => vo
 }
 
 // ─── 수가정보조회 ───
-const FEE: [string, string, string, string, number, number, number, number, number][] = [
-  ['AA154', '초진 진찰료', '진찰', '의원', 17000, 17000, 22100, 17000, 34000],
-  ['L1001', 'CBC (일반혈액검사)', '검사', '검사', 4100, 4100, 5330, 4100, 8200],
-  ['L2020', 'Chemistry (AST/ALT)', '검사', '검사', 1800, 1800, 2340, 1800, 3600],
-  ['E6541', 'Chest PA', '영상', '방사선', 8650, 8650, 11245, 8650, 17300],
-  ['HC321', '기본 정맥주사', '처치', '처치', 2900, 2900, 3770, 2900, 5800],
-  ['KK010', '도뇨관 삽입', '처치', '처치', 4300, 4300, 5590, 4300, 8600],
-  ['M0111', '단순 드레싱', '처치', '처치', 3200, 3200, 4160, 3200, 6400],
-  ['IJ440', '산소요법(비강캐뉼라)', '처치', '처치', 1500, 1500, 1950, 1500, 3000],
+const FEE: [string, string, string, string][] = [
+  ['AA154', '초진 진찰료', '진찰', '의원'],
+  ['L1001', 'CBC (일반혈액검사)', '검사', '검사'],
+  ['L2020', 'Chemistry (AST/ALT)', '검사', '검사'],
+  ['E6541', 'Chest PA', '영상', '방사선'],
+  ['HC321', '기본 정맥주사', '처치', '처치'],
+  ['KK010', '도뇨관 삽입', '처치', '처치'],
+  ['M0111', '단순 드레싱', '처치', '처치'],
+  ['IJ440', '산소요법(비강캐뉼라)', '처치', '처치'],
 ];
 export function FeeWin({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
@@ -328,7 +328,7 @@ export function FeeWin({ onClose }: { onClose: () => void }) {
       <div className="sc"><table>
         <thead><tr><th>처방코드</th><th>처방명</th><th>구분</th><th>모형</th><th>의료급여</th><th>산재</th><th>자보</th><th>일반</th><th>국제</th></tr></thead>
         <tbody>
-          {hits.map(r => <tr key={r[0]}><td className="c">{r[0]}</td><td>{r[1]}</td><td className="c">{r[2]}</td><td className="c">{r[3]}</td>{r.slice(4).map((v, i) => <td key={i} style={{ textAlign: 'right' }}>{Number(v).toLocaleString()}</td>)}</tr>)}
+          {hits.map(r => <tr key={r[0]}><td className="c">{r[0]}</td><td>{r[1]}</td><td className="c">{r[2]}</td><td className="c">{r[3]}</td><td /><td /><td /><td /><td /></tr>)}
           {hits.length === 0 && <tr><td colSpan={9} className="none">{NONE}</td></tr>}
         </tbody>
       </table></div>
