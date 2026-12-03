@@ -40,8 +40,8 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
   if (!pts) body = <div className="wl-n" style={{ padding: 20 }}>불러오는 중</div>;
   else if (kind === 'round') {
     const dn = (d0?: string) => { const m = (d0 || '').match(/\d{4}-\d{2}-\d{2}/); if (!m) return ''; const base = new Date(`${(data.info.vbase || '').slice(0, 10) || m[0]}T00:00:00`); return String(Math.round((base.getTime() - new Date(`${m[0]}T00:00:00`).getTime()) / 86400000) + 1); };
-    // 소방 등급: 직접 입력값(fire)이 없으면 이동 방법으로 추정 (A 스스로 대피, B 부분 도움, C 전적 도움)
-    const fire = (d: ChartData) => (/^[ABC]$/.test(d.info.fire || '') ? d.info.fire : /침대|카트|stretcher|누운/i.test(d.info.method || '') ? 'C' : /휠체어|부축|보조/.test(d.info.method || '') ? 'B' : d.info.method ? 'A' : '');
+    // 소방 등급: 직접 입력값(fire)이 없으면 이동 방법으로 추정 (A 거동 불가, B 부분 도움, C 자력 대피)
+    const fire = (d: ChartData) => (/^[ABC]$/.test(d.info.fire || '') ? d.info.fire : /침대|카트|stretcher|누운/i.test(d.info.method || '') ? 'A' : /휠체어|부축|보조/.test(d.info.method || '') ? 'B' : d.info.method ? 'C' : '');
     const rn = (d: ChartData) => (d.info.iso && !/^(없음|해당 없음)$/.test(d.info.iso) ? d.info.iso : '');
     body = (
       <div className="wl-rn">
