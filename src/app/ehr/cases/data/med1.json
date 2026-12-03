@@ -1,0 +1,1273 @@
+{
+ "key": "med1",
+ "subject": "내과",
+ "title": "소화기, 급성 췌장염 (알코올성)",
+ "data": {
+  "info": {
+   "sampleKey": "med1",
+   "bed": "703-1",
+   "ptNo": "0041",
+   "name": "송태식",
+   "ageSex": "54/M",
+   "ward": "71병동",
+   "dept": "DIM",
+   "doctor": "민소화",
+   "admit": "2026-11-18",
+   "orderDate": "2026-11-20",
+   "allergy": "무",
+   "iso": "없음",
+   "npo": "1",
+   "surg": "0",
+   "dx": "Acute pancreatitis, alcohol-induced",
+   "height": "172",
+   "weight": "78.0",
+   "cc": "상복부 통증, 구토",
+   "onset": "2026-11-17",
+   "hpi": "전날 저녁 과음 후 상복부 통증이 등으로 뻗치고 구토가 반복되어 응급실 내원함. 혈청 lipase 1,480 U/L, 복부 CT상 췌장 부종과 췌장 주위 지방 침윤 소견으로 급성 췌장염 진단, 금식과 수액 치료 위해 입원함.",
+   "pmh": "고혈압(유) 5년 약 복용, 당뇨(무), 간질환(무), 복부 수술력(무)",
+   "fh": "부친 고혈압",
+   "social": "아내, 대학생 아들과 거주. 회사원",
+   "drink": "소주 1병 이상, 주 4회 이상 (10년)",
+   "smoke": "현재 흡연 하루 반 갑 (25년)",
+   "pe": "혈압 132/84 (mmHg)  맥박 112 (/min)  호흡 22 (/min)  체온 38.1 (℃)  SpO2 96% (room air)\nGeneral: Acutely ill-looking  Mental status: Alert\nAbdomen: epigastric tenderness(+), rebound(-), bowel sound decreased",
+   "plan": "- 금식, 충분한 수액 (Hartmann), 통증 조절\n- Lipase, CRP, 전해질 추적, 복부 초음파(담석 확인)\n- 호전 시 맑은 물부터 식이 시작, 금주 교육",
+   "route": "응급실",
+   "method": "휠체어",
+   "informant": "환자",
+   "job": "회사원",
+   "religion": "무교",
+   "marital": "기혼",
+   "lang": "한국어",
+   "purpose": "treatment",
+   "insight": "유",
+   "bedsore": "20",
+   "fall": "25",
+   "pain": "NRS 5 (상복부, 등으로 방사)",
+   "disDate": "2026-11-25",
+   "disMethod": "보행",
+   "disPlace": "자택",
+   "disGuardian": "아내",
+   "disTarget": "환자, 보호자",
+   "dcEdu": ""
+  },
+  "progress": [
+   {
+    "time": "2026-11-20 09:30",
+    "dept": "DIM",
+    "text": "S) 복통이 어제보다 줄었음. 구토 없음. 아직 입이 마르고 배고프다고 함.\nO) BT 36.8, HR 84, BP 128/80. 복부 압통 epigastrium 경도, rebound(-). Lipase 310(↓), CRP 9.8(↓), WBC 10.4.\nA) 알코올성 급성 췌장염, 호전 중 (HD3)\nP) 금식 유지, 수액 150mL/hr, 내일 lipase 확인 후 맑은 물 시도. 복부 초음파 예약, 금주 교육.",
+    "author": "민소화"
+   },
+   {
+    "time": "2026-11-19 09:20",
+    "dept": "DIM",
+    "text": "S) 복통 NRS 5, 열감 있음.\nO) BT 37.4, HR 98. Lipase 820, CRP 18.6(↑), TG 380.\nA) 급성 췌장염, 중등도 이하\nP) 금식, 수액 증량, 진통제 PRN, TG 추적.",
+    "author": "민소화"
+   },
+   {
+    "time": "2026-11-18 20:00",
+    "dept": "DIM",
+    "text": "입원 노트. 알코올성 급성 췌장염 의심, CT 확진. 금식, 수액, PPI, thiamine 시작. 금주, 흡연 상담 예정.",
+    "author": "민소화"
+   }
+  ],
+  "orders": [
+   {
+    "kind": "sec",
+    "name": "▶ 기본처방 ◀"
+   },
+   {
+    "name": "Check V/S q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Check I/O q [8] hrs (strict)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "NPO except medication",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": "1"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 11-21 아침 lipase 확인 후 식이 시작 여부 결정, 그 전까지 금식 유지"
+   },
+   {
+    "name": "Abdominal pain assessment (NRS) q [4] hrs",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Message: 복통이 심해지거나 구토, 발열 시 담당의에게 바로 보고 바람",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1"
+   },
+   {
+    "name": "Message: 음주 이력 있음, 금단 증상(떨림, 불안, 환각) 관찰",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": "1",
+    "pri": "추가"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 주사약 ◀"
+   },
+   {
+    "name": "Hartmann's sol 1000ml/B (대한약품)",
+    "dose": "1000",
+    "unit": "ml",
+    "cnt": "3회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "06:00/박",
+    "t2": "14:00/최",
+    "t3": "22:00/"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 시간당 150mL, 폐부종, 호흡곤란 시 속도 줄이고 보고"
+   },
+   {
+    "name": "Pantoloc inj 40mg/V (한독)",
+    "dose": "40",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Thiamine inj 100mg/A (대원)",
+    "dose": "100",
+    "unit": "mg",
+    "cnt": "1회",
+    "route": "IV",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Tridol inj 100mg/2ml/A (유한)",
+    "dose": "100",
+    "unit": "mg",
+    "cnt": "0회/3회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ NRS 5 이상 통증 시. 최소투여간격 8시간, 투여 후 호흡수와 진정 확인"
+   },
+   {
+    "name": "Perinorm inj 10mg/2ml/A (신풍)",
+    "dose": "10",
+    "unit": "mg",
+    "cnt": "0회/3회",
+    "route": "IV",
+    "st": "",
+    "ck": "",
+    "pri": "PRN"
+   },
+   {
+    "kind": "memo",
+    "name": "※ 오심, 구토 시. 최소투여간격 8시간"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 먹는약 ◀"
+   },
+   {
+    "name": "Amlodipine 5mg/T (노바스크)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "name": "Folic acid 1mg/T (한국유나이티드)",
+    "dose": "1",
+    "unit": "T",
+    "cnt": "1회",
+    "route": "PO",
+    "st": "집계완료",
+    "ck": "1",
+    "t1": "09:00/박"
+   },
+   {
+    "kind": "sec",
+    "name": "▶ 검 사 ◀"
+   },
+   {
+    "name": "Abdomen CT (with contrast)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "완료",
+    "ck": "1"
+   },
+   {
+    "name": "Lipase, Amylase, CRP, CBC, BUN/Cr, Electrolyte (f/u)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "집계완료",
+    "ck": "1"
+   },
+   {
+    "name": "Abdomen US (gallbladder, CBD)",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "접수",
+    "ck": ""
+   },
+   {
+    "name": "Lipase, CRP, CBC, Electrolyte (f/u) 11-21",
+    "dose": "",
+    "unit": "",
+    "cnt": "",
+    "route": "",
+    "st": "",
+    "ck": ""
+   }
+  ],
+  "mar": [
+   {
+    "time": "2026-11-20 06:05",
+    "name": "Hartmann's sol 1000ml/B (대한약품)",
+    "dose": "1000ml",
+    "route": "IV",
+    "slot": "06:00",
+    "by": "박간호",
+    "wb": "확인",
+    "note": "150mL/hr, 주입부위 발적 없음"
+   },
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Pantoloc inj 40mg/V (한독)",
+    "dose": "40mg",
+    "route": "IV",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:05",
+    "name": "Thiamine inj 100mg/A (대원)",
+    "dose": "100mg",
+    "route": "IV",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   },
+   {
+    "time": "2026-11-20 09:10",
+    "name": "Amlodipine 5mg/T (노바스크)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인",
+    "note": "BP 128/80 확인 후 소량의 물로 투여, 금식 중 약 복용 허용 처방 확인"
+   },
+   {
+    "time": "2026-11-20 09:10",
+    "name": "Folic acid 1mg/T (한국유나이티드)",
+    "dose": "1T",
+    "route": "PO",
+    "slot": "09:00",
+    "by": "박간호",
+    "wb": "확인"
+   }
+  ],
+  "vitals": [
+   {
+    "time": "11-18 18:30",
+    "bp": "132/84",
+    "hr": "112",
+    "rr": "22",
+    "bt": "38.1",
+    "spo2": "96",
+    "pain": "8"
+   },
+   {
+    "time": "11-18 22:00",
+    "bp": "128/80",
+    "hr": "108",
+    "rr": "22",
+    "bt": "37.9",
+    "spo2": "96",
+    "pain": "7"
+   },
+   {
+    "time": "11-19 02:00",
+    "bp": "126/78",
+    "hr": "104",
+    "rr": "20",
+    "bt": "37.6",
+    "spo2": "97",
+    "pain": "6"
+   },
+   {
+    "time": "11-19 06:00",
+    "bp": "124/78",
+    "hr": "100",
+    "rr": "20",
+    "bt": "37.5",
+    "spo2": "97",
+    "pain": "6"
+   },
+   {
+    "time": "11-19 10:00",
+    "bp": "126/80",
+    "hr": "98",
+    "rr": "20",
+    "bt": "37.4",
+    "spo2": "97",
+    "pain": "5"
+   },
+   {
+    "time": "11-19 14:00",
+    "bp": "130/82",
+    "hr": "96",
+    "rr": "20",
+    "bt": "37.4",
+    "spo2": "97",
+    "pain": "5"
+   },
+   {
+    "time": "11-19 18:00",
+    "bp": "128/80",
+    "hr": "94",
+    "rr": "18",
+    "bt": "37.2",
+    "spo2": "98",
+    "pain": "5"
+   },
+   {
+    "time": "11-19 22:00",
+    "bp": "124/78",
+    "hr": "92",
+    "rr": "18",
+    "bt": "37.2",
+    "spo2": "98",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 02:00",
+    "bp": "122/76",
+    "hr": "88",
+    "rr": "18",
+    "bt": "36.9",
+    "spo2": "98",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 06:00",
+    "bp": "124/78",
+    "hr": "86",
+    "rr": "18",
+    "bt": "36.9",
+    "spo2": "98",
+    "pain": "4"
+   },
+   {
+    "time": "11-20 09:00",
+    "bp": "128/80",
+    "hr": "84",
+    "rr": "18",
+    "bt": "36.8",
+    "spo2": "98",
+    "pain": "3"
+   }
+  ],
+  "io": [
+   {
+    "time": "2026-11-18 E",
+    "intake": "IV 1,500",
+    "output": "소변 600, 구토 300",
+    "note": "금식, 구토 2회"
+   },
+   {
+    "time": "2026-11-19 D",
+    "intake": "IV 3,000",
+    "output": "소변 1,800",
+    "note": "금식 유지"
+   },
+   {
+    "time": "2026-11-19 N",
+    "intake": "IV 1,000",
+    "output": "소변 900",
+    "note": ""
+   },
+   {
+    "time": "2026-11-20 D",
+    "intake": "IV 1,500",
+    "output": "소변 1,000",
+    "note": "오전 기준"
+   }
+  ],
+  "labs": [
+   {
+    "name": "Lipase",
+    "value": "1480",
+    "unit": "U/L",
+    "min": "13",
+    "max": "60",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Amylase",
+    "value": "620",
+    "unit": "U/L",
+    "min": "28",
+    "max": "100",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "WBC",
+    "value": "15.8",
+    "unit": "10^3/uL",
+    "min": "4.0",
+    "max": "10.0",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Hb",
+    "value": "15.1",
+    "unit": "g/dL",
+    "min": "13",
+    "max": "17",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "CRP",
+    "value": "12.4",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "0.5",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "BUN",
+    "value": "22",
+    "unit": "mg/dL",
+    "min": "8",
+    "max": "23",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Cr",
+    "value": "1.1",
+    "unit": "mg/dL",
+    "min": "0.6",
+    "max": "1.2",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Na",
+    "value": "136",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "K",
+    "value": "3.6",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.1",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Ca",
+    "value": "8.2",
+    "unit": "mg/dL",
+    "min": "8.6",
+    "max": "10.2",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Triglyceride",
+    "value": "420",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "150",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "AST",
+    "value": "62",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "ALT",
+    "value": "48",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Glucose",
+    "value": "168",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "110",
+    "sample": "Blood",
+    "time": "11-18 16:30"
+   },
+   {
+    "name": "Lipase",
+    "value": "820",
+    "unit": "U/L",
+    "min": "13",
+    "max": "60",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Amylase",
+    "value": "360",
+    "unit": "U/L",
+    "min": "28",
+    "max": "100",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "WBC",
+    "value": "13.2",
+    "unit": "10^3/uL",
+    "min": "4.0",
+    "max": "10.0",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Hb",
+    "value": "14.2",
+    "unit": "g/dL",
+    "min": "13",
+    "max": "17",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "CRP",
+    "value": "18.6",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "0.5",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "BUN",
+    "value": "24",
+    "unit": "mg/dL",
+    "min": "8",
+    "max": "23",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Cr",
+    "value": "1.0",
+    "unit": "mg/dL",
+    "min": "0.6",
+    "max": "1.2",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Na",
+    "value": "138",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "K",
+    "value": "3.4",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.1",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Ca",
+    "value": "8.0",
+    "unit": "mg/dL",
+    "min": "8.6",
+    "max": "10.2",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Triglyceride",
+    "value": "380",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "150",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "AST",
+    "value": "48",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "ALT",
+    "value": "40",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Glucose",
+    "value": "130",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "110",
+    "sample": "Blood",
+    "time": "11-19 05:30"
+   },
+   {
+    "name": "Lipase",
+    "value": "310",
+    "unit": "U/L",
+    "min": "13",
+    "max": "60",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Amylase",
+    "value": "140",
+    "unit": "U/L",
+    "min": "28",
+    "max": "100",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "WBC",
+    "value": "10.4",
+    "unit": "10^3/uL",
+    "min": "4.0",
+    "max": "10.0",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Hb",
+    "value": "13.8",
+    "unit": "g/dL",
+    "min": "13",
+    "max": "17",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "CRP",
+    "value": "9.8",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "0.5",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "BUN",
+    "value": "16",
+    "unit": "mg/dL",
+    "min": "8",
+    "max": "23",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Cr",
+    "value": "0.9",
+    "unit": "mg/dL",
+    "min": "0.6",
+    "max": "1.2",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Na",
+    "value": "139",
+    "unit": "mmol/L",
+    "min": "135",
+    "max": "145",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "K",
+    "value": "3.8",
+    "unit": "mmol/L",
+    "min": "3.5",
+    "max": "5.1",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Ca",
+    "value": "8.4",
+    "unit": "mg/dL",
+    "min": "8.6",
+    "max": "10.2",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Triglyceride",
+    "value": "300",
+    "unit": "mg/dL",
+    "min": "0",
+    "max": "150",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "AST",
+    "value": "40",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "ALT",
+    "value": "36",
+    "unit": "U/L",
+    "min": "0",
+    "max": "40",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   },
+   {
+    "name": "Glucose",
+    "value": "112",
+    "unit": "mg/dL",
+    "min": "70",
+    "max": "110",
+    "sample": "Blood",
+    "time": "11-20 05:30"
+   }
+  ],
+  "imaging": [
+   {
+    "time": "11-18 19:10",
+    "name": "Abdomen CT (with contrast)",
+    "result": "Diffuse enlargement of the pancreas with peripancreatic fat stranding, compatible with acute interstitial edematous pancreatitis. No necrosis or fluid collection. Gallbladder without stones. Mild fatty liver.",
+    "st": "판독완료"
+   },
+   {
+    "time": "11-18 17:30",
+    "name": "Chest X-ray (PA)",
+    "result": "No active lung lesion. Heart size within normal limits.",
+    "st": "판독완료"
+   },
+   {
+    "time": "11-21 10:00",
+    "name": "Abdomen US (gallbladder, CBD)",
+    "result": "",
+    "st": "접수"
+   }
+  ],
+  "notes": [
+   {
+    "time": "11-20 09:40",
+    "focus": "급성 통증",
+    "text": "D)\n\"배 아픈 게 어제보다 훨씬 덜해요\" 함. NRS 3 (어제 5), 상복부 압통 경도, BT 36.8, HR 84.\n\nA)\n통증 부위와 양상 사정함. 반좌위 유지하고 이완 호흡 격려함. 진통제 PRN 사용하지 않음.\n\nR)\n통증 NRS 3으로 감소함.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 09:50",
+    "focus": "체액부족 위험",
+    "text": "D)\n입이 마르다고 함. 피부 탄력 양호, 점막 약간 건조. 지난 8시간 소변 700mL, 구토 없음.\n\nA)\nHartmann 150mL/hr 유지 확인함. I&O 기록하고 체중 측정함 (77.4kg). 주입 부위 발적, 부종 없음.\n\nR)\n소변량 시간당 40mL 이상 유지됨.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-19 14:30",
+    "focus": "영양 불균형 위험",
+    "text": "D)\n\"언제부터 먹을 수 있어요?\" 질문함. 금식 2일째.\n\nA)\n금식 이유와 식이 진행 순서를 설명함. 구강 간호 시행함.\n\nR)\n금식 필요성에 대해 이해했다고 함.",
+    "author": "최간호",
+    "shift": "E"
+   },
+   {
+    "time": "11-19 15:00",
+    "focus": "지식 부족",
+    "text": "D)\n\"술 때문일 줄은 몰랐어요\" 함. 음주량 주 4회 이상, 금단 증상 과거 없음.\n\nA)\n금주 필요성과 재발 위험을 설명하고 금주 상담 의뢰 안내함. 금단 증상 관찰 항목 안내함.\n\nR)\n환자가 금주 의지를 표현함.",
+    "author": "최간호",
+    "shift": "E"
+   }
+  ],
+  "care": [
+   {
+    "dx": "급성 통증",
+    "data": "상복부 통증 NRS 8 (입원 시), 구토, 압통, 췌장 부종",
+    "goal": "48시간 내 통증 NRS 3 이하로 감소",
+    "plan": "통증 사정 q4h, 진통제 PRN 투여 및 반응 확인, 반좌위, 이완 호흡, 금식 유지",
+    "eval": "목표 달성. NRS 3, 진통제 사용 없음."
+   },
+   {
+    "dx": "체액부족 위험",
+    "data": "금식, 구토 2회, 발열, 경구 섭취 불가",
+    "goal": "탈수 징후 없이 소변량 시간당 30mL 이상 유지",
+    "plan": "I&O 기록, 수액 속도 관리, 활력징후, 피부와 점막 사정, 체중 측정",
+    "eval": "부분 달성. 소변량 유지, 점막 경도 건조 지속."
+   },
+   {
+    "dx": "영양 불균형 위험: 섭취 부족",
+    "data": "금식 2일, 알코올 과다 섭취력, TG 420",
+    "goal": "식이 시작 후 1/2 이상 섭취",
+    "plan": "금식 사유 설명, 구강 간호, thiamine, folic acid 투여, 식이 진행 시 소량씩 시작",
+    "eval": "평가 예정 (식이 시작 후)"
+   },
+   {
+    "dx": "지식 부족: 금주와 재발 예방",
+    "data": "10년 음주력, 질병 인식 부족",
+    "goal": "퇴원 전 금주 필요성과 재발 요인을 설명할 수 있음",
+    "plan": "금주, 저지방 식이, 금연 교육, 금주 상담 의뢰",
+    "eval": "진행 중"
+   }
+  ],
+  "lines": [
+   {
+    "kind": "IV catheter",
+    "site": "Rt. forearm 20G",
+    "ins": "2026-11-18",
+    "chg": "2026-11-22",
+    "out": "",
+    "st": "유지",
+    "note": "발적, 통증 없음"
+   }
+  ],
+  "iv": [
+   {
+    "time": "06:00",
+    "fluid": "Hartmann's sol 1000ml",
+    "rate": "150",
+    "remain": "600",
+    "site": "Rt. forearm 20G",
+    "st": "주입중",
+    "by": "박간호"
+   },
+   {
+    "time": "22:00",
+    "fluid": "Hartmann's sol 1000ml",
+    "rate": "150",
+    "remain": "0",
+    "site": "Rt. forearm 20G",
+    "st": "완료",
+    "by": "최간호"
+   }
+  ],
+  "edu": [
+   {
+    "time": "11-20 10:30",
+    "topic": "금주와 재발 예방, 식이 진행 순서",
+    "target": "환자, 보호자",
+    "method": "유인물, 설명",
+    "under": "충분",
+    "by": "박간호"
+   },
+   {
+    "time": "11-19 15:00",
+    "topic": "금식 이유와 구강 간호",
+    "target": "환자",
+    "method": "설명",
+    "under": "충분",
+    "by": "최간호"
+   }
+  ],
+  "specimen": [
+   {
+    "time": "11-20 05:30",
+    "test": "Lipase, Amylase, CRP, CBC, BUN/Cr, Electrolyte",
+    "tube": "SST, EDTA",
+    "st": "결과",
+    "by": "최간호"
+   },
+   {
+    "time": "11-18 16:30",
+    "test": "Lipase, TG, CBC, CRP, Chemistry",
+    "tube": "SST, EDTA",
+    "st": "결과",
+    "by": "응급실"
+   }
+  ],
+  "transport": [
+   {
+    "time": "11-18 18:50",
+    "from": "응급실",
+    "to": "CT실",
+    "mode": "이동식 침대",
+    "escort": "응급실 간호사",
+    "st": "도착"
+   }
+  ],
+  "moves": [
+   {
+    "time": "11-18 21:00",
+    "type": "전동",
+    "from": "응급실",
+    "to": "71병동 703호",
+    "reason": "급성 췌장염 입원"
+   }
+  ],
+  "consent": [
+   {
+    "name": "입원 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "민소화",
+    "signer": "본인",
+    "sig": "송태식",
+    "rel": "본인",
+    "ck": "0,1,2,3,4",
+    "chk": "5/5 확인"
+   },
+   {
+    "name": "조영제 사용 동의서",
+    "date": "2026-11-18",
+    "st": "서명완료",
+    "doctor": "민소화",
+    "signer": "본인",
+    "sig": "송태식",
+    "rel": "본인",
+    "ck": "0,1,2,3",
+    "chk": "4/4 확인"
+   }
+  ],
+  "forms": {
+   "morse": [
+    {
+     "time": "11-18 21:30",
+     "q0": "0",
+     "q1": "0",
+     "q2": "0",
+     "q3": "1",
+     "q4": "0",
+     "q5": "0"
+    }
+   ],
+   "braden": [
+    {
+     "time": "11-18 21:30",
+     "q0": "4",
+     "q1": "4",
+     "q2": "3",
+     "q3": "4",
+     "q4": "2",
+     "q5": "3"
+    }
+   ],
+   "pain": [
+    {
+     "time": "11-20 09:30",
+     "nrs": "3",
+     "site": "상복부",
+     "quality": "쥐어짜는 듯",
+     "pattern": "지속, 식전 악화",
+     "worse": "움직일 때, 누울 때",
+     "better": "반좌위, 안정",
+     "act": "이완 호흡, 반좌위 유지",
+     "re": "3"
+    }
+   ]
+  },
+  "handover": [
+   {
+    "time": "11-20 07:00",
+    "s": "야간에 열 없이 안정적, 통증 NRS 4",
+    "b": "알코올성 급성 췌장염 입원 3일차, 금식 중",
+    "a": "BT 36.9, HR 86, 수액 150mL/hr 유지, 소변량 양호",
+    "r": "오전 lipase 확인, 금식 유지, 금단 증상 관찰, 복부 초음파 예약 확인",
+    "author": "최간호"
+   }
+  ],
+  "memos": [
+   {
+    "time": "11-20 09:45",
+    "type": "진료메모",
+    "text": "언제부터 식사가 가능한지 알고 싶어 하십니다. 내일 검사 결과를 보고 담당의가 결정한다고 안내드렸습니다.",
+    "author": "박간호",
+    "shift": "D"
+   },
+   {
+    "time": "11-20 10:00",
+    "type": "진료메모",
+    "text": "아내분이 금주 상담 프로그램에 대해 문의하셨습니다.",
+    "author": "박간호",
+    "shift": "D"
+   }
+  ],
+  "nutrition": [
+   {
+    "time": "2026-11-19 14:00",
+    "text": "입원 영양 선별: 금식 2일, 알코올 과다 섭취력, 체중 감소 없음. 식이 시작 시 저지방 맑은 유동식부터 단계적 진행 권고. 알코올 섭취로 인한 비타민 B군 결핍 가능성, thiamine 투여 중.",
+    "author": "영양사"
+   }
+  ],
+  "appts": [
+   {
+    "date": "2026-12-04",
+    "time": "10:30",
+    "dept": "DIM",
+    "doc": "민소화",
+    "purpose": "퇴원 후 외래 (췌장 효소, 지질 추적)",
+    "st": "예약"
+   }
+  ],
+  "history": [
+   {
+    "dept": "DIM",
+    "date": "2026-11-18",
+    "dx": "Acute pancreatitis",
+    "code": "K85.2",
+    "kind": "입원"
+   },
+   {
+    "dept": "FM",
+    "date": "2026-03-10",
+    "dx": "Essential hypertension",
+    "code": "I10",
+    "kind": "외래"
+   }
+  ],
+  "diet": [
+   {
+    "date": "2026-11-20",
+    "meal": "아침",
+    "type": "금식 (NPO)",
+    "amt": "",
+    "note": "수액 치료 중"
+   }
+  ],
+  "sched": [
+   {
+    "time": "11:00",
+    "kind": "검사",
+    "name": "Lipase, CRP f/u 채혈 (내일 아침 공복)",
+    "prep": "내일 06시 공복 채혈 예정",
+    "st": "예정"
+   },
+   {
+    "time": "14:00",
+    "kind": "검사",
+    "name": "Abdomen US (담낭, 담관)",
+    "prep": "금식 유지, 8시간 이상 공복 확인",
+    "st": "예정"
+   },
+   {
+    "time": "16:00",
+    "kind": "교육",
+    "name": "금주 상담 안내",
+    "prep": "보호자 동석 가능",
+    "st": "예정"
+   }
+  ],
+  "nact": [
+   {
+    "time": "11-20 05:30",
+    "act": "혈액 채취",
+    "mat": "채혈 주사기",
+    "by": "박간호",
+    "st": "수행",
+    "note": "Lipase, CRP, CBC, Chemistry"
+   },
+   {
+    "time": "11-20 06:00",
+    "act": "정맥 수액 교체",
+    "mat": "IV set",
+    "by": "박간호",
+    "st": "수행",
+    "note": "Hartmann's sol 1000mL"
+   },
+   {
+    "time": "11-20 09:40",
+    "act": "구강 간호",
+    "mat": "구강 청결 스펀지",
+    "by": "박간호",
+    "st": "수행",
+    "note": "금식 중 점막 건조 완화"
+   }
+  ],
+  "mat": [
+   {
+    "time": "11-20 05:30",
+    "item": "채혈 주사기",
+    "qty": "1",
+    "unit": "ea",
+    "act": "혈액 채취",
+    "by": "박간호"
+   },
+   {
+    "time": "11-20 06:00",
+    "item": "IV set",
+    "qty": "1",
+    "unit": "ea",
+    "act": "수액 교체",
+    "by": "박간호"
+   }
+  ],
+  "ret": [
+   {
+    "time": "11-19 10:30",
+    "kind": "DC 약 반납",
+    "name": "Tridol inj 100mg/2ml/A (유한)",
+    "qty": "1 앰플",
+    "reason": "PRN 미사용, 처방 변경",
+    "by": "박간호",
+    "chk": "약제부",
+    "st": "반납완료"
+   }
+  ],
+  "wounds": [
+   {
+    "time": "11-20 09:50",
+    "site": "Rt. forearm",
+    "kind": "정맥주입부위",
+    "size": "",
+    "look": "발적, 부종, 압통 없음. 주입 원활.",
+    "dress": "투명 드레싱 유지",
+    "by": "박간호"
+   }
+  ],
+  "risk": [
+   {
+    "time": "11-18 21:30",
+    "kind": "낙상(Morse)",
+    "score": "25",
+    "level": "저위험",
+    "plan": "기본 낙상 예방 교육, 호출벨 위치 안내",
+    "author": "최간호"
+   },
+   {
+    "time": "11-18 21:30",
+    "kind": "욕창(Braden)",
+    "score": "20",
+    "level": "저위험",
+    "plan": "정기 체위 변경 격려",
+    "author": "최간호"
+   }
+  ]
+ },
+ "ext": {
+  "dx": [
+   [
+    "주상병",
+    "K85.2",
+    "Alcohol-induced acute pancreatitis"
+   ],
+   [
+    "부상병",
+    "I10",
+    "Essential (primary) hypertension"
+   ],
+   [
+    "부상병",
+    "E78.1",
+    "Pure hyperglyceridaemia"
+   ]
+  ],
+  "consult": [
+   [
+    "GS",
+    "담석, 괴사 동반 여부와 향후 수술 필요성에 대하여 고견 여쭙니다. 감사합니다. 배상",
+    "",
+    "진행중"
+   ]
+  ],
+  "noti": [
+   [
+    "09:00",
+    "밤사이 열 없었고 통증 NRS 3으로 감소하였습니다. 금식 유지 중이며 확인 부탁드립니다.",
+    ""
+   ]
+  ],
+  "docreq": [
+   "입퇴원확인서",
+   "1",
+   "원무과 수령"
+  ],
+  "comm": "금주 상담 프로그램 연계 가능 여부 확인 부탁드립니다.",
+  "diet": [
+   "금식 (NPO)",
+   "급성 췌장염"
+  ],
+  "commTitle": "금주 상담 연계"
+ }
+}
