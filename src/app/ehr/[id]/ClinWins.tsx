@@ -210,7 +210,8 @@ export function AllergyWin({ data, setData, userName, onClose }: P) {
 
 // ─── Checklist (수술 전, 검사 전 확인 목록) ───
 const CK_DEF = ['MN NPO', 'AST'];
-const CK_SETS = ['CT(조영제 사용)', 'PET-CT'];
+const CK_SETS = ['CT(조영제 사용)', 'PET-CT', 'VESS 식이 검사'];
+const CK_NOTE: Record<string, string> = { 'VESS 식이 검사': '아침식사 이후 NPO\nVESS 식이 검사실로 2시간 전 대기\n앉을 수 있는 환자만 검사 가능\nL-tube 제거' };
 export function ChecklistWin({ data, setData, userName, onClose, initMode }: P & { initMode?: 'set' | 'hist' | '' }) {
   const rows = rowsOf(data, 'checklist');
   const [ward, setWard] = useState(data.info.ward || WARDS[0].name);
@@ -224,7 +225,7 @@ export function ChecklistWin({ data, setData, userName, onClose, initMode }: P &
   const commit = (rs: Row[]) => putRows(setData, 'checklist', () => rs);
   const toggle = (i: number) => commit(items.map((r, j) => (j === i ? { ...r, done: r.done ? '' : `${stamp()} ${userName}` } : r)));
   const addPicked = () => {
-    const add = pick.filter(n => !items.some(r => r.name === n)).map(n => ({ name: n, done: '' }));
+    const add = pick.filter(n => !items.some(r => r.name === n)).map(n => ({ name: n, done: '', note: CK_NOTE[n] || '' }));
     if (!add.length) { setMsg('추가할 체크리스트를 선택해 주세요'); return; }
     commit([...items, ...add]); setPick([]); setSetOpen(false); setMsg('추가되었습니다');
   };
