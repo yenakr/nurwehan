@@ -544,7 +544,7 @@ const CSS = `
 .pd-chk .k { width: 38px; flex: none; font-weight: 700; } .pd-chk .t { flex: 1; font-size: 14px; }
 .pd-chk li.ok i { background: #16a34a; } .pd-chk li.bad { background: #fef2f2; } .pd-chk li.bad i { background: #dc2626; } .pd-chk li.bad .t { color: #b91c1c; font-weight: 700; }
 .pd-chk li.warn { background: #fffbeb; } .pd-chk li.warn i { background: #d97706; } .pd-chk li.warn .t { color: #92400e; font-weight: 700; }
-.pd-warn { font-size: 16px !important; margin: 0; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; border-radius: 4px; padding: 9px 11px; font-size: 13.5px; font-weight: 600; }
+.pd-warn { margin: 0; color: #b91c1c; padding: 2px 0; font-size: 14px; font-weight: 500; }
 .pd-sticky { position: fixed; left: 0; right: 0; margin: 0 auto; width: 100%; box-sizing: border-box; bottom: calc(41px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 8px; max-width: 560px; padding: 10px 16px; background: rgba(255,255,255,.96); border-top: 1px solid var(--border); }
 .pd-sticky .pd-ghost { flex: 0 0 90px; }
 .pd-go { flex: 1; border: 0; border-radius: 4px; background: var(--primary); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; padding: 14px; cursor: pointer; }
