@@ -2003,6 +2003,7 @@ export default function EhrNurse({
         .ns-ngrid { display: grid; grid-template-columns: 240px auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto !important; min-height: 0; }
         .ns-ngrid > * { min-height: 0; overflow-y: auto; overflow-x: hidden; }
         .ns-ngrid > .ns-nc { overflow-x: auto; }
+        .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
         .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
         .ns-nf.ns-nfc { width: 40px; padding: 10px 4px; }
         .ns-fighd { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 13px; color: var(--primary); }
