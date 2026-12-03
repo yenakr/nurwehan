@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SAMPLES, WARDS, bedLabel, roomNo } from './samples';
+import EhrNurse, { type Roster } from './[id]/EhrNurse';
 import { emptyChart, migrate, shiftChart, type Sample } from './types';
 import { newPtNo } from './directory';
 import AiMark from '@/components/AiMark';
@@ -67,7 +68,6 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
   const [vi, setVi] = useState(() => Math.max(0, VIEWS.findIndex(v => v.name === initialView)));
   const [openG, setOpenG] = useState<string | null>(null);
   const [start, setStart] = useState(!initialView); // 실행 직후에는 빈 화면: 환자번호 조회 또는 병동 목록
-  const [qno, setQno] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [ctx, setCtx] = useState<{ x: number; y: number; saved?: Item; p: P } | null>(null);
@@ -166,33 +166,13 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
   };
 
   if (start) {
-    const find = () => {
-      const t = qno.trim();
-      if (!t) { setErr('환자번호를 입력해 주세요'); return; }
-      const saved = cases.find(c => !c.discharged && c.ptNo === t);
-      if (saved) { router.push(`/ehr/${saved.id}`); return; }
-      const sp = [...SAMPLES, ...(extra || [])].find(x => x.data.info.ptNo === t);
-      if (sp) { const ex = cases.find(c => c.sampleKey === sp.key && !c.discharged); void open(sp.key, ex, () => ({ title: sp.title, subject: sp.subject, data: shiftChart(migrate(sp.data)) })); return; }
-      setErr('해당 환자번호를 찾을 수 없어요');
-    };
-    let last = '';
-    try { last = localStorage.getItem('ehr.lastPt') || ''; } catch { /* 무시 */ }
-    const lastCase = cases.find(c => c.id === last && !c.discharged);
+    // 실행 직후: 환자 정보만 비어 있는 간호사 화면. 환자번호를 조회하거나 병동 목록에서 환자를 고른다.
+    const roster: Roster[] = cases.filter(c => !c.discharged).map(c => ({ id: c.id, ward: c.ward, bed: c.bed, name: c.name, ageSex: c.ageSex, ptNo: c.ptNo, doctor: null }));
     return (
-      <div className="ehrWard">
-        <div className="shell" style={{ alignItems: 'center', justifyContent: 'center', display: 'flex', flexDirection: 'column', gap: 14, minHeight: 360 }}>
-          <b style={{ fontSize: 18 }}>병동뷰</b>
-          <form onSubmit={e => { e.preventDefault(); setErr(''); find(); }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <input value={qno} onChange={e => { setQno(e.target.value); setErr(''); }} placeholder="환자번호" aria-label="환자번호" style={{ padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 4, font: 'inherit', width: 160 }} />
-            <button type="submit" disabled={!!busy} style={{ padding: '6px 14px', border: '1px solid var(--primary)', background: 'var(--primary)', color: '#fff', borderRadius: 4, font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>조회</button>
-          </form>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button type="button" onClick={() => setStart(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', background: '#fff', borderRadius: 4, font: 'inherit', cursor: 'pointer' }}>병동 목록</button>
-            {lastCase && <button type="button" onClick={() => router.push(`/ehr/${lastCase.id}`)} style={{ padding: '6px 14px', border: '1px solid var(--border)', background: '#fff', borderRadius: 4, font: 'inherit', cursor: 'pointer' }}>최근 환자 {lastCase.name}</button>}
-          </div>
-          {err && <p style={{ color: '#b91c1c', margin: 0 }}>{err}</p>}
-        </div>
-      </div>
+      <EmptyNurse
+        roster={roster}
+        onList={() => setStart(false)}
+      />
     );
   }
 
@@ -200,7 +180,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
     <div className="ehrWard">
       <div className="shell">
         <div className="top">
-          <span className="logo">병동뷰</span>
+          <span className="logo">병동</span>
           <nav role="tablist">
             {TOP.map(t => {
               const active = t.idx.includes(vi);
@@ -374,5 +354,26 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         .ehrWard .err { color: #b91c1c; font-size: 0.8125rem; margin-top: 10px; }
       `}</style>
     </div>
+  );
+}
+
+function EmptyNurse({ roster, onList }: { roster: Roster[]; onList: () => void }) {
+  const [data, setData] = useState(() => emptyChart());
+  const [win, setWin] = useState<string | null>(null);
+  return (
+    <EhrNurse
+      data={data}
+      setData={setData}
+      userName=""
+      roster={roster}
+      caseId=""
+      win={win}
+      onOpen={id => setWin(w => (w === id ? null : id))}
+      onClose={() => setWin(null)}
+      drawer={null}
+      nav={<button type="button" className="back" onClick={onList}>&larr; 병동 목록</button>}
+      onChart={() => undefined}
+      onLabel={() => undefined}
+    />
   );
 }
