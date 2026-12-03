@@ -64,7 +64,7 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
       <button type="button" className="ns-nmk" aria-label="닫기" onClick={onClose} />
       <div className="ns-nmb oc">
         <style>{`
-          .ns-nmb.oc { width: min(1100px, 100%); }
+          .ns-nmb.oc { width: min(1100px, 100%); height: min(620px, 86vh); display: flex; flex-direction: column; }
           .oc .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
           .oc .bar input[type=date] { padding: 0 8px; height: 30px; font: inherit; font-size: 13px; width: auto; }
           .oc .bar input[type=checkbox] { padding: 0; width: auto; height: auto; }
@@ -73,11 +73,11 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
           .oc .bar button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 0 10px; height: 30px; white-space: nowrap; font: inherit; cursor: pointer; }
           .oc .lg { display: flex; gap: 12px; margin-left: auto; font-size: 12.5px; color: #475569; }
           .oc .lg span { padding: 0; }
-          .oc .sc { max-height: 62vh; overflow: auto; padding: 0 16px 12px; }
+          .oc .sc { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 12px; }
           .oc table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 13px; }
           .oc th { position: sticky; top: 0; background: #eaf0f7; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1; }
           .oc th { color: var(--text); }
-          .oc th.side { text-align: center; background: #dfe6ee; color: var(--text); font-weight: 700; }
+          .oc th.ocs { text-align: center; background: #dfe6ee; color: var(--text); font-weight: 700; }
           .oc td { padding: 4px 8px; border-bottom: 1px solid #eef1f5; }
           .oc td.nm { min-width: 220px; }
           .oc td.mid { width: 64px; text-align: center; padding: 0; }
@@ -103,7 +103,7 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
         <div className="sc">
           <table>
             <thead>
-              <tr><th colSpan={5} className="side">{a} (기준일)</th><th /><th colSpan={5} className="side">{b} (비교일)</th></tr>
+              <tr><th colSpan={5} className="ocs">{a} (기준일)</th><th /><th colSpan={5} className="side">{b} (비교일)</th></tr>
               <tr><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th><th>구분</th><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th></tr>
             </thead>
             <tbody>
