@@ -1,6 +1,7 @@
 'use client';
 
 import { PatientSummary } from './PatientSummary';
+import { TimeoutWin } from './TimeoutWin';
 import DietWin from './DietWin';
 import Handoff from './Handoff';
 import WardLists from './WardLists';
@@ -68,6 +69,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'wardpt', label: '병동별환자조회' },
   { id: 'staff', label: '의료진, Notify' },
   { id: 'psum', label: 'Patient Summary' },
+  { id: 'timeout', label: '시술 전 점검' },
   { id: 'patinfo', label: '환자기본정보조회' },
   { id: 'qr', label: '환자 QR' },
   { id: 'dxhist', label: '상병등록' },
@@ -100,7 +102,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -465,11 +467,13 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'psum', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'psum', 'timeout', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
-  const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number } | null>(null);
+  const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
+  const [toName, setToName] = useState('');
+  const isLab = (r: Row) => !r.dose && !r.route && !/^(check|message)/i.test((r.name || '').trim()) && /CBC|BNP|Chemistry|X-?ray|\bCT\b|MRI|Echo|EKG|ECG|angio|조영|내시경|Sono|culture|U\/A|ABGA|검사|PCR|Troponin|CK-MB|Pro-?BNP/i.test(r.name || '');
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
   const place = (el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdPos({ left: Math.max(4, Math.min(r.left, window.innerWidth - 190)), top: r.bottom + 2 }); };
@@ -900,7 +904,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { if (!((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); if (!lab && !((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -1211,8 +1215,13 @@ export default function EhrNurse({
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 470)), position: 'fixed', zIndex: 41 }}>
+                    {dctx.lab ? <>
+                      <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>
+                      <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>
+                    </> : <>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
                     {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
+                    </>}
                   </div>
                 </>)}
         </main>
@@ -1780,6 +1789,8 @@ export default function EhrNurse({
               <NurseInitWin data={data} setData={setData} />
             ) : w === 'body' ? (
               <BodyWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'timeout' ? (
+              <TimeoutWin key={toName} data={data} setData={setData} userName={userName} proc={toName} onClose={onClose} />
             ) : w === 'psum' ? (
               <PatientSummary data={data} />
             ) : w === 'dna' ? (
