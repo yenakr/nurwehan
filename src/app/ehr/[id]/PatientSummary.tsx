@@ -22,7 +22,7 @@ export function PatientSummary({ data }: { data: ChartData }) {
   const cur = yr || years[0] || '';
   const alg = (data.forms?.allergy || []).filter(r => r.tab === 'drug' || r.drug);
   const meds = data.orders.filter(o => !o.kind && (o.cat === '투약' || o.route) && o.st !== '정지').slice(0, 30);
-  const undone = data.orders.filter(o => !o.kind && /검사|영상|CT|MRI|X-?ray|Echo|EKG/i.test(`${o.cat || ''}${o.name || ''}`) && !o.done);
+  const undone = data.orders.filter(o => !o.kind && !o.dose && !o.route && !/diet|식$|^check|^message/i.test((o.name || '').trim()) && /CBC|BNP|Chemistry|X-?ray|\bCT\b|MRI|Echo|EKG|ECG|angio|조영|내시경|Sono|culture|U\/A|ABGA|검사|PCR|Troponin|\bK,|Cr\b/i.test(o.name || '') && !/완료|D\/C|정지/.test(`${o.st || ''}${o.pri || ''}`));
   const T = (rows: Row[], cols: [string, (r: Row) => string][]) => rows.length === 0 ? <div className="none">{NONE}</div> : (
     <table><thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, n) => <tr key={n}>{cols.map(([h, f]) => <td key={h}>{f(r)}</td>)}</tr>)}</tbody></table>
   );
