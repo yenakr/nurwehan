@@ -476,6 +476,10 @@ export default function EhrNurse({
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
   const [toName, setToName] = useState('');
   const [careHist, setCareHist] = useState(false);
+  const [vdlg, setVdlg] = useState<{ idx: number } | null>(null);
+  const [vf, setVf] = useState({ doc: '', text: '' });
+  const [sdlg, setSdlg] = useState<{ idx: number } | null>(null);
+  const [sf, setSf] = useState({ hope: '', rsv: '', urg: false });
   const isLab = (r: Row) => !r.dose && !r.route && !/^(check|message)/i.test((r.name || '').trim()) && /CBC|BNP|Chemistry|X-?ray|\bCT\b|MRI|Echo|EKG|ECG|angio|조영|내시경|Sono|culture|U\/A|ABGA|검사|PCR|Troponin|CK-MB|Pro-?BNP/i.test(r.name || '');
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
@@ -931,7 +935,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); if (!lab && !((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}</td>
+                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); if (!lab && !((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.urg === '1' && <>[응급] </>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}{(r.hope || r.rsv) && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{[r.hope && `희망 ${r.hope.replace('T', ' ')}`, r.rsv && `예약 ${r.rsv.replace('T', ' ')}`].filter(Boolean).join(', ')}</span>}{r.pri === '구두' && r.vdoc && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>구두처방 {r.vdoc}, 간호입력 {r.vby}</span>}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -1245,9 +1249,11 @@ export default function EhrNurse({
                     {dctx.lab ? <>
                       <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>
                       <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>
+                      <button type="button" onClick={() => { const o = data.orders[dctx.idx] || {}; setSf({ hope: o.hope || '', rsv: o.rsv || '', urg: o.urg === '1' }); setSdlg({ idx: dctx.idx }); setDctx(null); }}>희망, 예약일시 변경</button>
+                      <button type="button" onClick={() => { setVf({ doc: '', text: '' }); setVdlg({ idx: dctx.idx }); setDctx(null); }}>구두처방 간호입력</button>
                     </> : <>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
-                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', ''], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
+                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', 'verbal'], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '' }); setVdlg({ idx: dctx.idx }); } else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
                     </>}
                   </div>
                 </>)}
@@ -1262,6 +1268,7 @@ export default function EhrNurse({
             {(data.forms?.checklist || []).map((c, k) => (
               <div key={`f${c.name}${k}`} className="ns-ckg">
                 <div className="ns-ckh"><span>추가</span><b>{c.name}</b></div>
+                {c.note && c.note.split('\n').map((t, n) => <p key={n} className="ns-nnone" style={{ margin: '1px 0' }}>{t}</p>)}
                 <label className="ns-ncb"><input type="checkbox" checked={!!c.done} onChange={() => setData(d => ({ ...d, forms: { ...d.forms, checklist: (d.forms?.checklist || []).map((x, j) => (j === k ? { ...x, done: x.done ? '' : `${hm()} ${userName}` } : x)) } }))} />{c.done ? `완료 ${c.done}` : '완료'}</label>
               </div>
             ))}
@@ -1326,6 +1333,34 @@ export default function EhrNurse({
                 </div>
               ))}
               <div className="ns-nfa"><button type="button" onClick={() => { setCmOpen(false); printSchedule([{ d: data, id: caseId }], date); }}>투약스케줄 (이 환자)</button><button type="button" onClick={() => { setCmOpen(false); printWarn(); }}>주의라벨</button><span style={{ flex: 1 }} /><button type="button" disabled={!Object.values(cmSel).some(Boolean)} onClick={() => { void commonPrint(); }}>출력</button><button type="button" onClick={() => setCmOpen(false)}>종료</button></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {vdlg && (
+        <div className="ns-nmd" role="dialog" aria-label="구두처방 간호입력">
+          <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setVdlg(null)} />
+          <div className="ns-nmb">
+            <header><b>구두처방 간호입력</b><button type="button" onClick={() => setVdlg(null)}>닫기</button></header>
+            <div className="ns-nmc">
+              <label className="ns-ncb">처방의 <input value={vf.doc} onChange={e => setVf(x => ({ ...x, doc: e.target.value }))} placeholder={data.info.doctor || ''} style={{ marginLeft: 6, width: 120 }} /></label>
+              <textarea rows={3} value={vf.text} onChange={e => setVf(x => ({ ...x, text: e.target.value }))} placeholder="처방 내용" aria-label="처방 내용" style={{ width: '100%', marginTop: 6 }} />
+              <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" disabled={!vf.text.trim()} onClick={() => { const n: Row = { name: vf.text.trim(), dose: '', unit: '', route: '', cnt: '', pri: '구두', st: '', sd: todayStr, ed: '', vdoc: vf.doc.trim() || data.info.doctor || '', vby: userName }; const at = vdlg.idx; setData(d => ({ ...d, orders: [...d.orders.slice(0, at + 1), n, ...d.orders.slice(at + 1)] })); setOrdMsg('구두처방을 입력했습니다'); setVdlg(null); }}>저장</button><button type="button" onClick={() => setVdlg(null)}>취소</button></div>
+            </div>
+          </div>
+        </div>
+      )}
+      {sdlg && (
+        <div className="ns-nmd" role="dialog" aria-label="검사 일정">
+          <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setSdlg(null)} />
+          <div className="ns-nmb">
+            <header><b>희망, 예약일시</b><button type="button" onClick={() => setSdlg(null)}>닫기</button></header>
+            <div className="ns-nmc">
+              <label className="ns-ncb">희망일시 <input type="datetime-local" value={sf.hope} onChange={e => setSf(x => ({ ...x, hope: e.target.value }))} style={{ marginLeft: 6 }} /></label>
+              <label className="ns-ncb">예약일시 <input type="datetime-local" value={sf.rsv} onChange={e => setSf(x => ({ ...x, rsv: e.target.value }))} style={{ marginLeft: 6 }} /></label>
+              <label className="ns-ncb"><input type="checkbox" checked={sf.urg} onChange={e => setSf(x => ({ ...x, urg: e.target.checked }))} />응급</label>
+              <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" onClick={() => { patch(sdlg.idx, { hope: sf.hope, rsv: sf.rsv, urg: sf.urg ? '1' : '' }); setSdlg(null); }}>저장</button><button type="button" onClick={() => setSdlg(null)}>취소</button></div>
             </div>
           </div>
         </div>
