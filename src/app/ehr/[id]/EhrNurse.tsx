@@ -2,6 +2,7 @@
 
 import { PatientSummary } from './PatientSummary';
 import { TimeoutWin } from './TimeoutWin';
+import { CprWin } from './CprWin';
 import DietWin from './DietWin';
 import Handoff from './Handoff';
 import WardLists from './WardLists';
@@ -70,6 +71,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'staff', label: '의료진, Notify' },
   { id: 'psum', label: 'Patient Summary' },
   { id: 'timeout', label: '시술 전 점검' },
+  { id: 'cprrec', label: 'CPR 기록' },
   { id: 'patinfo', label: '환자기본정보조회' },
   { id: 'qr', label: '환자 QR' },
   { id: 'dxhist', label: '상병등록' },
@@ -102,7 +104,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], cprrec: [900, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -467,7 +469,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'psum', 'timeout', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1118,7 +1120,7 @@ export default function EhrNurse({
               ];
               return (
                 <div className="ns-lbw">
-                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue' || l.c === 'blk'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => setChip(chip === l.k ? '' : l.k)}>{l.k}</button>)}</div>
+                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue' || l.c === 'blk'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => { if (l.k === 'CPR') { openMenu('cprrec'); return; } setChip(chip === l.k ? '' : l.k); }}>{l.k}</button>)}</div>
                   {chip && <p>{labs.find(x => x.k === chip)?.t}</p>}
                 </div>
               );
@@ -1672,7 +1674,7 @@ export default function EhrNurse({
                 <div className="ns-fl-sc">
                   <button type="button" onClick={() => setFCfg(v => !v)}>환자별 항목설정 &rsaquo;</button>
                   <button type="button" disabled>신체계측 &rsaquo;</button>
-                  <button type="button" disabled>CPR &rsaquo;</button>
+                  <button type="button" onClick={() => openMenu('cprrec')}>CPR &rsaquo;</button>
                   <button type="button" onClick={() => openMenu('vitals')}>V/S 참조 &rsaquo;</button>
                   <button type="button" onClick={() => setFTab('io')}>I/O 참조 &rsaquo;</button>
                   <button type="button" disabled>마취기록지 &rsaquo;</button>
@@ -1826,6 +1828,8 @@ export default function EhrNurse({
               <BodyWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'timeout' ? (
               <TimeoutWin key={toName} data={data} setData={setData} userName={userName} proc={toName} onClose={onClose} />
+            ) : w === 'cprrec' ? (
+              <CprWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'psum' ? (
               <PatientSummary data={data} />
             ) : w === 'dna' ? (
