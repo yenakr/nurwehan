@@ -23,7 +23,7 @@ const reader = (name: string) => READERS[[...name].reduce((a, c) => a + c.charCo
 const mark = (f: string) => (f === 'H' ? '▲' : f === 'L' ? '▼' : '');
 
 export default function LabResults({ data, setData, userName, onJump, jumpMsg }: Props) {
-  const [tab, setTab] = useState<'prog' | 'num' | 'ts'>('num');
+  const [tab, setTab] = useState<'prog' | 'num' | 'txt' | 'ts'>('num');
   const [abn, setAbn] = useState(false);
   const [sel, setSel] = useState('');
   const [tAbn, setTAbn] = useState(false);
@@ -35,21 +35,23 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   const [to, setTo] = useState('');
   const [stat, setStat] = useState<'all' | 'wait' | 'ok'>('all');
   const [slipF, setSlipF] = useState('');
+  const [txtSel, setTxtSel] = useState('');
   const hist = data.memos.filter(m => m.type === 'labhist');
   const done = data.labs.filter(r => r.value);
   const pending = data.labs.filter(r => !r.value);
   const dates = useMemo(() => {
     const s = new Set<string>();
-    [...done, ...hist].forEach(r => { const d = md(r.time); if (d) s.add(d); });
+    [...done, ...hist, ...data.imaging].forEach(r => { const d = md(r.time); if (d) s.add(d); });
     return [...s].sort();
-  }, [done, hist]);
-  const slipOf = (n: string) => /CBC|ESR|WBC|Hb|Hct|Platelet|RBC|Retic/i.test(n) ? '일반 혈액' : /PT|aPTT|INR|D-dimer|Fibrinogen/i.test(n) ? '응고검사' : /Troponin|CK|BNP|ECG/i.test(n) ? '심장검사' : /Urin|소변|UA/i.test(n) ? '일반 소변' : /Culture|Stool|Gram/i.test(n) ? '미생물' : '일반 화학';
+  }, [done, hist, data.imaging]);
+  const slipOf = (n: string) => /X-?ray|Chest|KUB|촬영|\bAP\b|\bPA\b/i.test(n) ? '일반촬영' : /\bCT\b|C\.T/i.test(n) ? 'C.T촬영' : /MRI|M\.R\.I/i.test(n) ? 'M.R.I촬영' : /Echo|Doppler|Sono|초음파/i.test(n) ? '심장검사' : /CBC|ESR|WBC|Hb|Hct|Platelet|RBC|Retic/i.test(n) ? '일반 혈액' : /PT|aPTT|INR|D-dimer|Fibrinogen/i.test(n) ? '응고검사' : /Troponin|CK|BNP|ECG/i.test(n) ? '심장검사' : /Urin|소변|UA/i.test(n) ? '일반 소변' : /Culture|Stool|Gram/i.test(n) ? '미생물' : '일반 화학';
   const today = md(`${vnow().toISOString().slice(5, 10)} 00:00`) || '';
   const items = useMemo(() => {
     const m = new Map<string, { d: string; n: string; ok: boolean }>();
     [...pending, ...done, ...hist].forEach(r => { const d = md(r.time) || today; const k = `${d}|${r.name}`; const o = m.get(k); m.set(k, { d, n: r.name || '', ok: !!r.value || !!o?.ok }); });
+    data.imaging.forEach(r => { const d = md(r.time) || today; m.set(`${d}|${r.name}`, { d, n: r.name || '', ok: !!r.result }); });
     return [...m.values()].filter(x => (stat === 'all' || (stat === 'ok') === x.ok) && (!slipF || slipOf(x.n) === slipF) && (!from || x.d >= from.slice(5)) && (!to || x.d <= to.slice(5))).sort((a, b) => b.d.localeCompare(a.d));
-  }, [pending, done, hist, from, to, today, stat, slipF]);
+  }, [pending, done, hist, data.imaging, from, to, today, stat, slipF]);
   const grp = useMemo(() => {
     const g: { d: string; slips: { s: string; rows: typeof items }[] }[] = [];
     items.forEach(x => {
@@ -112,7 +114,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
       </div>
       <div className="lr-lp">
         <div className="lr-fl">
-          <select value={slipF} onChange={e => setSlipF(e.target.value)} aria-label="SLIP"><option value="">SLIP 전체</option>{['일반 혈액', '일반 화학', '응고검사', '심장검사', '일반 소변', '미생물'].map(x => <option key={x}>{x}</option>)}</select>
+          <select value={slipF} onChange={e => setSlipF(e.target.value)} aria-label="SLIP"><option value="">SLIP 전체</option>{['일반 혈액', '일반 화학', '응고검사', '심장검사', '일반 소변', '미생물', '일반촬영', 'C.T촬영', 'M.R.I촬영'].map(x => <option key={x}>{x}</option>)}</select>
           {([['all', '전체'], ['wait', '미진행'], ['ok', '완료']] as const).map(([k, l]) => <button key={k} type="button" className={stat === k ? 'on' : ''} onClick={() => setStat(k)}>{l}</button>)}
         </div>
         <div className="lr-hd"><span>{picked.length ? `${picked.length}개 선택` : '전체'}</span><button type="button" onClick={() => setPicked([])} disabled={!picked.length}>선택 해제</button></div>
@@ -151,13 +153,17 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         .lr .st { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .lr .st.done { background: rgba(16,185,129,.15); color: #047857; }
         .lr .st.wait { background: rgba(245,158,11,.18); color: #b9770e; }
+        .lr tr.sel td { background: #dbe8f7 !important; }
+        .lr .lr-tx { border: 0; background: none; color: #15803d; text-decoration: underline; cursor: pointer; font: inherit; font-size: 12px; padding: 0; }
+        .lr .lr-rd { border: 1px solid var(--border); margin-top: 8px; padding: 8px 12px; overflow: auto; max-height: 38vh; font-size: 12.5px; line-height: 1.55; }
+        .lr .lr-rd article { margin-bottom: 14px; } .lr .lr-rd p { margin: 0; } .lr .lr-rd .h { color: #94a3b8; overflow: hidden; white-space: nowrap; } .lr .lr-rd .f { margin-top: 4px; font-weight: 700; } .lr .lr-rd .t { margin-top: 4px; white-space: pre-wrap; }
         .lr .lr-none { text-align: center; color: var(--sub-text); padding: 18px; }
         .lr th.ts, .lr td.ts { text-align: right; }
         .lr td.nm { position: sticky; left: 0; background: #fff; }
         .lr tbody tr:nth-child(even) td { background: #f7f9fc; } .lr tbody tr:nth-child(even) td.nm { background: #f7f9fc; }
       `}</style>
       <div className="lr-tb">
-        {([['prog', '검사진행'], ['num', '검사결과(수치)'], ['ts', '시계열 조회']] as const).map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {([['prog', '검사진행'], ['num', '검사결과(수치)'], ['txt', '검사결과(TEXT)'], ['ts', '시계열 조회']] as const).map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'prog' && (
@@ -212,6 +218,43 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
         </>
       )}
 
+      {tab === 'txt' && (() => {
+        const imgs = data.imaging.filter(r => r.name && inSel(r.name, md(r.time) || today)).map(r => ({ r, d: md(r.time) || today })).sort((a, b) => b.r.time.localeCompare(a.r.time));
+        const shown = txtSel ? imgs.filter(x => `${x.d}|${x.r.name}` === txtSel) : imgs;
+        const line = '='.repeat(58);
+        return (
+          <>
+            <div className="lr-op"><span style={{ color: 'var(--sub-text)' }}>검사를 선택하면 아래에 판독문이 표시됩니다</span><button type="button" onClick={() => setTxtSel('')} disabled={!txtSel}>전체 보기</button><span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{imgs.length}건 조회</span></div>
+            <div className="lr-sc" style={{ maxHeight: '22vh' }}>
+              <table>
+                <thead><tr><th>검사명</th><th>결과</th><th>판독의</th><th>접수일시</th><th>검사일시</th><th>보고일시</th><th>Img</th><th>구분</th></tr></thead>
+                <tbody>
+                  {imgs.map(({ r, d }, k) => { const hm = hmOf(r.time) || '00:00'; return (
+                    <tr key={k} className={txtSel === `${d}|${r.name}` ? 'sel' : ''} style={{ cursor: 'pointer' }} onClick={() => setTxtSel(txtSel === `${d}|${r.name}` ? '' : `${d}|${r.name}`)}>
+                      <td>{r.name}</td><td>{r.result ? '최종보고' : '미판독'}</td><td>{reader(r.name || '')}</td>
+                      <td>{d} {addMin(hm, -20)}</td><td>{d} {hm}</td><td>{r.result ? `${d} ${addMin(hm, 50)}` : ''}</td><td>{r.result ? 'PACS' : ''}</td><td>입원</td>
+                    </tr>
+                  ); })}
+                  {imgs.length === 0 && <tr><td colSpan={8} className="lr-none">No data to display</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="lr-rd">
+              {shown.map(({ r, d }, k) => { const hm = hmOf(r.time) || '00:00'; return (
+                <article key={k}>
+                  <p className="h">{line}</p>
+                  <p><b>검사명</b> {r.name} <b>구분</b> 입원</p>
+                  <p><b>처방일</b> {d} <b>접수일</b> {d} {addMin(hm, -20)} <b>검사일</b> {d} {hm}{r.result ? <> <b>보고일</b> {d} {addMin(hm, 50)}</> : null}</p>
+                  <p className="h">{line}</p>
+                  {r.result ? <><p className="f">【최종보고】 판독의 {reader(r.name || '')}</p><p className="t">{r.result}</p></> : <p className="t" style={{ color: 'var(--sub-text)' }}>판독 대기 중</p>}
+                </article>
+              ); })}
+              {shown.length === 0 && <div className="lr-none">No data to display</div>}
+            </div>
+          </>
+        );
+      })()}
+
       {tab === 'ts' && (() => {
         const info = (n: string) => done.find(r => r.name === n) || hist.find(r => r.name === n);
         const cell = (n: string, d: string) => { const r = tsAt(n, d); return r ? { r, f: flagOf({ ...info(n), ...r } as Row) } : null; };
@@ -254,6 +297,9 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                       </tr>
                     );
                   })}
+                  {[...new Set(data.imaging.filter(r => r.name && inSel(r.name)).map(r => r.name))].map(n => (
+                    <tr key={`i${n}`}><td className="nm">{n}</td><td />{tRef && <td />}{dates.map(d => { const hit = data.imaging.find(r => r.name === n && md(r.time) === d); return <td key={d} className="ts">{hit ? <button type="button" className="lr-tx" onClick={() => { setTxtSel(`${d}|${n}`); setTab('txt'); }}>Text결과</button> : ''}</td>; })}</tr>
+                  ))}
                   {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="lr-none">No data to display</td></tr>}
                 </tbody>
               </table>
