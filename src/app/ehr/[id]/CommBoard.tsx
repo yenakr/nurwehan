@@ -32,6 +32,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
     setTitle('');
   };
   const del = (k: number) => setData(d => ({ ...d, memos: d.memos.filter((_, j) => j !== k) }));
+  const sel = rows.find(r => r.k === open)?.m;
   return (
     <div className="cb">
       <div className="cb-top">
@@ -56,11 +57,22 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         <tbody>
           {rows.length === 0 && <tr><td colSpan={4} className="cb-none">No data to display</td></tr>}
           {rows.map(({ m, k }) => [
-            <tr key={k} className={open === k ? 'on' : ''} onClick={() => setOpen(open === k ? -1 : k)}><td>{catOf(m.cat, kind)}</td><td className="l">{m.title || (m.text || '').slice(0, 40)}</td><td>{m.author}</td><td>{m.time}</td></tr>,
-            open === k && <tr key={`${k}x`} className="cb-x"><td colSpan={4}><p>{m.text}</p>{m.author === userName && <button type="button" className="d" onClick={() => del(k)}>삭제</button>}</td></tr>,
+            <tr key={k} className={open === k ? 'on' : ''} onClick={() => setOpen(k)}><td>{catOf(m.cat, kind)}</td><td className="l">{m.title || (m.text || '').slice(0, 40)}</td><td>{m.author}</td><td>{m.time}</td></tr>,
+
           ])}
         </tbody>
       </table>
+      {sel && (
+        <div className="cb-pk" role="dialog" aria-label="게시글">
+          <div className="cb-pm" onClick={() => setOpen(-1)} />
+          <div className="cb-pb">
+            <header><b>{sel.title || (sel.text || '').slice(0, 40)}</b><button type="button" onClick={() => setOpen(-1)}>닫기</button></header>
+            <div className="cb-pi">{catOf(sel.cat, kind)}  {sel.author}  {sel.time}</div>
+            <p>{sel.text}</p>
+            {sel.author === userName && <footer><button type="button" className="d" onClick={() => del(open)}>삭제</button></footer>}
+          </div>
+        </div>
+      )}
       <style>{`
         .cb { display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
         .cb *, .cb *::before, .cb *::after { box-sizing: border-box; }
@@ -94,6 +106,15 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
         .cb-p h4 { margin: 6px 0 0; font-size: 14px; }
         .cb-p p { margin: 4px 0 0; white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
         .cb-none { text-align: center; color: var(--sub-text); padding: 20px; }
+        .cb-pk { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .cb-pm { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
+        .cb-pb { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 6px; width: min(480px, 100%); max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+        .cb-pb header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #f3f6fa; }
+        .cb-pb header b { min-width: 0; overflow-wrap: anywhere; }
+        .cb-pb header button, .cb-pb footer button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; cursor: pointer; flex: none; }
+        .cb-pi { padding: 8px 14px 0; font-size: 12.5px; color: var(--sub-text); }
+        .cb-pb p { margin: 0; padding: 10px 14px 14px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+        .cb-pb footer { padding: 8px 14px; border-top: 1px solid var(--border); text-align: right; }
       `}</style>
     </div>
   );
