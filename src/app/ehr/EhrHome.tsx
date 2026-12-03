@@ -66,20 +66,12 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
   const router = useRouter();
   const [vi, setVi] = useState(() => Math.max(0, VIEWS.findIndex(v => v.name === initialView)));
   const [openG, setOpenG] = useState<string | null>(null);
+  const [start, setStart] = useState(!initialView); // 실행 직후에는 빈 화면: 환자번호 조회 또는 병동 목록
+  const [qno, setQno] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [ctx, setCtx] = useState<{ x: number; y: number; saved?: Item; p: P } | null>(null);
   const view = VIEWS[vi];
-  // 처음 들어오면 병동 목록이 아니라 마지막으로 보던 환자(없으면 첫 환자) 화면으로 간다. ?view= 가 있으면 목록 유지
-  useEffect(() => {
-    if (initialView) return;
-    let last = '';
-    try { last = localStorage.getItem('ehr.lastPt') || ''; } catch { /* 무시 */ }
-    const live = cases.filter(c => !c.discharged);
-    const hit = cases.find(c => c.id === last && !c.discharged) || live[0];
-    if (hit) router.replace(`/ehr/${hit.id}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   useEffect(() => { if (view.kind === 'ward') { try { localStorage.setItem('ehr.lastWard', view.name); } catch { /* 저장 불가 */ } } }, [view]);
   const wardName = view.kind === 'op' ? '외래' : view.kind === 'er' ? '응급실' : view.name;
   const active = cases.filter(c => !c.discharged);
@@ -172,6 +164,37 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
       setBusy(null);
     }
   };
+
+  if (start) {
+    const find = () => {
+      const t = qno.trim();
+      if (!t) { setErr('환자번호를 입력해 주세요'); return; }
+      const saved = cases.find(c => !c.discharged && c.ptNo === t);
+      if (saved) { router.push(`/ehr/${saved.id}`); return; }
+      const sp = [...SAMPLES, ...(extra || [])].find(x => x.data.info.ptNo === t);
+      if (sp) { const ex = cases.find(c => c.sampleKey === sp.key && !c.discharged); void open(sp.key, ex, () => ({ title: sp.title, subject: sp.subject, data: shiftChart(migrate(sp.data)) })); return; }
+      setErr('해당 환자번호를 찾을 수 없어요');
+    };
+    let last = '';
+    try { last = localStorage.getItem('ehr.lastPt') || ''; } catch { /* 무시 */ }
+    const lastCase = cases.find(c => c.id === last && !c.discharged);
+    return (
+      <div className="ehrWard">
+        <div className="shell" style={{ alignItems: 'center', justifyContent: 'center', display: 'flex', flexDirection: 'column', gap: 14, minHeight: 360 }}>
+          <b style={{ fontSize: 18 }}>병동뷰</b>
+          <form onSubmit={e => { e.preventDefault(); setErr(''); find(); }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <input value={qno} onChange={e => { setQno(e.target.value); setErr(''); }} placeholder="환자번호" aria-label="환자번호" style={{ padding: '6px 10px', border: '1px solid var(--border)', borderRadius: 4, font: 'inherit', width: 160 }} />
+            <button type="submit" disabled={!!busy} style={{ padding: '6px 14px', border: '1px solid var(--primary)', background: 'var(--primary)', color: '#fff', borderRadius: 4, font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>조회</button>
+          </form>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button type="button" onClick={() => setStart(false)} style={{ padding: '6px 14px', border: '1px solid var(--border)', background: '#fff', borderRadius: 4, font: 'inherit', cursor: 'pointer' }}>병동 목록</button>
+            {lastCase && <button type="button" onClick={() => router.push(`/ehr/${lastCase.id}`)} style={{ padding: '6px 14px', border: '1px solid var(--border)', background: '#fff', borderRadius: 4, font: 'inherit', cursor: 'pointer' }}>최근 환자 {lastCase.name}</button>}
+          </div>
+          {err && <p style={{ color: '#b91c1c', margin: 0 }}>{err}</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ehrWard">
