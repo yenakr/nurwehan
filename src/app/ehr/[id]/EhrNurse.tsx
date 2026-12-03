@@ -662,6 +662,30 @@ export default function EhrNurse({
     }
     printSchedule(got.length ? got : [{ d: data, id: caseId }], date);
   };
+  const CM_OPTS: [string, string[]][] = [['간호사 업무일지', ['기본처방', '간호활동', '검사', '간호메모']], ['보조원 업무일지', ['수술', '퇴원예정', '욕창', '낙상']], ['기타', ['중환자실 환자명단', '욕창 고위험 환자', '낙상 고위험 환자', '활력징후 note', '투약스케줄(병동 전체)']]];
+  const [cmSel, setCmSel] = useState<Record<string, boolean>>({});
+  const commonPrint = async () => {
+    const mine = roster.filter(r => r.ward && r.ward === i.ward).slice(0, 30);
+    const got: { d: ChartData; bed: string }[] = [];
+    for (const r of mine) {
+      if (r.id === caseId) { got.push({ d: data, bed: r.bed || '' }); continue; }
+      try { const res = await fetch(`/api/ehr/${r.id}/pda`, { cache: 'no-store' }); if (res.ok) { const j = await res.json() as { data: ChartData }; got.push({ d: j.data, bed: r.bed || '' }); } } catch { /* 건너뜀 */ }
+    }
+    if (!got.length) got.push({ d: data, bed: i.bed || '' });
+    const on = (k: string) => !!cmSel[k];
+    const sc = (d: ChartData, f: string) => Object.keys((d.forms?.[f] || [])[0] || {}).filter(k => /^q\d+$/.test(k)).reduce((a, k) => a + Number((d.forms?.[f] || [])[0][k] || 0), 0);
+    const tb = (title: string, cols: string[], rows: string[][]) => `<h2>${esc(title)}</h2><table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c || '')}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">해당 없음</td></tr>`}</table>`;
+    let html = `<h1>${esc(i.ward || '')} 공통출력, ${esc(date)}</h1>`;
+    const mk = (title: string, sel: string[], f: (g: { d: ChartData; bed: string }) => string[]) => { if (sel.some(on)) html += tb(title, ['병상', '환자명', ...sel.filter(on)], got.map(g => [g.bed, g.d.info.name || '', ...f(g)])); };
+    mk('간호사 업무일지', ['기본처방', '간호활동', '검사', '간호메모'], g => ['기본처방', '간호활동', '검사', '간호메모'].filter(x => on(x)).map(x => x === '기본처방' ? g.d.orders.filter(o => /^check/i.test(o.name || '')).map(o => o.name).join(', ') : x === '검사' ? g.d.labs.map(l => l.name).join(', ') : x === '간호메모' ? (g.d.memos.find(m => m.type === '간호메모')?.text || '').replace(/\*\*|==/g, '').split('\n')[0] : ''));
+    if (on('수술') || on('퇴원예정')) html += tb('보조원 업무일지', ['병상', '환자명', '수술', '퇴원예정'], got.map(g => [g.bed, g.d.info.name || '', g.d.surgery[0]?.name || '', g.d.info.disDate || '']));
+    if (on('중환자실 환자명단')) html += tb('중환자실 환자명단', ['병상', '환자명', '진단'], got.filter(g => /ICU|중환자/.test(`${g.d.info.ward} ${g.bed}`)).map(g => [g.bed, g.d.info.name || '', g.d.info.dx || '']));
+    if (on('욕창 고위험 환자') || on('욕창')) html += tb('욕창 고위험 환자', ['병상', '환자명', 'Braden'], got.filter(g => (sc(g.d, 'braden') > 0 && sc(g.d, 'braden') <= 18) || Number(g.d.info.bedsore || 99) <= 18).map(g => [g.bed, g.d.info.name || '', String(sc(g.d, 'braden') || g.d.info.bedsore || '')]));
+    if (on('낙상 고위험 환자') || on('낙상')) html += tb('낙상 고위험 환자', ['병상', '환자명', 'Morse'], got.filter(g => sc(g.d, 'morse') >= 45 || Number(g.d.info.fall || 0) >= 45).map(g => [g.bed, g.d.info.name || '', String(sc(g.d, 'morse') || g.d.info.fall || '')]));
+    if (on('활력징후 note')) html += tb('활력징후 note', ['병상', '환자명', 'BP', 'HR', 'BT', 'SpO2'], got.map(g => { const v = [...g.d.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0] || {}; return [g.bed, g.d.info.name || '', v.bp || '', v.hr || '', v.bt || '', v.spo2 || '']; }));
+    if (on('투약스케줄(병동 전체)')) { setCmOpen(false); await wardSchedule(); if (Object.keys(cmSel).filter(k => cmSel[k]).length === 1) return; }
+    printDoc('공통출력', html);
+  };
   const printOrders = () => printDoc('처방출력', `${head()}<p>${date} 처방</p><table><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr>${vo.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && o.kind !== 'hid').map(o => `<tr><td>${esc(o.name || '')}</td><td>${esc(o.dose || '')}</td><td>${esc(o.route || '')}</td><td>${esc(o.cnt || o.q || '')}</td></tr>`).join('')}</table>`);
   const printBed = () => {
     const h = [...(i.attending || i.doctor || '?')].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -1280,18 +1304,29 @@ export default function EhrNurse({
           <button type="button" onClick={printOrders}>처방출력</button>
           <span className="ns-cm">
             <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>공통출력</button>
-            {cmOpen && (
-              <span className="ns-cmm" role="menu" onMouseLeave={() => setCmOpen(false)}>
-                <button type="button" role="menuitem" onClick={() => { setCmOpen(false); printSchedule([{ d: data, id: caseId }], date); }}>투약스케줄 (이 환자)</button>
-                <button type="button" role="menuitem" onClick={wardSchedule}>투약스케줄 (병동 전체)</button>
-                <button type="button" role="menuitem" onClick={() => { setCmOpen(false); printWarn(); }}>주의라벨</button>
-              </span>
-            )}
           </span>
           <button type="button" onClick={printBed}>침상카드</button>
           <button type="button" onClick={onLabel}>투약라벨</button>
         </div>
       </div>}
+
+      {cmOpen && (
+        <div className="ns-nmd" role="dialog" aria-label="공통출력">
+          <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setCmOpen(false)} />
+          <div className="ns-nmb">
+            <header><b>공통출력</b><button type="button" onClick={() => setCmOpen(false)}>닫기</button></header>
+            <div className="ns-nmc">
+              <div className="ns-nstep"><b>조회일자</b><span>{date}</span><b>병동</b><span>{i.ward}</span><b>Duty</b><span>{duty}</span></div>
+              {CM_OPTS.map(([g, items]) => (
+                <div key={g}><p style={{ margin: '8px 0 2px', fontWeight: 700 }}>{g}</p>
+                  {items.map(k => <label key={k} className="ns-ncb"><input type="checkbox" checked={!!cmSel[k]} onChange={e => setCmSel(c => ({ ...c, [k]: e.target.checked }))} />{k}</label>)}
+                </div>
+              ))}
+              <div className="ns-nfa"><button type="button" onClick={() => { setCmOpen(false); printSchedule([{ d: data, id: caseId }], date); }}>투약스케줄 (이 환자)</button><button type="button" onClick={() => { setCmOpen(false); printWarn(); }}>주의라벨</button><span style={{ flex: 1 }} /><button type="button" disabled={!Object.values(cmSel).some(Boolean)} onClick={() => { void commonPrint(); }}>출력</button><button type="button" onClick={() => setCmOpen(false)}>종료</button></div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {cmp && <OrderCompare data={data} today={date} onClose={() => setCmp(false)} />}
 
