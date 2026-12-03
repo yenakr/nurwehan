@@ -5,21 +5,21 @@ import type { ChartData, Row } from '../types';
 import { vnow } from '../vclock';
 
 type R = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null };
-type Pt = { r: R; d: ChartData };
+export type Pt = { r: R; d: ChartData };
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 const ymd = (t: Date) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
 const hhmm = (t: Date) => `${p2(t.getHours())}:${p2(t.getMinutes())}`;
-const bedOf = (p: Pt) => p.r.bed || p.d.info.bed || '';
+export const bedOf = (p: Pt) => p.r.bed || p.d.info.bed || '';
 // 병실/병상 나누기: 703-1 -> 703, 1
-const split = (b: string) => { const m = b.match(/^(\d+)[-\s]?(\d+)?/); return m ? [m[1], m[2] || ''] : [b, '']; };
+export const split = (b: string) => { const m = b.match(/^(\d+)[-\s]?(\d+)?/); return m ? [m[1], m[2] || ''] : [b, '']; };
 const sexAge = (d: ChartData, r: R) => (d.info.ageSex || r.ageSex || '').replace(/\s/g, '');
 // 'MM-DD HH:mm' 또는 'YYYY-MM-DD HH:mm' 에서 월일, 시각 꺼내기
 const stampOf = (s?: string) => { const m = (s || '').match(/(?:\d{4}-)?(\d{2})-(\d{2})\s+(\d{2}:\d{2})/); return m ? { md: `${m[1]}-${m[2]}`, hm: m[3] } : null; };
 const bstSorted = (d: ChartData) => [...(d.bst || [])].filter(r => r.glu && stampOf(r.time)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
 // 병동 환자들의 차트를 읽어 온다(현재 환자는 화면의 데이터를 그대로 쓴다)
-function useWardPts(roster: R[], ward: string, caseId: string, data: ChartData) {
+export function useWardPts(roster: R[], ward: string, caseId: string, data: ChartData) {
   const [pts, setPts] = useState<Pt[] | null>(null);
   useEffect(() => {
     let off = false;

@@ -8,6 +8,7 @@ import Handoff from './Handoff';
 import WardLists from './WardLists';
 import WardWins, { InfectionNotice } from './WardWins';
 import RefLists from './RefLists';
+import OpdWins from './OpdWins';
 import DocMemo from './DocMemo';
 import { ScalePick, SCALE_ITEMS } from './EhrForms';
 import { vnow } from '../vclock';
@@ -106,11 +107,11 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], cprrec: [900, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560], bst: [1020, 640], miss: [1100, 680], tfn: [1100, 760], prn: [1020, 640], imgrsv: [1100, 640] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], cprrec: [900, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560], bst: [1020, 640], miss: [1100, 680], tfn: [1100, 760], prn: [1020, 640], imgrsv: [1100, 640], hist: [1100, 640], cert: [1180, 720], cmnstat: [1200, 600], opdrsv: [1100, 520], opdcal: [1200, 720], unauthw: [1000, 600] };
 const STUBS: { id: string; label: string }[] = [
-  { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
+  { id: 's:edu', label: '통합 교육자료 관리' }, { id: 'hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
-  { id: 's:ptcnd', label: '환자조회 조건설정' }, { id: 's:hbv', label: 'B형수직감염 환자조회' }, { id: 's:pathq', label: '병리검사 진행사항' }, { id: 's:cert', label: '제증명서 작성/조회' },
+  { id: 's:ptcnd', label: '환자조회 조건설정' }, { id: 's:hbv', label: 'B형수직감염 환자조회' }, { id: 's:pathq', label: '병리검사 진행사항' }, { id: 'cert', label: '제증명서 작성/조회' },
   { id: 's:ref1', label: '진료협력센터 심평원 의뢰서' }, { id: 's:ref2', label: '진료협력센터 진료정보교류 의뢰서' }, { id: 's:ref3', label: '진료협력센터 진료정보교류 의뢰서(기간별)' }, { id: 's:dtl', label: 'DAILY TOTAL LAB(병동)' },
   { id: 's:labcd', label: '검사코드정보조회' }, { id: 's:drugs', label: '의약품집' }, { id: 's:abbr', label: '표준/금기약어' }, { id: 's:dmg', label: '약제파손발생보고조회' }, { id: 's:norcv', label: '약품미수령요청조회' },
   { id: 's:chemo', label: '항암제 투여환자 조회' }, { id: 's:dxpt', label: '상병별 환자조회' }, { id: 's:dpmv', label: '진료과별 전입전출 조회' }, { id: 's:roomst', label: '병동별 병실현황 조회' },
@@ -123,20 +124,21 @@ const STUBS: { id: string; label: string }[] = [
   { id: 's:narc', label: '마약관리' }, { id: 's:blood', label: '혈액관리' }, { id: 's:path', label: '병리검사 바코드 출력' }, { id: 's:bchk', label: '병동일괄채혈(간호)' },
   { id: 's:sched', label: '일정관리' }, { id: 'dna', label: '간호활동(Daily Nursing Activity)' }, { id: 's:mealq', label: '식사내역조회' },
   { id: 's:rev', label: '심사요청' }, { id: 's:wprint', label: '병동일괄출력' },
+  { id: 'cmnstat', label: '공통업무지원 의뢰현황' }, { id: 'opdrsv', label: '외래검사예약현황(환자별)' }, { id: 'opdcal', label: '외래예약' }, { id: 'unauthw', label: '미인증 기록관리(작성자별)' },
   { id: 's:team', label: '병실팀관리' }, 
 ];
 
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: [] },
-  { name: '정보조회', items: ['s:edu', 's:hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 's:cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 'fee', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 'imgrsv', 's:round2', 'overview', 'prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
+  { name: '정보조회', items: ['s:edu', 'hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 'cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 'fee', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 'imgrsv', 's:round2', 'overview', 'prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
   { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 'body', 'bulk', 'bst', 'bstw', 's:poct', 'tfn', 's:preop', 's:cpr', 'miss', 's:emr', 'vitals', 'nact', 'unauth', 'caution', 'allergy', 'chk'] },
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp', 'dose', 'narcq', 'guide'] },
-  { name: '예약', items: ['adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 'dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover'] },
+  { name: '예약', items: ['opdcal', 'opdrsv', 'adm', 'discharge'] },
+  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 'dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover', 'cmnstat'] },
   { name: '회송', items: [] },
-  { name: '의무기록', items: [] },
+  { name: '의무기록', items: ['unauthw'] },
   { name: '인력', items: [] },
   { name: '교육', items: [] },
   { name: '연결', items: [] },
@@ -482,7 +484,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'bstw', 'miss', 'tfn', 'prn', 'imgrsv', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'bstw', 'miss', 'tfn', 'prn', 'imgrsv', 'hist', 'cert', 'cmnstat', 'opdrsv', 'opdcal', 'unauthw', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1975,6 +1977,8 @@ export default function EhrNurse({
               <DcPlan data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'mat' ? (
               <ProcInput data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : (w === 'hist' || w === 'cert' || w === 'cmnstat' || w === 'opdrsv' || w === 'opdcal' || w === 'unauthw') ? (
+              <OpdWins kind={w} data={data} setData={setData} roster={roster} ward={i.ward || ''} caseId={caseId} userName={userName} onClose={onClose} />
             ) : (w === 'prn' || w === 'imgrsv') ? (
               <RefLists kind={w} data={data} roster={roster} ward={i.ward || ''} caseId={caseId} onClose={onClose} />
             ) : (w === 'bst' || w === 'bstw' || w === 'miss' || w === 'tfn') ? (
