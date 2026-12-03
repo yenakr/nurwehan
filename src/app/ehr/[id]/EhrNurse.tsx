@@ -1356,11 +1356,13 @@ export default function EhrNurse({
           <div className="ns-nmb">
             <header><b>구두처방 간호입력</b><button type="button" onClick={() => setVdlg(null)}>닫기</button></header>
             <div className="ns-nmc">
-              <label className="ns-ncb">처방의 <input value={vf.doc} onChange={e => setVf(x => ({ ...x, doc: e.target.value }))} placeholder={data.info.doctor || ''} style={{ marginLeft: 6, width: 120 }} /></label>
-              <label className="ns-ncb">전달방법 <select value={vf.way} onChange={e => setVf(x => ({ ...x, way: e.target.value }))} style={{ marginLeft: 6 }}>{['구두', '전화'].map(o => <option key={o}>{o}</option>)}</select></label>
-              <label className="ns-ncb">전달시각 <input type="time" value={vf.at} onChange={e => setVf(x => ({ ...x, at: e.target.value }))} style={{ marginLeft: 6 }} /></label>
-              <label className="ns-ncb">기록시각 <input type="time" value={vf.rec} onChange={e => setVf(x => ({ ...x, rec: e.target.value }))} style={{ marginLeft: 6 }} /></label>
-              <textarea rows={3} value={vf.text} onChange={e => setVf(x => ({ ...x, text: e.target.value }))} placeholder="처방 내용" aria-label="처방 내용" style={{ width: '100%', marginTop: 6 }} />
+              <div className="ns-vf">
+                <label><span>처방의</span><input value={vf.doc} onChange={e => setVf(x => ({ ...x, doc: e.target.value }))} placeholder={data.info.doctor || ''} /></label>
+                <label><span>전달방법</span><select value={vf.way} onChange={e => setVf(x => ({ ...x, way: e.target.value }))}>{['구두', '전화'].map(o => <option key={o}>{o}</option>)}</select></label>
+                <label><span>전달시각</span><input type="time" value={vf.at} onChange={e => setVf(x => ({ ...x, at: e.target.value }))} /></label>
+                <label><span>기록시각</span><input type="time" value={vf.rec} onChange={e => setVf(x => ({ ...x, rec: e.target.value }))} /></label>
+                <label className="w"><span>처방 내용</span><textarea rows={3} value={vf.text} onChange={e => setVf(x => ({ ...x, text: e.target.value }))} aria-label="처방 내용" /></label>
+              </div>
               <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" disabled={!vf.text.trim()} onClick={() => { const n: Row = { name: vf.text.trim(), dose: '', unit: '', route: '', cnt: '', pri: '구두', st: '', sd: todayStr, ed: '', vdoc: vf.doc.trim() || data.info.doctor || '', vby: userName, vway: vf.way, vat: vf.at, vrec: vf.rec }; const at = vdlg.idx; setData(d => ({ ...d, orders: [...d.orders.slice(0, at + 1), n, ...d.orders.slice(at + 1)] })); setVdlg(null); }}>저장</button><button type="button" onClick={() => setVdlg(null)}>취소</button></div>
             </div>
           </div>
@@ -2342,6 +2344,11 @@ export default function EhrNurse({
         .ns-chip.ns-x { background: rgba(100,116,139,.2); color: #475569; }
         .ns-nft { display: flex; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 8px; margin-top: auto; }
         .ns-nft button { border: 1px solid #aaa; background: #ececec; color: #111; border-radius: 6px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+        .ns-vf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+        .ns-vf label { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .ns-vf label.w { grid-column: 1 / -1; }
+        .ns-vf span { font-size: 12px; color: var(--sub-text); font-weight: 600; }
+        .ns-vf input, .ns-vf select, .ns-vf textarea { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+        .ns-vf textarea { height: auto; min-height: 80px; padding: 8px 10px; resize: vertical; }
         .ns-ncb { display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; }
         .ns-ncb input { width: 16px; height: 16px; }
         .ns-nsticky { width: 100%; box-sizing: border-box; border: 1px solid #e6d9a3; border-radius: 6px; padding: 10px; font: inherit; background: #fcf1d0; color: #3b3320; resize: vertical; }
