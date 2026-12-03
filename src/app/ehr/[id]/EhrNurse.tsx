@@ -443,6 +443,8 @@ export default function EhrNurse({
   const [chip, setChip] = useState('');
   const [pmOpen, setPmOpen] = useState(false);
   const [actOn, setActOn] = useState(false);
+  const [actH, setActH] = useState(0); // 간호활동 창 높이(px), 위쪽 경계를 끌어 조절
+  const [actCtx, setActCtx] = useState<{ x: number; y: number } | null>(null);
   // 화면 틀이 창 높이에 딱 맞도록 틀 위쪽 위치를 잰다. 영역별로 따로 스크롤한다
   useEffect(() => {
     const root = document.documentElement;
@@ -977,7 +979,8 @@ export default function EhrNurse({
         });
         const sigOf = (k: string, c: number) => { try { return (JSON.parse(data.memos.find(m => m.type === 'nact' && m.key === k && m.date === todayS)?.sigs || '{}') as Record<string, string>)[c] || ''; } catch { return ''; } };
         return (
-          <div className="ns-act">
+          <div className="ns-act" style={actH ? { maxHeight: actH, height: actH } : undefined} onContextMenu={e => { e.preventDefault(); setActCtx({ x: Math.min(e.clientX, window.innerWidth - 150), y: Math.max(8, e.clientY - 44) }); }}>
+            <div className="ns-acth" role="separator" aria-label="높이 조절" title="끌어서 높이 조절" onPointerDown={e => { const y0 = e.clientY, h0 = (e.currentTarget.parentElement as HTMLElement).offsetHeight; const mv = (ev: PointerEvent) => setActH(Math.max(80, Math.min(window.innerHeight - 160, h0 + (y0 - ev.clientY)))); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }} />
             <table>
               <thead><tr><th>항목</th><th>Checklist</th><th>위치</th><th>세부활동</th>{[1, 2, 3, 4, 5, 6].map(c => <th key={c}>{c}회</th>)}</tr></thead>
               <tbody>
@@ -1312,7 +1315,7 @@ export default function EhrNurse({
           {([['일일관리', ''], ['마약처방', 'narcq'], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
         <div className="ns-bbr">
-          <button type="button" className={actOn ? 'ns-bp' : ''} aria-pressed={actOn} onClick={() => setActOn(v => !v)}>간호활동</button>
+          <button type="button" className={actOn ? 'ns-bp' : ''} aria-pressed={actOn} onClick={() => setActOn(v => !v)} onContextMenu={e => { e.preventDefault(); setActCtx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY - 44 }); }}>간호활동</button>
           <button type="button" onClick={printOrders}>처방출력</button>
           <span className="ns-cm">
             <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>공통출력</button>
@@ -1382,6 +1385,12 @@ export default function EhrNurse({
         </div>
       )}
 
+      {actCtx && (<>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setActCtx(null)} onContextMenu={e => { e.preventDefault(); setActCtx(null); }} />
+        <div className="ns-fl-m" style={{ left: actCtx.x, top: actCtx.y, position: 'fixed', zIndex: 41 }}>
+          <button type="button" onClick={() => { setActCtx(null); openMenu('dna'); }}>간호활동 설정</button>
+        </div>
+      </>)}
       {cmp && <OrderCompare data={data} today={date} onClose={() => setCmp(false)} />}
 
       {cert && (() => {
@@ -2363,6 +2372,9 @@ export default function EhrNurse({
         .ns-act table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px !important; }
         .ns-act th { position: sticky; top: 0; background: var(--muted-background); border: 1px solid var(--border); padding: 4px 8px; white-space: nowrap; font-weight: 600; }
         .ns-act td { border: 1px solid var(--border); padding: 4px 8px; text-align: center; height: 26px; } .ns-act td.l { text-align: left; } .ns-act td.ns-ac { cursor: pointer; width: 60px; }
+        .ns-bbar button.ns-bp { background: #0a3560; border-color: #0a3560; color: #fff; }
+        .ns-acth { position: sticky; top: 0; z-index: 5; height: 7px; margin-bottom: -7px; cursor: ns-resize; background: transparent; touch-action: none; }
+        .ns-acth:hover { background: rgba(10,53,96,.25); }
         .ns-bp.ns-bon { background: #0a3560; border-color: #0a3560; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
         .ns-bp { background: var(--primary); color: #fff; border-color: var(--primary); }
         @media (max-width: 980px) {
