@@ -1245,7 +1245,7 @@ export default function EhrNurse({
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
-                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 470)), position: 'fixed', zIndex: 41 }}>
+                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470))), position: 'fixed', zIndex: 41 }}>
                     {dctx.lab ? <>
                       <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>
                       <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>
@@ -2060,7 +2060,7 @@ export default function EhrNurse({
         .ns-nch button { font: inherit; font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
         .ns-lbw { padding: 0 12px 10px; }
         .ns-lbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-        .ns-lbs .ns-lb { padding: 3px 1px; font-size: 11px; line-height: 1.2; min-height: 26px; text-align: center; white-space: normal; word-break: keep-all; min-width: 0; }
+        .ns-lbs .ns-lb { padding: 3px 0; font-size: 10.5px; letter-spacing: -0.04em; line-height: 1.2; min-height: 26px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; min-width: 0; }
         .ns-lb:disabled { cursor: default; }
         .ns-lb { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 11px; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
         .ns-lb.red { background: #dc2626; border-color: #dc2626; color: #fff; }
