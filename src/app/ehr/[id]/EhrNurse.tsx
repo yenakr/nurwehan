@@ -475,7 +475,7 @@ export default function EhrNurse({
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
-  const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
+  const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean; oth?: boolean } | null>(null);
   const [toName, setToName] = useState('');
   const [careHist, setCareHist] = useState(false);
   const [dotSel, setDotSel] = useState(-1);
@@ -940,7 +940,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); if (!lab && !((r.dose || r.route) && !/^check/i.test(r.name || ''))) return; e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.urg === '1' && <>[응급] </>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}{(r.hope || r.rsv) && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{[r.hope && `희망 ${r.hope.replace('T', ' ')}`, r.rsv && `예약 ${r.rsv.replace('T', ' ')}`].filter(Boolean).join(', ')}</span>}{r.pri === '구두' && r.vdoc && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>구두처방 {r.vdoc}, 간호입력 {r.vby}</span>}</td>
+                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); const oth = !lab && !((r.dose || r.route) && !/^check/i.test(r.name || '')); e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab: lab || oth, oth }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.urg === '1' && <>[응급] </>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}{(r.hope || r.rsv) && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{[r.hope && `희망 ${r.hope.replace('T', ' ')}`, r.rsv && `예약 ${r.rsv.replace('T', ' ')}`].filter(Boolean).join(', ')}</span>}{r.pri === '구두' && r.vdoc && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>구두처방 {r.vdoc}, 간호입력 {r.vby}</span>}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -1253,8 +1253,8 @@ export default function EhrNurse({
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
                   <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470))), position: 'fixed', zIndex: 41 }}>
                     {dctx.lab ? <>
-                      <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>
-                      <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>
+                      {!dctx.oth && <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>}
+                      {!dctx.oth && <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>}
                       <button type="button" onClick={() => { const o = data.orders[dctx.idx] || {}; setSf({ hope: o.hope || '', rsv: o.rsv || '', urg: o.urg === '1' }); setSdlg({ idx: dctx.idx }); setDctx(null); }}>희망, 예약일시 변경</button>
                       <button type="button" onClick={() => { setVf({ doc: '', text: '' }); setVdlg({ idx: dctx.idx }); setDctx(null); }}>구두처방 간호입력</button>
                     </> : <>
