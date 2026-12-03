@@ -2130,6 +2130,7 @@ export default function EhrNurse({
         .ns-rt th, .ns-rt td { border: 1px solid var(--border); padding: 3px 5px; text-align: left; }
         .ns-rt th { background: #f6f8fb; }
         .ns-rtn th, .ns-rtn td { white-space: nowrap; padding: 3px 3px; font-size: 11.5px; }
+        .ns-nfsec .ns-rt { margin-top: 0; } .ns-nfsec .ns-rt th, .ns-nfsec .ns-rt td { border: 0; border-top: 1px solid #eef2f6; padding: 3px 4px; } .ns-nfsec .ns-rt th { background: none; border-top: 0; border-bottom: 1px solid var(--border); }
         .ns-fl-t { overflow: auto; cursor: grab; user-select: none; max-height: 70vh; }
         .ns-fl-t:active { cursor: grabbing; }
         .ns-fl .ns-fl-c { position: sticky; left: 0; z-index: 2; background: #f6f8fb; min-width: 150px; text-align: left; }
