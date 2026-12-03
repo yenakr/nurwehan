@@ -1130,7 +1130,7 @@ export default function EhrNurse({
               ];
               return (
                 <div className="ns-lbw">
-                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue' || l.c === 'blk'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => { if (l.k === 'CPR') { openMenu('cprrec'); return; } setChip(chip === l.k ? '' : l.k); }}>{l.k}</button>)}</div>
+                  <div className="ns-lbs">{labs.map(l => <button key={l.k} type="button" disabled={!l.t || !l.c || l.c === 'blue' || l.c === 'blk'} className={`ns-lb ${l.c} ${chip === l.k ? 'sel' : ''}`} onClick={() => { if (l.k === 'CPR') { openMenu('cprrec'); return; } const gw = l.k === '낙상' ? '낙상예방 및 관리' : l.k === '욕창' ? '욕창예방 및 관리' : ''; if (gw) { setGrpH(''); setGrpI(''); openMenu(`grp:${gw}`); return; } setChip(chip === l.k ? '' : l.k); }}>{l.k}</button>)}</div>
                   {chip && <p>{labs.find(x => x.k === chip)?.t}</p>}
                 </div>
               );
