@@ -29,6 +29,7 @@ import { printNameTag, printTickets, type TicketKind } from '../print';
 import { DX, ACTS, MATS, DIETS, FORMS2, RET_KINDS, dxName, dxCode } from '../codes';
 import SkillPanel from '../skills/SkillPanel';
 import ChartDoc from './ChartDoc';
+import CursorLoading from './CursorLoading';
 import FormPanel, { FORMS, FORM_CSS, type FormKey } from './EhrForms';
 
 type ListKey =
@@ -696,7 +697,10 @@ export default function EhrEditor({
   const [data, setData] = useState<ChartData>(initial);
   const [tab, setTab] = useState<TabId>('notes');
   const [noteQ, setNoteQ] = useState('');
-  const [screen, setScreen] = useState<'main' | 'doc' | 'chart'>('main');
+  const [screen, setScreenRaw] = useState<'main' | 'doc' | 'chart'>('main');
+  const [switching, setSwitching] = useState(false);
+  // 화면(간호 화면, 병동뷰, 편집)을 바꿀 때도 환자를 열 때와 같은 로딩 커서를 보여 준다
+  const setScreen = (s: 'main' | 'doc' | 'chart') => { setSwitching(true); setTimeout(() => { setScreenRaw(s); setTimeout(() => setSwitching(false), 160); }, 40); };
   const [warnOpen, setWarnOpen] = useState(false);
   const [win, setWin] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
@@ -1306,6 +1310,7 @@ export default function EhrEditor({
       )}
       {fb && <div className="cmt ai"><b style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><AiMark size={14} />AI 피드백</b><button type="button" className="cx" aria-label="닫기" onClick={() => setFb('')}>&times;</button><p>{fb}</p></div>}
 
+      {switching && <CursorLoading />}
       <fieldset disabled={locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       {screen === 'main' ? (
         <EhrNurse

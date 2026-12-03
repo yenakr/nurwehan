@@ -24,9 +24,10 @@ export default async function EhrPage({ searchParams }: { searchParams: Promise<
     const card = { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, minHeight: 280, padding: 32, borderRadius: 16, background: 'var(--background)', border: '2px solid var(--border)', textDecoration: 'none', color: 'inherit' } as const;
     return (
       <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', display: 'grid', alignItems: 'center', padding: '28px 0' }}>
-        <div className="container" style={{ maxWidth: 980 }}>
+        <div className="container" style={{ maxWidth: 980, width: '100%' }}>
+          <style>{`.ehrPick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } @media (max-width: 700px) { .ehrPick { grid-template-columns: 1fr; } }`}</style>
           <h1 style={{ margin: '0 0 22px', fontSize: 24, textAlign: 'center' }}>어떤 EHR로 연습할까요?</h1>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 18 }}>
+          <div className="ehrPick">
             <a href="/ehr?go=1" style={{ ...card, borderColor: 'var(--primary)' }}>
               <span style={{ fontSize: 40 }}>🏥</span>
               <b style={{ fontSize: 22 }}>널위한병원 EHR</b>
