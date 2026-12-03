@@ -1,5 +1,6 @@
 'use client';
 
+import { PatientSummary } from './PatientSummary';
 import DietWin from './DietWin';
 import Handoff from './Handoff';
 import WardLists from './WardLists';
@@ -66,6 +67,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'druginfo', label: '약물정보조회' },
   { id: 'wardpt', label: '병동별환자조회' },
   { id: 'staff', label: '의료진, Notify' },
+  { id: 'psum', label: 'Patient Summary' },
   { id: 'patinfo', label: '환자기본정보조회' },
   { id: 'qr', label: '환자 QR' },
   { id: 'dxhist', label: '상병등록' },
@@ -98,7 +100,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -463,7 +465,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'psum', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1020,7 +1022,7 @@ export default function EhrNurse({
                 {i.ageSex && <span className="ns-nsx">{i.ageSex}</span>}
               </div>
               <div className="ns-nh2">
-                {i.ptNo && <span className="ns-nno">{i.ptNo}</span>}
+                {i.ptNo && <span className="ns-nno">{i.ptNo}<button type="button" className="ns-nsum" title="Patient Summary" aria-label="Patient Summary" onClick={() => openMenu('psum')}>&rsaquo;</button></span>}
                 <span className="ns-lnk" style={{ cursor: 'pointer', textDecoration: 'underline' }} onClick={() => openMenu('staff')}>{[DEPTS.find(x => x.code === i.dept)?.code || i.dept, i.ins || '본원'].filter(Boolean).join(' /')}</span>
                 <span>{[i.doctor, i.attending].filter(Boolean).join('/')}</span>
               </div>
@@ -1778,6 +1780,8 @@ export default function EhrNurse({
               <NurseInitWin data={data} setData={setData} />
             ) : w === 'body' ? (
               <BodyWin data={data} setData={setData} userName={userName} onClose={onClose} />
+            ) : w === 'psum' ? (
+              <PatientSummary data={data} />
             ) : w === 'dna' ? (
               <DnaWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'care' ? (
@@ -1943,6 +1947,7 @@ export default function EhrNurse({
         .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
         .ns-nph b { font-size: 18px; color: #fff; }
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
+        .ns-nph .ns-nno .ns-nsum { margin-left: 5px; padding: 0 4px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
         .ns-nph .ns-nno { margin-left: auto; font-size: 12px; font-weight: 700; color: #e8c97a; border: 1px solid rgba(232,201,122,.5); border-radius: 4px; padding: 1px 7px; }
         .ns-nkv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; font-size: 13px; }
         .ns-nkv dt { color: var(--sub-text); font-size: 12px; white-space: nowrap; }
