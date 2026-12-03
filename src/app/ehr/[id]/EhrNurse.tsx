@@ -1076,8 +1076,8 @@ export default function EhrNurse({
                   const iso = i.iso && i.iso !== '해당 없음' && i.iso !== '없음' ? i.iso : '';
                   const alg = i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? i.allergy : '';
                   return <>
-                    <button type="button" className={`ns-ci ${iso ? 'on-g' : ''} ${chip === '감염' ? 'sel' : ''}`} disabled={!iso} title={iso ? `격리 ${iso}` : ''} onClick={() => setChip(chip === '감염' ? '' : '감염')}>감염</button>
-                    <button type="button" className={`ns-ci ${alg ? 'on-o' : ''} ${chip === '알레르기' ? 'sel' : ''}`} disabled={!alg} onClick={() => setChip(chip === '알레르기' ? '' : '알레르기')}>알레르기</button>
+                    <button type="button" className={`ns-ci ${iso ? 'on-g' : ''} ${chip === '감염' ? 'sel' : ''}`} disabled={!iso} title={iso ? `격리 ${iso}` : ''} onClick={() => openMenu('caution')}>감염</button>
+                    <button type="button" className={`ns-ci ${alg ? 'on-o' : ''} ${chip === '알레르기' ? 'sel' : ''}`} disabled={!alg} onClick={() => openMenu('allergy')}>알레르기</button>
                     <span style={{ flex: 1 }} />
                     <button type="button" className="ns-ci ns-cp" disabled title="검체 바코드" aria-label="검체 바코드">|||</button>
                     <span className="ns-cpw">
