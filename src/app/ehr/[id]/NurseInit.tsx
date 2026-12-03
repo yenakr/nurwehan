@@ -10,6 +10,8 @@ type Sec = { h?: string; f: F[] };
 const YN = ['무', '유'];
 const NORM = ['정상', '이상'];
 
+const wOf = (f: F) => { const m = f.opts ? Math.max(...f.opts.map(o => o.length), f.label.length * 0.9) : Math.max(f.label.length * 1.2, 12); return `min(100%, ${Math.round(Math.min(Math.max(m * 13 + (f.opts ? 44 : 20), 120), 300))}px)`; };
+
 // 간호초기평가(성인) 항목. 기존 간호정보조사지(info)와 같은 키를 쓴다
 const TABS: { t: string; s: Sec[] }[] = [
   { t: '(1) 기본정보', s: [{ f: [
@@ -113,7 +115,7 @@ export default function NurseInitWin({ data, setData }: { data: ChartData; setDa
             {sec.h && <h4>{sec.h}</h4>}
             <div className="nig">
               {sec.f.map(f => (
-                <label key={f.k} className={f.area ? 'wide' : ''}>
+                <label key={f.k} className={f.area ? 'wide' : ''} style={f.area ? undefined : { width: wOf(f) }}>
                   <span>{f.label}</span>
                   {f.area ? <textarea rows={3} value={v(f.k)} onChange={e => set(f.k, e.target.value)} />
                     : f.opts ? (
@@ -128,7 +130,7 @@ export default function NurseInitWin({ data, setData }: { data: ChartData; setDa
         ))}
       </div>
       <style>{RW_CSS}</style>
-      <style>{`.nis h4{margin:10px 0 4px;font-size:13px}.nig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 12px}.nig label{display:flex;flex-direction:column;align-items:stretch;gap:2px}.nig label span{color:#555;font-size:12px}.nig .wide{grid-column:1/-1}.nig input,.nig select{width:100%;box-sizing:border-box}`}</style>
+      <style>{`.nis h4{margin:10px 0 4px;font-size:13px}.nig{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end}.nig label{display:flex;flex-direction:column;align-items:stretch;gap:2px}.nig label span{color:#555;font-size:12px}.nig .wide{flex:1 1 100%}.nig input,.nig select{width:100%;box-sizing:border-box}`}</style>
     </div>
   );
 }
