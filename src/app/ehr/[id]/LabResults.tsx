@@ -48,10 +48,10 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   const today = md(`${vnow().toISOString().slice(5, 10)} 00:00`) || '';
   const items = useMemo(() => {
     const m = new Map<string, { d: string; n: string; ok: boolean }>();
-    [...pending, ...done, ...hist].forEach(r => { const d = md(r.time) || today; const k = `${d}|${r.name}`; const o = m.get(k); m.set(k, { d, n: r.name || '', ok: !!r.value || !!o?.ok }); });
-    data.imaging.forEach(r => { const d = md(r.time) || today; m.set(`${d}|${r.name}`, { d, n: r.name || '', ok: !!r.result }); });
+    if (tab !== 'txt') [...pending, ...done, ...hist].forEach(r => { const d = md(r.time) || today; const k = `${d}|${r.name}`; const o = m.get(k); m.set(k, { d, n: r.name || '', ok: !!r.value || !!o?.ok }); });
+    if (tab !== 'num') data.imaging.forEach(r => { const d = md(r.time) || today; m.set(`${d}|${r.name}`, { d, n: r.name || '', ok: !!r.result }); });
     return [...m.values()].filter(x => (stat === 'all' || (stat === 'ok') === x.ok) && (!slipF || slipOf(x.n) === slipF) && (!from || x.d >= from.slice(5)) && (!to || x.d <= to.slice(5))).sort((a, b) => b.d.localeCompare(a.d));
-  }, [pending, done, hist, data.imaging, from, to, today, stat, slipF]);
+  }, [pending, done, hist, data.imaging, from, to, today, stat, slipF, tab]);
   const grp = useMemo(() => {
     const g: { d: string; slips: { s: string; rows: typeof items }[] }[] = [];
     items.forEach(x => {
