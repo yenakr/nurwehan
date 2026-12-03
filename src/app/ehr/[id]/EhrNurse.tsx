@@ -2005,7 +2005,7 @@ export default function EhrNurse({
         .ns-ngrid > .ns-nc { overflow-x: auto; }
         .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
         .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
-        .ns-nf.ns-nfc { width: 40px; padding: 10px 4px; }
+        .ns-nf.ns-nfc { width: 40px; padding: 46px 4px 10px; }
         .ns-fighd { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 13px; color: var(--primary); }
         .ns-fighd span { display: inline-flex; gap: 4px; }
         .ns-nfc .ns-fighd { justify-content: center; }
