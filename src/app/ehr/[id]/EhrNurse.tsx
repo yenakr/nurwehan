@@ -356,6 +356,7 @@ export default function EhrNurse({
   const [c5, setC5] = useState<Record<string, boolean>>({ g2: true, g3: true });
   const [dbl, setDbl] = useState('');
   const [pt, setPt] = useState('');
+  const [doseAt, setDoseAt] = useState('');
   const [hold, setHold] = useState<string | null>(null);
   const [holdNote, setHoldNote] = useState('');
   const todayStr = (() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; })();
@@ -729,16 +730,17 @@ export default function EhrNurse({
   });
   const patch = (idx: number, p: Row) => setData(d => ({ ...d, orders: d.orders.map((o, j) => (j === idx ? { ...o, ...p } : o)), info: d.info.slotDay ? d.info : { ...d.info, slotDay: todayStr } }));
   const slots = slotsOf;
-  const perform = (it: Item) => {
+  const perform = (it: Item, at?: string) => {
+    const tm = at || hm();
     const used = slots(it.r);
     const next = `t${(used.length ? Number(used[used.length - 1].slice(1)) : 0) + 1}`;
-    const p: Row = { ck: '1', [next]: `${hm()} ${duty}/${userName}` };
+    const p: Row = { ck: '1', [next]: `${tm} ${duty}/${userName}` };
     if (HIGH.test(it.r.name || '') && dbl.trim()) p[`v${next.slice(1)}`] = dbl.trim();
     if (!isMed(it.r)) p.st = '완료';
     patch(it.i, p);
     // IV 투약량은 Flowsheet Intake(IV)에 자동 누적
     const ml = ivMl(it.r);
-    if (ml > 0) flowAdd(hm().slice(0, 2), ml);
+    if (ml > 0) flowAdd(tm.slice(0, 2), ml);
     // 검사 처방은 채혈(검체 채취) 시각을 남기고 결과를 일정 시간 뒤 자동 반영
     if (!isMed(it.r)) {
       const tests = labTestsFor(it.r.name || '');
@@ -746,7 +748,7 @@ export default function EhrNurse({
         const now = vnow().getTime();
         setData(d => {
           const keep = d.labs.filter(l => l.value || !tests.some(t => t.name === l.name));
-          const add = tests.map((t): Row => ({ name: t.name, value: '', unit: t.unit, min: String(t.min), max: String(t.max), sample: t.sample, time: `${date.slice(5)} ${hm()}`, col: `${date} ${hm()}`, due: String(now + 45 * 1000), ord: it.r.name || '' }));
+          const add = tests.map((t): Row => ({ name: t.name, value: '', unit: t.unit, min: String(t.min), max: String(t.max), sample: t.sample, time: `${date.slice(5)} ${tm}`, col: `${date} ${tm}`, due: String(now + 45 * 1000), ord: it.r.name || '' }));
           return { ...d, labs: [...keep, ...add] };
         });
       }
@@ -754,7 +756,7 @@ export default function EhrNurse({
     const used2 = matsFor(it.r);
     if (used2.length) {
       const act = isMed(it.r) ? '투약' : (it.r.name || '');
-      setData(d => ({ ...d, mat: [...d.mat, ...used2.map(([item, qty]): Row => ({ time: `${date.slice(5)} ${hm()}`, item, qty: String(qty), unit: MATS.find(m => m[0] === item)?.[1] || 'ea', act, by: userName }))] }));
+      setData(d => ({ ...d, mat: [...d.mat, ...used2.map(([item, qty]): Row => ({ time: `${date.slice(5)} ${tm}`, item, qty: String(qty), unit: MATS.find(m => m[0] === item)?.[1] || 'ea', act, by: userName }))] }));
     }
   };
   const holdDose = (it: Item, reason: string, note: string) => {
@@ -776,7 +778,7 @@ export default function EhrNurse({
     if (!live) { setOrdMsg('조회일이 오늘이 아니라 수행 처리할 수 없습니다'); return; }
     if (it.r.st === '추가') { setOrdMsg(`'${it.r.name}' 처방을 먼저 접수하세요`); return; }
     setOrdMsg('');
-    if (isMed(it.r)) { setC5({}); setDbl(''); setPt(''); setHold(null); setHoldNote(''); setChk(it); } else perform(it);
+    if (isMed(it.r)) { setC5({}); setDbl(''); setPt(''); setHold(null); setHoldNote(''); setDoseAt(hm()); setChk(it); } else perform(it);
   };
   const undo = (it: Item) => {
     if (!live) { setOrdMsg('조회일이 오늘이 아니라 수행 취소할 수 없습니다'); return; }
@@ -1433,7 +1435,7 @@ export default function EhrNurse({
         const al = (i.allergy || '').replace(/\(.*\)/, '').trim();
         const warn = al && !/^(없음|무|none|-)$/i.test(al) && (r.name || '').toLowerCase().includes(al.toLowerCase());
         const high = HIGH.test(r.name || '');
-        const need = ['p', 'd', 'q', 'r', 't', ...(warn ? ['a'] : []), ...(high ? ['h'] : [])];
+        const need = ['p', 'd', 'q', 'r', ...(warn ? ['a'] : []), ...(high ? ['h'] : [])];
         const ok = need.every(k => c5[k]);
         const row = (k: string, label: string) => <label className="ns-ncb"><input type="checkbox" checked={!!c5[k]} onChange={e => setC5(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>;
         const REASONS = ['환자 거부', '금식, 검사 예정', '구토, 삼킴 곤란', '활력징후 이상', '처방 확인 필요', '약 미도착', '기타'];
@@ -1449,13 +1451,13 @@ export default function EhrNurse({
                     {row('d', `약물: ${r.name}`)}
                     {row('q', `용량: ${r.dose || ''}${r.unit || ''}`)}
                     {row('r', `경로: ${r.route || '-'}`)}
-                    {row('t', `시간: ${hm()}`)}
+                    <div className="ns-ncb">투약시각 <input type="time" value={doseAt} max={hm()} onChange={e => setDoseAt(e.target.value > hm() ? hm() : e.target.value)} style={{ marginLeft: 6, padding: '0 8px', height: 30, width: 'auto' }} /></div>
                     {warn && <div className="ns-nwarn">{row('a', `알러지 주의: ${i.allergy}. 처방의에게 확인했나요?`)}</div>}
                     {high && <div className="ns-nwarn">{row('h', '고위험 약물: 용량, 농도, 펌프 설정을 둘이서 확인')}</div>}
                     <div className="ns-nfa">
                       <button type="button" onClick={() => setHold('')}>보류</button>
                       <button type="button" onClick={() => setChk(null)}>취소</button>
-                      <button type="button" className="ns-go" disabled={!ok} onClick={() => { perform(chk); setChk(null); }}>투약서명</button>
+                      <button type="button" className="ns-go" disabled={!ok || !doseAt || doseAt > hm()} onClick={() => { perform(chk, doseAt); setChk(null); }}>투약서명</button>
                     </div>
                   </>
                 ) : (
