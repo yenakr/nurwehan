@@ -1334,7 +1334,9 @@ export default function EhrNurse({
               <div className="ns-nstep"><b>조회일자</b><span>{date}</span><b>병동</b><span>{i.ward}</span><b>Duty</b><span>{duty}</span></div>
               {CM_OPTS.map(([g, items]) => (
                 <div key={g}><p style={{ margin: '8px 0 2px', fontWeight: 700 }}>{g}</p>
+<div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 16px' }}>
                   {items.map(k => <label key={k} className="ns-ncb"><input type="checkbox" checked={!!cmSel[k]} onChange={e => setCmSel(c => ({ ...c, [k]: e.target.checked }))} />{k}</label>)}
+</div>
                 </div>
               ))}
               <div className="ns-nfa"><button type="button" onClick={() => { setCmOpen(false); printSchedule([{ d: data, id: caseId }], date); }}>투약스케줄 (이 환자)</button><button type="button" onClick={() => { setCmOpen(false); printWarn(); }}>주의라벨</button><span style={{ flex: 1 }} /><button type="button" disabled={!Object.values(cmSel).some(Boolean)} onClick={() => { void commonPrint(); }}>출력</button><button type="button" onClick={() => setCmOpen(false)}>종료</button></div>
