@@ -8,7 +8,7 @@ import { DEPTS, staffOf, type Staff } from '../directory';
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const d = vnow(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
 
-// 실시간 연동이 아니므로 경과 시간으로 상태·답변을 모의한다
+// 실시간 연동이 아니므로 경과 시간으로 상태, 답변을 모의한다
 const mins = (t?: string) => { const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(t || ''); return m ? (vnow().getTime() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000 : 0; };
 const useTick = () => { const [, set] = useState(0); useEffect(() => { const id = setInterval(() => set(x => x + 1), 20000); return () => clearInterval(id); }, []); };
 const notiState = (m: Row): { st: string; reply: string } => {
@@ -238,7 +238,7 @@ function toMarkup(el: HTMLElement): string {
   return Array.from(el.childNodes).map((c, k) => walk(c, k === 0)).join('');
 }
 
-// 굵게·형광펜을 쓸 수 있는 간호메모 입력
+// 굵게, 형광펜을 쓸 수 있는 간호메모 입력
 export function RichMemo({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (ref.current) ref.current.innerHTML = toHtml(value); }, []); // eslint-disable-line react-hooks/exhaustive-deps

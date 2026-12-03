@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { ChartData, Row } from '../types';
 
-// 처방 비교: 두 날짜(기준일 · 비교일)를 좌우로 놓고 신규/중지/변경/유지를 색으로 구분한다.
+// 처방 비교: 두 날짜(기준일, 비교일)를 좌우로 놓고 신규/중지/변경/유지를 색으로 구분한다.
 type Ver = { name: string; dose: string; unit: string; cnt: string; route: string; pri: string; sd: string; ed: string };
 type Kind = '신규' | '중지' | '변경' | '유지';
 const FIELDS: [keyof Ver, string][] = [['dose', '용량'], ['unit', '단위'], ['cnt', '횟수'], ['route', '경로'], ['pri', '구분']];

@@ -25,7 +25,7 @@ export function enrich(s: Sample): Sample {
   const hsh = [...(info.ptNo || info.name || 'x')].reduce((a, c) => a + c.charCodeAt(0), 0);
   out.info = { ...info, blood: info.blood || ['A+', 'B+', 'O+', 'AB+', 'A-', 'O-'][hsh % 6], guardian: info.guardian || (key === 'child' ? '어머니 (가상)' : key === 'women' ? '배우자 (가상)' : '보호자 (가상)'), dataVer: SAMPLE_VER, ...(inpatient && info.dept && !info.attending ? { attending: residentName(info.dept) } : {}) };
 
-  // 처방: 단독투여·비급여 표시
+  // 처방: 단독투여, 비급여 표시
   if (orders.length && !orders.some(r => r.opt)) {
     out.orders = orders.map(r => {
       if (r.kind === 'sec' || r.kind === 'memo' || !r.name) return r;
@@ -34,13 +34,13 @@ export function enrich(s: Sample): Sample {
       return r;
     });
   }
-  // 협진: 의뢰일·회신의·실시일 칸 채움
+  // 협진: 의뢰일, 회신의, 실시일 칸 채움
   const cons: Row[] = (d.consult || []).map(r => ({ rdoc: r.st === '회신완료' ? residentName(r.rdept || '') : '', perf: r.st === '회신완료' ? r.date || day : '', ...r }));
   if (inpatient && !cons.length && ext.consult) ext.consult.forEach(([rdept, req, reply, st]) => cons.push({ date: day, dept: info.dept || '', doc: info.doctor || '', req, rdept, reply, st, rdoc: st === '회신완료' ? residentName(rdept) : '', perf: st === '회신완료' ? day : '' }));
   if (cons.length) out.consult = cons;
   // 식이처방이 비었으면 사례별 기본 식이
   if (!d.dietord?.length && !out.dietord && inpatient && ext.diet) out.dietord = [{ start: ymd(info.admit), end: '', type: ext.diet[0], st: '등록', by: info.doctor || '', note: ext.diet[1] }];
-  // 노티·서류요청·간호의사소통(메모 행)
+  // 노티, 서류요청, 간호의사소통(메모 행)
   const memos: Row[] = d.memos || [];
   const add: Row[] = [];
   if (inpatient && !memos.some(m => m.type === '노티')) (ext.noti || []).forEach(([hm, text, u]) => add.push({ type: '노티', text, doctor: info.doctor || '', rank: '주치의', dept: info.dept || '', urgent: u, status: '발송', time: `${day} ${hm}`, author: '박간호', shift: 'D' }));
@@ -55,7 +55,7 @@ export function enrich(s: Sample): Sample {
     const mo = (n: number) => { const t = new Date(`${day}T00:00:00`); t.setMonth(t.getMonth() - n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
     const V: [number, string, string, string][] = key === 'child'
       ? [[6, 'B형간염 (HepB)', '2차', '대퇴부'], [6, 'DTaP', '2차', '대퇴부'], [6, 'IPV (폴리오)', '2차', '대퇴부'], [6, 'Hib', '2차', '대퇴부'], [6, 'PCV (폐렴구균)', '2차', '대퇴부'], [8, 'BCG', '1차', 'Rt. 상완']]
-      : [[2, '인플루엔자 (독감)', '2026-27', 'Lt. 상완'], [96, 'Td (파상풍·디프테리아)', '추가', 'Lt. 상완'], [20, 'COVID-19', '추가', 'Lt. 상완']];
+      : [[2, '인플루엔자 (독감)', '2026-27', 'Lt. 상완'], [96, 'Td (파상풍, 디프테리아)', '추가', 'Lt. 상완'], [20, 'COVID-19', '추가', 'Lt. 상완']];
     V.forEach(([m, name, dose, site]) => add.push({ type: 'vacc', name, date: mo(m), dose, site, note: '' }));
   }
   // 처방 비교용 이력: 용량이 바뀐 약 1건, 전일에 중지된 처방 1건
@@ -132,7 +132,7 @@ export function enrich(s: Sample): Sample {
     });
     if (rows.length) out.sched = rows;
   }
-  // 입원일~가상 오늘 전날까지의 일별 처방·투약·활력·I&O·기록
+  // 입원일~가상 오늘 전날까지의 일별 처방, 투약, 활력, I&O, 기록
   if (inpatient) {
     const h = buildHistory({ key, info: out.info || info, orders: out.orders || orders, memos: out.memos || memos, vitals: d.vitals || [], io: d.io || [], notes: d.notes || [], progress: d.progress || [], mar: d.mar || [], surgery: d.surgery || [] });
     Object.assign(out, { orders: h.orders, memos: h.memos, vitals: h.vitals, io: h.io, notes: h.notes, progress: h.progress, mar: h.mar, info: h.info });

@@ -22,7 +22,7 @@ const origin = (p: P | null | undefined, e?: { saved?: Item }) => {
   const k = p?.sampleKey || '';
   if (k && BASE.has(k)) return '기본';
   if (k.startsWith('v:')) return '가상';
-  if ((e?.saved?.title || p?.title || '').startsWith('AI ·')) return 'AI';
+  if ((e?.saved?.title || p?.title || '').startsWith('AI , ')) return 'AI';
   return '직접';
 };
 const stay = (admit: string | null | undefined) => {
@@ -95,7 +95,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
     }
   };
 
-  // 병동: 병상 단위 / 외래·응급: 샘플 + 직접 추가한 환자
+  // 병동: 병상 단위 / 외래, 응급: 샘플 + 직접 추가한 환자
   type Entry = { key: string; label: string; room?: { no: number; size: number; first: boolean }; p: P | null; saved?: Item; make: () => { title: string; subject: string | null; data: unknown } };
   let entries: Entry[] = [];
   if (view.kind === 'ward') {

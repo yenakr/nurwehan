@@ -315,7 +315,7 @@ export const USAGE: Usage[] = [
 export const USAGE_MAP = new Map(USAGE.map(u => [u.code, u]));
 export const KIND_LABEL: Record<number, string> = { 1: '내복약', 2: '주사약', 3: '외용제' };
 
-// 처방의 경로·횟수에서 용법코드를 유추 (경구약: 1일 n회 식후 → nP, 주사: 경로 그대로)
+// 처방의 경로, 횟수에서 용법코드를 유추 (경구약: 1일 n회 식후 → nP, 주사: 경로 그대로)
 export function usageOf(r: Record<string, string | undefined>): string {
   const route = (r.route || '').trim();
   if (!route) return '';

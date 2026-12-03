@@ -48,7 +48,7 @@ const ROUTE_KO: Record<string, string> = { PO: '경구', SL: '설하', IV: '정�
 const ap = (t: string) => { const h = Number(t.slice(0, 2)); return `${String(h % 12 === 0 ? 12 : h % 12).padStart(2, '0')}${h < 12 ? 'AM' : 'PM'}`; };
 const isHome = (r: Row) => /지참|home/i.test(`${r.pri || ''} ${r.name || ''} ${r.memo || ''}`);
 
-// 투약라벨: 투약 시각마다 한 장. 왼쪽에 환자·약 정보, 오른쪽에 큰 QR, 아래에 경로·횟수와 시각
+// 투약라벨: 투약 시각마다 한 장. 왼쪽에 환자, 약 정보, 오른쪽에 큰 QR, 아래에 경로, 횟수와 시각
 export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: string) {
   const i = d.info;
   const meds = d.orders.filter(r => r.kind !== 'sec' && r.kind !== 'memo' && r.pri !== 'D/C' && r.st !== '취소' && (r.dose || r.route) && (kind === '전체' || kindOf(r) === kind));
@@ -60,7 +60,7 @@ export function printTickets(d: ChartData, kind: TicketKind | '전체', id?: str
   const RO = ['PO', 'SL', 'IV', 'IM', 'SC', 'ID', 'IVF', 'CIV', 'INH', 'TOP', 'PR', 'NG', 'L-tube'];
   const ro = (r: Row) => { const k = RO.indexOf((r.route || '').toUpperCase()); return k < 0 ? RO.length : k; };
   meds.sort((x, y) => KO.indexOf(kindOf(x)) - KO.indexOf(kindOf(y)) || ro(x) - ro(y));
-  // 시간대 순으로 나누고, 같은 시각 안에서는 종류·경로별로 묶는다. PRN은 맨 뒤에 따로.
+  // 시간대 순으로 나누고, 같은 시각 안에서는 종류, 경로별로 묶는다. PRN은 맨 뒤에 따로.
   const ents = meds.flatMap(r => {
     const times = r.pri === 'PRN' ? [''] : timesFor(r, 'med').length ? timesFor(r, 'med') : [''];
     return times.map(t => ({ r, t, prn: r.pri === 'PRN' }));
@@ -99,7 +99,7 @@ ${i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? `<div class="a
 const SCH_HOURS = ['00', '06', '07', '08', '12', '13', '14', '17', '18', '21', '22'];
 const HIGHRX = /insulin|인슐린|heparin|헤파린|kcl|potassium|칼륨|morphine|fentanyl|midazolam|digoxin|warfarin|propofol|항암|clexane|lantus|novorapid|f-rbc/i;
 
-// 투약스케줄: 가로 A4. 환자·처방별 한 줄, 시간대별 칸에 예정(○)/수행(●) 표시
+// 투약스케줄: 가로 A4. 환자, 처방별 한 줄, 시간대별 칸에 예정(○)/수행(●) 표시
 export function printSchedule(list: { d: ChartData; id: string }[], date: string) {
   const col = (t: string) => { const h = Number(t.slice(0, 2)); return SCH_HOURS.reduce((b, c) => (Math.abs(Number(c) - h) < Math.abs(Number(b) - h) ? c : b), SCH_HOURS[0]); };
   const rows: string[] = [];

@@ -69,8 +69,6 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
   const inSel = (n: string, d?: string) => !picked.length || (d ? (!picked.some(k => k.startsWith(`${d}|`)) || pk.has(`${d}|${n}`)) : picked.some(k => k.endsWith(`|${n}`)));
   const cur = sel && dates.includes(sel) ? sel : dates[dates.length - 1] || '';
   const rows = done.filter(r => md(r.time) === cur && inSel(r.name || '', cur) && (!abn || flagOf(r)));
-  const unack = done.filter(r => flagOf(r) && !r.ack).length;
-  const ack = (r: Row) => setData(d => ({ ...d, labs: d.labs.map(x => (x === r ? { ...x, ack: `${vnow().toTimeString().slice(0, 5)} ${userName}` } : x)) }));
   const names = [...new Set([...done, ...hist].map(r => r.name || ''))].filter(n => n && inSel(n));
   const tsAt = (name: string, d: string): Row | undefined => [...done, ...hist].filter(r => r.name === name && md(r.time) === d).slice(-1)[0];
 
@@ -169,7 +167,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
       {tab === 'prog' && (
         <div className="lr-sc">
           <table>
-            <thead><tr><th>처방일</th><th>검사명</th><th>검체</th><th>진행</th><th>접수·채혈</th><th>결과</th></tr></thead>
+            <thead><tr><th>처방일</th><th>검사명</th><th>검체</th><th>진행</th><th>접수, 채혈</th><th>결과</th></tr></thead>
             <tbody>
               {[...pending, ...done].filter(r => inSel(r.name || '', md(r.time) || today)).map((r, k) => (
                 <tr key={k}>
@@ -191,23 +189,21 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
               <select value={cur} onChange={e => setSel(e.target.value)}>{dates.slice().reverse().map(d => <option key={d} value={d}>{d}</option>)}</select>
             </label>
             <label><input type="checkbox" checked={abn} onChange={e => setAbn(e.target.checked)} />Abnormal Only</label>
-            <span>미확인 이상치 <b style={{ color: unack ? '#dc2626' : 'inherit' }}>{unack}건</b></span>
             <span style={{ marginLeft: 'auto', color: 'var(--sub-text)' }}>{rows.length}건 조회</span>
           </div>
           <div className="lr-sc">
             <table>
-              <thead><tr><th>검사코드</th><th>검사명</th><th>결과</th><th>단위</th><th>Min</th><th>Max</th><th>검체</th><th>접수일시</th><th>검사일시</th><th>보고일시</th><th>구분</th><th>판독의</th><th>확인</th></tr></thead>
+              <thead><tr><th>검사코드</th><th>검사명</th><th>결과</th><th>단위</th><th>Min</th><th>Max</th><th>검체</th><th>접수일시</th><th>검사일시</th><th>보고일시</th><th>구분</th><th>판독의</th></tr></thead>
               <tbody>
                 {rows.map((r, k) => {
                   const f = flagOf(r);
                   const hm = hmOf(r.time) || '00:00';
                   return (
-                    <tr key={k} className={f && !r.ack ? 'un' : ''}>
+                    <tr key={k} className={f ? 'un' : ''}>
                       <td>{code(r.name || '')}</td><td>{r.name}</td>
                       <td className={`n ${f}`}>{mark(f)}{r.value}</td><td>{r.unit}</td><td className="n">{r.min}</td><td className="n">{r.max}</td><td>{r.sample}</td>
                       <td>{md(r.time)} {addMin(hm, -30)}</td><td>{md(r.time)} {addMin(hm, 0)}</td><td>{md(r.time)} {addMin(hm, 70)}</td>
                       <td>{/CRP|Troponin|Lactate|ABGA/i.test(r.name || '') ? '응급' : '정규'}</td><td>{reader(r.name || '')}</td>
-                      <td>{r.ack ? <span title={r.ack}>확인</span> : f ? <button type="button" className="lr-ab" onClick={() => ack(r)}>확인</button> : ''}</td>
                     </tr>
                   );
                 })}

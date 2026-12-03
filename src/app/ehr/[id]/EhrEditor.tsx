@@ -45,19 +45,19 @@ type MenuNode = { label: string; items: MenuItem[] };
 const MENU: MenuNode[] = [
   { label: '경과기록', items: [{ id: 'progress', label: '경과기록' }, { id: 'consult', label: '협진기록' }] },
   { label: '수술', items: [{ id: 'surgery', label: '수술기록' }, { id: 'anes', label: '마취기록' }, { id: 'f_preop', label: '수술 전 확인' }] },
-  { label: '의사처방', items: [{ id: 'orders', label: '의사처방' }, { id: 'rx', label: '처방 관리' }, { id: 'mar', label: '투약' }, { id: 'ret', label: '약·주사 반납' }] },
+  { label: '의사처방', items: [{ id: 'orders', label: '의사처방' }, { id: 'rx', label: '처방 관리' }, { id: 'mar', label: '투약' }, { id: 'ret', label: '약, 주사 반납' }] },
   { label: '입원기록', items: [{ id: 'admission', label: '입원기록' }, { id: 'nurseinfo', label: '간호정보조사지' }, { id: 'history', label: '상병이력' }, { id: 'dxcode', label: '상병코드' }] },
-  { label: '임상관찰', items: [{ id: 'vitals', label: '임상관찰' }, { id: 'bst', label: '혈당·인슐린' }] },
+  { label: '임상관찰', items: [{ id: 'vitals', label: '임상관찰' }, { id: 'bst', label: '혈당, 인슐린' }] },
   { label: '치료/검사', items: [{ id: 'labs', label: '검사결과' }, { id: 'imaging', label: '영상검사' }, { id: 'transfusion', label: '수혈기록' }, { id: 'specimen', label: '검체 채취' }, { id: 'transport', label: '이송 의뢰' }] },
-  { label: '간호관리', items: [{ id: 'nact', label: '간호행위' }, { id: 'mat', label: '처치재료' }, { id: 'dietord', label: '식이처방' }, { id: 'lines', label: '튜브·라인' }, { id: 'iv', label: 'IV 수액' }, { id: 'wounds', label: '상처·드레싱' }, { id: 'edu', label: '환자 교육' }] },
+  { label: '간호관리', items: [{ id: 'nact', label: '간호행위' }, { id: 'mat', label: '처치재료' }, { id: 'dietord', label: '식이처방' }, { id: 'lines', label: '튜브, 라인' }, { id: 'iv', label: 'IV 수액' }, { id: 'wounds', label: '상처, 드레싱' }, { id: 'edu', label: '환자 교육' }] },
   { label: '응급', items: [{ id: 'cpr', label: 'CPR 기록지' }] },
   { label: '영양기록', items: [{ id: 'diet', label: '식이' }, { id: 'nutrition', label: '영양기록' }] },
   { label: '평가도구', items: FORMS.filter(f => f.key !== 'preop').map(f => ({ id: f.tab as TabId, label: f.label })) },
-  { label: '간호기록', items: [{ id: 'notes', label: '간호기록' }, { id: 'risk', label: '위험도평가' }, { id: 'handover', label: '인계(SBAR)' }, { id: 'memos', label: '메모·인수인계' }, { id: 'acu', label: '중증도·고위험' }, { id: 'sched', label: '당일 일정' }] },
+  { label: '간호기록', items: [{ id: 'notes', label: '간호기록' }, { id: 'risk', label: '위험도평가' }, { id: 'handover', label: '인계(SBAR)' }, { id: 'memos', label: '메모, 인수인계' }, { id: 'acu', label: '중증도, 고위험' }, { id: 'sched', label: '당일 일정' }] },
   { label: '간호과정', items: [{ id: 'care', label: '간호과정' }] },
   { label: '동의서', items: [{ id: 'consent', label: '동의서' }, { id: 'docs', label: '간호 서식지' }] },
   { label: '외래예약', items: [{ id: 'appts', label: '외래예약' }] },
-  { label: '퇴원', items: [{ id: 'dcnote', label: '퇴원예고' }, { id: 'dcmed', label: '퇴원약' }, { id: 'discharge', label: '퇴원계획' }, { id: 'moves', label: '전동·전과·외출' }] },
+  { label: '퇴원', items: [{ id: 'dcnote', label: '퇴원예고' }, { id: 'dcmed', label: '퇴원약' }, { id: 'discharge', label: '퇴원계획' }, { id: 'moves', label: '전동, 전과, 외출' }] },
 ];
 
 type Col = { key: string; label: string; w: number; type?: 'area' | 'select' | 'ro' | 'pick'; list?: string; opts?: string[]; ph?: string };
@@ -120,7 +120,7 @@ export const COLS: Record<ListKey, Col[]> = {
     { key: 'time', label: '일시', w: 130, ph: '11-10 10:00' },
     { key: 'kind', label: '구분', w: 130, type: 'select', opts: ['', ...RET_KINDS] },
     { key: 'name', label: '품목 (환자 처방)', w: 220, type: 'pick', list: 'dl-ptmed' },
-    { key: 'qty', label: '수량·잔량', w: 90 },
+    { key: 'qty', label: '수량, 잔량', w: 90 },
     { key: 'reason', label: '사유', w: 180 },
     { key: 'by', label: '반납자', w: 80 },
     { key: 'chk', label: '확인자', w: 80 },
@@ -145,13 +145,13 @@ export const COLS: Record<ListKey, Col[]> = {
     { key: 'time', label: '시간', w: 80, ph: '14:00' },
     { key: 'kind', label: '구분', w: 90, type: 'select', opts: ['', '수술', '검사', 'PT', '시술', '외출', '병실이동', '기타'] },
     { key: 'name', label: '내용', w: 220 },
-    { key: 'prep', label: '준비·특이사항', w: 240 },
+    { key: 'prep', label: '준비, 특이사항', w: 240 },
     { key: 'st', label: '상태', w: 90, type: 'select', opts: ['예정', '완료', '취소'] },
   ],
   acu: [
     { key: 'date', label: '일자', w: 100, ph: '2026-11-10' },
     { key: 'level', label: '중증도', w: 90, type: 'select', opts: ['', '1군', '2군', '3군', '4군'] },
-    { key: 'risk', label: '고위험', w: 130, type: 'select', opts: ['', '낙상', '욕창', '감염 격리', '억제대', '자살·자해', '섬망', '출혈', '기타'] },
+    { key: 'risk', label: '고위험', w: 130, type: 'select', opts: ['', '낙상', '욕창', '감염 격리', '억제대', '자살, 자해', '섬망', '출혈', '기타'] },
     { key: 'by', label: '평가자', w: 80 },
     { key: 'note', label: '비고', w: 240 },
   ],
@@ -179,7 +179,7 @@ export const COLS: Record<ListKey, Col[]> = {
     { key: 'note', label: '비고', w: 240 },
   ],
   labs: [
-    { key: 'name', label: '검사명 (· 결과)', w: 200 },
+    { key: 'name', label: '검사명 (,  결과)', w: 200 },
     { key: 'value', label: '결과', w: 90 },
     { key: 'unit', label: '단위', w: 80 },
     { key: 'min', label: 'Min', w: 60 },
@@ -256,7 +256,7 @@ export const COLS: Record<ListKey, Col[]> = {
   ],
   lines: [
     { key: 'kind', label: '종류', w: 100, type: 'select', opts: ['', 'IV catheter', 'Foley catheter', 'L-tube', 'Chest tube', 'JP drain', 'Hemovac', 'T-tube', 'Central line', '기타'] },
-    { key: 'site', label: '부위·크기', w: 130, ph: 'Rt. arm 22G' },
+    { key: 'site', label: '부위, 크기', w: 130, ph: 'Rt. arm 22G' },
     { key: 'ins', label: '삽입일', w: 100, ph: '11-10' },
     { key: 'chg', label: '교체 예정일', w: 100, ph: '11-13' },
     { key: 'out', label: '배액량 / 양상', w: 140 },
@@ -277,14 +277,14 @@ export const COLS: Record<ListKey, Col[]> = {
     { key: 'site', label: '부위', w: 110 },
     { key: 'kind', label: '유형', w: 100, type: 'select', opts: ['', '수술 상처', '욕창', '열상', '화상', '삽입부위', '기타'] },
     { key: 'size', label: '크기 (cm)', w: 90 },
-    { key: 'look', label: '양상·삼출물', w: 200, type: 'area' },
+    { key: 'look', label: '양상, 삼출물', w: 200, type: 'area' },
     { key: 'dress', label: '드레싱', w: 150 },
     { key: 'by', label: '수행자', w: 80 },
   ],
   edu: [
     { key: 'time', label: '일시', w: 110, ph: '11-10 10:00' },
     { key: 'topic', label: '교육 내용', w: 240 },
-    { key: 'target', label: '대상', w: 90, type: 'select', opts: ['환자', '보호자', '환자·보호자'] },
+    { key: 'target', label: '대상', w: 90, type: 'select', opts: ['환자', '보호자', '환자, 보호자'] },
     { key: 'method', label: '방법', w: 90, type: 'select', opts: ['구두', '시범', '유인물', '영상'] },
     { key: 'under', label: '이해도', w: 100, type: 'select', opts: ['', '충분', '보통', '재교육 필요'] },
     { key: 'by', label: '교육자', w: 80 },
@@ -299,7 +299,7 @@ export const COLS: Record<ListKey, Col[]> = {
   transport: [
     { key: 'time', label: '일시', w: 110, ph: '11-10 10:00' },
     { key: 'from', label: '출발', w: 100 },
-    { key: 'to', label: '도착 (검사·부서)', w: 150 },
+    { key: 'to', label: '도착 (검사, 부서)', w: 150 },
     { key: 'mode', label: '이송 수단', w: 100, type: 'select', opts: ['도보', '휠체어', '침대', '이동식 침대+산소'] },
     { key: 'escort', label: '동반자', w: 100 },
     { key: 'st', label: '상태', w: 90, type: 'select', opts: ['의뢰', '이송 중', '도착', '복귀'] },
@@ -313,14 +313,14 @@ export const COLS: Record<ListKey, Col[]> = {
   ],
   cpr: [
     { key: 'time', label: '시각 (초 단위)', w: 110, ph: '10:03:20' },
-    { key: 'ev', label: '사건', w: 140, type: 'select', opts: ['', '의식·호흡 없음 확인', 'CPR 시작', '제세동', 'Epinephrine 1mg', 'Amiodarone', '기관 삽관', 'ROSC', '사망 선언', '기타'] },
+    { key: 'ev', label: '사건', w: 140, type: 'select', opts: ['', '의식, 호흡 없음 확인', 'CPR 시작', '제세동', 'Epinephrine 1mg', 'Amiodarone', '기관 삽관', 'ROSC', '사망 선언', '기타'] },
     { key: 'detail', label: '내용', w: 260, type: 'area' },
     { key: 'by', label: '기록자', w: 80 },
   ],
   anes: [
     { key: 'time', label: '시각', w: 100, ph: '11-17 09:30' },
     { key: 'ev', label: '구분', w: 120, type: 'select', opts: ['', '마취 전 평가', '마취 시작', '기관 삽관', '수술 시작', '수술 종료', '발관', '회복실 입실', '회복실 퇴실'] },
-    { key: 'detail', label: '내용 (약물·용량·활력징후)', w: 340, type: 'area' },
+    { key: 'detail', label: '내용 (약물, 용량, 활력징후)', w: 340, type: 'area' },
     { key: 'by', label: '마취 담당', w: 90 },
   ],
   memos: [
@@ -554,7 +554,7 @@ function NoteComposer({ onAdd, author }: { onAdd: (n: Row) => void; author: stri
   );
 }
 
-// 간호과정 작성: 간호진단을 고르고 상용구를 눌러 사정·목표·중재·평가를 채운 뒤 직접 수정해서 저장한다
+// 간호과정 작성: 간호진단을 고르고 상용구를 눌러 사정, 목표, 중재, 평가를 채운 뒤 직접 수정해서 저장한다
 function CareComposer({ onAdd }: { onAdd: (r: Row) => void }) {
   const [dx, setDx] = useState('');
   const [txt, setTxt] = useState<{ data: string; goal: string; plan: string; eval: string }>({ data: '', goal: '', plan: '', eval: '' });
@@ -780,7 +780,7 @@ export default function EhrEditor({
     startRef.current = realNow();
     const vr = String(realNow());
     setData(d => ({ ...d, info: { ...d.info, vbase: v, vreal: vr } }));
-    // 같은 병동의 다른 차트(PC·PDA)도 같은 시각을 보도록 서버에 알린다
+    // 같은 병동의 다른 차트(PC, PDA)도 같은 시각을 보도록 서버에 알린다
     if (info.ward && info.mode !== 'skill') fetch('/api/ehr/clock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ward: info.ward, vbase: v.slice(0, 16), vreal: vr }) }).catch(() => {});
   };
   // 열 때 가상 시계가 오래됐으면 시나리오 시각에서 다시 시작한다 (PDA 등 다른 기기와 같은 시각을 보도록 vreal을 남긴다)
@@ -1049,7 +1049,7 @@ export default function EhrEditor({
                           <td className="seq">{seq}</td>
                           <td>
                             <input value={r.name || ''} onChange={e => setCell('orders', i, 'name', e.target.value)} />
-                            <select value={r.opt || ''} onChange={e => setCell('orders', i, 'opt', e.target.value)} aria-label="단독·비급여">
+                            <select value={r.opt || ''} onChange={e => setCell('orders', i, 'opt', e.target.value)} aria-label="단독, 비급여">
                               {['', '단독', '비급여', '단독 비급여'].map(o => <option key={o} value={o}>{o || '-'}</option>)}
                             </select>
                           </td>
@@ -1129,7 +1129,7 @@ export default function EhrEditor({
                     ['퇴원약 확인', meds.length > 0 && medOk === meds.length, meds.length ? `${medOk}/${meds.length}건` : '처방 없음'],
                     ['퇴원 교육', eduN === DC_EDU.length, `${eduN}/${DC_EDU.length}항목`],
                     ['외래 예약', !!appt, appt ? `${appt.date} ${appt.time || ''}` : '없음'],
-                    ['남은 라인·배액관', !data.lines.some(l => l.st !== '제거'), `${data.lines.filter(l => l.st !== '제거').length}건`],
+                    ['남은 라인, 배액관', !data.lines.some(l => l.st !== '제거'), `${data.lines.filter(l => l.st !== '제거').length}건`],
                   ];
                   return (
                     <div className="ds dcsum">
@@ -1204,7 +1204,7 @@ export default function EhrEditor({
             {tab === 'rx' && <RxPanel data={data} author={userName || ''} onChange={orders => setData(d => ({ ...d, orders }))} />}
             {tab === 'bst' && (
               <>
-                <h4 className="ph">혈당·인슐린</h4>
+                <h4 className="ph">혈당, 인슐린</h4>
                 {tbl('bst')}
               </>
             )}
@@ -1213,7 +1213,7 @@ export default function EhrEditor({
               const f = FORMS.find(x => x.tab === tab)!;
               const nowYmd = () => { const t = vnow(); const p2 = (x: number) => String(x).padStart(2, '0'); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`; };
               return <FormPanel kind={f.key as FormKey} rows={data.forms?.[f.key] || []} onChange={rows => setData(d => ({ ...d, forms: { ...(d.forms || {}), [f.key]: rows } }))}
-                onPos={(pos, tm) => setData(d => ({ ...d, notes: [...d.notes, { time: `${nowYmd()} ${tm}`, focus: '욕창', text: `D)\n${tm} 체위변경 시행함 (${pos}). 압박 부위 피부 발적·손상 여부 확인함.`, author: userName || '', shift: shiftOf() }] }))}
+                onPos={(pos, tm) => setData(d => ({ ...d, notes: [...d.notes, { time: `${nowYmd()} ${tm}`, focus: '욕창', text: `D)\n${tm} 체위변경 시행함 (${pos}). 압박 부위 피부 발적, 손상 여부 확인함.`, author: userName || '', shift: shiftOf() }] }))}
                 onWound={() => setTab('wounds')} />;
             })()}
 
@@ -1239,7 +1239,7 @@ export default function EhrEditor({
   const navBtns = (
     <>
         <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
-        <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? `/ehr/pda?mode=skill&only=${id}` : '/ehr/pda?mode=free')} title="바코드·QR로 투약 확인하는 PDA 화면">PDA</button>
+        <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? `/ehr/pda?mode=skill&only=${id}` : '/ehr/pda?mode=free')} title="바코드, QR로 투약 확인하는 PDA 화면">PDA</button>
           <button type="button" className="back" onClick={() => { setWin(null); setScreen(screen === 'main' ? (info.mode === 'skill' ? 'chart' : 'doc') : 'main'); }}>{screen === 'main' ? '병동뷰' : '간호 화면'}</button>
     </>
   );
@@ -1438,7 +1438,7 @@ export default function EhrEditor({
                 info={info}
                 onRegister={patch => {
                   setData(d => ({ ...d, info: { ...d.info, ...patch } }));
-                  setTitle(`${patch.name} · ${patch.dx}`.slice(0, 100));
+                  setTitle(`${patch.name}, ${patch.dx}`.slice(0, 100));
                 }}
               />
             )}

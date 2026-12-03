@@ -30,7 +30,7 @@ export const DOCTORS: { name: string; dept: string }[] = [
   { name: '배응급', dept: 'ER' }, { name: '구급이', dept: 'ER' },
 ];
 
-export const ALLERGIES = ['무', '페니실린', '아스피린/NSAIDs', '조영제', '설파제', '라텍스', '음식(계란·우유 등)', '기타'];
+export const ALLERGIES = ['무', '페니실린', '아스피린/NSAIDs', '조영제', '설파제', '라텍스', '음식(계란, 우유 등)', '기타'];
 
 export const WARD_OPTIONS = [...WARDS.map(w => w.name), '외래', '응급실'];
 
@@ -68,7 +68,7 @@ export type DirGroup = { name: string; units: DirUnit[] };
 const WLOC = (f: number) => `본관 ${f}층`;
 const support: [string, string, string, string][] = [
   ['응급실', '2119', '본관 1층', '응급'], ['중환자실', '2301', '본관 3층', '중환자'], ['수술실', '2410', '본관 4층', '수술'], ['마취통증의학과', '2415', '본관 4층', '마취'],
-  ['영상의학과 (CT·MRI)', '2520', '별관 지하1층', '영상'], ['진단검사의학과', '2610', '별관 1층', '검사'], ['혈액은행', '2630', '별관 1층', '혈액'], ['내시경실', '2480', '본관 2층', '내시경'],
+  ['영상의학과 (CT, MRI)', '2520', '별관 지하1층', '영상'], ['진단검사의학과', '2610', '별관 1층', '검사'], ['혈액은행', '2630', '별관 1층', '혈액'], ['내시경실', '2480', '본관 2층', '내시경'],
   ['재활의학과 (PT)', '2560', '별관 2층', '재활'], ['약제부', '2710', '본관 지하1층', '약제'], ['영양팀', '2750', '본관 지하1층', '영양'],
 ];
 const admin: [string, string, string, string][] = [
@@ -83,7 +83,7 @@ export function buildDirectory(): DirGroup[] {
     people: [pn(wi * 11 + 1, '수간호사', String(4000 + wi * 10 + 1), '병동 관리'), pn(wi * 11 + 2, '책임간호사', String(4000 + wi * 10 + 2), '1팀'), pn(wi * 11 + 3, '책임간호사', String(4000 + wi * 10 + 3), '2팀'), { rank: '간호사', name: '스테이션', ext: String(4000 + wi * 10), role: '대표번호' }],
   }));
   nurse.push({ name: '외래 간호팀', ext: '4300', loc: '본관 2층', people: [pn(201, '파트장', '4301'), { rank: '간호사', name: '스테이션', ext: '4300', role: '대표번호' }] });
-  nurse.push({ name: '간호부', ext: '4001', loc: '행정동 2층', people: [pn(301, '간호부장', '4001'), pn(302, '간호팀장', '4002', '교육·QI')] });
+  nurse.push({ name: '간호부', ext: '4001', loc: '행정동 2층', people: [pn(301, '간호부장', '4001'), pn(302, '간호팀장', '4002', '교육, QI')] });
   const mk = (rows: [string, string, string, string][], base: number): DirUnit[] => rows.map(([name, ext, loc, role], k) => ({ name, ext, loc, people: [pn(base + k * 3, '팀장', String(Number(ext) + 1), role), pn(base + k * 3 + 1, '담당', String(Number(ext) + 2), role)] }));
-  return [{ name: '진료부', units: med }, { name: '간호부', units: nurse }, { name: '진료지원', units: mk(support, 400) }, { name: '행정·지원', units: mk(admin, 500) }];
+  return [{ name: '진료부', units: med }, { name: '간호부', units: nurse }, { name: '진료지원', units: mk(support, 400) }, { name: '행정, 지원', units: mk(admin, 500) }];
 }

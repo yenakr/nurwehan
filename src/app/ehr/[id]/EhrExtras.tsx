@@ -11,7 +11,7 @@ const num = (v: string | undefined) => {
 };
 const sbpOf = (bp: string | undefined) => num((bp || '').split('/')[0]);
 
-// NEWS2 (성인, 산소 투여·의식 항목은 입력란이 없어 제외한 연습용 점수)
+// NEWS2 (성인, 산소 투여, 의식 항목은 입력란이 없어 제외한 연습용 점수)
 function news(r: Row): { score: number; any3: boolean } | null {
   const rr = num(r.rr), sp = num(r.spo2), sb = sbpOf(r.bp), hr = num(r.hr), bt = num(r.bt);
   const parts: number[] = [];
@@ -122,14 +122,14 @@ ${sec('섭취/배설', ['시간', '섭취', '배설', '비고'], ['time', 'intak
 ${sec('검사결과', ['검사명', '결과', '단위', 'Min', 'Max', '검사일시'], ['name', 'value', 'unit', 'min', 'max', 'time'], d.labs)}
 ${sec('동의서', ['동의서', '일자', '상태', '설명 의사', '서명자', '간호 확인'], ['name', 'date', 'st', 'doctor', 'signer', 'chk'], d.consent)}
 ${sec('투약 수행', ['수행일시', '약물', '용량', '경로', '수행자', '특이사항'], ['time', 'name', 'dose', 'route', 'by', 'note'], d.mar)}
-${sec('메모·인수인계', ['일시', '구분', '내용', '작성자'], ['time', 'type', 'text', 'author'], d.memos)}
-${sec('튜브·라인', ['종류', '부위', '삽입일', '교체일', '배액', '상태'], ['kind', 'site', 'ins', 'chg', 'out', 'st'], d.lines)}
+${sec('메모, 인수인계', ['일시', '구분', '내용', '작성자'], ['time', 'type', 'text', 'author'], d.memos)}
+${sec('튜브, 라인', ['종류', '부위', '삽입일', '교체일', '배액', '상태'], ['kind', 'site', 'ins', 'chg', 'out', 'st'], d.lines)}
 ${sec('IV 수액', ['시간', '수액', '속도', '잔량', '상태'], ['time', 'fluid', 'rate', 'remain', 'st'], d.iv)}
-${sec('상처·드레싱', ['시간', '부위', '유형', '크기', '양상', '드레싱'], ['time', 'site', 'kind', 'size', 'look', 'dress'], d.wounds)}
+${sec('상처, 드레싱', ['시간', '부위', '유형', '크기', '양상', '드레싱'], ['time', 'site', 'kind', 'size', 'look', 'dress'], d.wounds)}
 ${sec('환자 교육', ['일시', '내용', '대상', '방법', '이해도'], ['time', 'topic', 'target', 'method', 'under'], d.edu)}
 ${sec('검체 채취', ['일시', '검사', '용기', '상태'], ['time', 'test', 'tube', 'st'], d.specimen)}
 ${sec('이송 의뢰', ['일시', '출발', '도착', '수단', '상태'], ['time', 'from', 'to', 'mode', 'st'], d.transport)}
-${sec('전동·전과·외출', ['일시', '구분', '이전', '이후', '사유'], ['time', 'type', 'from', 'to', 'reason'], d.moves)}
+${sec('전동, 전과, 외출', ['일시', '구분', '이전', '이후', '사유'], ['time', 'type', 'from', 'to', 'reason'], d.moves)}
 ${sec('마취기록', ['시각', '구분', '내용', '담당'], ['time', 'ev', 'detail', 'by'], d.anes)}
 ${sec('CPR 기록지', ['시각', '사건', '내용'], ['time', 'ev', 'detail'], d.cpr)}
 ${sec('인계(SBAR)', ['일시', 'S', 'B', 'A', 'R', '작성자'], ['time', 's', 'b', 'a', 'r', 'author'], d.handover)}
@@ -296,7 +296,7 @@ const LAB_SETS: { label: string; rows: Row[] }[] = [
   { label: '간기능', rows: [L('AST', 'U/L', '0', '40'), L('ALT', 'U/L', '0', '40'), L('T.bilirubin', 'mg/dL', '0.2', '1.2'), L('Albumin', 'g/dL', '3.5', '5.2')] },
   { label: '응고', rows: [L('PT (INR)', '', '0.8', '1.2'), L('aPTT', 'sec', '25', '40')] },
   { label: '심장표지자', rows: [L('Troponin I', 'ng/mL', '0', '0.04'), L('CK-MB', 'ng/mL', '0', '5'), L('NT-proBNP', 'pg/mL', '0', '125')] },
-  { label: '당·염증', rows: [L('Glucose (Fasting)', 'mg/dL', '70', '100'), L('HbA1c', '%', '4', '5.6'), L('CRP', 'mg/dL', '0', '0.5')] },
+  { label: '당, 염증', rows: [L('Glucose (Fasting)', 'mg/dL', '70', '100'), L('HbA1c', '%', '4', '5.6'), L('CRP', 'mg/dL', '0', '0.5')] },
   { label: '소변', rows: [L('U/A pH', '', '5', '8', 'Urine'), L('U/A Protein', '', 'neg', 'neg', 'Urine'), L('U/A Glucose', '', 'neg', 'neg', 'Urine'), L('U/A WBC', '/HPF', '0', '5', 'Urine')] },
 ];
 
