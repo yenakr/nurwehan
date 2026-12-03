@@ -1110,7 +1110,7 @@ export default function EhrNurse({
               {data.surgery[0] && dd(data.surgery[0].date) && <><dt>수술일자</dt><dd className="ns-sp"><span>{dd(data.surgery[0].date)}</span>{podN(data.surgery[0].date) && <em>{podN(data.surgery[0].date).replace('POD#', 'POD ')}</em>}</dd></>}
               {dd(i.disDate) && !visit && <><dt>퇴원예정</dt><dd>{dd(i.disDate)}</dd></>}
               {(dxMain || i.dx || data.surgery[0]?.name) && <hr className="ns-dv" />}
-              {(dxMain || i.dx) && <><dt>임상진단</dt><dd><button type="button" className="ns-dxb" title="상병등록" onClick={() => openMenu('dxhist')}>{dxMain ? dxMain.name : i.dx}</button></dd></>}
+              {(dxMain || i.dx) && <><dt>임상진단</dt><dd><button type="button" className="ns-dxb" title="상병등록" onClick={() => openMenu('dxhist')}>{dxMain ? dxMain.name : i.dx}<span aria-hidden="true"> &rsaquo;</span></button></dd></>}
               {data.surgery[0]?.name && <><dt>수술명</dt><dd>{data.surgery[0].name}</dd></>}
             </dl>
             {(() => {
@@ -2003,7 +2003,7 @@ export default function EhrNurse({
         .ns-ngrid { display: grid; grid-template-columns: 240px auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto !important; min-height: 0; }
         .ns-ngrid > * { min-height: 0; overflow-y: auto; overflow-x: hidden; }
         .ns-ngrid > .ns-nc { overflow-x: auto; }
-        .ns-nkv .ns-dxb { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: left; }
+        .ns-nkv .ns-dxb { all: unset; cursor: pointer; text-align: left; font-weight: inherit; }
         .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
         .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
         .ns-nf.ns-nfc { width: 40px; padding: 46px 4px 10px; }
