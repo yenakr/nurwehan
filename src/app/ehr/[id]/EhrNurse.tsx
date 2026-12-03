@@ -1255,7 +1255,7 @@ export default function EhrNurse({
                     {dctx.lab ? <>
                       {!dctx.oth && <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>}
                       {!dctx.oth && <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>}
-                      <button type="button" onClick={() => { const o = data.orders[dctx.idx] || {}; setSf({ hope: o.hope || '', rsv: o.rsv || '', urg: o.urg === '1' }); setSdlg({ idx: dctx.idx }); setDctx(null); }}>희망, 예약일시 변경</button>
+                      {!dctx.oth && <button type="button" onClick={() => { const o = data.orders[dctx.idx] || {}; setSf({ hope: o.hope || '', rsv: o.rsv || '', urg: o.urg === '1' }); setSdlg({ idx: dctx.idx }); setDctx(null); }}>희망, 예약일시 변경</button>}
                       <button type="button" onClick={() => { setVf({ doc: '', text: '' }); setVdlg({ idx: dctx.idx }); setDctx(null); }}>구두처방 간호입력</button>
                     </> : <>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
