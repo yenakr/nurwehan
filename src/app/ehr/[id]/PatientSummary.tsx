@@ -49,7 +49,7 @@ export function PatientSummary({ data }: { data: ChartData }) {
             {alg.length ? T(alg, [['약물', r => r.drug || ''], ['일자', r => r.date || ''], ['반응', r => r.info || '']]) : !i.allergy ? <div className="none">{NONE}</div> : null}
           </>)}
           {P('미실시검사', T(undone, [['처방', r => r.name || ''], ['일자', r => r.date || r.time || '']]))}
-          {P('원내 복용중인 약', T(meds, [['약품', r => r.name || ''], ['용량', r => `${r.dose || ''}${r.unit || ''}`], ['용법', r => r.freq || r.usage || '']]))}
+          {P('복용중인 약', T(meds, [['약품', r => r.name || ''], ['용량', r => `${r.dose || ''}${r.unit || ''}`], ['용법', r => r.freq || r.usage || '']]))}
           {P('판단이력', <div className="none">{NONE}</div>)}
           {P('방사선치료이력', <div className="none">{NONE}</div>)}
         </div>
@@ -60,7 +60,8 @@ export function PatientSummary({ data }: { data: ChartData }) {
         .ps-l, .ps-p { border: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
         .ps h4 { margin: 0; padding: 4px 8px; font-size: 12.5px; background: #eaf0f7; border-bottom: 1px solid var(--border); }
         .ps-b { overflow: auto; flex: 1; min-height: 0; }
-        .ps-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(120px, 1fr); gap: 8px; min-height: 0; overflow: auto; }
+        .ps-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 0; overflow: hidden; }
+        .ps { overflow: hidden; }
         .ps-ys { display: flex; gap: 4px; padding: 4px 6px; flex-wrap: wrap; }
         .ps-ys button { padding: 2px 8px !important; }
         .ps-ys button.on { background: var(--primary) !important; color: #fff; border-color: var(--primary) !important; }
