@@ -17,7 +17,7 @@ export default function Scanner({ onScan, hint }: { onScan: (v: string) => void;
     let stop = false;
     const Ctor = (window as unknown as { BarcodeDetector?: DetectorCtor }).BarcodeDetector;
     if (!navigator.mediaDevices?.getUserMedia) { setErr('이 브라우저에서는 카메라를 쓸 수 없어요. 아래에 직접 입력하세요.'); return; }
-    if (!Ctor) { setErr('이 브라우저는 QR 인식을 지원하지 않아요 (Android Chrome 권장). 아래에 직접 입력하세요.'); return; }
+    if (!Ctor) { setErr('QR 인식이 안 되는 브라우저입니다. 아래에 직접 입력하세요.'); return; }
     const det = new Ctor({ formats: ['qr_code'] });
     (async () => {
       try {
