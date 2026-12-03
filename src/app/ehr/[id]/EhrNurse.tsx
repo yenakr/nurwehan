@@ -260,7 +260,7 @@ function todoOf(g: Groups, duty: string, isToday: boolean): Todo[] {
 }
 
 
-type Dot = { v: 'front' | 'back'; x: number; y: number; c: string; t: string };
+type Dot = { v: 'front' | 'back'; x: number; y: number; c: string; t: string; li?: number };
 // 좌표는 신체 그림 이미지(앞면 224×480) 픽셀 기준: 실제 실루엣을 측정해 정했다.
 // 앞면에서는 환자의 오른쪽(Rt.)이 화면 왼쪽, 뒷면은 좌우가 반대라 가운데(112)를 기준으로 뒤집는다.
 function bodyPlace(kind: string, site: string): { v: 'front' | 'back'; x: number; y: number } {
@@ -296,11 +296,11 @@ const lr = (x: string) => x.replace(/우측\s*/g, 'Rt. ').replace(/좌측\s*/g, 
 export function bodyDots(data: ChartData): Dot[] {
   const dots: Dot[] = [];
   data.wounds.forEach(w => { if (w.site) dots.push({ ...bodyPlace(w.kind || '', w.site), c: '#d97706', t: `${w.kind || '상처'} ${lr(w.site)}` }); });
-  data.lines.filter(l => l.st !== '제거').forEach(l => { if (l.site || l.kind) dots.push({ ...bodyPlace(l.kind || '', l.site || ''), c: '#2563eb', t: `${l.kind || '라인'} ${lr(l.site || '')}` }); });
+  data.lines.forEach((l, li) => { if (l.st !== '제거' && (l.site || l.kind)) dots.push({ ...bodyPlace(l.kind || '', l.site || ''), c: '#2563eb', t: `${l.kind || '라인'} ${lr(l.site || '')}${l.ins ? `, 삽입 ${l.ins}` : ''}${l.chg ? `, 교환 ${l.chg}` : ''}`, li }); });
   return dots;
 }
 // 왼쪽이 뒷면, 오른쪽이 앞면
-function BodyFig({ dots, width }: { dots: Dot[]; width: number }) {
+function BodyFig({ dots, width, onDot }: { dots: Dot[]; width: number; onDot?: (li: number) => void }) {
   return (
     <svg viewBox="0 0 450 480" width={width} aria-label="오버뷰 신체">
       <rect x="0" y="0" width="450" height="480" rx="8" fill="#fff" />
@@ -308,7 +308,7 @@ function BodyFig({ dots, width }: { dots: Dot[]; width: number }) {
       <image href="/ehr/body-front.png" x="226" y="0" width="224" height="480" />
       <text x="110" y="476" textAnchor="middle" fontSize="14" fill="#64748b">뒤</text>
       <text x="338" y="476" textAnchor="middle" fontSize="14" fill="#64748b">앞</text>
-      {dots.map((d, k) => <circle key={k} cx={(d.v === 'back' ? 2 : 226) + d.x} cy={d.y} r="11" fill={d.c} stroke="#fff" strokeWidth="2.5"><title>{d.t}</title></circle>)}
+      {dots.map((d, k) => <circle key={k} cx={(d.v === 'back' ? 2 : 226) + d.x} cy={d.y} r="11" fill={d.c} stroke="#fff" strokeWidth="2.5" style={d.li !== undefined && onDot ? { cursor: 'pointer' } : undefined} onClick={() => d.li !== undefined && onDot?.(d.li)}><title>{d.t}</title></circle>)}
     </svg>
   );
 }
@@ -476,6 +476,8 @@ export default function EhrNurse({
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
   const [toName, setToName] = useState('');
   const [careHist, setCareHist] = useState(false);
+  const [ldlg, setLdlg] = useState<number | null>(null);
+  const [lf, setLf] = useState({ ins: '', chg: '' });
   const [vdlg, setVdlg] = useState<{ idx: number } | null>(null);
   const [vf, setVf] = useState({ doc: '', text: '' });
   const [sdlg, setSdlg] = useState<{ idx: number } | null>(null);
@@ -1366,6 +1368,20 @@ export default function EhrNurse({
         </div>
       )}
 
+      {ldlg !== null && data.lines[ldlg] && (
+        <div className="ns-nmd" role="dialog" aria-label="삽입물 일자">
+          <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setLdlg(null)} />
+          <div className="ns-nmb">
+            <header><b>{data.lines[ldlg].kind} {data.lines[ldlg].site}</b><button type="button" onClick={() => setLdlg(null)}>닫기</button></header>
+            <div className="ns-nmc">
+              <label className="ns-ncb">삽입일 <input type="date" value={lf.ins.slice(0, 10)} onChange={e => setLf(x => ({ ...x, ins: e.target.value }))} style={{ marginLeft: 6 }} /></label>
+              <label className="ns-ncb">교환일 <input type="date" value={lf.chg.slice(0, 10)} onChange={e => setLf(x => ({ ...x, chg: e.target.value }))} style={{ marginLeft: 6 }} /></label>
+              <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" onClick={() => { const at = ldlg; setData(d => ({ ...d, lines: d.lines.map((l, j) => (j === at ? { ...l, ins: lf.ins, chg: lf.chg } : l)) })); setLdlg(null); }}>저장</button><button type="button" onClick={() => setLdlg(null)}>취소</button></div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {cmp && <OrderCompare data={data} today={date} onClose={() => setCmp(false)} />}
 
       {cert && (() => {
@@ -1725,13 +1741,13 @@ export default function EhrNurse({
                 return (
                   <div className="ns-ovw">
                   <div className="ns-ov">
-                    <BodyFig dots={dots} width={300} />
+                    <BodyFig dots={dots} width={300} onDot={li => { setLf({ ins: data.lines[li]?.ins || '', chg: data.lines[li]?.chg || '' }); setLdlg(li); }} />
                     <div>
                       <div className="ns-nflags">{flags.length ? flags.map(f => <em key={f}>{f}</em>) : <em>No flags</em>}</div>
                       <h4>간호진단, {data.care.length}문제</h4>
                       {data.care.map((c, k) => <p key={k}>{c.dx}</p>)}
                       <h4>삽입물·라인</h4>
-                      {data.lines.filter(l => l.st !== '제거').map((l, k) => <p key={k}>{l.kind} {l.site} {l.ins && `(${l.ins})`}</p>)}
+                      {data.lines.map((l, li) => l.st === '제거' ? null : <p key={li} style={{ cursor: 'pointer' }} onClick={() => { setLf({ ins: l.ins || '', chg: l.chg || '' }); setLdlg(li); }}>{l.kind} {l.site} {l.ins && `(삽입 ${l.ins}${l.chg ? `, 교환 ${l.chg}` : ''})`}</p>)}
                       {data.lines.filter(l => l.st !== '제거').length === 0 && <p className="ns-nnone">No data to display</p>}
                       <h4>상처·욕창</h4>
                       {data.wounds.map((w, k) => <p key={k}>{w.kind} {w.site}</p>)}
@@ -1818,7 +1834,7 @@ export default function EhrNurse({
                 </section>
               </div>
             ) : w === 'bulk' ? (
-              <WardBulk head={<><label>병동 <select value={ward} onChange={e => setWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(w => <option key={w} value={w}>{w}</option>)}</select></label><label>팀 <select value={team} onChange={e => setTeam(e.target.value)}>{['전체', '1팀', '2팀'].map(t => <option key={t} value={t}>{t}</option>)}</select></label><label>duty <select value={duty} onChange={e => setDuty(e.target.value)}>{['D', 'E', 'N'].map(d => <option key={d} value={d}>{d}</option>)}</select></label></>} pts={bulkPts} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
+              <WardBulk head={<><label>병동 <select value={ward} onChange={e => setWard(e.target.value)}>{(wards.length ? wards : [i.ward || '']).map(w => <option key={w} value={w}>{w}</option>)}</select></label><label>팀 <select value={team} onChange={e => setTeam(e.target.value)}>{['전체', '1팀', '2팀'].map(t => <option key={t} value={t}>{t}</option>)}</select></label><label>duty <select value={duty} onChange={e => setDuty(e.target.value)}>{['D', 'E', 'N'].map(d => <option key={d} value={d}>{d}</option>)}</select></label></>} pts={bulkPts} lastWt={p => { const d0 = p.self ? data : ((p.make().data || {}) as Partial<ChartData>); const b = (d0.forms?.body || []).find(r => r.weight); return b?.weight || d0.info?.weight || ''; }} onClose={onClose} onSelf={row => setData(d => ({ ...d, vitals: [...d.vitals, row] }))} />
             ) : w === 'staff' ? (
               <Fragment key={notifyDraft}><StaffWin data={data} setData={setData} userName={userName} duty={duty} draft={notifyDraft} /></Fragment>
             ) : w === 'docreq' ? (
