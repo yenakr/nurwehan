@@ -651,3 +651,118 @@ export function BodyWin({ data, setData, userName }: P) {
     </div>
   );
 }
+
+// ─── 간호활동 (Line&Tube 현황, 일일 간호활동 시행정보, Line&Tube 제거이력) ───
+const DNA_LINE = ['말초정맥관', '중심정맥관', '동맥관', '배뇨관', '흉부삽입관', '기타삽입관', '위장관삽입관', '장루', '심장보조장치', '인공기도관', '신경계삽입관', '복막투석관'];
+const DNA_ETC: [string, string[]][] = [
+  ['Wound dressing', ['상처 상태 및 삼출물 관찰', '드레싱 교환']],
+  ['배뇨/배설간호', ['소변량 및 양상 관찰', '배변 양상 관찰', '회음부 간호']],
+  ['안전간호', ['낙상 예방 교육', '침상난간 올림', '신체보호대 적용 관찰']],
+  ['영양간호', ['식이 섭취량 확인', '경관영양 주입']],
+  ['위생간호', ['침상 목욕', '구강 간호', '회음부 간호']],
+  ['호흡간호', ['심호흡 및 기침 격려', '객담 배출 도움', '산소요법 유지 확인']],
+  ['치료 및 수술 교육', ['수술 전 교육', '검사 전 교육', '약물 교육']],
+  ['신생아', ['신생아 목욕', '제대 간호', '수유 교육']],
+  ['통증관리', ['통증 사정', '통증 중재 후 재사정']],
+  ['입원 전출/퇴원', ['입원 오리엔테이션', '전출 준비', '퇴원 교육']],
+];
+const DNA_DETAIL: Record<string, string[]> = {
+  말초정맥관: ['IV set change', '삽입 부위 발적, 부종 관찰'], 중심정맥관: ['드레싱 교환', '삽입 부위 및 카테터 고정 확인'], 동맥관: ['개방성 및 파형 확인', '삽입 부위 관찰'],
+  배뇨관: ['소변량 및 색 관찰', '요도 주위 피부 관찰'], 흉부삽입관: ['배액량 및 양상 관찰', 'Water seal 확인'], 기타삽입관: ['배액량 및 양상 관찰', '삽입 부위 관찰'],
+  위장관삽입관: ['삽입 길이 및 고정 상태 확인', '흡인물 양상 관찰'], 장루: ['장루 주변 피부 관찰', '장루 주머니 교환'], 심장보조장치: ['작동 상태 확인', '삽입 부위 관찰'],
+  인공기도관: ['고정 상태 및 깊이 확인', 'Cuff 압력 확인'], 신경계삽입관: ['배액량 및 양상 관찰', '높이 및 개방성 확인'], 복막투석관: ['출구 부위 관찰', '투석액 배액 양상 관찰'],
+};
+const sig1 = (by?: string) => Array.from((by || '').replace(/^시스템\s*/, ''))[0] || '';
+export function DnaWin({ data, setData, userName }: P) {
+  const [pick, setPick] = useState(false);
+  const [sel, setSel] = useState('');
+  const [det, setDet] = useState('');
+  const [site, setSite] = useState('');
+  const [ins, setIns] = useState(today());
+  const [msg, setMsg] = useState('');
+  const logs = rowsOf(data, 'dnalog');
+  const extra = rowsOf(data, 'dna');
+  const active = data.lines.filter(l => l.st !== '제거');
+  const removed = data.lines.filter(l => l.st === '제거');
+  const days = (d?: string) => { const t = Date.parse(d || ''); return Number.isNaN(t) ? '' : String(Math.max(1, Math.floor((Date.parse(today()) - t) / 86400000) + 1)); };
+  const list = [
+    ...active.map(l => ({ k: `L|${l.kind}|${l.site}`, item: l.kind || '', detail: (DNA_DETAIL[l.kind || ''] || DNA_DETAIL['기타삽입관'])[0] })),
+    ...extra.map(e => ({ k: `D|${e.item}|${e.detail}`, item: e.item || '', detail: e.detail || '' })),
+  ];
+  const doneToday = (k: string) => logs.find(x => x.k === k && x.date === today());
+  const mark = (k: string) => putRows(setData, 'dnalog', rs => (rs.some(x => x.k === k && x.date === today()) ? rs.filter(x => !(x.k === k && x.date === today())) : [...rs, { k, date: today(), time: stamp().slice(11), by: userName }]));
+  const isLine = DNA_LINE.includes(sel);
+  const dets = isLine ? DNA_DETAIL[sel] || [] : DNA_ETC.find(([n]) => n === sel)?.[1] || [];
+  const save = () => {
+    if (!sel) { setMsg('항목을 선택해 주세요'); return; }
+    if (isLine) {
+      setData(d => ({ ...d, lines: [{ kind: sel, site, ins, chg: '', out: '', st: '유지', note: '' }, ...d.lines] }));
+    } else {
+      if (!det) { setMsg('세부활동을 선택해 주세요'); return; }
+      putRows(setData, 'dna', rs => [...rs, { item: sel, detail: det }]);
+    }
+    setPick(false); setSel(''); setDet(''); setSite(''); setMsg('추가되었습니다');
+  };
+  if (pick) {
+    return (
+      <div className="rw">
+        <div className="rw-q"><b>간호활동 신규/추가 활동</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span></div>
+        <div className="sc"><table>
+          <thead><tr><th style={{ width: 90 }}>그룹</th><th style={{ width: 150 }}>항목</th><th>세부활동</th></tr></thead>
+          <tbody>
+            {[...DNA_LINE.map(n => ['Line&Tube', n, (DNA_DETAIL[n] || []).join(', ')]), ...DNA_ETC.map(([n, d]) => ['간호활동', n, d.join(', ')])].map(([g, n, d]) => (
+              <tr key={n} className={sel === n ? 'on' : ''} onClick={() => { setSel(n); setDet(''); }} style={{ cursor: 'pointer' }}><td>{g}</td><td>{n}</td><td>{d}</td></tr>
+            ))}
+          </tbody>
+        </table></div>
+        <div className="box" style={{ flexWrap: 'wrap', gap: '6px 14px' }}>
+          <b>{sel || '항목을 선택해 주세요'}</b>
+          {isLine && <><label>부위<input type="text" value={site} onChange={e => setSite(e.target.value)} placeholder="예: Rt. arm 22G" /></label><label>삽입일<input type="text" value={ins} onChange={e => setIns(e.target.value)} style={{ width: 96 }} /></label></>}
+          {sel && !isLine && <label>세부활동<select value={det} onChange={e => setDet(e.target.value)}>{['', ...dets].map(o => <option key={o}>{o}</option>)}</select></label>}
+        </div>
+        <div className="bar"><button type="button" className="p" onClick={save}>저장</button><button type="button" onClick={() => { setPick(false); setMsg(''); }}>닫기</button></div>
+        <style>{RW_CSS}</style>
+        <style>{`.rw tr.on td{background:#dbe8f7}`}</style>
+      </div>
+    );
+  }
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>간호활동</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span></div>
+      <div className="dnw">
+        <div className="dnc">
+          <div className="dnh"><b>Line &amp; Tube 현황</b><button type="button" onClick={() => { setPick(true); setMsg(''); }}>추가</button></div>
+          <div className="sc"><table>
+            <thead><tr><th>종류</th><th>부위</th><th>삽입일</th><th>경과일</th><th>상태</th></tr></thead>
+            <tbody>
+              {active.map((l, i) => <tr key={i}><td>{l.kind}</td><td>{l.site}</td><td className="c">{l.ins}</td><td className="c">{days(l.ins)}</td><td className="c">{l.st}</td></tr>)}
+              {active.length === 0 && <tr><td colSpan={5} className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+        </div>
+        <div className="dnc">
+          <div className="dnh"><b>일일 간호활동 시행정보</b></div>
+          <div className="sc"><table>
+            <thead><tr><th>항목</th><th>세부활동</th><th style={{ width: 84 }}>시행</th></tr></thead>
+            <tbody>
+              {list.map(a => { const d = doneToday(a.k); return (
+                <tr key={a.k}><td>{a.item}</td><td>{a.detail}</td><td className="c">{d ? <button type="button" title={d.by} onClick={() => mark(a.k)}>{d.time}/{sig1(d.by)}</button> : <button type="button" onClick={() => mark(a.k)}>시행</button>}</td></tr>
+              ); })}
+              {list.length === 0 && <tr><td colSpan={3} className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+          <div className="dnh" style={{ marginTop: 8 }}><b>Line &amp; Tube 제거이력</b></div>
+          <div className="sc"><table>
+            <thead><tr><th>종류</th><th>부위</th><th>삽입일</th><th>제거 내용</th></tr></thead>
+            <tbody>
+              {removed.map((l, i) => <tr key={i}><td>{l.kind}</td><td>{l.site}</td><td className="c">{l.ins}</td><td>{l.note}</td></tr>)}
+              {removed.length === 0 && <tr><td colSpan={4} className="none">{NONE}</td></tr>}
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <style>{RW_CSS}</style>
+      <style>{`.dnw{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;flex:1;min-height:0}.dnc{display:flex;flex-direction:column;min-height:0;min-width:0;gap:4px}.dnh{display:flex;align-items:center;justify-content:space-between}.dnc .sc{flex:1;min-height:80px}@media(max-width:760px){.dnw{grid-template-columns:1fr}}`}</style>
+    </div>
+  );
+}
