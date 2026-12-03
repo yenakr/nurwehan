@@ -1081,7 +1081,7 @@ export default function EhrNurse({
                   const alg = i.allergy && !/^(없음|무|none|-)$/i.test(i.allergy.trim()) ? i.allergy : '';
                   return <>
                     <button type="button" className={`ns-ci ${iso ? 'on-g' : ''} ${chip === '감염' ? 'sel' : ''}`} disabled={!iso} title={iso ? `격리 ${iso}` : ''} onClick={() => openMenu('caution')}>감염</button>
-                    <button type="button" className={`ns-ci ${alg ? 'on-o' : ''} ${chip === '알레르기' ? 'sel' : ''}`} disabled={!alg} onClick={() => openMenu('allergy')}>알레르기</button>
+                    <button type="button" className={`ns-ci ${alg ? 'on-o' : ''} ${chip === '알레르기' ? 'sel' : ''}`} disabled={!alg} onClick={() => openMenu('allergy')}><span className="ns-ci2">알레<br />르기</span></button>
                     <span style={{ flex: 1 }} />
                     <button type="button" className="ns-ci ns-cp" disabled title="검체 바코드" aria-label="검체 바코드">|||</button>
                     <span className="ns-cpw">
@@ -2009,6 +2009,7 @@ export default function EhrNurse({
         .ns-figl .ns-fige { margin-left: 6px; font: inherit; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; cursor: pointer; }
         .ns-ngrid > .ns-nc.ns-nca { overflow: hidden; } .ns-nca > .ns-otw { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-anchor: none; } .ns-nca > .ns-act { position: static; flex: none; margin: 0 -12px -10px; }
         .ns-nkv .ns-dxb { all: unset; cursor: pointer; text-align: left; font-weight: inherit; }
+        .ns-ci .ns-ci2 { font-size: 8.5px; line-height: 1.05; letter-spacing: -0.05em; }
         .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
         .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
         .ns-nf.ns-nfc { width: 40px; padding: 46px 4px 10px; }
