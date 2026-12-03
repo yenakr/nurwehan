@@ -155,6 +155,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const [edit, setEdit] = useState<number | null>(null);
   const [fbMode, setFbMode] = useState(false); // 다른 사람이 쓴 기록을 '피드백'으로 고치는 중
   const [ctx, setCtx] = useState<{ x: number; y: number; i: number } | null>(null);
+  const [hist, setHist] = useState<number | null>(null);
   const [wshift, setWshift] = useState<'D' | 'E' | 'N'>(dutyOf() as 'D' | 'E' | 'N');
   const [free, setFree] = useState(false);
   const [info, setInfo] = useState('');
@@ -244,6 +245,16 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
       if (j) { setTime(j.time); setFocus(j.focus); setText(j.text); flash('임시저장 불러옴'); } else flash('임시저장 내용이 없어요');
     } catch { flash('불러오기 실패'); }
   };
+  const copyNote = (i: number) => {
+    const r = data.notes[i]; setCtx(null); if (!r) return;
+    setFbMode(false); setEdit(null); setTime(stamp()); setFocus(r.focus || ''); setText(r.text || ''); setErr(''); flash('복사됨, 수정 후 저장하세요');
+  };
+  const delNote = (i: number) => {
+    setCtx(null);
+    if (data.notes[i]?.author !== userName) { setErr('내가 쓴 기록만 삭제할 수 있어요'); return; }
+    setData(d => ({ ...d, notes: d.notes.filter((_, k) => k !== i) }));
+    if (edit === i) reset();
+  };
   const del = () => {
     if (edit === null) { reset(); return; }
     if (data.notes[edit]?.author !== userName || fbMode) { setErr('내가 쓴 기록만 삭제할 수 있어요'); return; }
@@ -271,7 +282,23 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 90 }} onClick={() => setCtx(null)} onContextMenu={e => { e.preventDefault(); setCtx(null); }} />
           <div className="nr-ctx" role="menu" style={{ left: Math.min(ctx.x, (typeof window !== 'undefined' ? window.innerWidth : 9999) - 130), top: ctx.y }}>
-            <button type="button" role="menuitem" onClick={() => openFb(ctx.i)}>피드백</button>
+            {data.notes[ctx.i]?.author === userName
+              ? <button type="button" role="menuitem" onClick={() => { const i = ctx.i; setCtx(null); open(i); }}>수정(U)</button>
+              : <button type="button" role="menuitem" onClick={() => openFb(ctx.i)}>피드백</button>}
+            <button type="button" role="menuitem" onClick={() => copyNote(ctx.i)}>복사(N)</button>
+            <button type="button" role="menuitem" disabled={data.notes[ctx.i]?.author !== userName} onClick={() => delNote(ctx.i)}>삭제(X)</button>
+            <button type="button" role="menuitem" onClick={() => { setHist(ctx.i); setCtx(null); }}>인증이력(Z)</button>
+          </div>
+        </>
+      )}
+      {hist !== null && data.notes[hist] && (
+        <>
+          <div style={{ position: 'fixed', inset: 0, zIndex: 90 }} onClick={() => setHist(null)} />
+          <div className="nr-ctx" style={{ left: '50%', top: '30%', transform: 'translateX(-50%)', minWidth: 260, padding: 10, fontSize: 12.5 }}>
+            <b>인증이력</b>
+            <div style={{ marginTop: 6 }}>작성 {data.notes[hist].author} {data.notes[hist].time}</div>
+            {(data.notes[hist].fb || '').split('|').filter(Boolean).map((t, k) => <div key={k}>피드백 {t}</div>)}
+            <div style={{ marginTop: 8, textAlign: 'right' }}><button type="button" style={{ width: 'auto', display: 'inline-block' }} onClick={() => setHist(null)}>닫기</button></div>
           </div>
         </>
       )}
@@ -323,7 +350,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
               {rows.flatMap(({ r, i, t }) => {
                 const day = t.slice(0, 10); const out = [];
                 if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={4}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
-                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { if (r.author !== userName) { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); } }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
+                out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
                 return out;
               })}
               {rows.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
