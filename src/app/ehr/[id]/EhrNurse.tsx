@@ -1440,9 +1440,7 @@ export default function EhrNurse({
               <div className="ns-nmc">
                 {hold === null ? (
                   <>
-                    <div className="ns-nstep"><b>1. 환자 확인</b></div>
                     {row('p', `환자: ${i.name || ''}`)}
-                    <div className="ns-nstep"><b>2. 약 확인</b><span>{r.name}</span></div>
                     {row('d', `약물: ${r.name}`)}
                     {row('q', `용량: ${r.dose || ''}${r.unit || ''}`)}
                     {row('r', `경로: ${r.route || '-'}`)}
