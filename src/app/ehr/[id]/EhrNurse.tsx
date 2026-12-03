@@ -475,6 +475,7 @@ export default function EhrNurse({
   const [drugQ, setDrugQ] = useState('');
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
   const [toName, setToName] = useState('');
+  const [careHist, setCareHist] = useState(false);
   const isLab = (r: Row) => !r.dose && !r.route && !/^(check|message)/i.test((r.name || '').trim()) && /CBC|BNP|Chemistry|X-?ray|\bCT\b|MRI|Echo|EKG|ECG|angio|조영|내시경|Sono|culture|U\/A|ABGA|검사|PCR|Troponin|CK-MB|Pro-?BNP/i.test(r.name || '');
   const [ddPos, setDdPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => { if (!ddPos) return; const c = (ev?: Event) => { if ((ev?.target as Element | null)?.closest?.('.ns-dd')) return; setCat(''); setMq(''); }; window.addEventListener('scroll', c, true); window.addEventListener('resize', c); return () => { window.removeEventListener('scroll', c, true); window.removeEventListener('resize', c); }; }, [ddPos]);
@@ -1438,7 +1439,7 @@ export default function EhrNurse({
             })() : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
-              <NursingRecord seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
+              <NursingRecord onCare={h => { setCareHist(h); openMenu('care'); }} seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
             ) : w === 'patinfo' ? (
               <PatInfo data={data} />
             ) : w === 'dxhist' ? (
@@ -1835,7 +1836,7 @@ export default function EhrNurse({
             ) : w === 'dna' ? (
               <DnaWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'care' ? (
-              <CarePlanWin data={data} setData={setData} userName={userName} onClose={onClose} />
+              <CarePlanWin key={String(careHist)} initHist={careHist} data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'chk' ? (
               <ChecklistWin key={chkMode} initMode={chkMode} data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'dose' ? (
