@@ -1208,7 +1208,7 @@ export default function EhrNurse({
               <div className="ns-nfs">
                 <section className="ns-nfsec dx">
                   <h4>간호진단 / 문제</h4>
-                  {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
+                  {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
                 </section>
                 <section className="ns-nfsec memo">
                   <div className="ns-nftab">
@@ -1754,7 +1754,7 @@ export default function EhrNurse({
                     <div>
                       <div className="ns-nflags">{flags.length ? flags.map(f => <em key={f}>{f}</em>) : <em>No flags</em>}</div>
                       <h4>간호진단, {data.care.length}문제</h4>
-                      {data.care.map((c, k) => <p key={k}>{c.dx}</p>)}
+                      {data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <p key={k}>{c.dx}</p>)}
                       <h4>삽입물·라인</h4>
                       {data.lines.map((l, li) => l.st === '제거' ? null : <p key={li} style={{ cursor: 'pointer' }} onClick={() => { setLf({ ins: l.ins || '', chg: l.chg || '' }); setLdlg(li); }}>{l.kind} {l.site} {l.ins && `(삽입 ${l.ins}${l.chg ? `, 교환 ${l.chg}` : ''})`}</p>)}
                       {data.lines.filter(l => l.st !== '제거').length === 0 && <p className="ns-nnone">No data to display</p>}
@@ -1765,7 +1765,7 @@ export default function EhrNurse({
                   </div>
                   <div className="ns-ovd">
                     <h4>간호진단 / 문제</h4>
-                    {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
+                    {data.care.length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
                     <h4>처방 메모</h4>
                     {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()}
                     <h4>7일 내 미실시 검사</h4>
