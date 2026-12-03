@@ -40,20 +40,22 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
   if (!pts) body = <div className="wl-n" style={{ padding: 20 }}>불러오는 중</div>;
   else if (kind === 'round') {
     const dn = (d0?: string) => { const m = (d0 || '').match(/\d{4}-\d{2}-\d{2}/); if (!m) return ''; const base = new Date(`${(data.info.vbase || '').slice(0, 10) || m[0]}T00:00:00`); return String(Math.round((base.getTime() - new Date(`${m[0]}T00:00:00`).getTime()) / 86400000) + 1); };
+    // 소방 등급: 직접 입력값(fire)이 없으면 이동 방법으로 추정 (A 스스로 대피, B 부분 도움, C 전적 도움)
+    const fire = (d: ChartData) => (/^[ABC]$/.test(d.info.fire || '') ? d.info.fire : /침대|카트|stretcher|누운/i.test(d.info.method || '') ? 'C' : /휠체어|부축|보조/.test(d.info.method || '') ? 'B' : d.info.method ? 'A' : '');
     const rn = (d: ChartData) => (d.info.iso && !/^(없음|해당 없음)$/.test(d.info.iso) ? d.info.iso : '');
     body = (
       <div className="wl-rn">
         <table>
-          <thead><tr><th>선택</th><th>No.</th><th>병실</th><th>환자번호</th><th>환자명</th><th>낙상</th><th>욕창</th><th>진료과</th><th>주치의</th><th>입원일</th><th>HD</th><th>수술일</th><th>POD</th><th>상병명</th><th>수술명</th><th>감염</th></tr></thead>
+          <thead><tr><th>선택</th><th>No.</th><th>병실</th><th>환자번호</th><th>환자명</th><th>낙상</th><th>욕창</th><th>소방</th><th>진료과</th><th>주치의</th><th>입원일</th><th>HD</th><th>수술일</th><th>POD</th><th>상병명</th><th>수술명</th><th>감염</th></tr></thead>
           <tbody>
             {pts.map((p, n) => { const sg = p.d.surgery[0]; const pod = sg ? Number(dn(sg.date)) - 1 : null; return (
               <tr key={p.r.id}><td><input type="checkbox" aria-label="선택" /></td><td>{n + 1}</td><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td>
                 <td>{score((p.d.forms?.morse || [])[0]) ?? p.d.info.fall ?? ''}</td><td>{score((p.d.forms?.braden || [])[0]) ?? p.d.info.bedsore ?? ''}</td>
-                <td>{p.d.info.dept}</td><td>{p.d.info.doctor}</td><td>{(p.d.info.admit || '').slice(5)}</td><td>{dn(p.d.info.admit)}</td>
+                <td>{fire(p.d)}</td><td>{p.d.info.dept}</td><td>{p.d.info.doctor}</td><td>{(p.d.info.admit || '').slice(5)}</td><td>{dn(p.d.info.admit)}</td>
                 <td>{sg ? (sg.date || '').slice(5) : ''}</td><td>{pod !== null && pod >= 0 ? pod : ''}</td>
                 <td className="l">{p.d.info.dx}</td><td className="l">{sg?.name || ''}</td><td>{rn(p.d)}</td></tr>
             ); })}
-            {pts.length === 0 && none(16)}
+            {pts.length === 0 && none(17)}
           </tbody>
         </table>
       </div>
