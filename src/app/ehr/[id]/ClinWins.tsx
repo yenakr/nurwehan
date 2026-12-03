@@ -601,3 +601,53 @@ export function CarePlanWin({ data, setData, userName }: P) {
     </div>
   );
 }
+
+// ─── 신체계측 (체중, 신장, 복위, 흉위, 두위 + BMI, BSA, IBW, PBW) ───
+const pos = (s?: string) => { const n = parseFloat(s || ''); return Number.isFinite(n) && n > 0 ? n : 0; };
+export function calcBody(r: Row, male: boolean) {
+  const w = pos(r.weight), h = pos(r.height);
+  const f = (v: number, d = 1) => (v ? v.toFixed(d) : '');
+  const bmi = w && h ? w / ((h / 100) ** 2) : 0;
+  const bsa = w && h ? Math.sqrt((w * h) / 3600) : 0; // Mosteller
+  const inch = h / 2.54;
+  const ibw = h ? (male ? 50 : 45.5) + 2.3 * Math.max(0, inch - 60) : 0; // Devine
+  const pbw = h ? (male ? 50 : 45.5) + 0.91 * (h - 152.4) : 0; // ARDSNet
+  return { bmi: f(bmi), bsa: f(bsa, 2), ibw: f(ibw), pbw: f(pbw > 0 ? pbw : 0) };
+}
+export function BodyWin({ data, setData, userName }: P) {
+  const rows = rowsOf(data, 'body');
+  const male = !/F|여/i.test(data.info.ageSex || '');
+  const last = rows[0] || {};
+  const [f, setF] = useState<Row>({ date: today(), time: stamp().slice(11), visit: data.info.ward ? '입원' : '외래', weight: '', height: last.height || '', waist: '', chest: '', head: '' });
+  const [msg, setMsg] = useState('');
+  const set = (k: string, v: string) => setF(x => ({ ...x, [k]: v }));
+  const c = calcBody(f, male);
+  const save = () => {
+    if (!f.weight && !f.height && !f.waist && !f.chest && !f.head) { setMsg('측정값을 입력해 주세요'); return; }
+    putRows(setData, 'body', rs => [{ ...f, ...calcBody(f, male), by: userName }, ...rs]);
+    setF(x => ({ ...x, weight: '', waist: '', chest: '', head: '', time: stamp().slice(11) })); setMsg('저장되었습니다');
+  };
+  const IN: { k: string; l: string }[] = [{ k: 'weight', l: '체중 (kg)' }, { k: 'height', l: '신장 (cm)' }, { k: 'waist', l: '복위 (cm)' }, { k: 'chest', l: '흉위 (cm)' }, { k: 'head', l: '두위 (cm)' }];
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>신체계측</b><span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span><button type="button" className="p" onClick={save}>저장</button></div>
+      <div className="box" style={{ flexWrap: 'wrap', gap: '6px 14px' }}>
+        <label>기록일자<input type="text" value={f.date} onChange={e => set('date', e.target.value)} style={{ width: 96 }} /></label>
+        <label>기록시간<input type="text" value={f.time} onChange={e => set('time', e.target.value)} style={{ width: 56 }} /></label>
+        <label>내원구분<select value={f.visit} onChange={e => set('visit', e.target.value)}>{['입원', '외래', '응급'].map(o => <option key={o}>{o}</option>)}</select></label>
+        {IN.map(x => <label key={x.k}>{x.l}<input type="text" inputMode="decimal" value={f[x.k] || ''} onChange={e => set(x.k, e.target.value)} style={{ width: 64 }} /></label>)}
+      </div>
+      <div className="box" style={{ gap: 18 }}>
+        <span>BMI <b>{c.bmi || '-'}</b></span><span>BSA <b>{c.bsa || '-'}</b></span><span>IBW <b>{c.ibw || '-'}</b></span><span>PBW <b>{c.pbw || '-'}</b></span>
+      </div>
+      <div className="sc"><table>
+        <thead><tr><th>기록일자</th><th>기록시간</th><th>내원구분</th><th>체중</th><th>신장</th><th>복위</th><th>흉위</th><th>두위</th><th>BMI</th><th>BSA</th><th>IBW</th><th>PBW</th><th>작성자</th></tr></thead>
+        <tbody>
+          {rows.map((r, i) => <tr key={i}><td>{r.date}</td><td>{r.time}</td><td>{r.visit}</td><td className="c">{r.weight}</td><td className="c">{r.height}</td><td className="c">{r.waist}</td><td className="c">{r.chest}</td><td className="c">{r.head}</td><td className="c">{r.bmi}</td><td className="c">{r.bsa}</td><td className="c">{r.ibw}</td><td className="c">{r.pbw}</td><td>{r.by}</td></tr>)}
+          {rows.length === 0 && <tr><td colSpan={13} className="none">{NONE}</td></tr>}
+        </tbody>
+      </table></div>
+      <style>{RW_CSS}</style>
+    </div>
+  );
+}
