@@ -21,7 +21,7 @@ export default function VClock({ base, onSet }: { base?: string; onSet: (v: stri
           <button type="button" className="vclkbk" aria-label="닫기" onClick={() => setOpen(false)} />
           <div className="vclkp">
             <b>EHR 가상 시각</b>
-            <p>EHR 안의 모든 기록 시각·재원일수·투약 지연·검사/협진 진행이 이 시각을 기준으로 흘러요.</p>
+            <p>EHR 안의 모든 기록 시각, 재원일수, 투약 지연, 검사/협진 진행이 이 시각을 기준으로 흘러요.</p>
             <input type="datetime-local" value={val} onChange={e => setVal(e.target.value)} />
             <div className="r">
               <button type="button" disabled={parseV(val.replace('T', ' ')) == null} onClick={() => { onSet(val.replace('T', ' ')); setOpen(false); }}>이 시각으로 설정</button>

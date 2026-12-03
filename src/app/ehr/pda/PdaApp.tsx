@@ -296,7 +296,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
             <ol className="pd-ol">
               <li><b>환자 확인</b>QR코드 스캔 → 환자 팔찌 QR을 찍으면 환자 화면이 열려요.</li>
               <li><b>투약</b>약포지 QR을 찍고 확인 항목을 본 뒤 투약 수행을 눌러요.</li>
-              <li><b>검체·수혈</b>해당 탭에서 검체/혈액 QR을 찍어 환자와 일치하는지 확인해요.</li>
+              <li><b>검체, 수혈</b>해당 탭에서 검체/혈액 QR을 찍어 환자와 일치하는지 확인해요.</li>
               <li><b>임상관찰</b>활력징후를 입력하고 저장해요.</li>
               <li><b>다른 환자</b>다른 환자의 팔찌 QR을 찍으면 그 환자로 넘어가요.</li>
               <li><b>카메라가 안 될 때</b>스캔 화면 아래 수동입력에 QR 값을 넣고 확인을 눌러요.</li>

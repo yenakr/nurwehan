@@ -55,7 +55,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: Pro
         `}</style>
         <div className="noprint" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <Link href="/ehr?view=list" style={{ color: 'inherit' }}>← 목록</Link>
-          <b style={{ marginLeft: 8 }}>{w} {tm === '전체' ? '' : tm} 간호업무일지 ({duty} 근무 · ★낙상위험 ♡욕창위험 Ⓒ CP적용, {rows.length}명)</b>
+          <b style={{ marginLeft: 8 }}>{w} {tm === '전체' ? '' : tm} 간호업무일지 ({duty} 근무, ★낙상위험 ♡욕창위험 Ⓒ CP적용, {rows.length}명)</b>
           <PrintBtn />
         </div>
         {rows.length === 0 && <div className="hp">No data to display</div>}

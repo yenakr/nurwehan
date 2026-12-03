@@ -1,8 +1,8 @@
 import type { ChartData, Row } from './types';
 
-// 처방을 날짜별로 보여 주기 위한 공통 로직 (PC 화면·PDA·샘플 생성이 함께 쓴다)
+// 처방을 날짜별로 보여 주기 위한 공통 로직 (PC 화면, PDA, 샘플 생성이 함께 쓴다)
 // 모델: 처방 행(orders)의 t1..tN 도장은 info.slotDay(기록 중인 날)의 수행이고,
-//       지난 날의 수행은 mar(투약)·memos 'bdone'(투약 외 간호 수행)에 날짜와 함께 보관한다.
+//       지난 날의 수행은 mar(투약), memos 'bdone'(투약 외 간호 수행)에 날짜와 함께 보관한다.
 
 export const SCENARIO_DAY = '2026-11-20';
 const ymd = (v?: string) => (v || '').slice(0, 10);
@@ -62,7 +62,7 @@ export function activeOn(o: Row, D: string, admit: string, today: string, lab: b
 const dutyOf = (hm: string) => { const h = Number(hm.slice(0, 2)); return h >= 6 && h < 14 ? 'D' : h >= 14 && h < 22 ? 'E' : 'N'; };
 const nk = (s?: string) => (s || '').replace(/\s+/g, '').slice(0, 12).toLowerCase();
 
-// 지난·앞으로의 날짜에서 보이는 처방 행: 그날 수행 기록(mar, bdone)을 t1..tN 도장으로 되돌려 준다
+// 지난, 앞으로의 날짜에서 보이는 처방 행: 그날 수행 기록(mar, bdone)을 t1..tN 도장으로 되돌려 준다
 function bareOn(o: Row, D: string, d: ChartData): Row {
   const n: Row = { ...o };
   Object.keys(n).forEach(k => { if (/^[tv]\d+$/.test(k)) delete n[k]; });
@@ -81,7 +81,7 @@ function bareOn(o: Row, D: string, d: ChartData): Row {
 }
 
 // 조회일(D) 기준 처방 목록. 인덱스는 data.orders와 같고, 해당 없는 행은 kind 'hid'로 바뀐다.
-// 지난 날에는 이전 용량·중지된 처방(ordhist)과 그날 시행한 검사를 앞쪽에 덧붙인다(읽기 전용).
+// 지난 날에는 이전 용량, 중지된 처방(ordhist)과 그날 시행한 검사를 앞쪽에 덧붙인다(읽기 전용).
 export function viewOrders(d: ChartData, D: string, today: string): Row[] {
   const admit = ymd(d.info.admit);
   const slotDay = d.info.slotDay || today;

@@ -5,7 +5,7 @@ import AiMark from '@/components/AiMark';
 import type { ChartData } from '../types';
 import { SKILLS, briefOf, cfgOf, gradeChart, hasGive, recordsOf } from './scn';
 
-// 핵심술기 EHR: 처음 열 때 상황 안내 창 + 오른쪽 아래 동그라미 버튼(상황·체크리스트·사용법 질문·제출)
+// 핵심술기 EHR: 처음 열 때 상황 안내 창 + 오른쪽 아래 동그라미 버튼(상황, 체크리스트, 사용법 질문, 제출)
 export default function SkillPanel({ id, data, ai, aiLeft, onSubmit }: { id: string; data: ChartData; ai: boolean; aiLeft: number; onSubmit: () => void }) {
   const key = data.info.skill || '';
   const sc = SKILLS.find(x => x.key === key);

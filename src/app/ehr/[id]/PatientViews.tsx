@@ -7,7 +7,7 @@ import { qrSvg } from '../qr';
 import { medQr, patientQr, isMedRow } from '../pda';
 import { activeOn } from '../ordday';
 
-// 병동뷰 측면 메뉴: 환자정보 · 상병이력 · 수술이력 · 방종이력
+// 병동뷰 측면 메뉴: 환자정보, 상병이력, 수술이력, 방종이력
 const CSS = `
   .pv { padding: 10px 14px; font-size: 13px; }
   .pv h4 { margin: 14px 0 6px; font-size: 13px; color: var(--primary); }
@@ -116,7 +116,7 @@ export function VaccHist({ data }: { data: ChartData }) {
   );
 }
 
-// 환자 팔찌·약포지 QR: 여기서 만들고(보기·인쇄), PDA(/ehr/pda)에서 카메라로 읽는다
+// 환자 팔찌, 약포지 QR: 여기서 만들고(보기, 인쇄), PDA(/ehr/pda)에서 카메라로 읽는다
 export function QrView({ data, caseId }: { data: ChartData; caseId: string }) {
   const i = data.info;
   return (

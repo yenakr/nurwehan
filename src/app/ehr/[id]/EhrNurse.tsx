@@ -50,7 +50,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'flowsheet', label: 'Flowsheet' },
   { id: 'medrec', label: '투약이력조회' },
   { id: 'labres', label: '검사결과조회' },
-  { id: 'memos', label: '메모·인수인계' },
+  { id: 'memos', label: '메모, 인수인계' },
   { id: 'handoff', label: '간호인수인계' },
   { id: 'vitals', label: '임상관찰' },
   { id: 'bst', label: 'BST기록(개별)' },
@@ -146,7 +146,7 @@ const CATS: { name: string; items: string[] }[] = [
 const ORG = buildDirectory();
 
 const pad = (n: number) => String(n).padStart(2, '0');
-// 간호메모·간호의사소통 기록 지침(2025.2) 분류
+// 간호메모, 간호의사소통 기록 지침(2025.2) 분류
 const DOC_CATS = ['진료', '식이', '상처관리/적용기구', '환자정보', '검사', '기타'];
 const NUR_CATS = COMM_CATS;
 const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[] = [
@@ -156,7 +156,7 @@ const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[
   ] },
   { g: '낙상예방 및 관리', guide: '입원 시 및 상태 변화 시 낙상위험도를 평가하고, 고위험군은 낙상 예방 중재를 시행한 뒤 해당 시간 칸에 기록합니다.', subs: [
     { s: '낙상위험평가', items: ['제외대상(고위험중재 대상)', '낙상 평가 사유', '낙상위험 평가도구(Morse)'] },
-    { s: '낙상예방 표준간호중재', items: ['환경 및 시설 관리', '낙상에 대한 직원들의 정보 공유', '환자·보호자에게 낙상 예방교육', '수면 전 배뇨 확인 및 화장실 다녀오기', '의식이 불안정한 환자는 보호자 상주', '신체보호대 적용(의사 order 시)', '환자 이송 시 기능원에게 낙상 주의사항 설명'] },
+    { s: '낙상예방 표준간호중재', items: ['환경 및 시설 관리', '낙상에 대한 직원들의 정보 공유', '환자, 보호자에게 낙상 예방교육', '수면 전 배뇨 확인 및 화장실 다녀오기', '의식이 불안정한 환자는 보호자 상주', '신체보호대 적용(의사 order 시)', '환자 이송 시 기능원에게 낙상 주의사항 설명'] },
     { s: '낙상예방 고위험간호중재(성인)', items: ['고위험간호중재(성인)'] },
     { s: '낙상예방 고위험간호중재(소아)', items: ['고위험간호중재(소아)'] },
     { s: '낙상재평가 미시행사유', items: ['낙상재평가 미시행 사유'] },
@@ -178,7 +178,7 @@ const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[
     { s: '통증평가', items: ['통증 평가 사유', '통증유무', '통증 시작시기', '통증강도(척도)', '통증위치', '통증강도(점수)', '통증양상'] },
     { s: '통증완화중재', items: ['비약물요법', '약물요법'] },
   ] },
-  { g: '감염관리', guide: '격리 대상 환자는 격리 종류에 맞는 표지·보호구·환경관리를 시행하고 환자·보호자 교육 후 기록합니다.', subs: [
+  { g: '감염관리', guide: '격리 대상 환자는 격리 종류에 맞는 표지, 보호구, 환경관리를 시행하고 환자, 보호자 교육 후 기록합니다.', subs: [
     { s: '격리 및 예방', items: ['격리 종류', '격리 표지 부착', '개인보호구 착용 확인', '손위생 교육', '환경 소독'] },
   ] },
 ];
@@ -201,12 +201,12 @@ const subOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(`${r.route || ''}`) ? 1 :
 export { slotsOf, timesFor, group } from '../ordday';
 export type { Item, Groups } from '../ordday';
 
-// 수술·시술·검사 예정마다 필요한 준비 항목. 해당 없으면 비어 있다.
+// 수술, 시술, 검사 예정마다 필요한 준비 항목. 해당 없으면 비어 있다.
 type CkGroup = { title: string; items: string[] };
 function checklist(d: ChartData): CkGroup[] {
   const today = vnow();
   const ymd = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-  // 수술·시술·침습적 검사 "전" 준비가 필요한 것만 대상으로 한다 (이미 끝난 수술, 수술 후 관찰·간호는 제외)
+  // 수술, 시술, 침습적 검사 "전" 준비가 필요한 것만 대상으로 한다 (이미 끝난 수술, 수술 후 관찰, 간호는 제외)
   const NOT = /수술\s*후|술\s*후|후\s|관찰|dressing|드레싱|보행|교육|POD|재료|상처|배액|조기|f\/u|추적/i;
   const src: [string, string][] = [
     ...d.sched.filter(r => r.st !== '완료' && r.st !== '취소').map((r): [string, string] => [r.kind || '', r.name || '']),
@@ -220,7 +220,7 @@ function checklist(d: ChartData): CkGroup[] {
     const t = `${kind} ${name}`;
     let items: string[] = [];
     let label = '';
-    if (/수술|시술|관상동맥|PCI|angioplasty/i.test(t)) { items = ['금식', '동의서', '보호자', '수술·시술 부위 확인', '장신구·틀니 제거']; label = /시술/.test(t) && !/수술/.test(t) ? '시술' : '수술'; }
+    if (/수술|시술|관상동맥|PCI|angioplasty/i.test(t)) { items = ['금식', '동의서', '보호자', '수술, 시술 부위 확인', '장신구, 틀니 제거']; label = /시술/.test(t) && !/수술/.test(t) ? '시술' : '수술'; }
     else if (/내시경|endoscop|colonoscop|EGD/i.test(t)) { items = ['금식', '동의서', '장 정결 확인']; label = '침습 검사'; }
     else if (/생검|biopsy|천자|paracentesis|thoracentesis|조영술|angiograph/i.test(t)) { items = ['금식', '동의서', '조영제 알러지 확인']; label = '침습 검사'; }
     else if (/수혈|transfusion|PRBC/i.test(t) && !/cross|matching|type/i.test(t)) { items = ['동의서', '혈액 준비 확인']; label = '수혈'; }
@@ -570,7 +570,7 @@ export default function EhrNurse({
     ...CATALOG.map(c => ({ g: c.g, items: c.items.filter(itemOn) })).filter(c => c.items.length > 0),
     ...(cfgOn.some(x => [...IN, ...OUT].includes(x)) ? [{ g: 'I/O Total', items: ['I/O Total (mL)'] }] : []),
   ];
-  // IV 수액·주사는 약마다 한 줄로 보이고, 수행한 시각 칸에 용량(mL)이 나타난다
+  // IV 수액, 주사는 약마다 한 줄로 보이고, 수행한 시각 칸에 용량(mL)이 나타난다
   const ivOrd = data.orders.filter(o => o.name && o.pri !== 'D/C' && o.st !== '취소' && /^(IV|CIV|IVF|IV-?DRIP)$/i.test((o.route || '').trim()) && /^(ml|cc|l)$/i.test((o.unit || '').trim())).slice(0, 12);
   const ivAt = (name: string, h: string) => {
     const o = ivOrd.find(x => x.name === name); if (!o) return '';
@@ -904,7 +904,7 @@ export default function EhrNurse({
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
                   const subHead = kind === 'med' && (idx === 0 || subOf(arr[idx - 1].r) !== subOf(r)) ? <tr key={`sh${it.i}`} className="ns-subh"><td colSpan={COLS}>[{SUBS[subOf(r)]}]</td></tr> : null;
-                  const wide = kind === 'base' && !r.dose && !r.unit && !r.cnt && !r.route; // 식이 같은 줄은 용량·단위·횟수·경로 칸 없이 한 줄로 길게
+                  const wide = kind === 'base' && !r.dose && !r.unit && !r.cnt && !r.route; // 식이 같은 줄은 용량, 단위, 횟수, 경로 칸 없이 한 줄로 길게
                   const stop = r.pri === 'D/C' || r.st === '취소';
                   const done = slots(r);
                   const meal = /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || '');
@@ -1431,7 +1431,7 @@ export default function EhrNurse({
         const need = ['p', 'd', 'q', 'r', 't', ...(warn ? ['a'] : []), ...(high ? ['h'] : [])];
         const ok = need.every(k => c5[k]);
         const row = (k: string, label: string) => <label className="ns-ncb"><input type="checkbox" checked={!!c5[k]} onChange={e => setC5(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>;
-        const REASONS = ['환자 거부', '금식·검사 예정', '구토·삼킴 곤란', '활력징후 이상', '처방 확인 필요', '약 미도착', '기타'];
+        const REASONS = ['환자 거부', '금식, 검사 예정', '구토, 삼킴 곤란', '활력징후 이상', '처방 확인 필요', '약 미도착', '기타'];
         return (
           <div className="ns-nmd" role="dialog" aria-label="투약 확인">
             <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setChk(null)} />
@@ -1448,14 +1448,14 @@ export default function EhrNurse({
                     {warn && <div className="ns-nwarn">{row('a', `알러지 주의: ${i.allergy}. 처방의에게 확인했나요?`)}</div>}
                     {high && <div className="ns-nwarn">{row('h', '고위험 약물: 용량, 농도, 펌프 설정을 둘이서 확인')}</div>}
                     <div className="ns-nfa">
-                      <button type="button" onClick={() => setHold('')}>보류·미투약</button>
+                      <button type="button" onClick={() => setHold('')}>보류</button>
                       <button type="button" onClick={() => setChk(null)}>취소</button>
                       <button type="button" className="ns-go" disabled={!ok} onClick={() => { perform(chk); setChk(null); }}>투약서명</button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="ns-nstep"><b>보류·미투약 사유</b><span>{r.name}</span></div>
+                    <div className="ns-nstep"><b>보류 사유</b><span>{r.name}</span></div>
                     <select className="ns-ndq" value={hold} onChange={e => setHold(e.target.value)} aria-label="사유">
                       {['', ...REASONS].map(o => <option key={o} value={o}>{o}</option>)}
                     </select>
@@ -1756,10 +1756,10 @@ export default function EhrNurse({
                       <div className="ns-nflags">{flags.length ? flags.map(f => <em key={f}>{f}</em>) : <em>No flags</em>}</div>
                       <h4>간호진단, {data.care.filter(c => (c.st || '진행') === '진행').length}문제</h4>
                       {data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <p key={k}>{c.dx}</p>)}
-                      <h4>삽입물·라인</h4>
+                      <h4>삽입물, 라인</h4>
                       {data.lines.map((l, li) => l.st === '제거' ? null : <p key={li} style={{ cursor: 'pointer' }} onClick={() => { setLf({ ins: l.ins || '', chg: l.chg || '' }); setLdlg(li); }}>{l.kind} {l.site} {l.ins && `(삽입 ${l.ins}${l.chg ? `, 교환 ${l.chg}` : ''})`}</p>)}
                       {data.lines.filter(l => l.st !== '제거').length === 0 && <p className="ns-nnone">No data to display</p>}
-                      <h4>상처·욕창</h4>
+                      <h4>상처, 욕창</h4>
                       {data.wounds.map((w, k) => <p key={k}>{w.kind} {w.site}</p>)}
                       {data.wounds.length === 0 && <p className="ns-nnone">No data to display</p>}
                     </div>
@@ -1812,7 +1812,7 @@ export default function EhrNurse({
             ) : w === 'dir' ? (
               <div className="ns-org">
                 <aside>
-                  <input value={dq} onChange={e => setDq(e.target.value)} placeholder="이름·부서·내선 검색" aria-label="부서 검색" />
+                  <input value={dq} onChange={e => setDq(e.target.value)} placeholder="이름, 부서, 내선 검색" aria-label="부서 검색" />
                   {!dq.trim() && ORG.map(g => (
                     <div key={g.name}>
                       <h5>{g.name}</h5>

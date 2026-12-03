@@ -199,7 +199,7 @@ export const NANDA: { domain: string; items: [string, string][] }[] = [
 성인 성장장애|Adult failure to thrive`) },
 ];
 
-// 간호진단 진술 오류 점검 (법적·의학적 문제, 가치판단, 두 가지 문제 동시 진술)
+// 간호진단 진술 오류 점검 (법적, 의학적 문제, 가치판단, 두 가지 문제 동시 진술)
 export function dxIssues(dx: string): string[] {
   const t = dx.trim();
   if (!t) return [];

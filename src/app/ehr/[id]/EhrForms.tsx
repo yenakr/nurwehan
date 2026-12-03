@@ -103,16 +103,16 @@ export default function FormPanel({ kind, rows, onChange, onPos, onWound }: { ki
       {kind === 'braden' && pop === 'how' && (
         <div className="fc" style={{ lineHeight: 1.6 }}>
           <b>Braden Scale 사정방법</b>
-          <p style={{ margin: '4px 0' }}>6개 영역(감각 인지·습기·활동·기동성·영양·마찰과 전단력)을 각각 점수화해 합산합니다. 점수가 낮을수록 위험이 높습니다.</p>
+          <p style={{ margin: '4px 0' }}>6개 영역(감각 인지, 습기, 활동, 기동성, 영양, 마찰과 전단력)을 각각 점수화해 합산합니다. 점수가 낮을수록 위험이 높습니다.</p>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
-            <li>감각 인지: 통증·불편감에 반응하고 표현하는 정도</li>
-            <li>습기: 땀·소변·배액 등으로 피부가 젖는 정도</li>
+            <li>감각 인지: 통증, 불편감에 반응하고 표현하는 정도</li>
+            <li>습기: 땀, 소변, 배액 등으로 피부가 젖는 정도</li>
             <li>활동: 침상 안정 / 의자 생활 / 보행 정도</li>
             <li>기동성: 스스로 체위를 바꿀 수 있는 정도</li>
-            <li>영양: 평소 식사 섭취량 (1/3 이하·1/2 이하·절반 이상·대부분)</li>
+            <li>영양: 평소 식사 섭취량 (1/3 이하, 1/2 이하, 절반 이상, 대부분)</li>
             <li>마찰과 전단력: 이동 시 필요한 도움과 침대에서 미끄러지는 정도</li>
           </ul>
-          <p style={{ margin: '4px 0 0' }}>초고위험 9점 이하, 고위험 10~12, 중등도 13~14, 경미 15~18. 입원 시, 상태 변화 시, 수술·시술 후에 평가합니다.</p>
+          <p style={{ margin: '4px 0 0' }}>초고위험 9점 이하, 고위험 10~12, 중등도 13~14, 경미 15~18. 입원 시, 상태 변화 시, 수술, 시술 후에 평가합니다.</p>
         </div>
       )}
       {kind === 'braden' && pop === 'rep' && (
@@ -277,8 +277,8 @@ export const FORM_CSS = `
 // Flowsheet 칸에서 바로 점수를 계산해 입력하는 작은 창
 export const SCALE_ITEMS: Record<string, 'morse' | 'braden'> = { '낙상위험 평가도구(Morse)': 'morse', '욕창위험 평가도구(Braden)': 'braden' };
 export const SCALE_WHY: Record<'morse' | 'braden', string[]> = {
-  morse: ['입원 시', '낙상 고위험', '정기적 재평가', '수술·시술(OP) 후', '상태 변화 시', '낙상 발생 후'],
-  braden: ['입원 시', '욕창 고위험', '정기적 재평가', '수술·시술(OP) 후', '상태 변화 시'],
+  morse: ['입원 시', '낙상 고위험', '정기적 재평가', '수술, 시술(OP) 후', '상태 변화 시', '낙상 발생 후'],
+  braden: ['입원 시', '욕창 고위험', '정기적 재평가', '수술, 시술(OP) 후', '상태 변화 시'],
 };
 // prev: 직전 평가에서 불러온 답 ("0,1,2,…")과 사유. 그대로 불러와 바뀐 부분만 고쳐 저장한다.
 export function ScalePick({ kind, prev, onPick, onClose }: { kind: 'morse' | 'braden'; prev?: { ans: string; why: string; at?: string }; onPick: (text: string, ans: string, why: string) => void; onClose: () => void }) {

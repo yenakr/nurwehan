@@ -9,7 +9,7 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 const today = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`; };
 const FLAGS: [string, string][] = [['conf', '확정'], ['ro', 'R/O'], ['sp', 'S/P'], ['acu', '급성'], ['poa', 'PoA']];
 
-// 상병등록 창: 임상진단 표(주진단·확정·R/O·S/P·급성·PoA)를 직접 추가·수정·삭제하고, 아래 탭에서 과거 이력을 본다
+// 상병등록 창: 임상진단 표(주진단, 확정, R/O, S/P, 급성, PoA)를 직접 추가, 수정, 삭제하고, 아래 탭에서 과거 이력을 본다
 export default function DxReg({ data, setData, userName, onClose }: { data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string; onClose: () => void }) {
   const i = data.info;
   const [tab, setTab] = useState<'main' | 'move'>('main');

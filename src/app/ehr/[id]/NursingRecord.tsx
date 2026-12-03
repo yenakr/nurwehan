@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ChartData, Row } from '../types';
 import { PHRASES } from '../phrases';
 
-// 실제 EMR 스타일 간호기록: 일시 · 구분(Focus) · 내용(여러 줄) · 작성자. 야간/특이는 빨간 글씨.
+// 실제 EMR 스타일 간호기록: 일시, 구분(Focus), 내용(여러 줄), 작성자. 야간/특이는 빨간 글씨.
 const CSS = `
   .nr { display: flex; flex-direction: column; height: 100%; font-size: 13px; }
   .nr-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f3f6fa; }
@@ -106,7 +106,7 @@ const GEN: Record<string, string[]> = {
   'IV site/카테터': ['Rt.arm IV site 부종, 발적, 통증 없음. 부작용 시 알리도록 함.', 'Lt.arm IV site 부종, 발적, 통증 없음. 부작용 시 알리도록 함.', 'Rt Jugular Catheter Site Oozing, 발적 없이 소독 유지중임.', 'Rt.arm PICC site Oozing, 발적 없이 소독 유지중임.', 'PICC insertion하고 옴.', 'Lt arm PICC site film dressing 유지중이며 oozing 없음.'],
   '드레싱/배액관': ['Head OP site dressing 시행함. by Dr.', 'Back OP site dressing 시행함. by Dr.', 'Cervical OP site dressing 시행함. by Dr.', 'op site clear함. oozing, bleeding sign 없음.', 'T-tube site foam/gauze dressing 시행함. by Dr.', 'Coccyx site foam dressing 시행함. by Dr.', 'Coccyx sore site 폼 dressing 유지중임. Both heel redness 알레빈 힐 apply함.'],
   'Foley/배뇨': ['Foley catheter 16Fr로 유지중이며, yellowish하게 urination중임. 소변 비우는 방법과 소변주머니 관리방법 설명함.', 'Dr.___ foley remove 하자 함.', 'foley remove함. 6시간 이내에 소변 볼 것과 볼 시에 바로 알리도록 설명함.', '복부불편감 있거나 소변 보기 어려울 시 알리도록 설명함.', 'Self voiding ___cc 봄. Probe 측정함(R=___cc checked).', 'Self voiding 못 봄. Probe 측정함(R=___cc).', 'Dr.___ Nelaton 하자 함. CIC 시행함. ___cc 나옴.'],
-  'I/O·수액펌프': ['Day+Evening I/O checked. Dr.___ observation하자 함.', 'Day I/O ___/___cc checked. Dr.___ notify함.', 'Lasix 0.5 ample(1 ample) IV 하자 함.', 'Nimodipine  cc/hr로 syringe pump 이용하여 IV중임.', 'Nimodipine  cc/hr로 infusion pump 이용하여 IV중임.'],
+  'I/O, 수액펌프': ['Day+Evening I/O checked. Dr.___ observation하자 함.', 'Day I/O ___/___cc checked. Dr.___ notify함.', 'Lasix 0.5 ample(1 ample) IV 하자 함.', 'Nimodipine  cc/hr로 syringe pump 이용하여 IV중임.', 'Nimodipine  cc/hr로 infusion pump 이용하여 IV중임.'],
   '코로나/감염': ['발열, 미각/후각 저하, 호흡기 증상 등 코로나 증상 보이지 않음.', '보호자 이름(    )(관계:  ) 월 일 (     )에서 실시한 코로나19 음성결과 문자를 확인함.', '마스크 착용 교육하고 병실 창문 환기함. 손씻기 및 개인위생 교육 실시함.', '면회 제한 및 코로나 19 감염 예방에 관해 설명함. 2시간마다 병실 창문 열어 병실환기시킴.'],
   '억제대/수면': ['Rt.arm restraint site circulation 양호함.', 'both arm restraint 유지중이며, 피부 상태 및 순환상태 사정하고 보호자에게 주의사항 설명함.', '수면중임. side rail kept.', '수면중임. 보호자 상주중임. side rail kept.', '수면중임. 간병인 상주중임. side rail kept.'],
   'seizure 관찰': ['seizure like motion 보이지 않으며, headache mild하게 있으나 추가 진통제 요구 없음.', 'general condition 변화없으며 seizure like motion 관찰되지않음.'],
@@ -228,7 +228,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
       if (ts.length && o.name) out.push({ key: `o${i}`, text: `${ts.join(', ')} ${o.name}${o.dose ? ` ${o.dose}${o.unit || ''}` : ''}${o.route ? ` ${o.route}` : ''} ${o.dose ? '투약함' : '수행함'}` });
     });
     data.transfusion.filter(t => t.step === '시작' && t.blood).forEach((t, i) => out.push({ key: `t${i}`, text: `${(t.time || '').slice(11, 16)} ${t.blood}${t.bno ? ` (${t.bno})` : ''} 수혈 시작함` }));
-    // Flowsheet 그룹기록(낙상·억제대 등)으로 입력한 항목을 시각별로 묶어 불러온다
+    // Flowsheet 그룹기록(낙상, 억제대 등)으로 입력한 항목을 시각별로 묶어 불러온다
     const fl = data.memos.filter(m => m.type === 'flow' && m.date === (() => { const t = vnow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })() && m.text && grpItems.includes(m.item || ''));
     [...new Set(fl.map(m => m.hour))].sort().forEach(h => out.push({ key: `f${h}`, text: `${h}시 ${fl.filter(m => m.hour === h).map(m => `${m.item} ${m.text}`).join(', ')}` }));
     const v = [...data.vitals].filter(x => x.time).pop();
@@ -400,7 +400,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
         </div>
         {dp && (
           <div className="nr-pop">
-            <div className="nr-pop-h"><b>수행내용 선택</b><span>오늘 수행·측정한 내역</span><button type="button" onClick={() => setDp(false)}>닫기</button></div>
+            <div className="nr-pop-h"><b>수행내용 선택</b><span>오늘 수행, 측정한 내역</span><button type="button" onClick={() => setDp(false)}>닫기</button></div>
             <div className="nr-pop-l">
               {cands.map(c => <label key={c.key}><input type="checkbox" checked={pick.includes(c.key)} onChange={e => setPick(pk => (e.target.checked ? [...pk, c.key] : pk.filter(x => x !== c.key)))} />{c.text}</label>)}
               {cands.length === 0 && <span className="nr-pop-n">오늘 수행한 내역이 없어요.</span>}

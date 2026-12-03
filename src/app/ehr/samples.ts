@@ -28,10 +28,10 @@ const R = [4, 2, 2, 1, 2]; // 병실별 병상 수 (총 11병상)
 export const WARDS: Ward[] = [
   { name: '41병동', floor: 4, dept: '산부인과', group: null, rooms: R },
   { name: '51병동', floor: 5, dept: '소아청소년과', group: null, rooms: R },
-  { name: '61병동', floor: 6, dept: '순환기·호흡기내과', group: '내과', rooms: R },
-  { name: '71병동', floor: 7, dept: '소화기·내분비내과', group: '내과', rooms: R },
+  { name: '61병동', floor: 6, dept: '순환기, 호흡기내과', group: '내과', rooms: R },
+  { name: '71병동', floor: 7, dept: '소화기, 내분비내과', group: '내과', rooms: R },
   { name: '81병동', floor: 8, dept: '일반외과', group: '외과', rooms: R },
-  { name: '91병동', floor: 9, dept: '정형외과·신경외과', group: '외과', rooms: R },
+  { name: '91병동', floor: 9, dept: '정형외과, 신경외과', group: '외과', rooms: R },
   { name: '101병동', floor: 10, dept: '정신건강의학과', group: null, rooms: R },
 ];
 export const roomNo = (w: Ward, r: number) => w.floor * 100 + r; // r: 1부터

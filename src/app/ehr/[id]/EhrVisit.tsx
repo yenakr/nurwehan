@@ -1,6 +1,6 @@
 'use client';
 
-// 외래·응급 차트 상단 패널: 접수/도착, 상태, KTAS, 구역, 주호소
+// 외래, 응급 차트 상단 패널: 접수/도착, 상태, KTAS, 구역, 주호소
 const KTAS: { v: string; c: string; t: string }[] = [
   { v: '1', c: '#dc2626', t: '소생' },
   { v: '2', c: '#ea580c', t: '긴급' },

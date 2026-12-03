@@ -26,7 +26,7 @@ export default async function SkillPage({ params }: { params: Promise<{ key: str
     <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '28px 0' }}>
       <div className="container" style={{ maxWidth: 760 }}>
         <p style={{ margin: '0 0 6px' }}><Link href="/ehr/skills">← 핵심술기 목록</Link></p>
-        <SkillStart startKey={key} skill={sc.skill} title={sc.title} goal={base.goal} exam={sc.exam} custom={!!sc.scnId} patient={`${sc.cfg.name} · ${sc.cfg.age}/${sc.cfg.sex} · ${sc.cfg.dx} · 알레르기 ${sc.cfg.allergy}`} tries={tries} />
+        <SkillStart startKey={key} skill={sc.skill} title={sc.title} goal={base.goal} exam={sc.exam} custom={!!sc.scnId} patient={`${sc.cfg.name}, ${sc.cfg.age}/${sc.cfg.sex}, ${sc.cfg.dx}, 알레르기 ${sc.cfg.allergy}`} tries={tries} />
       </div>
     </main>
   );
