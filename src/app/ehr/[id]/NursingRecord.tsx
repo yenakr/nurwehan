@@ -52,6 +52,7 @@ const CSS = `
   .nr-top button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
   .nr-sr { display: inline-flex; gap: 4px; align-items: center; }
   .nr-3 { display: grid; grid-template-columns: 170px 260px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
+  .nr-dh { display: flex; align-items: center; gap: 6px; } .nr-dh span { margin-left: auto; display: inline-flex; gap: 3px; } .nr-dh button { font: inherit; font-size: 11.5px; padding: 1px 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; cursor: pointer; }
   .nr-3 > div { overflow: auto; border-right: 1px solid var(--border); }
   .nr-3 > div:last-child { border-right: 0; }
   .nr-3 h4 { margin: 0; padding: 5px 8px; background: #dfe7f1; border-bottom: 1px solid var(--border); font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
@@ -136,7 +137,8 @@ const DXT: Record<string, string[]> = {
 const nz = (x: string) => x.replace(/\s/g, '');
 const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
 
-export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [], seed = null, onSeed }: {
+export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [], seed = null, onSeed, onCare }: {
+  onCare?: (hist: boolean) => void;
   seed?: { time: string; line: string } | null; onSeed?: () => void;
   data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string; grpItems?: string[];
 }) {
@@ -316,7 +318,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
       </div>
       <div className="nr-3">
         <div>
-          <h4>간호진단/문제</h4>
+          <h4 className="nr-dh">간호진단/문제{onCare && <span><button type="button" onClick={() => onCare(false)}>간호계획</button><button type="button" onClick={() => onCare(true)}>이력</button></span>}</h4>
           <ul>
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
             <li className="hd">기본 간호</li>
