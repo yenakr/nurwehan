@@ -511,7 +511,8 @@ export function CarePlanWin({ data, setData, userName, initHist }: P & { initHis
     setData(d => ({ ...d, care: [r, ...d.care] }));
     setCur(0); setFoi(false); setDx(''); setRs([]); setPl([]); setMsg('적용되었습니다');
   };
-  const upd = (k: string, v: string) => setData(d => ({ ...d, care: d.care.map((c, i) => (i === cur ? { ...c, [k]: v } : c)) }));
+  // 진단명을 고치면 그 진단으로 쓴 간호기록의 제목도 같이 바꿔 연결이 끊어지지 않게 한다
+  const upd = (k: string, v: string) => setData(d => { const old = d.care[cur]?.dx; return { ...d, care: d.care.map((c, i) => (i === cur ? { ...c, [k]: v } : c)), notes: k === 'dx' && old ? d.notes.map(n => (n.focus === old ? { ...n, focus: v } : n)) : d.notes }; });
   const addBlank = () => { setData(d => ({ ...d, care: [{ dt: stamp(), dx: '', data: '', goal: '', plan: '', eval: '', st: '진행', by: userName }, ...d.care] })); setCur(0); };
   const del = () => {
     if (!data.care[cur]) { setMsg('삭제할 문제를 선택해 주세요'); return; }

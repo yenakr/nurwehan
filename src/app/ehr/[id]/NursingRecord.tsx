@@ -201,8 +201,9 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     if (careIdx < 0) return;
     const done = ev.r === '달성';
     setData(d => ({ ...d, care: d.care.map((c, k) => (k === careIdx ? { ...c, ev: ev.r, eval: ev.t.trim() || c.eval || '', st: done ? '해결' : c.st || '진행', end: done ? stamp().slice(0, 10) : '' } : c)) }));
-    put(`[평가] 목표 ${ev.r}함.${ev.t.trim() ? ` ${ev.t.trim()}` : ''}`, 'R');
-    setEvOpen(false); setEv({ r: '달성', t: '' }); flash(done ? '평가 저장, 간호문제 해결 처리됨' : '평가 저장됨');
+    const nt: Row = { time: stamp(), focus: focus.trim(), text: `R)\n[평가] 목표 ${ev.r}함.${ev.t.trim() ? ` ${ev.t.trim()}` : ''}`, author: userName, shift: wshift };
+    setData(d => ({ ...d, notes: [...d.notes, nt] }));
+    setEvOpen(false); setEv({ r: '달성', t: '' }); flash(done ? '평가 기록 저장, 간호문제 해결 처리됨' : '평가 기록 저장됨');
   };
 
   const rows = useMemo(() => data.notes
