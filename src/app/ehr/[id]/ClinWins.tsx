@@ -487,6 +487,7 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
 export function CarePlanWin({ data, setData, userName }: P) {
   const [foi, setFoi] = useState(false);
   const [cur, setCur] = useState(0);
+  const [tab, setTab] = useState<'edit' | 'hist'>('edit');
   const [q, setQ] = useState('');
   const [dx, setDx] = useState('');
   const [rs, setRs] = useState<string[]>([]);
@@ -560,9 +561,24 @@ export function CarePlanWin({ data, setData, userName }: P) {
     );
   }
   const c = data.care[cur];
+  if (tab === 'hist') {
+    return (
+      <div className="rw">
+        <div className="rw-q"><b>간호과정</b><button type="button" onClick={() => setTab('edit')}>기록작성/수정</button><button type="button" className="p">간호계획 이력</button></div>
+        <div className="sc"><table>
+          <thead><tr><th>간호진단</th><th>간호결과</th><th>간호중재</th><th style={{ width: 84 }}>시작일</th><th style={{ width: 84 }}>종료일</th><th style={{ width: 60 }}>개시자</th></tr></thead>
+          <tbody>
+            {data.care.map((x, i) => <tr key={i}><td>{x.dx}</td><td style={{ whiteSpace: 'pre-line' }}>{x.goal}</td><td style={{ whiteSpace: 'pre-line' }}>{x.plan}</td><td className="c">{(x.dt || '').slice(0, 10)}</td><td className="c">{x.end || ''}</td><td>{x.by}</td></tr>)}
+            {data.care.length === 0 && <tr><td colSpan={6} className="none">{NONE}</td></tr>}
+          </tbody>
+        </table></div>
+        <style>{RW_CSS}</style>
+      </div>
+    );
+  }
   return (
     <div className="rw">
-      <div className="rw-q"><b>간호과정</b>
+      <div className="rw-q"><b>간호과정</b><button type="button" className="p">기록작성/수정</button><button type="button" onClick={() => setTab('hist')}>간호계획 이력</button>
         <button type="button" onClick={() => { setFoi(true); setMsg(''); }}>병동 F-O-I</button>
         <button type="button" onClick={addBlank}>직접 입력</button>
         <button type="button" onClick={del}>삭제</button>
@@ -590,7 +606,7 @@ export function CarePlanWin({ data, setData, userName }: P) {
             <label>평가<textarea rows={3} value={c.eval || ''} onChange={e => upd('eval', e.target.value)} /></label>
             <div className="cpr">
               <label>목표 달성<select value={c.ev || ''} onChange={e => upd('ev', e.target.value)}>{['', '달성', '부분 달성', '미달성'].map(o => <option key={o}>{o}</option>)}</select></label>
-              <label>상태<select value={c.st || '진행'} onChange={e => upd('st', e.target.value)}>{['진행', '해결', '중단'].map(o => <option key={o}>{o}</option>)}</select></label>
+              <label>상태<select value={c.st || '진행'} onChange={e => { upd('st', e.target.value); upd('end', e.target.value === '진행' ? '' : today()); }}>{['진행', '해결', '중단'].map(o => <option key={o}>{o}</option>)}</select></label>
               <span className="msg">입력 즉시 저장됩니다</span>
             </div>
           </div>
