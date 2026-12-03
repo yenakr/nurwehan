@@ -14,7 +14,7 @@ export type WardKind = 'round' | 'cls' | 'ulcer' | 'proc' | 'work';
 export default function WardLists({ kind, roster, ward, caseId, data, onClose }: { kind: WardKind; onClose?: () => void; roster: R[]; ward: string; caseId: string; data: ChartData }) {
   const [pts, setPts] = useState<Pt[] | null>(null);
   const [st, setSt] = useState<'a' | 'b'>('a');
-  const [wt, setWt] = useState<'lab' | 'adm' | 'tf'>('lab');
+  const [wt, setWt] = useState<'lab' | 'adm' | 'tf' | 'rep'>('lab');
   useEffect(() => {
     let off = false;
     (async () => {
@@ -35,21 +35,28 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
   const none = (n: number) => <tr><td colSpan={n} className="wl-n">No data to display</td></tr>;
   const vit = (d: ChartData) => [...d.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
   const memo = (d: ChartData) => (d.memos.find(m => m.type === '간호메모')?.text || '').replace(/\*\*|==/g, '').split('\n')[0];
+  const day = (data.info.vbase || '').slice(0, 10);
   let body: React.ReactNode = null;
   if (!pts) body = <div className="wl-n" style={{ padding: 20 }}>불러오는 중</div>;
   else if (kind === 'round') {
+    const dn = (d0?: string) => { const m = (d0 || '').match(/\d{4}-\d{2}-\d{2}/); if (!m) return ''; const base = new Date(`${(data.info.vbase || '').slice(0, 10) || m[0]}T00:00:00`); return String(Math.round((base.getTime() - new Date(`${m[0]}T00:00:00`).getTime()) / 86400000) + 1); };
+    const rn = (d: ChartData) => (d.info.iso && !/^(없음|해당 없음)$/.test(d.info.iso) ? d.info.iso : '');
     body = (
-      <table>
-        <thead><tr><th>병상</th><th>환자명</th><th>진단명</th><th>V/S</th><th>간호진단</th><th>간호메모</th></tr></thead>
-        <tbody>
-          {pts.map(p => { const v = vit(p.d); return (
-            <tr key={p.r.id}><td>{bedOf(p)}</td><td>{p.r.name} {p.r.ageSex}</td><td className="l">{p.d.info.dx}</td>
-              <td>{v ? `${v.bp || '-'}, ${v.hr || '-'}, ${v.bt || '-'}, ${v.spo2 || '-'}%` : ''}</td>
-              <td className="l">{p.d.care.map(c => c.dx).join(', ')}</td><td className="l">{memo(p.d)}</td></tr>
-          ); })}
-          {pts.length === 0 && none(6)}
-        </tbody>
-      </table>
+      <div className="wl-rn">
+        <table>
+          <thead><tr><th>선택</th><th>No.</th><th>병실</th><th>환자번호</th><th>환자명</th><th>낙상</th><th>욕창</th><th>진료과</th><th>주치의</th><th>입원일</th><th>HD</th><th>수술일</th><th>POD</th><th>상병명</th><th>수술명</th><th>감염</th></tr></thead>
+          <tbody>
+            {pts.map((p, n) => { const sg = p.d.surgery[0]; const pod = sg ? Number(dn(sg.date)) - 1 : null; return (
+              <tr key={p.r.id}><td><input type="checkbox" aria-label="선택" /></td><td>{n + 1}</td><td>{bedOf(p)}</td><td>{p.d.info.ptNo}</td><td>{p.r.name}</td>
+                <td>{score((p.d.forms?.morse || [])[0]) ?? p.d.info.fall ?? ''}</td><td>{score((p.d.forms?.braden || [])[0]) ?? p.d.info.bedsore ?? ''}</td>
+                <td>{p.d.info.dept}</td><td>{p.d.info.doctor}</td><td>{(p.d.info.admit || '').slice(5)}</td><td>{dn(p.d.info.admit)}</td>
+                <td>{sg ? (sg.date || '').slice(5) : ''}</td><td>{pod !== null && pod >= 0 ? pod : ''}</td>
+                <td className="l">{p.d.info.dx}</td><td className="l">{sg?.name || ''}</td><td>{rn(p.d)}</td></tr>
+            ); })}
+            {pts.length === 0 && none(16)}
+          </tbody>
+        </table>
+      </div>
     );
   } else if (kind === 'cls') {
     body = (
@@ -82,7 +89,7 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
     const tf = pts.flatMap(p => p.d.transfusion.filter(t => t.step === '시작' || t.blood).map(t => ({ p, t })));
     body = (
       <>
-        <div className="wl-t">{([['lab', '검사/수술'], ['adm', '입/퇴원,전입/전출'], ['tf', '수혈']] as const).map(([k, l]) => <button key={k} type="button" className={wt === k ? 'on' : ''} onClick={() => setWt(k)}>{l}</button>)}</div>
+        <div className="wl-t">{([['lab', '검사/수술'], ['adm', '입/퇴원,전입/전출'], ['tf', '수혈'], ['rep', '근무보고']] as const).map(([k, l]) => <button key={k} type="button" className={wt === k ? 'on' : ''} onClick={() => setWt(k)}>{l}</button>)}</div>
         {wt === 'lab' && (
           <table>
             <thead><tr><th>병실-병상</th><th>환자번호</th><th>환자명</th><th>검사종류명</th><th>검사명</th><th>예약시간</th><th>예약장소</th><th>메모</th><th>전동</th><th>이송</th><th>완료</th><th>진행상황</th><th>처방결과</th></tr></thead>
@@ -112,6 +119,14 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
             </table>
           </>
         )}
+        {wt === 'rep' && (
+          <table>
+            <thead><tr><th>구분</th><th>병상수</th><th>환자수</th><th>입원</th><th>퇴원</th><th>당일입퇴원</th><th>수술</th><th>전입</th><th>전출</th></tr></thead>
+            <tbody>
+              {['Day', 'Eve', 'Night'].map(g => <tr key={g}><td>{g}</td><td>{roster.filter(r => r.ward === ward).length}</td><td>{pts.length}</td><td>{g === 'Day' ? adm.length : 0}</td><td>{g === 'Day' ? dc.length : 0}</td><td>0</td><td>{g === 'Day' ? pts.filter(p => p.d.surgery.some(x => (x.date || '') === day)).length : 0}</td><td>0</td><td>0</td></tr>)}
+            </tbody>
+          </table>
+        )}
         {wt === 'tf' && (
           <table>
             <thead><tr><th>병실-병상</th><th>환자명</th><th>혈액</th><th>혈액번호</th><th>단계</th><th>일시</th></tr></thead>
@@ -139,7 +154,6 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
     );
   }
   const wk = kind === 'work';
-  const day = (data.info.vbase || '').slice(0, 10);
   const side = (
     <div className="wl-side">
       <div className="wl-t"><button type="button" className={st === 'a' ? 'on' : ''} onClick={() => setSt('a')}>전실</button><button type="button" className={st === 'b' ? 'on' : ''} onClick={() => setSt('b')}>전과/전동</button></div>
@@ -174,7 +188,7 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
         .wl-bar, .wl-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; } .wl-bar { margin-bottom: 8px; border-bottom: 1px solid var(--border); }
         .wl-bar input, .wl-bar select { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; font: inherit; background: #fff; }
         .wl-bar input { width: 100px; } .wl-bar span { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; background: #f6f8fb; }
-        .wl-main { display: flex; gap: 12px; align-items: flex-start; } .wl-l { flex: 1; min-width: 0; overflow-x: auto; } .wl-side { width: 300px; flex: none; }
+        .wl-rn { overflow-x: auto; } .wl-main { display: flex; gap: 12px; align-items: flex-start; } .wl-l { flex: 1; min-width: 0; overflow-x: auto; } .wl-side { width: 300px; flex: none; }
         .wl-foot { position: sticky; bottom: 0; z-index: 3; background: #fff; z-index: 3; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
         .wl-bar button, .wl-foot button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 3px 12px; font: inherit; cursor: pointer; }
         .wl button.wl-g:disabled { background: #eceff3; color: #94a3b8; cursor: default; }
