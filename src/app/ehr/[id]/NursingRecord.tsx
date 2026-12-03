@@ -53,6 +53,13 @@ const CSS = `
   .nr-sr { display: inline-flex; gap: 4px; align-items: center; }
   .nr-3 { display: grid; grid-template-columns: 170px 260px minmax(0, 1fr); flex: 1; min-height: 190px; border-bottom: 1px solid var(--border); }
   .nr-dh { display: flex; align-items: center; gap: 6px; } .nr-dh span { margin-left: auto; display: inline-flex; gap: 3px; } .nr-dh button { font: inherit; font-size: 11.5px; padding: 1px 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; cursor: pointer; }
+  .nr-plan { border: 1px solid var(--border); border-radius: 4px; background: #f8fafc; padding: 4px 8px; margin-bottom: 6px; font-size: 12.5px; }
+  .nr-plan > div { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; padding: 2px 0; } .nr-plan b { width: 34px; flex: none; }
+  .nr-plan .g { padding: 1px 0; } .nr-plan .n { color: var(--sub-text); }
+  .nr-plan button { font: inherit; font-size: 12px; padding: 1px 8px; border: 1px solid var(--border); background: #fff; border-radius: 3px; cursor: pointer; text-align: left; }
+  .nr-plan button.p { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nr-plan input, .nr-plan select { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 3px; } .nr-plan input { flex: 1; min-width: 120px; }
+  .nr-dh button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
   .nr-3 > div { overflow: auto; border-right: 1px solid var(--border); }
   .nr-3 > div:last-child { border-right: 0; }
   .nr-3 h4 { margin: 0; padding: 5px 8px; background: #dfe7f1; border-bottom: 1px solid var(--border); font-size: 12.5px; position: sticky; top: 0; z-index: 2; }
@@ -150,6 +157,9 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const [pf, setPf] = useState('');
   const [pt, setPt] = useState('');
   const [dxSel, setDxSel] = useState('');
+  const [planOpen, setPlanOpen] = useState(false);
+  const [evOpen, setEvOpen] = useState(false);
+  const [ev, setEv] = useState({ r: '달성', t: '' });
   const [time, setTime] = useState(stamp);
   const [focus, setFocus] = useState('SR');
   const [text, setText] = useState('');
@@ -183,7 +193,17 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     return out.filter(h => h.text.toLowerCase().includes(k)).slice(0, 60);
   })();
 
-  const dxList = useMemo(() => ['SR', ...new Set((data.care || []).map(c => c.dx).filter(Boolean))], [data.care]);
+  const dxList = useMemo(() => ['SR', ...new Set((data.care || []).filter(c => (c.st || '진행') === '진행').map(c => c.dx).filter(Boolean))], [data.care]);
+  const careIdx = (data.care || []).findIndex(c => c.dx === focus && (c.st || '진행') === '진행');
+  const care = careIdx >= 0 ? data.care[careIdx] : null;
+  const lines = (v?: string) => (v || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const doEval = () => {
+    if (careIdx < 0) return;
+    const done = ev.r === '달성';
+    setData(d => ({ ...d, care: d.care.map((c, k) => (k === careIdx ? { ...c, ev: ev.r, eval: ev.t.trim() || c.eval || '', st: done ? '해결' : c.st || '진행', end: done ? stamp().slice(0, 10) : '' } : c)) }));
+    put(`[평가] 목표 ${ev.r}함.${ev.t.trim() ? ` ${ev.t.trim()}` : ''}`, 'R');
+    setEvOpen(false); setEv({ r: '달성', t: '' }); flash(done ? '평가 저장, 간호문제 해결 처리됨' : '평가 저장됨');
+  };
 
   const rows = useMemo(() => data.notes
     .map((r, i) => ({ r, i, t: full(r.time || '') }))
@@ -274,7 +294,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     const r = data.notes[i]; setCtx(null); if (!r) return;
     setFbMode(true); setEdit(i); setTime(full(r.time || '')); setFocus(r.focus || ''); setText(r.text || ''); setWshift((r.shift as 'D' | 'E' | 'N') || 'D'); setErr('');
   };
-  const pickDx = (d: string) => { setDxSel(v => (v === d ? '' : d)); setFocus(d); };
+  const pickDx = (d: string) => { setDxSel(v => (v === d ? '' : d)); setFocus(d); setEvOpen(false); if ((data.care || []).some(c => c.dx === d)) setPlanOpen(true); };
 
   let lastDay = '';
   return (
@@ -318,7 +338,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
       </div>
       <div className="nr-3">
         <div>
-          <h4 className="nr-dh">간호진단/문제{onCare && <span><button type="button" onClick={() => onCare(false)}>간호계획</button><button type="button" onClick={() => onCare(true)}>이력</button></span>}</h4>
+          <h4 className="nr-dh">간호진단/문제{onCare && <span><button type="button" className={planOpen ? 'on' : ''} onClick={() => setPlanOpen(v => !v)}>간호계획</button><button type="button" onClick={() => onCare(true)}>이력</button></span>}</h4>
           <ul>
             {dxList.map(d => <li key={d} className={dxSel === d ? 'on' : ''} onClick={() => pickDx(d)}>{d}</li>)}
             <li className="hd">기본 간호</li>
@@ -385,6 +405,25 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
               {cands.length === 0 && <span className="nr-pop-n">오늘 수행한 내역이 없어요.</span>}
             </div>
             <div className="nr-pop-f"><button type="button" onClick={() => setPick(pick.length === cands.length ? [] : cands.map(c => c.key))}>{pick.length === cands.length && cands.length > 0 ? '선택 해제' : '전체 선택'}</button><button type="button" className="p" onClick={applyDraft}>불러오기</button></div>
+          </div>
+        )}
+        {planOpen && (
+          <div className="nr-plan">
+            {care ? (<>
+              <div><b>목표</b>{lines(care.goal).length ? lines(care.goal).map(t => <span key={t} className="g">{t}</span>) : <span className="n">입력된 목표 없음</span>}</div>
+              <div><b>중재</b>{lines(care.plan).length ? lines(care.plan).map(t => <button key={t} type="button" title="누르면 수행 문구가 입력됩니다" onClick={() => put(`${t.replace(/[.\s]+$/, '')} 시행함.`, 'A')}>{t}</button>) : <span className="n">입력된 중재 없음</span>}</div>
+              <div className="ev">
+                <button type="button" onClick={() => setEvOpen(v => !v)}>평가</button>
+                {evOpen && <>
+                  <select value={ev.r} onChange={e => setEv(x => ({ ...x, r: e.target.value }))} aria-label="목표 달성">{['달성', '부분 달성', '미달성'].map(o => <option key={o}>{o}</option>)}</select>
+                  <input value={ev.t} onChange={e => setEv(x => ({ ...x, t: e.target.value }))} placeholder="평가 내용" aria-label="평가 내용" />
+                  <button type="button" className="p" onClick={doEval}>확인</button>
+                </>}
+                <button type="button" onClick={() => onCare?.(false)} style={{ marginLeft: 'auto' }}>간호과정 창</button>
+              </div>
+            </>) : (
+              <div><span className="n">{focus === 'SR' ? '간호진단/문제를 선택하면 해당 간호계획이 표시됩니다' : '선택한 진단의 진행 중인 간호계획이 없습니다'}</span><button type="button" onClick={() => onCare?.(false)} style={{ marginLeft: 'auto' }}>간호과정 창</button></div>
+            )}
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '150px minmax(0,1fr)', gap: 8, alignItems: 'start' }}>
