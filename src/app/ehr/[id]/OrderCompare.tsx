@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { ChartData, Row } from '../types';
+import { group } from '../ordday';
 
 // 처방 비교: 두 날짜(기준일, 비교일)를 좌우로 놓고 신규/중지/변경/유지를 색으로 구분한다.
 type Ver = { name: string; dose: string; unit: string; cnt: string; route: string; pri: string; sd: string; ed: string };
@@ -43,8 +44,14 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vers, a, b, data.orders]);
+  const CATS = ['약', 'PRN', '검사', '기본처방'];
+  const catOf = useMemo(() => {
+    const g = group(data.orders); const m = new Map<string, string>();
+    g.med.forEach(x => m.set(x.r.name || '', '약')); g.prn.forEach(x => m.set(x.r.name || '', 'PRN')); g.lab.forEach(x => m.set(x.r.name || '', '검사')); g.base.forEach(x => m.set(x.r.name || '', '기본처방'));
+    return (k: string, v?: Ver) => m.get(k) || (v && (v.dose || v.route) ? '약' : '기본처방');
+  }, [data.orders]);
   const cnt = (k: Kind) => rows.filter(x => x.kind === k).length;
-  const shown = rows.filter(x => !onlyChg || x.kind !== '유지');
+  const shown = rows.filter(x => !onlyChg || x.kind !== '유지').map(x => ({ ...x, cat: catOf(x.k, x.l || x.r) })).sort((p, q) => CATS.indexOf(p.cat) - CATS.indexOf(q.cat));
   const cell = (v: Ver | undefined, other: Ver | undefined) => (
     <>
       <td className="nm">{v ? v.name : ''}</td>
@@ -58,15 +65,19 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
       <div className="ns-nmb oc">
         <style>{`
           .ns-nmb.oc { width: min(1100px, 100%); }
-          .oc .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
-          .oc .bar input[type=date] { padding: 4px 6px; font: inherit; }
-          .oc .bar button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 3px 10px; font: inherit; cursor: pointer; }
+          .oc .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+          .oc .bar input[type=date] { padding: 0 8px; height: 30px; font: inherit; font-size: 13px; width: auto; }
+          .oc .bar input[type=checkbox] { padding: 0; width: auto; height: auto; }
+          .oc .bar label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+          .oc tr.cat td { background: #f3f6fa; font-weight: 700; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+          .oc .bar button { border: 1px solid var(--border); background: #f6f8fb; border-radius: 4px; padding: 0 10px; height: 30px; white-space: nowrap; font: inherit; cursor: pointer; }
           .oc .lg { display: flex; gap: 12px; margin-left: auto; font-size: 12.5px; color: #475569; }
           .oc .lg span { padding: 0; }
           .oc .sc { max-height: 62vh; overflow: auto; padding: 0 16px 12px; }
           .oc table { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: 13px; }
           .oc th { position: sticky; top: 0; background: #eaf0f7; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; z-index: 1; }
-          .oc th.side { text-align: center; background: #dfe6ee; }
+          .oc th { color: var(--text); }
+          .oc th.side { text-align: center; background: #dfe6ee; color: var(--text); font-weight: 700; }
           .oc td { padding: 4px 8px; border-bottom: 1px solid #eef1f5; }
           .oc td.nm { min-width: 220px; }
           .oc td.mid { width: 64px; text-align: center; padding: 0; }
@@ -96,13 +107,14 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
               <tr><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th><th>구분</th><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th></tr>
             </thead>
             <tbody>
-              {shown.map(x => (
+              {shown.map((x, n) => [
+                (n === 0 || shown[n - 1].cat !== x.cat) && <tr key={`c${x.cat}`} className="cat"><td colSpan={11}>{x.cat}</td></tr>,
                 <tr key={x.k} className={`k${x.kind}`}>
                   {cell(x.l, x.r)}
                   <td className="mid"><b>{x.kind}</b></td>
                   {cell(x.r, x.l)}
-                </tr>
-              ))}
+                </tr>,
+              ])}
               {shown.length === 0 && <tr><td colSpan={11} className="none">No data to display</td></tr>}
             </tbody>
           </table>
