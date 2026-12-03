@@ -300,7 +300,7 @@ export function bodyDots(data: ChartData): Dot[] {
   return dots;
 }
 // 왼쪽이 뒷면, 오른쪽이 앞면
-function BodyFig({ dots, width, onDot }: { dots: Dot[]; width: number; onDot?: (li: number) => void }) {
+function BodyFig({ dots, width, onDot, sel }: { dots: Dot[]; width: number; onDot?: (d: Dot, k: number) => void; sel?: number }) {
   return (
     <svg viewBox="0 0 450 480" width={width} aria-label="오버뷰 신체">
       <rect x="0" y="0" width="450" height="480" rx="8" fill="#fff" />
@@ -308,7 +308,7 @@ function BodyFig({ dots, width, onDot }: { dots: Dot[]; width: number; onDot?: (
       <image href="/ehr/body-front.png" x="226" y="0" width="224" height="480" />
       <text x="110" y="476" textAnchor="middle" fontSize="14" fill="#64748b">뒤</text>
       <text x="338" y="476" textAnchor="middle" fontSize="14" fill="#64748b">앞</text>
-      {dots.map((d, k) => <circle key={k} cx={(d.v === 'back' ? 2 : 226) + d.x} cy={d.y} r="11" fill={d.c} stroke="#fff" strokeWidth="2.5" style={d.li !== undefined && onDot ? { cursor: 'pointer' } : undefined} onClick={() => d.li !== undefined && onDot?.(d.li)}><title>{d.t}</title></circle>)}
+      {dots.map((d, k) => <circle key={k} cx={(d.v === 'back' ? 2 : 226) + d.x} cy={d.y} r="11" fill={d.c} stroke={sel === k ? '#0f172a' : '#fff'} strokeWidth={sel === k ? 3.5 : 2.5} style={onDot ? { cursor: 'pointer' } : undefined} onClick={() => onDot?.(d, k)}><title>{d.t}</title></circle>)}
     </svg>
   );
 }
@@ -478,6 +478,7 @@ export default function EhrNurse({
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean } | null>(null);
   const [toName, setToName] = useState('');
   const [careHist, setCareHist] = useState(false);
+  const [dotSel, setDotSel] = useState(-1);
   const [ldlg, setLdlg] = useState<number | null>(null);
   const [lf, setLf] = useState({ ins: '', chg: '' });
   const [vdlg, setVdlg] = useState<{ idx: number } | null>(null);
@@ -1203,8 +1204,8 @@ export default function EhrNurse({
               </span>
             </div>
             {figOpen && (<>
-              <BodyFig dots={bodyDots(data)} width={206} />
-              <div className="ns-figl">{bodyDots(data).length ? bodyDots(data).map((d, k) => <span key={k}><i style={{ background: d.c }} />{d.t}</span>) : <span className="ns-nnone">No data to display</span>}</div>
+              <BodyFig dots={bodyDots(data)} width={206} sel={dotSel} onDot={(d, k) => setDotSel(v => (v === k ? -1 : k))} />
+              <div className="ns-figl">{(() => { const ds = bodyDots(data); const d = ds[dotSel]; if (!d) return null; return <span><i style={{ background: d.c }} />{d.t}{d.li !== undefined && <button type="button" className="ns-fige" onClick={() => { setLf({ ins: data.lines[d.li!]?.ins || '', chg: data.lines[d.li!]?.chg || '' }); setLdlg(d.li!); }}>삽입, 교환일</button>}</span>; })()}</div>
               <div className="ns-nfs">
                 <section className="ns-nfsec dx">
                   <h4>간호진단 / 문제</h4>
@@ -1752,7 +1753,7 @@ export default function EhrNurse({
                 return (
                   <div className="ns-ovw">
                   <div className="ns-ov">
-                    <BodyFig dots={dots} width={300} onDot={li => { setLf({ ins: data.lines[li]?.ins || '', chg: data.lines[li]?.chg || '' }); setLdlg(li); }} />
+                    <BodyFig dots={dots} width={300} onDot={d => { if (d.li !== undefined) { setLf({ ins: data.lines[d.li]?.ins || '', chg: data.lines[d.li]?.chg || '' }); setLdlg(d.li); } }} />
                     <div>
                       <div className="ns-nflags">{flags.length ? flags.map(f => <em key={f}>{f}</em>) : <em>No flags</em>}</div>
                       <h4>간호진단, {data.care.filter(c => (c.st || '진행') === '진행').length}문제</h4>
@@ -2005,6 +2006,7 @@ export default function EhrNurse({
         .ns-ngrid { display: grid; grid-template-columns: 240px auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto !important; min-height: 0; }
         .ns-ngrid > * { min-height: 0; overflow-y: auto; overflow-x: hidden; }
         .ns-ngrid > .ns-nc { overflow-x: auto; }
+        .ns-figl .ns-fige { margin-left: 6px; font: inherit; font-size: 11px; padding: 0 6px; border: 1px solid var(--border); background: #fff; border-radius: 3px; cursor: pointer; }
         .ns-ngrid > .ns-nc.ns-nca { overflow: hidden; } .ns-nca > .ns-otw { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-anchor: none; } .ns-nca > .ns-act { position: static; flex: none; margin: 0 -12px -10px; }
         .ns-nkv .ns-dxb { all: unset; cursor: pointer; text-align: left; font-weight: inherit; }
         .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
