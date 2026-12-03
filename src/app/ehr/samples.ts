@@ -19,9 +19,10 @@ import op1 from './cases/data/op1.json';
 import op2 from './cases/data/op2.json';
 import er1 from './cases/data/er1.json';
 import er2 from './cases/data/er2.json';
+import med1 from './cases/data/med1.json';
 import { enrich } from './enrich';
 
-export const SAMPLES: Sample[] = ([adult, child, women, psych, gi, pul, gs, os, ob2, pd2, en2, gs2, ns2, psy2, op1, op2, er1, er2] as unknown as Sample[]).map(enrich);
+export const SAMPLES: Sample[] = ([adult, child, women, psych, gi, pul, gs, os, ob2, pd2, en2, gs2, ns2, psy2, op1, op2, er1, er2, med1] as unknown as Sample[]).map(enrich);
 
 export type Ward = { name: string; floor: number; dept: string; group: '내과' | '외과' | null; rooms: number[] };
 const R = [4, 2, 2, 1, 2]; // 병실별 병상 수 (총 11병상)
