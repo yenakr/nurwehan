@@ -14,7 +14,7 @@ import DxReg from './DxReg';
 import { USAGE_MAP, usageOf } from '../usage';
 import { RxCompare, FutureSched, Sticker, CommonReq, DcPlan, UsageWin, BedTransfer } from './RefWins';
 import NurseInitWin from './NurseInit';
-import { CautionWin, AllergyWin, ChecklistWin, CarePlanWin, DoseCalc, FeeWin, NarcQuery, MedGuide } from './ClinWins';
+import { CautionWin, AllergyWin, ChecklistWin, CarePlanWin, BodyWin, DoseCalc, FeeWin, NarcQuery, MedGuide } from './ClinWins';
 import LabResults from './LabResults';
 import ConsultView from './ConsultView';
 import { residentName } from '../names';
@@ -98,7 +98,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 's:hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -107,7 +107,7 @@ const STUBS: { id: string; label: string }[] = [
   { id: 's:labcd', label: '검사코드정보조회' }, { id: 's:drugs', label: '의약품집' }, { id: 's:abbr', label: '표준/금기약어' }, { id: 's:dmg', label: '약제파손발생보고조회' }, { id: 's:norcv', label: '약품미수령요청조회' },
   { id: 's:chemo', label: '항암제 투여환자 조회' }, { id: 's:dxpt', label: '상병별 환자조회' }, { id: 's:dpmv', label: '진료과별 전입전출 조회' }, { id: 's:roomst', label: '병동별 병실현황 조회' },
   { id: 's:imgrsv', label: '병동별 영상검사 예약환자조회' }, { id: 's:round2', label: '회진시간표' }, { id: 's:prn', label: "PRN 가능 처방 목록" }, { id: 's:imgcp', label: '영상복사 조회' },
-  { id: 's:init2', label: '간호초기평가(신생아)' }, { id: 's:move', label: '전동기록지' }, { id: 's:body', label: '신체계측' }, { id: 's:bstw', label: 'BST기록(병동일괄)' },
+  { id: 's:init2', label: '간호초기평가(신생아)' }, { id: 's:move', label: '전동기록지' }, { id: 'body', label: '신체계측' }, { id: 's:bstw', label: 'BST기록(병동일괄)' },
   { id: 's:poct', label: 'POCT 검사결과입력' }, { id: 's:tfn', label: '수혈기록' }, { id: 's:preop', label: '수술 전 처치 및 간호상태 확인표' }, { id: 's:cpr', label: 'CPR 기록' },
   { id: 's:miss', label: '간호기록미비현황' }, { id: 's:emr', label: 'EMR서식기록작성' },
   { id: 's:matret', label: '처치/재료반납' }, { id: 's:matpub', label: '처치재료 발행 현황' }, { id: 's:rxuse', label: '처방성 물품 사용현황조회' }, { id: 's:rxq', label: '처방조회' },
@@ -123,7 +123,7 @@ const CATS: { name: string; items: string[] }[] = [
   { name: '환자선택', items: [] },
   { name: '정보조회', items: ['s:edu', 's:hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 's:cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 'fee', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 's:imgrsv', 's:round2', 'overview', 's:prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
   { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
-  { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 's:body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth', 'caution', 'allergy', 'chk'] },
+  { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 'body', 'bulk', 'bst', 's:bstw', 's:poct', 's:tfn', 's:preop', 's:cpr', 's:miss', 's:emr', 'vitals', 'nact', 'unauth', 'caution', 'allergy', 'chk'] },
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp', 'dose', 'narcq', 'guide'] },
   { name: '예약', items: ['adm', 'discharge'] },
   { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 's:dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover'] },
@@ -463,7 +463,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'care', 'nurseinfo', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'care', 'nurseinfo', 'body', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1776,6 +1776,8 @@ export default function EhrNurse({
               <AllergyWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'nurseinfo' ? (
               <NurseInitWin data={data} setData={setData} />
+            ) : w === 'body' ? (
+              <BodyWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'care' ? (
               <CarePlanWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'chk' ? (
