@@ -1310,7 +1310,7 @@ export default function EhrNurse({
         </aside>
       </div>
 
-      {!win && <div className="ns-bbar">
+      <div className="ns-bbar" style={win ? { visibility: 'hidden' } : undefined} aria-hidden={win ? true : undefined}>
         <div>
           {([['일일관리', ''], ['마약처방', 'narcq'], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
         </div>
@@ -1323,7 +1323,7 @@ export default function EhrNurse({
           <button type="button" onClick={printBed}>침상카드</button>
           <button type="button" onClick={onLabel}>투약라벨</button>
         </div>
-      </div>}
+      </div>
 
       {cmOpen && (
         <div className="ns-nmd" role="dialog" aria-label="공통출력">
