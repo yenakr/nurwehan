@@ -980,7 +980,7 @@ export default function EhrNurse({
         const sigOf = (k: string, c: number) => { try { return (JSON.parse(data.memos.find(m => m.type === 'nact' && m.key === k && m.date === todayS)?.sigs || '{}') as Record<string, string>)[c] || ''; } catch { return ''; } };
         return (
           <div className="ns-act" style={actH ? { maxHeight: actH, height: actH } : undefined} onContextMenu={e => { e.preventDefault(); setActCtx({ x: Math.min(e.clientX, window.innerWidth - 150), y: Math.max(8, e.clientY - 44) }); }}>
-            <div className="ns-acth" role="separator" aria-label="높이 조절" title="끌어서 높이 조절" onPointerDown={e => { const y0 = e.clientY, h0 = (e.currentTarget.parentElement as HTMLElement).offsetHeight; const mv = (ev: PointerEvent) => setActH(Math.max(80, Math.min(window.innerHeight - 160, h0 + (y0 - ev.clientY)))); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }} />
+            <div className="ns-acth" role="separator" aria-label="높이 조절" title="끌어서 높이 조절" onPointerDown={e => { e.preventDefault(); const y0 = e.clientY, h0 = (e.currentTarget.parentElement as HTMLElement).offsetHeight; const mv = (ev: PointerEvent) => setActH(Math.max(80, Math.min(window.innerHeight - 160, h0 + (y0 - ev.clientY)))); const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }} />
             <table>
               <thead><tr><th>항목</th><th>Checklist</th><th>위치</th><th>세부활동</th>{[1, 2, 3, 4, 5, 6].map(c => <th key={c}>{c}회</th>)}</tr></thead>
               <tbody>
@@ -1238,7 +1238,7 @@ export default function EhrNurse({
           </div>
         </aside>
 
-        <main className="ns-nc">
+        <main className={`ns-nc ${actOn ? 'ns-nca' : ''}`}>
           <div className="ns-nhd">
             <span>처방조회</span>
             <button type="button" className="ns-arw" onClick={() => shift(-1)} aria-label="전날">&lt;</button>
@@ -2005,6 +2005,7 @@ export default function EhrNurse({
         .ns-ngrid { display: grid; grid-template-columns: 240px auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto !important; min-height: 0; }
         .ns-ngrid > * { min-height: 0; overflow-y: auto; overflow-x: hidden; }
         .ns-ngrid > .ns-nc { overflow-x: auto; }
+        .ns-ngrid > .ns-nc.ns-nca { overflow: hidden; } .ns-nca > .ns-otw { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-anchor: none; } .ns-nca > .ns-act { position: static; flex: none; margin: 0 -12px -10px; }
         .ns-nkv .ns-dxb { all: unset; cursor: pointer; text-align: left; font-weight: inherit; }
         .ns-nl, .ns-nf, .ns-nr { scrollbar-width: none; } .ns-nl::-webkit-scrollbar, .ns-nf::-webkit-scrollbar, .ns-nr::-webkit-scrollbar { display: none; }
         .ns-nf { border-right: 1px solid var(--border); padding: 22px 10px 10px; width: 226px; box-sizing: border-box; }
