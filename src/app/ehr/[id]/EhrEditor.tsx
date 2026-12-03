@@ -28,6 +28,7 @@ import EhrNurse, { type Roster } from './EhrNurse';
 import { printNameTag, printTickets, type TicketKind } from '../print';
 import { DX, ACTS, MATS, DIETS, FORMS2, RET_KINDS, dxName, dxCode } from '../codes';
 import SkillPanel from '../skills/SkillPanel';
+import ChartDoc from './ChartDoc';
 import FormPanel, { FORMS, FORM_CSS, type FormKey } from './EhrForms';
 
 type ListKey =
@@ -695,7 +696,7 @@ export default function EhrEditor({
   const [data, setData] = useState<ChartData>(initial);
   const [tab, setTab] = useState<TabId>('notes');
   const [noteQ, setNoteQ] = useState('');
-  const [screen, setScreen] = useState<'main' | 'chart'>('main');
+  const [screen, setScreen] = useState<'main' | 'doc' | 'chart'>('main');
   const [warnOpen, setWarnOpen] = useState(false);
   const [win, setWin] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
@@ -1235,7 +1236,7 @@ export default function EhrEditor({
     <>
         <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
         <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? `/ehr/pda?mode=skill&only=${id}` : '/ehr/pda?mode=free')} title="바코드·QR로 투약 확인하는 PDA 화면">PDA</button>
-          <button type="button" className="back" onClick={() => { setWin(null); setScreen(screen === 'main' ? 'chart' : 'main'); }}>{screen === 'main' ? '전체 차트' : '간호 화면'}</button>
+          <button type="button" className="back" onClick={() => { setWin(null); setScreen(screen === 'main' ? (info.mode === 'skill' ? 'chart' : 'doc') : 'main'); }}>{screen === 'main' ? '병동뷰' : '간호 화면'}</button>
     </>
   );
   const tools = (
@@ -1324,9 +1325,11 @@ export default function EhrEditor({
             { label: '차트 인쇄', run: () => { if (!printChart(title, data, userName || '')) notify('팝업을 허용해 주세요.'); } },
             { label: info.discharged ? '퇴원 취소' : '퇴원', run: () => toggleDischarge(), disabled: locked },
           ]}
-          onChart={() => setScreen('chart')}
+          onChart={() => setScreen(info.mode === 'skill' ? 'chart' : 'doc')}
           onLabel={() => printTickets(data, '전체', id)}
         />
+      ) : screen === 'doc' ? (
+        <ChartDoc data={data} title={title} onBack={() => setScreen('main')} onEdit={() => setScreen('chart')} />
       ) : (
       <div className="shell">
         <div className="top">
