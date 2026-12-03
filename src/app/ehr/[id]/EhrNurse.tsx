@@ -2051,10 +2051,10 @@ export default function EhrNurse({
         .ns-nph .ns-nic { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; background: #fff; margin: 8px -12px 0; padding: 8px 12px; border-bottom: 1px solid #cfdbec; }
         .ns-npt .ns-nph { padding: 10px 12px 0 !important; row-gap: 3px; }
         .ns-nph .ns-nkind button { width: 54px; padding: 2px 0 !important; text-align: center; }
-        .ns-nph .ns-nic { justify-content: flex-start; flex-wrap: wrap; }
-        .ns-ci { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
+        .ns-nph .ns-nic { justify-content: flex-start; flex-wrap: nowrap; gap: 4px; } .ns-nph .ns-nic > span[style] { flex: 1 1 0; min-width: 0; }
+        .ns-ci { width: 28px; height: 28px; flex: 0 1 28px; min-width: 22px; border-radius: 50%; border: 1px solid #cbd5e1; background: #e5e7eb; color: #6b7280; font: inherit; font-size: 10px; font-weight: 700; padding: 0; cursor: pointer; white-space: nowrap; }
         .ns-ci:disabled { cursor: default; } .ns-ci.on-g { background: #6b7280; color: #fff; } .ns-ci.on-o { background: #ea580c; color: #fff; } .ns-ci.on-p, .ns-ci.ns-cp { background: var(--primary); color: #fff; border-color: var(--primary); font-size: 14px; }
-        .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 9px; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
+        .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 8px; letter-spacing: -0.05em; overflow: hidden; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
         .ns-cpw { position: relative; display: inline-block; } .ns-cpw .ns-cmm { right: 0; left: auto; top: 34px; bottom: auto; }
         .ns-nicp { grid-column: 1 / -1; margin: 8px 0 10px; padding: 6px 8px; background: #fff7ed; color: #9a3412; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
         .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
