@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { hasEhrAccess } from '@/lib/ehr-access';
-import { aiConfigured, askModel } from '@/lib/ai';
+import { aiConfigured, askModel, lastAiError } from '@/lib/ai';
 import { takeAiQuota, refundAiQuota, aiQuotaLeft } from '@/lib/practicum-ai';
 import { getCase } from '@/lib/ehr';
 import { migrate } from '@/app/ehr/types';
@@ -69,7 +69,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const out = await askModel(SYS[step], msgs, 700);
   if (!out) {
     await refundAiQuota(user.id, BUCKET);
-    return NextResponse.json({ error: 'failed' }, { status: 502 });
+    return NextResponse.json({ error: 'failed', why: lastAiError }, { status: 502 });
   }
   let json: unknown = null;
   try { json = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, '').trim()); } catch { /* 아래에서 글로 돌려준다 */ }
