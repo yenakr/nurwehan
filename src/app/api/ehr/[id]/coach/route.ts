@@ -25,6 +25,10 @@ found와 missing은 각각 최대 4개, 한 줄씩. question은 우선순위나 
 과제: 학생이 세운 목표와 지금 차트의 수치를 나란히 보여 줍니다.
 형식: {"goal":"학생 목표 한 줄 요약","measured":[{"text":"목표와 관련된 현재 값","src":"시각 항목"}],"question":"달성 여부를 어떻게 판단했는지 묻는 존댓말 질문 1개"}
 measured는 최대 4개. 달성 여부를 먼저 결론 내리지 않습니다.`,
+  plan: `${BASE}
+과제: 학생이 선택한 간호진단에 대해, 학생의 계획에 아직 없는 중재 중 이 환자의 차트로 보아 고려해 볼 만한 것을 제안합니다.
+형식: {"suggest":[{"text":"고려해 볼 간호중재","why":"이 환자에게 필요해 보이는 이유(차트 값)","src":"시각 항목"}],"question":"어떤 중재를 먼저 하시겠는지 스스로 정해 보게 하는 존댓말 질문 1개"}
+suggest는 최대 3개이며, 학생의 계획에 이미 있는 중재는 반복하지 않습니다. 의사 처방이 필요한 치료나 진단은 제안하지 않고 간호 범위의 중재만 말합니다. text는 "~해 보시면 어떨까요?"처럼 권하는 말투로 씁니다.`,
   follow: `${BASE}
 과제: 학생이 앞선 질문에 답했습니다. 그 답을 차트 근거와 비교해 의견을 줍니다.
 형식: {"comment":"3문장 이내 존댓말 의견. 잘 본 점을 먼저 말하고, 놓친 근거가 있으면 차트 출처와 함께 다시 확인해 보시겠어요? 식으로 권합니다."}`,
@@ -40,8 +44,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!user || !(await hasEhrAccess(user))) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   if (!aiConfigured()) return NextResponse.json({ error: 'off' }, { status: 503 });
   const b = await req.json().catch(() => ({}));
-  const step = b?.step === 'eval' ? 'eval' : b?.step === 'follow' ? 'follow' : 'dx';
-  const kind = b?.kind === 'eval' ? 'eval' : 'dx';
+  const step = b?.step === 'eval' ? 'eval' : b?.step === 'follow' ? 'follow' : b?.step === 'plan' ? 'plan' : 'dx';
+  const kind = b?.kind === 'eval' ? 'eval' : b?.kind === 'plan' ? 'plan' : 'dx';
   const care = { dx: clip(b?.care?.dx, 120), data: clip(b?.care?.data), goal: clip(b?.care?.goal), plan: clip(b?.care?.plan), eval: clip(b?.care?.eval) };
   if (!care.dx) return NextResponse.json({ error: 'empty' }, { status: 400 });
   if (step === 'eval' && !care.goal) return NextResponse.json({ error: 'nogoal' }, { status: 400 });
@@ -65,7 +69,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     `간호기록:\n${rows(d.notes, 10)}`,
   ].join('\n').slice(0, 8000);
   const mine = `[학생 간호과정]\n진단: ${care.dx}\n자료: ${care.data}\n목표: ${care.goal}\n계획: ${care.plan}\n평가: ${care.eval}`;
-  const msgs = [{ role: 'user' as const, content: `${chart}\n\n${mine}${step === 'follow' ? `\n\n[앞선 질문 종류] ${kind === 'eval' ? '목표 평가' : '진단 근거'}\n[학생의 답] ${answer}` : ''}` }];
+  const msgs = [{ role: 'user' as const, content: `${chart}\n\n${mine}${step === 'follow' ? `\n\n[앞선 질문 종류] ${kind === 'eval' ? '목표 평가' : kind === 'plan' ? '중재 제안' : '진단 근거'}\n[학생의 답] ${answer}` : ''}` }];
   // 모델이 JSON 앞뒤에 글을 붙이거나 형식을 어기는 일이 있어, 괄호 범위만 잘라 읽고 안 되면 한 번 더 요청한다
   const parse = (t: string | null): unknown => {
     if (!t) return null;

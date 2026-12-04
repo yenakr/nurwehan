@@ -5,8 +5,9 @@ import AiMark from '@/components/AiMark';
 import type { ChartData } from '../types';
 
 type Ev = { text: string; src?: string };
-type Res = { found?: Ev[]; missing?: string[]; goal?: string; measured?: Ev[]; question?: string; comment?: string };
-type Turn = { kind: 'dx' | 'eval'; dx: string; res: Res | null; raw: string; ans: string; comment: string };
+type Sg = { text: string; why?: string; src?: string };
+type Res = { suggest?: Sg[]; found?: Ev[]; missing?: string[]; goal?: string; measured?: Ev[]; question?: string; comment?: string };
+type Turn = { kind: 'dx' | 'eval' | 'plan'; dx: string; res: Res | null; raw: string; ans: string; comment: string };
 
 // 간호과정 도우미: 간호과정 진단 근거와 목표 평가를 차트 수치로 되짚어 주는 접이식 시트. EHR 기록과 구분되도록 따로 둔다.
 export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onFull, onFbClose }: { id: string; data: ChartData; left: number; fb: string; fbBusy: boolean; fbLeft: number; onFull: () => void; onFbClose: () => void }) {
@@ -33,7 +34,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
       return j as { result: Res | null; text: string };
     } catch { setErr('지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); return null; } finally { setBusy(false); }
   };
-  const start = async (kind: 'dx' | 'eval') => {
+  const start = async (kind: 'dx' | 'eval' | 'plan') => {
     if (!cur || busy) return;
     const j = await call({ step: kind, care: cur });
     if (j) { setTurn({ kind, dx: cur.dx || '', res: j.result, raw: j.text, ans: '', comment: '' }); setAns(''); }
@@ -67,7 +68,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
         .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--muted-background); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--muted-background); color: var(--acg); }
         .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--text); font-size: 15px; } .ac .ac-cur .ac-lb { display: block; margin-bottom: 1px; }
-        .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
+        .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-w { grid-column: 1 / -1; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
         .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--muted-background); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ac .ac-sec h5 { margin: 0 0 4px; font-size: 13px; color: var(--acg); }
@@ -98,6 +99,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                   <div className="ac-row">
                     <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거</button>
                     <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가</button>
+                    <button type="button" className="ac-btn ac-w" disabled={busy || left <= 0} onClick={() => start('plan')}>중재 제안</button>
                   </div>
                 )}
               </>
@@ -109,7 +111,9 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
             {turn && turn.dx === cur?.dx && (
               <>
                 {turn.res ? (
-                  turn.kind === 'dx' ? (
+                  turn.kind === 'plan' ? (
+                    <div className="ac-sec"><h5>고려해 볼 중재</h5>{turn.res.suggest && turn.res.suggest.length ? turn.res.suggest.map((x, k) => <div key={k} className="ac-ev"><p><b>{x.text}</b></p>{x.why && <p>{x.why}</p>}{x.src && <small>{x.src}</small>}</div>) : <p className="ac-no">지금 차트에서 더 제안할 중재가 없어요.</p>}</div>
+                  ) : turn.kind === 'dx' ? (
                     <>
                       <div className="ac-sec"><h5>차트에서 확인된 근거</h5>{ev(turn.res.found)}</div>
                       <div className="ac-sec"><h5>차트에서 확인되지 않은 근거</h5>{turn.res.missing && turn.res.missing.length ? turn.res.missing.map((m, k) => <div key={k} className="ac-ev"><p>{m}</p></div>) : <p className="ac-no">해당하는 내용이 없어요.</p>}</div>
