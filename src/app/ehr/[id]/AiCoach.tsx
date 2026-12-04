@@ -73,6 +73,9 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ac .ac-sec h5 { margin: 0 0 4px; font-size: 13px; color: var(--acg); }
         .ac .ac-ev { border-left: 2px solid var(--acl); padding: 0 0 0 10px; margin-bottom: 5px; } .ac .ac-ev p { margin: 0; } .ac .ac-ev small { display: block; margin: 0; color: var(--sub-text); font-size: 12px; line-height: 1.4; }
+        .ac .ac-sg { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); } .ac .ac-sg:first-of-type { border-top: 0; padding-top: 2px; }
+        .ac .ac-no1 { flex: none; width: 18px; font-weight: 800; color: var(--acg); }
+        .ac .ac-t { margin: 0; font-weight: 700; line-height: 1.5; } .ac .ac-w2 { margin: 3px 0 0; font-size: 13px; line-height: 1.55; color: #4b5563; } .ac .ac-sg small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--sub-text); }
         .ac .ac-sec p { margin: 0; } .ac .ac-no { color: var(--sub-text); }
         .ac .ac-q { border-left: 3px solid var(--acg); padding: 2px 0 2px 10px; font-weight: 700; }
         .ac textarea { display: block; width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 8px 10px; color: inherit; resize: vertical; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
@@ -117,7 +120,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
               <>
                 {turn.res ? (
                   turn.kind === 'plan' ? (
-                    <div className="ac-sec"><h5>고려해 볼 중재</h5>{turn.res.suggest && turn.res.suggest.length ? turn.res.suggest.map((x, k) => <div key={k} className="ac-ev"><p><b>{x.text}</b></p>{x.why && <p>{x.why}</p>}{x.src && <small>{x.src}</small>}</div>) : <p className="ac-no">지금 차트에서 더 제안할 중재가 없어요.</p>}</div>
+                    <div className="ac-sec"><h5>고려해 볼 중재</h5>{turn.res.suggest && turn.res.suggest.length ? turn.res.suggest.map((x, k) => <div key={k} className="ac-sg"><span className="ac-no1">{k + 1}</span><div><p className="ac-t">{x.text}</p>{x.why && <p className="ac-w2">{x.why}</p>}{x.src && <small>{x.src}</small>}</div></div>) : <p className="ac-no">지금 차트에서 더 제안할 중재가 없어요.</p>}</div>
                   ) : turn.kind === 'dx' ? (
                     <>
                       <div className="ac-sec"><h5>차트에서 확인된 근거</h5>{ev(turn.res.found)}</div>
