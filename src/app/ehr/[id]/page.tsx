@@ -25,11 +25,12 @@ export default async function EhrCasePage({ params, searchParams }: { params: Pr
   const roster = (await listCases(user.id, mode)).filter(c => !c.discharged && (!isExamUser(user) || c.id === id)).map(c => ({ id: c.id, ward: c.ward, bed: c.bed, name: c.name, ageSex: c.ageSex, ptNo: c.ptNo, doctor: c.doctor, admit: c.admit, disDate: c.disDate, orders: (ordMap[c.id] || []) as Record<string, string>[] }));
   const ai = aiConfigured();
   const aiLeft = ai ? await aiQuotaLeft(user.id, '#ehrfb', EHR_FEEDBACK_LIMIT) : 0;
+  const coachLeft = ai ? await aiQuotaLeft(user.id, '#ehrcoach', 30) : 0;
   const skillLeft = ai && mode === 'skill' ? await aiQuotaLeft(user.id, '#ehrhelp', 30) : 0;
   return (
     <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '20px 0' }}>
       <div className="container" style={{ maxWidth: 'none' }}>
-        <EhrEditor id={row.id} initialTitle={row.title} subject={row.subject} initial={data} ai={ai} aiLeft={aiLeft} skillLeft={skillLeft} userName={user.name} printKind={print} roster={roster} />
+        <EhrEditor id={row.id} initialTitle={row.title} subject={row.subject} initial={data} ai={ai} aiLeft={aiLeft} skillLeft={skillLeft} coachLeft={coachLeft} userName={user.name} printKind={print} roster={roster} />
       </div>
     </main>
   );
