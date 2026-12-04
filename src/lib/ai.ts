@@ -66,21 +66,20 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
       if (!o) lastAiError = '응답이 비어 있음';
       return o;
     }
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model: process.env.AI_MODEL || 'claude-haiku-5-5',
-        max_tokens: Math.max(maxTokens * 4, 2500), // 모델이 내부 사고에 쓰는 몫까지 넉넉히 둔다(길이는 프롬프트로 제한)
-        system,
-        messages,
-      }),
-    });
-    if (!res.ok) return fail(res);
-    const j = await res.json();
-    const o = (j?.content || []).map((x: { text?: string }) => x.text || '').join('').trim() || null;
-    if (!o) lastAiError = `응답이 비어 있음 ${String(j?.stop_reason || '')}`.trim();
-    return o;
+    // 모델이 내부 사고에 토큰을 쓰면 글이 비어 올 수 있어, 비면 한도를 두 배로 늘려 한 번 더 요청한다
+    for (let cap = Math.max(maxTokens * 5, 3500), tries = 0; tries < 2; tries++, cap = Math.min(cap * 2, 16000)) {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: cap, system, messages }),
+      });
+      if (!res.ok) return fail(res);
+      const j = await res.json();
+      const o = (j?.content || []).map((x: { text?: string }) => x.text || '').join('').trim() || null;
+      if (o) return o;
+      lastAiError = `응답이 비어 있음 ${String(j?.stop_reason || '')}`.trim();
+    }
+    return null;
   } catch (e) {
     lastAiError = '연결 실패';
     console.error('[ai] fetch error', e instanceof Error ? e.message : e);
