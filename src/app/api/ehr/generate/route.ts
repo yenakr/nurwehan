@@ -32,30 +32,38 @@ export async function POST(req: Request) {
   const wardName = s(body?.ward, 20);
   const bed = s(body?.bed, 10);
   const hint = s(body?.hint, 60);
+  const dx0 = s(body?.dx, 60).trim();
+  const age = Math.round(Number(body?.age));
+  const sex = body?.sex === 'F' ? 'F' : body?.sex === 'M' ? 'M' : '';
+  const deptIn = s(body?.dept, 10);
   const kind = body?.kind === 'er' ? 'er' : body?.kind === 'op' ? 'op' : 'ward';
   const w = WARDS.find(x => x.name === wardName);
   if (kind === 'ward' && (!w || !bed)) return NextResponse.json({ error: 'bad' }, { status: 400 });
   if (kind !== 'ward' && wardName !== (kind === 'er' ? '응급실' : '외래')) return NextResponse.json({ error: 'bad' }, { status: 400 });
+  if (!dx0 || !sex || !Number.isFinite(age) || age < 0 || age > 110) return NextResponse.json({ error: 'bad' }, { status: 400 });
+  if (kind !== 'er' && !DEPTS.some(d => d.code === deptIn)) return NextResponse.json({ error: 'bad' }, { status: 400 });
+  if (findPhi({ dx: dx0, hint }).length) return NextResponse.json({ error: 'phi' }, { status: 400 });
   if (!(await takeAiQuota(user.id, '#ehrgen', EHR_CASE_LIMIT))) return NextResponse.json({ error: 'limit' }, { status: 429 });
 
-  const ask = kind === 'ward' ? `병동 진료과: ${w!.dept}. 입원 환자 1명.` : kind === 'er' ? '응급실 내원 환자 1명.' : '외래 내원 환자 1명.';
-  const out = await askModel(SYS, [{ role: 'user', content: `${ask}${hint ? ` 요청: ${hint}` : ''}` }], 1800);
+  const ask = kind === 'ward' ? '입원 환자 1명.' : kind === 'er' ? '응급실 내원 환자 1명.' : '외래 내원 환자 1명.';
+  const given = `진료과 ${kind === 'er' ? 'ER' : deptIn}, 나이/성별 ${age}/${sex}, 임상진단 ${dx0}. 이 조건에 꼭 맞게 만든다(나이, 성별, 진단은 그대로 쓴다).`;
+  const out = await askModel(SYS, [{ role: 'user', content: `${ask} ${given}${hint ? ` 추가 요청: ${hint}` : ''}` }], 1800);
   const m = out?.match(/\{[\s\S]*\}/);
   let j: Record<string, unknown> | null = null;
   try { j = m ? JSON.parse(m[0]) : null; } catch { j = null; }
-  if (!j || !s(j.dx) || !s(j.name)) {
+  if (!j || !s(j.name)) {
     await refundAiQuota(user.id, '#ehrgen');
     return NextResponse.json({ error: 'failed' }, { status: 502 });
   }
 
   const ymd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const hm = new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16);
-  const dept = DEPTS.some(d => d.code === j!.dept) ? String(j.dept) : kind === 'er' ? 'ER' : DEPTS[0].code;
+  const dept = kind === 'er' ? 'ER' : deptIn;
   const doc = DOCTORS.find(d => d.dept === dept)?.name || '';
   const d = emptyChart();
   d.info = {
     ward: wardName, ...(kind === 'ward' ? { bed } : {}), ptNo: String(1000 + (Date.now() % 9000)), admit: ymd, dept, doctor: doc,
-    name: s(j.name, 20), ageSex: s(j.ageSex, 10), allergy: s(j.allergy, 100) || '무', dx: s(j.dx, 200), cc: s(j.cc, 200), onset: s(j.onset, 20),
+    name: s(j.name, 20), ageSex: `${age}/${sex}`, allergy: s(j.allergy, 100) || '무', dx: dx0, cc: s(j.cc, 200), onset: s(j.onset, 20),
     hpi: s(j.hpi, 900), pmh: s(j.pmh, 400), pe: s(j.pe, 600), plan: s(j.plan, 500),
     ...(kind !== 'ward' ? { visitTime: hm, vstatus: kind === 'er' ? '대기' : '접수' } : {}),
     ...(kind === 'er' ? { ktas: '3', zone: '응급' } : {}),

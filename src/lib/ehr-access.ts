@@ -35,4 +35,4 @@ export async function setEhrAccess(userId: string, on: boolean): Promise<void> {
 
 // EHR AI 하루 한도 (Vercel 환경변수로 조절)
 export const EHR_FEEDBACK_LIMIT = Math.max(1, Number(process.env.EHR_FEEDBACK_LIMIT) || 10);
-export const EHR_CASE_LIMIT = Math.max(1, Number(process.env.EHR_CASE_LIMIT) || 5);
+export const EHR_CASE_LIMIT = Math.max(1, Number(process.env.EHR_CASE_LIMIT) || 2);

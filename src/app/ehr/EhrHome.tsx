@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SAMPLES, WARDS, bedLabel, roomNo } from './samples';
 import EhrNurse, { type Roster } from './[id]/EhrNurse';
 import { emptyChart, migrate, shiftChart, type Sample } from './types';
-import { newPtNo } from './directory';
+import { newPtNo, DEPTS } from './directory';
 import AiMark from '@/components/AiMark';
 import { printNameTag } from './print';
 
@@ -148,16 +148,18 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
     data: { ...emptyChart(), info: { ward: wardName, ptNo: newPtNo(), admit: today(), visitTime: nowHM(), vstatus: view.kind === 'er' ? '대기' : '접수', ...(view.kind === 'er' ? { ktas: '3', zone: '응급', dept: 'ER' } : {}) } },
   }));
 
+  const [gen, setGen] = useState<{ dept: string; age: string; sex: string; dx: string; hint: string } | null>(null);
   const aiPatient = async () => {
-    if (busy || view.kind === 'dc') return;
+    if (busy || view.kind === 'dc' || !gen) return;
+    if (!gen.dx.trim() || !gen.sex || !gen.age.trim() || (view.kind !== 'er' && !gen.dept)) { setErr('진료과, 나이, 성별, 임상진단을 입력해 주세요'); return; }
     const free = view.kind === 'ward' ? entries.find(e => !e.p) : undefined;
     if (view.kind === 'ward' && !free) { setErr('빈 병상이 없어요'); return; }
     setBusy('ai');
     setErr('');
     try {
-      const res = await fetch('/api/ehr/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: view.kind, ward: wardName, bed: free?.label }) });
+      const res = await fetch('/api/ehr/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: view.kind, ward: wardName, bed: free?.label, dept: gen.dept, age: Number(gen.age), sex: gen.sex, dx: gen.dx.trim(), hint: gen.hint.trim() }) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.id) { setErr(res.status === 429 ? '오늘 횟수를 다 썼어요' : '만들지 못했어요'); setBusy(null); return; }
+      if (!res.ok || !j.id) { setErr(res.status === 429 ? '오늘 횟수를 다 썼어요' : res.status === 400 ? '입력한 내용을 확인해 주세요 (실제 환자 정보는 쓰지 마세요)' : '만들지 못했어요'); setBusy(null); return; }
       router.push(`/ehr/${j.id}`);
     } catch {
       setErr('만들지 못했어요');
@@ -211,8 +213,25 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
               );
             })}
           </nav>
-          {ai && view.kind !== 'dc' && <button type="button" className="aipt" onClick={aiPatient} disabled={!!busy || !aiLeft} title={`AI 가상 환자 ${aiLeft ?? 0}회`} aria-label={`AI 가상 환자 ${aiLeft ?? 0}회`} style={{ marginLeft: 'auto', padding: '6px 10px' }}><AiMark size={20} /></button>}
+          {ai && view.kind !== 'dc' && <button type="button" className="aipt" onClick={() => { setErr(''); setGen({ dept: '', age: '', sex: '', dx: '', hint: '' }); }} disabled={!!busy || !aiLeft} title={`AI 가상 환자 ${aiLeft ?? 0}회`} aria-label={`AI 가상 환자 ${aiLeft ?? 0}회`} style={{ marginLeft: 'auto', padding: '6px 10px' }}><AiMark size={20} /></button>}
         </div>
+        {gen && (
+          <div className="agb" onMouseDown={e => { if (e.target === e.currentTarget && !busy) setGen(null); }}>
+            <form className="agm" onSubmit={e => { e.preventDefault(); aiPatient(); }}>
+              <h4>AI 가상 환자 만들기</h4>
+              <p className="agh">조건을 입력하면 그에 맞는 가상 환자를 만들어요. 오늘 {aiLeft ?? 0}회 남았어요.</p>
+              {view.kind !== 'er' && <label>진료과<select value={gen.dept} onChange={e => setGen({ ...gen, dept: e.target.value })}><option value="">선택</option>{DEPTS.map(d => <option key={d.code} value={d.code}>{d.name}</option>)}</select></label>}
+              <div className="agr">
+                <label>나이<input type="number" min={0} max={110} value={gen.age} onChange={e => setGen({ ...gen, age: e.target.value })} /></label>
+                <label>성별<select value={gen.sex} onChange={e => setGen({ ...gen, sex: e.target.value })}><option value="">선택</option><option value="M">남</option><option value="F">여</option></select></label>
+              </div>
+              <label>임상진단<input type="text" maxLength={60} value={gen.dx} onChange={e => setGen({ ...gen, dx: e.target.value })} placeholder="예: 급성 심근경색" /></label>
+              <label>추가 요청 (선택)<input type="text" maxLength={60} value={gen.hint} onChange={e => setGen({ ...gen, hint: e.target.value })} placeholder="예: 당뇨 병력 있음" /></label>
+              {err && <p className="age">{err}</p>}
+              <div className="agf"><button type="button" onClick={() => setGen(null)} disabled={busy === 'ai'}>취소</button><button type="submit" className="p" disabled={busy === 'ai'}>{busy === 'ai' ? '만드는 중' : '만들기'}</button></div>
+            </form>
+          </div>
+        )}
         <div className="tw">
           <table>
             <thead>
@@ -337,6 +356,13 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         .ehrWard .aipt { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 0 8px; align-self: center; border: 1px solid #e8c97a; background: transparent; color: #e8c97a; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .ehrWard .top .aipt:last-child { margin-right: 10px; }
         .ehrWard .aipt:disabled { opacity: 0.5; }
+        .ehrWard .agb { position: fixed; inset: 0; z-index: 3000; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .ehrWard .agm { width: 360px; max-width: 100%; background: #fff; color: #1f2937; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+        .ehrWard .agm h4 { margin: 0; font-size: 16px; } .ehrWard .agm .agh { margin: -6px 0 0; font-size: 12.5px; color: #6b7280; }
+        .ehrWard .agm label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: #4b5563; } .ehrWard .agm .agr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .ehrWard .agm input, .ehrWard .agm select { height: 34px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 400; color: #1f2937; background: #fff; }
+        .ehrWard .agm .age { margin: 0; color: #b42318; font-size: 12.5px; } .ehrWard .agm .agf { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+        .ehrWard .agm .agf button { height: 34px; padding: 0 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; } .ehrWard .agm .agf button.p { background: var(--primary); border-color: var(--primary); color: #fff; } .ehrWard .agm .agf button:disabled { opacity: .5; cursor: default; }
         .ehrWard .top nav .mi > button, .ehrWard .aipt, .ehrWard .logo { white-space: nowrap; }
         .ehrWard table { min-width: 720px; }
         @media (max-width: 860px) {

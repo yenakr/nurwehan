@@ -1260,6 +1260,20 @@ export default function EhrEditor({
                 <button type="button" className="mbk" aria-label="닫기" onClick={() => setMoreOpen(false)} />
                 <div className="mm">
                   {ai && !locked && info.mode !== 'skill' && <button type="button" onClick={() => { toggleAi(); setMoreOpen(false); }}>AI 코치 {aiOn ? '끄기' : '켜기'}</button>}
+                  {!locked && info.sampleKey && info.mode !== 'skill' && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMoreOpen(false);
+                        if (!(await confirmDialog('처음 상태로 초기화할까요? 지금까지 쓴 기록이 모두 사라지고 되돌릴 수 없어요.'))) return;
+                        dirty.current = false; first.current = true;
+                        const res = await fetch(`/api/ehr/${id}`, { method: 'DELETE' });
+                        if (res.ok) router.push(`/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`);
+                      }}
+                    >
+                      초기화
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="del"
