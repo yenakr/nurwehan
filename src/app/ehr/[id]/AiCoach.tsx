@@ -8,7 +8,7 @@ type Ev = { text: string; src?: string };
 type Res = { found?: Ev[]; missing?: string[]; goal?: string; measured?: Ev[]; question?: string; comment?: string };
 type Turn = { kind: 'dx' | 'eval'; dx: string; res: Res | null; raw: string; ans: string; comment: string };
 
-// AI 코치: 간호과정 진단 근거와 목표 평가를 차트 수치로 되짚어 주는 접이식 시트. EHR 기록과 구분되도록 따로 둔다.
+// 간호과정 도우미: 간호과정 진단 근거와 목표 평가를 차트 수치로 되짚어 주는 접이식 시트. EHR 기록과 구분되도록 따로 둔다.
 export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onFull, onFbClose }: { id: string; data: ChartData; left: number; fb: string; fbBusy: boolean; fbLeft: number; onFull: () => void; onFbClose: () => void }) {
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -55,32 +55,32 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--acg); color: #fff; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
         .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 420px; max-width: calc(100vw - 36px); max-height: calc(100vh - 160px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 0; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.28); font-size: 14px; line-height: 1.65; overflow: hidden; }
                 .ac .ac-hd { flex: none; padding: 0 8px 0 16px; height: 44px; display: flex; align-items: center; justify-content: space-between; background: var(--acg); color: #fff; } .ac .ac-hd b { font-size: 15px; display: inline-flex; align-items: center; gap: 7px; } .ac .ac-x { border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .85; } .ac .ac-x:hover { opacity: 1; }
-        .ac .ac-top { flex: none; padding: 10px 16px; gap: 8px; background: var(--acb); border-bottom: 1px solid var(--acl); display: flex; flex-direction: column; gap: 10px; }
+        .ac .ac-top { flex: none; padding: 10px 16px; gap: 8px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
         .ac .ac-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
         .ac .ac-sc > * { flex: none; } .ac .ac-sc:empty { display: none; }
         .ac .ac-ft { flex: none; padding: 10px 12px 12px 16px; border-top: 1px solid var(--border); background: var(--background, #fff); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ac .ac-full { flex: 1; padding: 8px 14px; }
         .ac .ac-use { position: relative; flex: none; display: inline-flex; }
-        .ac .ac-ib { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 6px; color: var(--sub-text); cursor: pointer; } .ac .ac-ib:hover, .ac .ac-ib[aria-expanded="true"] { background: var(--acb); color: var(--acg); }
+        .ac .ac-ib { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 6px; color: var(--sub-text); cursor: pointer; } .ac .ac-ib:hover, .ac .ac-ib[aria-expanded="true"] { background: var(--muted-background); color: var(--acg); }
         .ac .ac-pop { position: absolute; right: 0; bottom: calc(100% + 8px); width: 168px; padding: 10px 12px; background: #fff; border: 1px solid var(--acl); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.16); display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
         .ac .ac-pop b { font-size: 12px; color: var(--sub-text); font-weight: 700; margin-bottom: 2px; } .ac .ac-pop > span { display: flex; justify-content: space-between; } .ac .ac-pop i { font-style: normal; font-weight: 700; color: var(--acg); }
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
-        .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--acb); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--acb); color: var(--acg); }
+        .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--muted-background); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--muted-background); color: var(--acg); }
         .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--text); font-size: 15px; } .ac .ac-cur .ac-lb { display: block; margin-bottom: 1px; }
         .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
-        .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--acb); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
+        .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--muted-background); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ac .ac-sec h5 { margin: 0 0 4px; font-size: 13px; color: var(--acg); }
         .ac .ac-ev { border-left: 2px solid var(--acl); padding: 0 0 0 10px; margin-bottom: 5px; } .ac .ac-ev p { margin: 0; } .ac .ac-ev small { display: block; margin: 0; color: var(--sub-text); font-size: 12px; line-height: 1.4; }
         .ac .ac-sec p { margin: 0; } .ac .ac-no { color: var(--sub-text); }
-        .ac .ac-q { background: var(--acb); border: 1px solid var(--acl); border-radius: 6px; padding: 8px 12px; font-weight: 700; }
+        .ac .ac-q { border-left: 3px solid var(--acg); padding: 2px 0 2px 10px; font-weight: 700; }
         .ac textarea { display: block; width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 8px 10px; color: inherit; resize: vertical; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
         .ac .ac-err { margin: 0; color: #b42318; font-size: 13px; } .ac .ac-left { margin: 0; color: var(--sub-text); font-size: 12px; }
       `}</style>
-      <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
+      <button type="button" className="ac-fab" aria-label="간호과정 도우미" onClick={() => setOpen(o => !o)}><AiMark size={14} />간호과정 도우미</button>
       {open && (
-        <div className="ac-sheet" role="dialog" aria-label="AI 코치">
-          <div className="ac-hd"><b><AiMark size={14} />AI 코치</b><button type="button" className="ac-x" aria-label="닫기" onClick={() => setOpen(false)}>×</button></div>
+        <div className="ac-sheet" role="dialog" aria-label="간호과정 도우미">
+          <div className="ac-hd"><b><AiMark size={14} />간호과정 도우미</b><button type="button" className="ac-x" aria-label="닫기" onClick={() => setOpen(false)}>×</button></div>
           <div className="ac-top">
             {care.length === 0 ? <p className="ac-left" style={{ fontSize: 13 }}>간호과정에 진단을 먼저 입력하시면 진단 근거와 목표 평가를 함께 볼 수 있어요.</p> : (
               <>
@@ -96,8 +96,8 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                 )}
                 {!pick && (
                   <div className="ac-row">
-                    <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거 보기</button>
-                    <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가하기</button>
+                    <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거</button>
+                    <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가</button>
                   </div>
                 )}
               </>
@@ -125,7 +125,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                 {!turn.comment ? (
                   <div className="ac-sec">
                     <textarea value={ans} onChange={e => setAns(e.target.value)} placeholder="생각하신 내용을 적어 주세요." aria-label="답변" />
-                    <div style={{ marginTop: 8 }}><button type="button" className="ac-btn" disabled={busy || !ans.trim() || left <= 0} onClick={follow}>답변 보내기</button></div>
+                    <div style={{ marginTop: 8 }}><button type="button" className="ac-btn" disabled={busy || !ans.trim() || left <= 0} onClick={follow}>보내기</button></div>
                   </div>
                 ) : (
                   <>
@@ -140,7 +140,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
             )}
           </div>
           <div className="ac-ft">
-            <button type="button" className="ac-btn ac-full" disabled={fbBusy || fbLeft <= 0} onClick={onFull}>{fbBusy ? '살펴보는 중' : '차트 전체 피드백 받기'}</button>
+            <button type="button" className="ac-btn ac-full" disabled={fbBusy || fbLeft <= 0} onClick={onFull}>{fbBusy ? '살펴보는 중' : '차트 전체 피드백'}</button>
             <span className="ac-use">
               <button type="button" className="ac-ib" aria-label="사용량 보기" title="사용량" aria-expanded={useOpen} onClick={() => setUseOpen(o => !o)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r=".6" fill="currentColor" /></svg>

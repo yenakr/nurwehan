@@ -1259,7 +1259,7 @@ export default function EhrEditor({
               <>
                 <button type="button" className="mbk" aria-label="닫기" onClick={() => setMoreOpen(false)} />
                 <div className="mm">
-                  {ai && !locked && info.mode !== 'skill' && <button type="button" onClick={() => { toggleAi(); setMoreOpen(false); }}>AI 코치 {aiOn ? '끄기' : '켜기'}</button>}
+                  {ai && !locked && info.mode !== 'skill' && <button type="button" onClick={() => { toggleAi(); setMoreOpen(false); }}>간호과정 도우미 {aiOn ? '끄기' : '켜기'}</button>}
                   {!locked && info.sampleKey && info.mode !== 'skill' && (
                     <button
                       type="button"
