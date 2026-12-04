@@ -47,6 +47,7 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
       if (!res.ok) return fail(res);
       const j = await res.json();
       const t = (j?.candidates?.[0]?.content?.parts || []).map((x: { text?: string }) => x.text || '').join('').trim();
+      if (!t) lastAiError = `응답이 비어 있음 ${String(j?.candidates?.[0]?.finishReason || j?.promptFeedback?.blockReason || '')}`.trim();
       return t || null;
     }
     if (provider === 'openai') {
@@ -61,7 +62,9 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
       }));
       if (!res.ok) return fail(res);
       const j = await res.json();
-      return j?.choices?.[0]?.message?.content?.trim() || null;
+      const o = j?.choices?.[0]?.message?.content?.trim() || null;
+      if (!o) lastAiError = '응답이 비어 있음';
+      return o;
     }
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -75,7 +78,9 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
     });
     if (!res.ok) return fail(res);
     const j = await res.json();
-    return j?.content?.[0]?.text?.trim() || null;
+    const o = (j?.content || []).map((x: { text?: string }) => x.text || '').join('').trim() || null;
+    if (!o) lastAiError = `응답이 비어 있음 ${String(j?.stop_reason || '')}`.trim();
+    return o;
   } catch (e) {
     lastAiError = '연결 실패';
     console.error('[ai] fetch error', e instanceof Error ? e.message : e);

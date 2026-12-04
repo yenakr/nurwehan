@@ -26,7 +26,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
       const r = await fetch(`/api/ehr/${id}/coach`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
-        setErr(j.error === 'limit' ? '오늘 사용할 수 있는 횟수를 모두 썼어요.' : j.error === 'phi' ? '실제 환자 정보로 보이는 내용이 있어 가상 정보로 바꾼 뒤에 다시 눌러 주세요.' : j.error === 'nogoal' ? '간호과정에 목표를 먼저 적어 주세요.' : j.error === 'off' ? 'AI가 아직 켜지지 않았어요.' : `지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.${j.why ? ` (${String(j.why).slice(0, 140)})` : ''}`);
+        setErr(j.error === 'limit' ? '오늘 사용할 수 있는 횟수를 모두 썼어요.' : j.error === 'phi' ? '실제 환자 정보로 보이는 내용이 있어 가상 정보로 바꾼 뒤에 다시 눌러 주세요.' : j.error === 'nogoal' ? '간호과정에 목표를 먼저 적어 주세요.' : j.error === 'off' ? 'AI가 아직 켜지지 않았어요.' : `지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요. (${r.status}${j.why ? ' ' + String(j.why).slice(0, 140) : j.error ? ' ' + String(j.error).slice(0, 40) : ''})`);
         return null;
       }
       if (typeof j.left === 'number') setLeft(j.left);
