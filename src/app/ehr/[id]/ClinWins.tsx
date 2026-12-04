@@ -389,7 +389,7 @@ const CAUTION_TXT: [RegExp, string][] = [
   [/furosemide|spironolactone/i, '소변량 증가, 어지러움, 전해질 이상 주의'],
   [/prednisolone|dexamethasone|methylprednisolone/i, '혈당 상승, 위장장애 주의, 임의 중단 금지'],
 ];
-const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '복용 중 이상 증상이 있으면 의료진에게 알려 주세요';
+const cautionOf = (n: string) => CAUTION_TXT.find(([re]) => re.test(n))?.[1] || '';
 // 환자에게 말로 설명하는 복용 방법
 const MEAL = (t: string) => (/식사직전|식전\s*(\d+\s*분|1시간)/.test(t) ? (t.match(/식전\s*(\d+\s*분|1시간)/)?.[0].replace(/\s/g, '').replace('식전', '식사 ') + ' 전에' || '식사 직전에') : /식후/.test(t) ? '식사 후에' : /취침/.test(t) ? '자기 전에' : '');
 export function howTo(o: Record<string, string | undefined>): string {
@@ -415,7 +415,7 @@ export function howTo(o: Record<string, string | undefined>): string {
 }
 
 const MG_CSS = `
-  .mg-paper { background: #fff; color: #1f2937; border: 1px solid #d5dbe3; box-shadow: 0 1px 6px rgba(15,23,42,.08); padding: 28px 34px 24px; max-width: 760px; width: 100%; margin: 0 auto; box-sizing: border-box; font-size: 13px; line-height: 1.55; }
+  .mg-paper { background: #fff; color: #1f2937; border: 1px solid #d5dbe3; box-shadow: 0 1px 6px rgba(15,23,42,.08); padding: 28px 34px 24px; max-width: 760px; width: 100%; margin: 0 auto; box-sizing: border-box; font-size: 13px; line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
   .mg-paper h1 { margin: 0 0 4px; text-align: center; font-size: 22px; letter-spacing: .3em; font-weight: 700; }
   .mg-paper .sub { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 16px; }
   .mg-paper .inf { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid #1f2937; border-bottom: 1px solid #9ca3af; }
