@@ -25,7 +25,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (!row) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const d = migrate(row.data);
   if (d.notes.length === 0 && d.care.length === 0) return NextResponse.json({ error: 'empty' }, { status: 400 });
-  if (findPhi(d).length) return NextResponse.json({ error: 'phi' }, { status: 422 });
+  if (findPhi({ notes: d.notes, care: d.care, handover: d.handover }).length) return NextResponse.json({ error: 'phi' }, { status: 422 });
   if (!(await takeAiQuota(user.id, '#ehrfb', EHR_FEEDBACK_LIMIT))) return NextResponse.json({ error: 'limit' }, { status: 429 });
   const i = d.info;
   const text = [

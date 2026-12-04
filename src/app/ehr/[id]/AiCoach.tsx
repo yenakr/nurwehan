@@ -9,7 +9,7 @@ type Res = { found?: Ev[]; missing?: string[]; goal?: string; measured?: Ev[]; q
 type Turn = { kind: 'dx' | 'eval'; dx: string; res: Res | null; raw: string; ans: string; comment: string };
 
 // AI 코치: 간호과정 진단 근거와 목표 평가를 차트 수치로 되짚어 주는 접이식 시트. EHR 기록과 구분되도록 따로 둔다.
-export default function AiCoach({ id, data, left: left0, skill }: { id: string; data: ChartData; left: number; skill: boolean }) {
+export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onFull, onFbClose }: { id: string; data: ChartData; left: number; fb: string; fbBusy: boolean; fbLeft: number; onFull: () => void; onFbClose: () => void }) {
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -47,8 +47,8 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
   return (
     <div className="ac">
       <style>{`
-        .ac .ac-fab { position: fixed; bottom: 83px; right: ${skill ? 82 : 18}px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cdbf9f; background: #fffaf0; color: #5b4a2a; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-        .ac .ac-sheet { position: fixed; bottom: 140px; right: ${skill ? 372 : 18}px; z-index: 71; width: 360px; max-width: calc(100vw - 36px); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: #fffaf0; color: #3a3326; border: 1px solid #cdbf9f; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, serif; font-size: 13.5px; line-height: 1.65; }
+        .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cdbf9f; background: #fffaf0; color: #5b4a2a; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 360px; max-width: calc(100vw - 36px); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: #fffaf0; color: #3a3326; border: 1px solid #cdbf9f; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, serif; font-size: 13.5px; line-height: 1.65; }
         .ac .ac-hd { padding: 12px 14px 8px; border-bottom: 1px solid #e3d8bf; } .ac .ac-hd b { font-size: 15px; } .ac .ac-hd small { display: block; color: #7c6d4d; font-size: 12px; }
         .ac .ac-bd { padding: 10px 14px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
         .ac select, .ac textarea { width: 100%; box-sizing: border-box; border: 1px solid #cdbf9f; background: #fff; border-radius: 3px; font: inherit; font-size: 13px; padding: 6px 8px; color: inherit; }
@@ -57,6 +57,7 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
         .ac .ac-row { display: flex; gap: 14px; } .ac .ac-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #5b4a2a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ac .ac-btn:disabled { opacity: .4; cursor: default; text-decoration: none; }
         .ac h5 { margin: 4px 0 0; font-size: 12.5px; color: #7c6d4d; letter-spacing: .02em; } .ac ul { margin: 2px 0 0; padding-left: 18px; } .ac li { margin-bottom: 3px; }
         .ac .ac-src { display: block; color: #8a7b5a; font-size: 12px; } .ac .ac-no { color: #8a7b5a; list-style: none; margin-left: -18px; }
+        .ac .ac-full { border-top: 1px solid #e3d8bf; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
         .ac .ac-q { border-top: 1px solid #e3d8bf; padding-top: 10px; font-weight: 700; } .ac .ac-me { color: #5b4a2a; } .ac .ac-err { color: #b42318; font-size: 12.5px; } .ac .ac-left { color: #8a7b5a; font-size: 12px; }
       `}</style>
       <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
@@ -64,7 +65,8 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
         <div className="ac-sheet" role="dialog" aria-label="AI 코치">
           <div className="ac-hd"><b>AI 코치</b><small>차트와 별개의 학습 도우미예요. 기록으로 저장되지 않아요.</small></div>
           <div className="ac-bd">
-            {care.length === 0 ? <p>간호과정에 진단을 먼저 입력해 주세요.</p> : (
+            {care.length === 0 && <p>간호과정에 진단을 먼저 입력하시면 진단 근거와 목표 평가를 함께 볼 수 있어요.</p>}
+            {care.length > 0 && (
               <>
                 <div>
                   <span className="ac-left">함께 볼 간호진단</span>
@@ -110,6 +112,11 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
                 <p className="ac-left">오늘 남은 횟수 {left}회</p>
               </>
             )}
+            <div className="ac-full">
+              <button type="button" className="ac-btn" disabled={fbBusy || fbLeft <= 0} onClick={onFull}>{fbBusy ? '차트를 살펴보고 있어요' : '차트 전체 피드백 받기'}</button>
+              <span className="ac-left"> 간호기록과 간호과정 전체를 살펴봐요. 오늘 남은 횟수 {fbLeft}회</span>
+              {fb && (<><h5>차트 전체 피드백</h5><p style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap' }}>{fb}</p><button type="button" className="ac-btn" onClick={onFbClose}>닫기</button></>)}
+            </div>
           </div>
         </div>
       )}
