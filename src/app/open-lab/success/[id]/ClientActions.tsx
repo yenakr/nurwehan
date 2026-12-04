@@ -92,7 +92,7 @@ export default function ClientActions({
         }
 
         .btn-action-primary {
-          background-color: #0E4A84;
+          background-color: var(--primary);
           color: white;
           border: none;
           padding: 12px;

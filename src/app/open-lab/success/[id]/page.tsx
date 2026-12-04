@@ -133,7 +133,7 @@ export default async function OpenLabSuccessPage({ params }: { params: Promise<{
           color: #475569;
         }
         .banner-link {
-          color: #0E4A84;
+          color: var(--primary);
           font-weight: 700;
           text-decoration: underline;
           margin-left: 12px;

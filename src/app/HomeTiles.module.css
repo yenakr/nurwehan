@@ -3,7 +3,7 @@
 .head { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 .ic { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
 .ic svg { width: 20px; height: 20px; }
-.quiz { color: #0e4a84; background: color-mix(in srgb, #0e4a84 13%, transparent); }
+.quiz { color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, transparent); }
 .clinical { color: #0f766e; background: color-mix(in srgb, #0f766e 14%, transparent); }
 .lab { color: #2563eb; background: color-mix(in srgb, #2563eb 13%, transparent); }
 .title { flex: 1; min-width: 0; font-size: 1rem; font-weight: 800; color: var(--text); }

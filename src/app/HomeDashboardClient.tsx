@@ -53,11 +53,11 @@ export default function HomeDashboardClient({
       {/* Top Banner / Hero Context */}
       <div
         style={{
-          backgroundColor: '#0E4A84',
+          backgroundColor: 'var(--primary)',
           color: '#FFFFFF',
           borderRadius: '12px',
           padding: '16px 18px',
-          boxShadow: '0 4px 12px rgba(14, 74, 132, 0.15)',
+          boxShadow: '0 4px 12px color-mix(in srgb, var(--primary) 15%, transparent)',
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '2px 12px' }}>
@@ -78,7 +78,7 @@ export default function HomeDashboardClient({
               <div>
                 <div style={{ fontSize: '1.0625rem', fontWeight: 800 }}>
                   {nearestEvent.title}
-                  <span style={{ marginLeft: '8px', fontSize: '0.8125rem', fontWeight: 700, backgroundColor: '#FFFFFF', color: '#0E4A84', padding: '2px 8px', borderRadius: '999px' }}>
+                  <span style={{ marginLeft: '8px', fontSize: '0.8125rem', fontWeight: 700, backgroundColor: '#FFFFFF', color: 'var(--primary)', padding: '2px 8px', borderRadius: '999px' }}>
                     {dDayText}
                   </span>
                 </div>

@@ -32,6 +32,7 @@ export const viewport: Viewport = {
   themeColor: "#0E4A84",
 };
 
+import { THEME_BOOT } from "@/components/theme";
 import Header from "@/components/Header";
 import DialogHost from "@/components/Dialog";
 import BottomNav from "@/components/BottomNav";
@@ -42,7 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
       <body>
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <Header />

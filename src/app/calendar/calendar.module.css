@@ -23,7 +23,7 @@
 .cell.sel { outline: 2px solid var(--primary); outline-offset: -2px; }
 .num { font-size: 0.75rem; font-weight: 600; }
 .cell.today .num { color: var(--primary); font-weight: 800; }
-.ev { display: block; min-width: 0; border-radius: 3px; background: #0E4A84; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6rem; line-height: 1.2; padding: 1px 3px; }
+.ev { display: block; min-width: 0; border-radius: 3px; background: var(--primary); color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6rem; line-height: 1.2; padding: 1px 3px; }
 .ev.exam { background: #DC2626; }
 .ev.me { background: #FEF3C7; color: #92400E; font-weight: 600; }
 .more { font-size: 0.6rem; color: var(--sub-text); font-weight: 700; }
@@ -42,7 +42,7 @@
 
 .dayPanel { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
 .dayTitle { font-weight: 800; margin-bottom: 8px; }
-.dayItem { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 6px; background: #0E4A84; color: #fff; font-weight: 700; font-size: 0.875rem; margin-bottom: 6px; cursor: pointer; }
+.dayItem { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 6px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.875rem; margin-bottom: 6px; cursor: pointer; }
 .dayItem.exam { background: #DC2626; }
 .dayItem.me { background: #FEF3C7; color: #92400E; font-weight: 600; }
 .empty { color: var(--sub-text); font-size: 0.875rem; }
@@ -55,11 +55,11 @@
 
 .major { margin-top: 0; }
 .majorTitle { font-size: 1.0625rem; font-weight: 800; margin-bottom: 10px; }
-.majorItem { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 8px; border-left: 5px solid #0E4A84; background: #EFF6FF; margin-bottom: 8px; cursor: pointer; }
+.majorItem { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 8px; border-left: 5px solid var(--primary); background: #EFF6FF; margin-bottom: 8px; cursor: pointer; }
 .majorItem.exam { border-left-color: #DC2626; background: #FEF2F2; }
 .majorName { font-weight: 700; font-size: 0.9375rem; min-width: 0; }
 .majorDate { font-size: 0.75rem; color: var(--sub-text); margin-top: 2px; }
-.dday { flex: 0 0 auto; font-size: 0.75rem; font-weight: 800; background: #0E4A84; color: #fff; padding: 3px 9px; border-radius: 999px; }
+.dday { flex: 0 0 auto; font-size: 0.75rem; font-weight: 800; background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 999px; }
 .majorItem.exam .dday { background: #DC2626; }
 
 /* 주간 */
@@ -84,6 +84,6 @@
 .semMonthHead span { font-size: 0.75rem; color: var(--sub-text); font-weight: 600; }
 .semItem { display: flex; gap: 8px; font-size: 0.8125rem; padding: 4px 0; cursor: pointer; min-width: 0; }
 .semItem b { flex: 0 0 34px; color: var(--sub-text); font-weight: 700; }
-.semItem.off span { color: #0E4A84; font-weight: 700; }
+.semItem.off span { color: var(--primary); font-weight: 700; }
 .semItem.off.exam span { color: #DC2626; }
 .semItem.me span { color: #92400E; }

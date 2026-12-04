@@ -2055,7 +2055,7 @@ export default function EhrNurse({
         .ns-tools .subm { border-radius: 4px; padding: 5px 12px; }
         .ns-tools .mbtn { color: #fff; }
         .ns-nu { border: 1px solid #94a3b8; background: var(--background, #fff); color: var(--text); border-radius: 6px; overflow: clip; font-size: 13px; position: relative; }
-        .ns-nmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 0 8px; background: linear-gradient(#233a5c, #17283f); }
+        .ns-nmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 0 8px; background: linear-gradient(var(--bar-1), var(--bar-2)); }
         .ns-nmenu b { color: #e8c97a; padding: 0 12px 0 6px; }
         .ns-nmenu button { border: 0; background: transparent; color: #e5ebf3; padding: 11px 12px; font: inherit; font-weight: 600; cursor: pointer; }
         .ns-mq { width: 110px; flex: none; padding: 3px 6px; font-size: 12.5px; margin-left: 4px; }
@@ -2141,7 +2141,7 @@ export default function EhrNurse({
         .ns-ci.ns-cp:disabled { background: #cfd6df; border-color: #cfd6df; color: #fff; font-size: 8px; letter-spacing: -0.05em; overflow: hidden; } .ns-ci.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--primary); }
         .ns-cpw { position: relative; display: inline-block; } .ns-cpw .ns-cmm { right: 0; left: auto; top: 34px; bottom: auto; }
         .ns-nicp { grid-column: 1 / -1; margin: 8px 0 10px; padding: 6px 8px; background: #fff7ed; color: #9a3412; border-radius: 4px; font-size: 12.5px; font-weight: 600; }
-        .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(#233a5c, #17283f); }
+        .ns-nph-old { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: linear-gradient(var(--bar-1), var(--bar-2)); }
         .ns-nph b { font-size: 18px; color: #fff; }
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
         .ns-nph .ns-nno .ns-nsum { margin-left: 5px; padding: 0 4px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
@@ -2181,7 +2181,7 @@ export default function EhrNurse({
         .ns-lb.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
         .ns-lb.blk { background: #374151; border-color: #374151; color: #fff; }
         .ns-lb:disabled:not(.red):not(.org):not(.blue):not(.blk) { color: #9aa3b0; background: #f3f5f8; }
-        .ns-lb.sel { outline: 2px solid rgba(14,74,132,.45); outline-offset: 1px; }
+        .ns-lb.sel { outline: 2px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 1px; }
         .ns-lbw p { margin: 6px 0 0; font-size: 12px; color: var(--sub-text); }
         .ns-lnk { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
         .ns-npt .ns-nflags { padding: 0 12px 10px; margin-top: 0; }
@@ -2345,7 +2345,7 @@ export default function EhrNurse({
         .ns-nlist th { text-align: left; color: var(--sub-text); font-weight: 600; padding: 4px; border-bottom: 1px solid var(--border); }
         .ns-nlist td { padding: 5px 4px; border-bottom: 1px solid var(--border); }
         .ns-nlist tbody tr { cursor: pointer; }
-        .ns-nlist tr.ns-on { background: rgba(14,74,132,.12); font-weight: 700; }
+        .ns-nlist tr.ns-on { background: color-mix(in srgb, var(--primary) 12%, transparent); font-weight: 700; }
         .ns-nhd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ns-nhd span { font-weight: 700; }
         .ns-nhd input { border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font: inherit; background: var(--background); color: var(--text); }
@@ -2357,15 +2357,15 @@ export default function EhrNurse({
         .ns-ocn { min-width: 74px; }
         .ns-nr .ns-nbox.ns-nb0 { border: 0; box-shadow: none; padding: 0; background: transparent; }
         .ns-rclk { cursor: pointer; }
-        .ns-rclk:hover td { background: rgba(14,74,132,.06); }
+        .ns-rclk:hover td { background: color-mix(in srgb, var(--primary) 6%, transparent); }
         .ns-ocs-c { text-align: center; white-space: nowrap; padding: 0 !important; position: relative; height: 30px; }
         .ns-ocs-c > .ns-sl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; box-sizing: border-box; }
         .ns-ocs-c > .ns-sl-wait { opacity: 1; color: var(--muted, #94a3b8); background: transparent; }
-        .ns-ocs-c > .ns-sl-next { background: rgba(14,74,132,.08); }
+        .ns-ocs-c > .ns-sl-next { background: color-mix(in srgb, var(--primary) 8%, transparent); }
         .ns-ocg i { display: block; font-style: normal; font-size: 11px; font-weight: 700; }
         .ns-ot td.ns-otn .ns-onote { display: block; margin-top: 2px; color: #c0267c; font-size: 12.5px; font-weight: 400; }
         .ns-ocm td { border-top: 0 !important; color: #c0267c; font-size: 12.5px; padding-top: 0 !important; }
-        .ns-ocs .ns-subh td { background: #f2f6f8; font-weight: 700; color: #0e4a84; }
+        .ns-ocs .ns-subh td { background: #f2f6f8; font-weight: 700; color: var(--primary); }
         .ns-ot { width: 100%; min-width: 560px; table-layout: auto; border-collapse: collapse; font-size: 13px; }
         .ns-ot thead th { position: sticky; top: 0; z-index: 6; height: 28px; box-sizing: border-box; background-clip: padding-box; box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border); }
         .ns-ocs .ns-ocb td { position: sticky; top: 28px; z-index: 5; height: 28px; box-sizing: border-box; box-shadow: inset 0 -1px 0 var(--border); }
@@ -2431,7 +2431,7 @@ export default function EhrNurse({
         .ns-nmd { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; }
         .ns-nmk { position: absolute; inset: 0; border: 0; background: rgba(15,23,42,.45); }
         .ns-nmb { position: relative; width: min(460px, 100%); max-height: 80vh; overflow: auto; background: var(--background, #fff); color: var(--text); border-radius: 12px; }
-        .ns-nwin header { background: linear-gradient(#233a5c, #17283f); color: #fff; cursor: move; touch-action: none; padding: 8px 12px; border-bottom: 0; }
+        .ns-nwin header { background: linear-gradient(var(--bar-1), var(--bar-2)); color: #fff; cursor: move; touch-action: none; padding: 8px 12px; border-bottom: 0; }
         .ns-nmb header, .ns-nwin header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
         .ns-nmb header button, .ns-nwin header button { border: 0; background: transparent; color: var(--sub-text); font: inherit; cursor: pointer; }
         .ns-nmc { padding: 12px 16px 16px; } .ns-nmc h4 { margin: 10px 0 4px; } .ns-nmc p { margin: 0 0 4px; }

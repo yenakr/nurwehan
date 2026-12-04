@@ -22,6 +22,7 @@ import MemoPanel from './EhrMemo';
 import { shiftOf, criticalFlags, badgesOf, BMI, DC_EDU, ISO } from '../emr';
 import Link from 'next/link';
 import LogoutButton from '@/components/LogoutButton';
+import ThemePicker from '@/components/ThemePicker';
 import RxPanel from './EhrRx';
 import SearchPick, { type PickItem } from './SearchPick';
 import EhrNurse, { type Roster } from './EhrNurse';
@@ -1290,6 +1291,7 @@ export default function EhrEditor({
         </span>
         <span className="ttl" />
         <span className="btools">{tools}</span>
+        <ThemePicker />
         <span className="who">{userName}</span>
         <LogoutButton />
       </div>
@@ -1441,7 +1443,7 @@ export default function EhrEditor({
       <style>{FORM_CSS}</style>
       <style jsx global>{`
         .ehr { --nv1: #1c2f4b; --nv2: #13233a; --tl: #cfe5e6; --ln: #cfd5dc; }
-        .ehr .etool { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; padding: 6px 10px; border-radius: 6px; background: linear-gradient(#233a5c, #17283f); }
+        .ehr .etool { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; padding: 6px 10px; border-radius: 6px; background: linear-gradient(var(--bar-1), var(--bar-2)); }
         .ehr .etool .back { border-color: rgba(255,255,255,.35); color: #fff; }
         .ehr .etool .st { color: #cbd5e1; }
         .ehr .etool .mbtn { color: #fff; }
@@ -1489,7 +1491,7 @@ export default function EhrEditor({
         .ehr .rfa .go { background: var(--primary); border-color: var(--primary); color: #fff; }
         .ehr .rfa .go:disabled { opacity: .4; }
         .ehr .shell { border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; font-size: 12.5px; color: #1f2937; }
-        .ehr .top { display: flex; align-items: stretch; background: linear-gradient(#233a5c, #17283f); }
+        .ehr .top { display: flex; align-items: stretch; background: linear-gradient(var(--bar-1), var(--bar-2)); }
         .ehr .wardSel { position: relative; flex: 0 0 auto; display: flex; }
         .ehr .ward { border: 0; background: transparent; cursor: pointer; font-family: inherit; flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; color: #e2e8f0; font-weight: 700; font-size: 13px; border-right: 1px solid rgba(255,255,255,0.15); }
         .ehr .nav { display: flex; flex-wrap: wrap; }
@@ -1500,7 +1502,7 @@ export default function EhrEditor({
         .ehr .dd { position: absolute; top: 100%; left: 0; z-index: 20; min-width: 130px; background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 16px rgba(15,23,42,0.18); display: flex; flex-direction: column; }
         .ehr .dd button { border: 0; background: #fff; text-align: left; padding: 9px 14px; font-size: 12.5px; font-family: inherit; color: #1f2937; cursor: pointer; white-space: nowrap; }
         .ehr .dd button:hover { background: #eef6ff; }
-        .ehr .dd button.on { color: #0e4a84; font-weight: 800; }
+        .ehr .dd button.on { color: var(--primary); font-weight: 800; }
 
         .ehr .body { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: calc(100vh - 250px); }
         .ehr .side { background: var(--nv1); color: #fff; padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 8px; }

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { isAdminRole } from '@/lib/auth-core';
 import LogoutButton from './LogoutButton';
+import ThemePicker from './ThemePicker';
 import { usePathname } from 'next/navigation';
 
 export default function Header() {
@@ -196,6 +197,7 @@ export default function Header() {
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <ThemePicker />
           {!loading && (
             isLoggedIn ? (
               <>
@@ -308,7 +310,7 @@ export default function Header() {
         .desktop-nav :global(.nav-btn.active) {
           color: var(--primary);
           font-weight: 800;
-          background-color: rgba(14, 74, 132, 0.06);
+          background-color: color-mix(in srgb, var(--primary) 6%, transparent);
         }
         .dropdown-panel {
           position: absolute;
