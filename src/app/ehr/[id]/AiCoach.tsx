@@ -93,7 +93,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                     </div>
                   </div>
                 ) : (
-                  <div className="ac-cur"><span><span className="ac-lb">간호진단</span><b>{cur?.dx}</b></span><button type="button" className="ac-lk" onClick={() => setPick(true)}>바꾸기</button></div>
+                  <div className="ac-cur"><span><span className="ac-lb">간호진단</span><b>{cur?.dx}</b></span><button type="button" className="ac-ib" aria-label="간호진단 바꾸기" title="간호진단 바꾸기" onClick={() => setPick(true)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 4 3 8l4 4" /><path d="M3 8h13" /><path d="m17 12 4 4-4 4" /><path d="M21 16H8" /></svg></button></div>
                 )}
                 {!pick && (
                   <div className="ac-row">
