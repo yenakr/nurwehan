@@ -2367,7 +2367,9 @@ export default function EhrNurse({
         .ns-ocm td { border-top: 0 !important; color: #c0267c; font-size: 12.5px; padding-top: 0 !important; }
         .ns-ocs .ns-subh td { background: #f2f6f8; font-weight: 700; color: #0e4a84; }
         .ns-ot { width: 100%; min-width: 560px; table-layout: auto; border-collapse: collapse; font-size: 13px; }
-        .ns-ot thead th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border); }
+        .ns-ot thead th { position: sticky; top: 0; z-index: 6; height: 28px; box-sizing: border-box; background-clip: padding-box; box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border); }
+        .ns-ocs .ns-ocb td { position: sticky; top: 28px; z-index: 5; height: 28px; box-sizing: border-box; box-shadow: inset 0 -1px 0 var(--border); }
+        .ns-ocs-c { z-index: 0; }
         .ns-ot th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
         .ns-ot td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
         .ns-ot td.ns-otn { min-width: 180px; }
