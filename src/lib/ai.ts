@@ -71,7 +71,7 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: process.env.AI_MODEL || 'claude-haiku-5-5',
-        max_tokens: maxTokens,
+        max_tokens: Math.max(maxTokens * 4, 2500), // 모델이 내부 사고에 쓰는 몫까지 넉넉히 둔다(길이는 프롬프트로 제한)
         system,
         messages,
       }),
