@@ -1294,7 +1294,7 @@ export default function EhrEditor({
         <span className="who">{userName}</span>
         <LogoutButton />
       </div>
-      {ai && !locked && <AiCoach id={id} data={data} left={coachLeft ?? 0} skill={info.mode === 'skill' && !!info.skill} />}
+      {ai && !locked && aiOn && info.mode !== 'skill' && <AiCoach id={id} data={data} left={coachLeft ?? 0} skill={false} />}
       {info.mode === 'skill' && info.skill && <SkillPanel id={id} data={data} ai={ai} aiLeft={skillLeft ?? 0} onSubmit={skillSubmit} />}
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
