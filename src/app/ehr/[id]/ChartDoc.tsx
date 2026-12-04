@@ -1,7 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ChartData, Row } from '../types';
+import LabResults from './LabResults';
+import { group, viewOrders } from '../ordday';
+import { usageOf } from '../usage';
+import { narcOf } from '../narc';
+import { vnow } from '../vclock';
 
 // 병동뷰: 입력 화면이 아니라 차트를 문서처럼 읽는 화면. 위 탭으로 기록 종류를 바꾸고, 왼쪽에 환자 요약과 타임라인을 둔다.
 const TABS = ['경과전체', '의사처방', '입원기록', '임상관찰', '수술기록', '마취기록', '영양기록', '퇴원요약', '협진기록', '동의서', '간호기록'] as const;
@@ -33,6 +38,54 @@ const Tbl = ({ cols, rows }: { cols: [string, (r: Row) => string][]; rows: Row[]
 const Generic = ({ rows }: { rows: Row[] }) => rows.length === 0 ? <p className="cd-none">No data to display</p> : <>{rows.map((r, n) => (
   <div key={n} className="cd-pg">{Object.entries(r).filter(([, v]) => v).map(([k, v]) => <p key={k}><b>{k}</b> {v}</p>)}</div>
 ))}</>;
+
+// 의사처방: 간호 화면의 처방조회와 같은 행 모양이되, 수정과 1~N회 칸 없이 읽기만 한다
+const SUBS = ['먹는약', '주사약', '기타'];
+const subOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(r.route || '') ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
+function OrdersView({ data }: { data: ChartData }) {
+  const today = (() => { const t = vnow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
+  const g = useMemo(() => group(viewOrders(data, today, today)), [data, today]);
+  const isMeal = (r: Row) => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || '');
+  const parts: { label: string; items: { r: Row }[]; med?: boolean }[] = [
+    { label: '기본처방', items: g.base.filter(it => !isMeal(it.r)) }, { label: '식사 처방', items: g.base.filter(it => isMeal(it.r)) }, { label: '투 약', items: g.med, med: true },
+    { label: '약주사 PRN', items: g.prn }, { label: '진단검사', items: g.lab },
+  ];
+  let seq = 0;
+  return (
+    <table className="cd-o">
+      <thead><tr><th style={{ width: 40 }}>순번</th><th>처방명</th><th>용량</th><th>단위</th><th>횟수</th><th>경로</th><th>구분</th><th>진행상태</th></tr></thead>
+      <tbody>
+        {parts.map(({ label, items, med }) => {
+          const list = med ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items;
+          return (
+            <Fragment key={label}>
+              <tr className="b"><td colSpan={8}>&#9654; {label} &#9664;</td></tr>
+              {list.length === 0 && <tr><td colSpan={8} className="none">No data to display</td></tr>}
+              {list.map((it, k) => {
+                const o = it.r; const stop = o.pri === 'D/C' || o.st === '취소'; seq += 1;
+                const wide = !med && !o.dose && !o.unit && !o.cnt && !o.route;
+                const head = med && (k === 0 || subOf(list[k - 1].r) !== subOf(o)) ? <tr className="sh"><td colSpan={8}>[{SUBS[subOf(o)]}]</td></tr> : null;
+                const nm = (o.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, today);
+                return (
+                  <Fragment key={k}>
+                    {head}
+                    <tr className={stop ? 'x' : ''}>
+                      <td className="q">{seq}</td>
+                      <td className="nm" colSpan={wide ? 5 : 1}><b>{o.pri === 'D/C' && '[D/C] '}{o.urg === '1' && '[응급] '}{nm}</b></td>
+                      {!wide && <><td>{o.dose}</td><td>{o.unit}</td><td>{o.cnt}</td><td>{usageOf(o)}</td></>}
+                      <td>{o.pri && o.pri !== 'D/C' ? <i>{o.pri}</i> : null}{narcOf(o.name) && <i className="n">[{narcOf(o.name)}]</i>}{(o.opt || '').split(' ').filter(Boolean).map(x => <i key={x} className="n">[{x}]</i>)}</td>
+                      <td className="st">{stop ? (o.pri === 'D/C' ? 'D/C' : '취소') : (o.st === '완료' || o.st === '집계완료') ? o.st : o.rcv ? '접수' : ''}</td>
+                    </tr>
+                  </Fragment>
+                );
+              })}
+            </Fragment>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
 
 type Blk = { w: number; n: ReactNode };
 const tblBlocks = (cols: [string, (r: Row) => string][], rows: Row[], per = 16): Blk[] => rows.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }]
@@ -73,7 +126,7 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
         const parts = parseSoap(r.text);
         return [{ w: 3, n: <Band key={`b${n}`} left={dot(dayOf(r.time))} right={[r.dept, r.author].filter(Boolean).join(' ')} /> }, ...parts.map((x, k) => ({ w: secW(x.v), n: x.k ? <Sec key={`${n}${k}`} t={SOAP[x.k]}>{x.v}</Sec> : <div key={`${n}${k}`} className="cd-tx">{x.v}</div> }))];
       });
-      case '의사처방': return tblBlocks([['처방명', r => r.name || ''], ['용량', r => `${r.dose || ''}${r.unit || ''}`], ['횟수', r => r.cnt || ''], ['경로', r => r.route || ''], ['시작', r => r.sd || ''], ['종료', r => r.ed || '']], data.orders.filter(o => !o.kind || o.kind === 'memo'));
+      case '의사처방': return [];
       case '입원기록': return [{ w: 3, n: <Band key="b" left={dot(i.admit || '')} right={[i.dept, i.doctor].filter(Boolean).join(' ')} /> }, ...secs([['주호소', `${i.cc || ''}${i.onset ? ` (발병 ${i.onset})` : ''}`], ['현병력', i.hpi], ['과거력', i.pmh], ['가족력', i.fh], ['사회력', [i.social, i.drink && `음주 ${i.drink}`, i.smoke && `흡연 ${i.smoke}`].filter(Boolean).join(', ')], ['신체검진', i.pe], ['진단', i.dx], ['계획', i.plan]])];
       case '임상관찰': return tblBlocks([['일시', r => r.time || ''], ['혈압', r => (r.sbp && r.dbp ? `${r.sbp}/${r.dbp}` : r.bp || '')], ['맥박', r => r.hr || ''], ['호흡', r => r.rr || ''], ['체온', r => r.bt || ''], ['SpO2', r => r.spo2 || '']], [...data.vitals].filter(r => r.time).sort((a, b) => (b.time || '').localeCompare(a.time || '')), 22);
       case '수술기록': return data.surgery.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : data.surgery.flatMap((x, n) => [{ w: 3, n: <Band key={`b${n}`} left={dot(x.date || '')} right={x.dept} /> }, ...secs([['수술명', x.name], ['마취', x.anes], ['소견', x.note]])]);
@@ -83,11 +136,11 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
       case '협진기록': return data.consult.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : data.consult.flatMap((c, n) => [{ w: 3, n: <Band key={`b${n}`} left={dot(c.date || '')} right={`${c.dept || ''} \u2192 ${c.rdept || ''}`} /> }, ...secs([['의뢰', c.req], ['회신', c.reply]])]);
       case '동의서': return tblBlocks([['동의서', r => r.name || r.title || ''], ['일자', r => r.date || r.time || ''], ['상태', r => r.st || '']], data.consent);
       case '간호기록': return tblBlocks([['일시', r => r.time || ''], ['간호진단/문제', r => r.focus || ''], ['내용', r => r.text || ''], ['작성자', r => r.author || '']], [...data.notes].sort((a, b) => (b.time || '').localeCompare(a.time || '')), 10);
-      case '검사결과': return [...tblBlocks([['검사명', r => r.name || ''], ['결과', r => `${r.value || ''} ${r.unit || ''}`.trim()], ['정상', r => (r.min || r.max ? `${r.min || ''} ~ ${r.max || ''}` : '')], ['검체', r => r.sample || ''], ['일시', r => r.time || '']], data.labs, 14), ...data.imaging.map((r, n) => ({ w: secW(r.result) + 3, n: <div key={`im${n}`}><Band left={`${r.name || ''}`} right={r.time} /><div className="cd-tx">{r.result}</div></div> }))];
+      case '검사결과': return [];
     }
   })();
   const pages: Blk[][] = [];
-  { let cur2: Blk[] = [], used = 0; blocks.forEach(b => { if (used + b.w > 34 && cur2.length) { pages.push(cur2); cur2 = []; used = 0; } cur2.push(b); used += b.w; }); if (cur2.length) pages.push(cur2); }
+  { let cur2: Blk[] = [], used = 0; blocks.forEach(b => { if (used + b.w > 36 && cur2.length) { pages.push(cur2); cur2 = []; used = 0; } cur2.push(b); used += b.w; }); if (cur2.length) pages.push(cur2); }
   if (pages.length === 0) pages.push([{ w: 1, n: <p className="cd-none">No data to display</p> }]);
   const total = pages.length;
   const shown = [pages[pg], pages[pg + 1]].filter(Boolean) as Blk[][];
@@ -129,15 +182,20 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
         .cd-yr h6 { margin: 0 0 6px; font-size: 14px; } .cd-yr div { background: #c5d3df; border-radius: 2px; padding: 3px 6px; margin-bottom: 4px; font-size: 12.5px; font-weight: 700; color: #1c3550; }
         .cd-doc { position: relative; overflow: auto; min-height: 0; padding: 0 12px 12px; }
         .cd-pn { position: sticky; top: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 10px; background: #162f4a; color: #fff; border-radius: 3px; padding: 5px 14px; font-size: 12.5px; margin: 8px 0; } .cd-pn button { font: inherit; background: none; border: 0; color: #fff; cursor: pointer; padding: 0 2px; } .cd-pn button:disabled { opacity: .4; cursor: default; }
-        .cd-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
-        .cd-paper { background: #fff; border: 1px solid #aeb6c0; padding: 74px 40px 20px; min-height: 640px; box-sizing: border-box; display: flex; flex-direction: column; line-height: 1.55; }
+        .cd-spread { display: grid; grid-template-columns: repeat(2, 600px); gap: 10px; align-items: start; justify-content: center; }
+        .cd-paper { background: #fff; border: 1px solid #aeb6c0; padding: 56px 36px 16px; width: 600px; height: 849px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; line-height: 1.55; }
         .cd-paper .bd { flex: 1; } .cd-paper footer { text-align: center; padding-top: 14px; font-size: 13px; }
         .cd-band { background: #c9a977; color: #fff; padding: 1px 6px; display: flex; justify-content: space-between; margin: 12px 0 6px; font-size: 12px; } .cd-band b { font-weight: 600; }
         .cd-sec { margin-top: 10px; } .cd-sec h5 { margin: 0 0 3px; display: inline-block; background: #e4e9f7; padding: 0 8px 0 0; font-size: 12.5px; } .cd-sec h5::before { content: '\\25A0\\00a0'; }
         .cd-tx { white-space: pre-wrap; overflow-wrap: anywhere; margin-left: 6px; font-size: 12.5px; }
         .cd-t { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; } .cd-t th { background: #eef2f7; border: 1px solid #cfd6df; padding: 4px 6px; text-align: left; white-space: nowrap; } .cd-t td { border: 1px solid #e0e5ec; padding: 3px 6px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
         .cd-none { color: #64748b; margin: 30px 0; text-align: center; } .cd-paper p { margin: 2px 0; font-size: 12.5px; }
-        @media (max-width: 1100px) { .cd-spread { grid-template-columns: 1fr; } }
+        @media (max-width: 1750px) { .cd-spread { grid-template-columns: 600px; } }
+        .cd-full { background: #fff; border: 1px solid #aeb6c0; margin-top: 8px; overflow: auto; }
+        .cd-lab { margin-top: 8px; background: #fff; border: 1px solid #aeb6c0; overflow: hidden; }
+        .cd-o { width: 100%; border-collapse: collapse; font-size: 13px; } .cd-o th { background: #f1f4f7; border: 1px solid var(--border, #e2e8f0); padding: 5px 8px; font-size: 12px; white-space: nowrap; position: sticky; top: 0; z-index: 2; } .cd-o td { border: 1px solid var(--border, #e2e8f0); padding: 6px 8px; vertical-align: top; white-space: nowrap; }
+        .cd-o td.nm { white-space: normal; min-width: 220px; } .cd-o td.q, .cd-o td.st { text-align: center; } .cd-o td.none { color: #64748b; white-space: normal; } .cd-o i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); margin-right: 4px; } .cd-o i.n { color: #b9770e; }
+        .cd-o tr.b td { background: #cfe3e8; color: #1f3b45; font-weight: 800; padding: 5px; letter-spacing: 2px; white-space: normal; } .cd-o tr.sh td { background: #f2f6f8; font-weight: 700; color: var(--primary); } .cd-o tr.x b { text-decoration: line-through; opacity: .6; }
         @media (max-width: 900px) { .cd { grid-template-columns: 1fr; height: auto; } .cd-l, .cd-m { max-height: 320px; } .cd-bd { grid-template-columns: 1fr; } .cd-yr { display: none; } }
       `}</style>
       <aside className="cd-l">
@@ -177,10 +235,11 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
         <div className="cd-bd">
           <div className="cd-yr"><h6>{(dates[0] || base).slice(0, 4)}</h6>{dates.map(d => <div key={d}>{d.slice(5).replace('-', '.')}</div>)}</div>
           <div className="cd-doc">
+            {tab === '의사처방' ? <div className="cd-full"><OrdersView data={data} /></div> : tab === '검사결과' ? <div className="cd-lab"><LabResults data={data} setData={() => {}} userName="" onJump={() => {}} jumpMsg="" /></div> : <>
             <div className="cd-pn"><span>{pg + 1} / {total}</span><button type="button" disabled={pg <= 0} onClick={() => setPg(Math.max(0, pg - 2))}>PREV</button><span>&middot;</span><button type="button" disabled={pg + 2 >= total} onClick={() => setPg(pg + 2)}>NEXT</button></div>
             <div className="cd-spread">
               {shown.map((p, k) => <div key={pg + k} className="cd-paper"><div className="bd">{p.map((b, j) => <div key={j}>{b.n}</div>)}</div><footer>Page({pg + k + 1}/{total})</footer></div>)}
-            </div>
+            </div></>}
           </div>
         </div>
       </div>
