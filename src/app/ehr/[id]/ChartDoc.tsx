@@ -32,8 +32,9 @@ const parseSoap = (text: string): { k: string; v: string }[] => {
   idx.forEach((x, n) => out.push({ k: x.k, v: text.slice(x.end, idx[n + 1]?.at ?? text.length).trim() }));
   return out;
 };
+const CW: Record<string, string> = { 일시: '17%', 작성자: '13%', '간호진단/문제': '19%', 혈압: '15%', 맥박: '11%', 호흡: '11%', 체온: '11%', SpO2: '11%', 용량: '12%', 횟수: '10%', 경로: '10%', 시작: '14%', 종료: '14%', 일자: '18%', 상태: '14%', 정상: '20%', 검체: '14%', 결과: '18%' };
 const Tbl = ({ cols, rows }: { cols: [string, (r: Row) => string][]; rows: Row[] }) => rows.length === 0 ? <p className="cd-none">No data to display</p> : (
-  <table className="cd-t"><thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, n) => <tr key={n}>{cols.map(([h, f]) => <td key={h}>{f(r)}</td>)}</tr>)}</tbody></table>
+  <table className="cd-t"><colgroup>{cols.map(([h]) => <col key={h} style={CW[h] ? { width: CW[h] } : undefined} />)}</colgroup><thead><tr>{cols.map(([h]) => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r, n) => <tr key={n}>{cols.map(([h, f]) => <td key={h}>{f(r)}</td>)}</tr>)}</tbody></table>
 );
 const Generic = ({ rows }: { rows: Row[] }) => rows.length === 0 ? <p className="cd-none">No data to display</p> : <>{rows.map((r, n) => (
   <div key={n} className="cd-pg">{Object.entries(r).filter(([, v]) => v).map(([k, v]) => <p key={k}><b>{k}</b> {v}</p>)}</div>
@@ -88,8 +89,16 @@ function OrdersView({ data }: { data: ChartData }) {
 }
 
 type Blk = { w: number; n: ReactNode };
-const tblBlocks = (cols: [string, (r: Row) => string][], rows: Row[], per = 16): Blk[] => rows.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }]
-  : Array.from({ length: Math.ceil(rows.length / per) }, (_, k) => ({ w: 40, n: <Tbl key={k} cols={cols} rows={rows.slice(k * per, (k + 1) * per)} /> }));
+// 표는 행마다 글자 수로 줄 수를 어림해서, 종이 한 장(약 36줄)에 들어가도록 나눈다
+const rowLines = (cols: [string, (r: Row) => string][], r: Row) => Math.max(1, ...cols.map(([, f]) => { const t = f(r); const cpl = t.length > 14 || /\n/.test(t) ? 21 : 7; return t.split('\n').reduce((a, ln) => a + Math.max(1, Math.ceil(ln.length / cpl)), 0); })) * 1.05 + 0.5;
+const tblBlocks = (cols: [string, (r: Row) => string][], rows: Row[]): Blk[] => {
+  if (rows.length === 0) return [{ w: 4, n: <p className="cd-none">No data to display</p> }];
+  const out: Blk[] = []; let cur: Row[] = [], used = 0;
+  const flush = () => { if (cur.length) { out.push({ w: 36, n: <Tbl key={out.length} cols={cols} rows={cur} /> }); cur = []; used = 0; } };
+  rows.forEach(r => { const h = rowLines(cols, r); if (used + h > 31 && cur.length) flush(); cur.push(r); used += h; });
+  flush();
+  return out;
+};
 const secW = (v?: string) => 2 + Math.ceil((v || '').length / 70) + ((v || '').match(/\n/g) || []).length;
 
 const SIDE: { label: string; tab?: Tab; sep?: boolean }[] = [
@@ -128,14 +137,14 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
       });
       case '의사처방': return [];
       case '입원기록': return [{ w: 3, n: <Band key="b" left={dot(i.admit || '')} right={[i.dept, i.doctor].filter(Boolean).join(' ')} /> }, ...secs([['주호소', `${i.cc || ''}${i.onset ? ` (발병 ${i.onset})` : ''}`], ['현병력', i.hpi], ['과거력', i.pmh], ['가족력', i.fh], ['사회력', [i.social, i.drink && `음주 ${i.drink}`, i.smoke && `흡연 ${i.smoke}`].filter(Boolean).join(', ')], ['신체검진', i.pe], ['진단', i.dx], ['계획', i.plan]])];
-      case '임상관찰': return tblBlocks([['일시', r => r.time || ''], ['혈압', r => (r.sbp && r.dbp ? `${r.sbp}/${r.dbp}` : r.bp || '')], ['맥박', r => r.hr || ''], ['호흡', r => r.rr || ''], ['체온', r => r.bt || ''], ['SpO2', r => r.spo2 || '']], [...data.vitals].filter(r => r.time).sort((a, b) => (b.time || '').localeCompare(a.time || '')), 22);
+      case '임상관찰': return tblBlocks([['일시', r => r.time || ''], ['혈압', r => (r.sbp && r.dbp ? `${r.sbp}/${r.dbp}` : r.bp || '')], ['맥박', r => r.hr || ''], ['호흡', r => r.rr || ''], ['체온', r => r.bt || ''], ['SpO2', r => r.spo2 || '']], [...data.vitals].filter(r => r.time).sort((a, b) => (b.time || '').localeCompare(a.time || '')));
       case '수술기록': return data.surgery.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : data.surgery.flatMap((x, n) => [{ w: 3, n: <Band key={`b${n}`} left={dot(x.date || '')} right={x.dept} /> }, ...secs([['수술명', x.name], ['마취', x.anes], ['소견', x.note]])]);
       case '마취기록': return data.anes.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : data.anes.map((r, n) => ({ w: 8, n: <div key={n}>{Object.entries(r).filter(([, v]) => v).map(([k, v]) => <p key={k}><b>{k}</b> {v}</p>)}</div> }));
       case '영양기록': { const rows = [...data.nutrition, ...data.diet]; return rows.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : rows.map((r, n) => ({ w: 8, n: <div key={n}>{Object.entries(r).filter(([, v]) => v).map(([k, v]) => <p key={k}><b>{k}</b> {v}</p>)}</div> })); }
       case '퇴원요약': return [{ w: 3, n: <Band key="b" left={dot(i.disDate || '')} right={i.dept} /> }, ...secs([['최종진단명', i.dx], ['수술/시술 및 처치', data.surgery.map(x => `${dot(x.date || '')} ${x.name}`).join('\n')], ['입원사유', i.cc], ['현병력', i.hpi], ['과거력', i.pmh], ['치료 및 경과요약', prog.slice().reverse().map(r => `${dot(dayOf(r.time))} ${r.text.replace(/\s+/g, ' ').replace(/^S\)/, '').slice(0, 160)}`).join('\n')], ['퇴원 방법', i.disMethod], ['퇴원 후 진료계획', i.disFu], ['퇴원 교육', i.disEdu]])];
       case '협진기록': return data.consult.length === 0 ? [{ w: 4, n: <p className="cd-none">No data to display</p> }] : data.consult.flatMap((c, n) => [{ w: 3, n: <Band key={`b${n}`} left={dot(c.date || '')} right={`${c.dept || ''} \u2192 ${c.rdept || ''}`} /> }, ...secs([['의뢰', c.req], ['회신', c.reply]])]);
       case '동의서': return tblBlocks([['동의서', r => r.name || r.title || ''], ['일자', r => r.date || r.time || ''], ['상태', r => r.st || '']], data.consent);
-      case '간호기록': return tblBlocks([['일시', r => r.time || ''], ['간호진단/문제', r => r.focus || ''], ['내용', r => r.text || ''], ['작성자', r => r.author || '']], [...data.notes].sort((a, b) => (b.time || '').localeCompare(a.time || '')), 10);
+      case '간호기록': return tblBlocks([['일시', r => r.time || ''], ['간호진단/문제', r => r.focus || ''], ['내용', r => r.text || ''], ['작성자', r => r.author || '']], [...data.notes].sort((a, b) => (b.time || '').localeCompare(a.time || '')));
       case '검사결과': return [];
     }
   })();
@@ -188,7 +197,7 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
         .cd-band { background: #c9a977; color: #fff; padding: 1px 6px; display: flex; justify-content: space-between; margin: 12px 0 6px; font-size: 12px; } .cd-band b { font-weight: 600; }
         .cd-sec { margin-top: 10px; } .cd-sec h5 { margin: 0 0 3px; display: inline-block; background: #e4e9f7; padding: 0 8px 0 0; font-size: 12.5px; } .cd-sec h5::before { content: '\\25A0\\00a0'; }
         .cd-tx { white-space: pre-wrap; overflow-wrap: anywhere; margin-left: 6px; font-size: 12.5px; }
-        .cd-t { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; } .cd-t th { background: #eef2f7; border: 1px solid #cfd6df; padding: 4px 6px; text-align: left; white-space: nowrap; } .cd-t td { border: 1px solid #e0e5ec; padding: 3px 6px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .cd-t { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; } .cd-t th { background: #eef2f7; border: 1px solid #cfd6df; padding: 4px 6px; text-align: left; white-space: normal; } .cd-t td { border: 1px solid #e0e5ec; padding: 3px 6px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
         .cd-none { color: #64748b; margin: 30px 0; text-align: center; } .cd-paper p { margin: 2px 0; font-size: 12.5px; }
         @media (max-width: 1750px) { .cd-spread { grid-template-columns: 600px; } }
         .cd-full { background: #fff; border: 1px solid #aeb6c0; margin-top: 8px; overflow: auto; }
