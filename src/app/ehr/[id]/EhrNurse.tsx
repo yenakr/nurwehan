@@ -107,7 +107,7 @@ const MENUS: { id: string; label: string }[] = [
 
 // 아직 만들지 않은 메뉴: 실제 화면과 같은 위치에 흐리게 보이고 누를 수 없다
 // 내용이 작은 창은 화면 가득 채우지 않고 알맞은 크기로 연다
-const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], cprrec: [900, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560], bst: [1020, 640], miss: [1100, 680], tfn: [1100, 760], prn: [1020, 640], imgrsv: [1100, 640], hist: [1100, 640], cert: [1180, 720], cmnstat: [1200, 600], opdrsv: [1100, 520], opdcal: [1200, 720], unauthw: [1000, 600] };
+const SMALLW: Record<string, [number, number]> = { body: [900, 480], dna: [1000, 560], psum: [980, 620], timeout: [760, 520], cprrec: [900, 560], dose: [760, 300], chk: [620, 400], caution: [760, 440], allergy: [760, 440], fee: [860, 520], narcq: [860, 480], guide: [860, 780], usage: [900, 560], docmemo: [680, 500], bst: [1020, 640], miss: [1100, 680], tfn: [1100, 760], prn: [1020, 640], imgrsv: [1100, 640], hist: [1100, 640], cert: [1180, 720], cmnstat: [1200, 600], opdrsv: [1100, 520], opdcal: [1200, 720], unauthw: [1000, 600] };
 const STUBS: { id: string; label: string }[] = [
   { id: 's:edu', label: '통합 교육자료 관리' }, { id: 'hist', label: '수진/수술/수혈/전과전동이력' }, { id: 's:hh', label: '가정간호의뢰환자조회' }, { id: 's:opsch', label: '수술스케줄조회' },
   { id: 's:rsv', label: '예약검사처방조회' }, { id: 's:vac', label: '통합예방접종표 관리' }, { id: 's:guide', label: '안내용환자조회' }, { id: 's:ptsch', label: '환자검색조회' },
@@ -350,6 +350,7 @@ export default function EhrNurse({
   // 격리 대상 환자를 열면 감염병 안내사항 경고창을 한 번 보여 준다
   const isoName = i.iso && !/^(없음|해당 없음|무|-)$/.test(i.iso.trim()) ? i.iso : '';
   const [isoOpen, setIsoOpen] = useState(false);
+  const [bodyOpen, setBodyOpen] = useState(true);
   useEffect(() => {
     if (!isoName) { setIsoOpen(false); return; }
     try { setIsoOpen(sessionStorage.getItem(`ehr.iso.${caseId}`) !== isoName); } catch { setIsoOpen(true); }
@@ -1129,6 +1130,23 @@ export default function EhrNurse({
               {(dxMain || i.dx) && <><dt>임상진단</dt><dd><button type="button" className="ns-dxb" title="상병등록" onClick={() => openMenu('dxhist')}>{dxMain ? dxMain.name : i.dx}<span aria-hidden="true"> &rsaquo;</span></button></dd></>}
               {data.surgery[0]?.name && <><dt>수술명</dt><dd>{data.surgery[0].name}</dd></>}
             </dl>
+            {(() => {
+              const v = [...data.vitals].filter(r => r.time).sort((x, y) => (x.at || x.time || '').localeCompare(y.at || y.time || '')).slice(-1)[0];
+              const kg = (i.weight || '').replace(/[^\d.]/g, '');
+              return (
+                <div className="ns-bpx">
+                  <button type="button" className="ns-bph" onClick={() => setBodyOpen(o => !o)} aria-expanded={bodyOpen}>기본신체사항 및 활력징후<span>{bodyOpen ? '\u25B2' : '\u25BC'}</span></button>
+                  {bodyOpen && (
+                    <dl>
+                      <dt>신장</dt><dd>{i.height ? `${i.height} cm` : ''}</dd><dt>체중</dt><dd>{kg ? `${kg} kg` : ''}</dd>
+                      <dt>혈압</dt><dd>{v?.sbp ? `${v.sbp}/${v.dbp} mmHg` : ''}</dd><dt>맥박</dt><dd>{v?.hr ? `${v.hr} 회/분` : ''}</dd>
+                      <dt>체온</dt><dd>{v?.bt ? `${v.bt} \u2103` : ''}</dd><dt>환자반응</dt><dd>{v ? (i.cons || '명료(Alert)') : ''}</dd>
+                      <dt>SpO2</dt><dd>{v?.spo2 ? `${v.spo2}%` : ''}</dd>
+                    </dl>
+                  )}
+                </div>
+              );
+            })()}
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
                 { k: 'CPR', c: 'red', t: data.cpr.length ? `CPR 기록 ${data.cpr.length}건` : 'CPR 기록 없음' },
@@ -1968,7 +1986,7 @@ export default function EhrNurse({
             ) : w === 'druginfo' ? (
               <Fragment key={drugQ}><DrugInfo data={data} initial={drugQ} /></Fragment>
             ) : w === 'docmemo' ? (
-              <DocMemo data={data} setData={setData} userName={userName} />
+              <DocMemo data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'comm' ? (
               <CommBoard data={data} setData={setData} userName={userName} duty={duty} onJump={t => find(t, 'comm')} jumpMsg={qMsg} />
             ) : w === 'cmnreq' ? (
@@ -2094,6 +2112,8 @@ export default function EhrNurse({
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
         .ns-nph .ns-nno .ns-nsum { margin-left: 5px; padding: 0 4px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
         .ns-nph .ns-nno { margin-left: auto; font-size: 12px; font-weight: 700; color: #e8c97a; border: 1px solid rgba(232,201,122,.5); border-radius: 4px; padding: 1px 7px; }
+        .ns-bpx { border-top: 1px solid var(--border); } .ns-bph { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-weight: 700; color: var(--primary); cursor: pointer; font-size: 13px; } .ns-bph span { font-size: 10px; }
+        .ns-bpx dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 10px; margin: 0; padding: 0 12px 10px; font-size: 12.5px; } .ns-bpx dt { color: var(--sub-text); } .ns-bpx dd { margin: 0; font-weight: 600; min-height: 1em; }
         .ns-nkv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; font-size: 13px; }
         .ns-nkv dt { color: var(--sub-text); font-size: 12px; white-space: nowrap; }
         .ns-nkv dd { margin: 0; font-weight: 600; }
