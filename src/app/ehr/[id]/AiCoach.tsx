@@ -1,0 +1,117 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import AiMark from '@/components/AiMark';
+import type { ChartData } from '../types';
+
+type Ev = { text: string; src?: string };
+type Res = { found?: Ev[]; missing?: string[]; goal?: string; measured?: Ev[]; question?: string; comment?: string };
+type Turn = { kind: 'dx' | 'eval'; dx: string; res: Res | null; raw: string; ans: string; comment: string };
+
+// AI 코치: 간호과정 진단 근거와 목표 평가를 차트 수치로 되짚어 주는 접이식 시트. EHR 기록과 구분되도록 따로 둔다.
+export default function AiCoach({ id, data, left: left0, skill }: { id: string; data: ChartData; left: number; skill: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [ans, setAns] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [left, setLeft] = useState(left0);
+  useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [open]);
+  const care = (data.care || []).filter(c => c.dx);
+  const cur = care[Math.min(idx, Math.max(0, care.length - 1))];
+  const call = async (body: Record<string, unknown>) => {
+    setBusy(true); setErr('');
+    try {
+      const r = await fetch(`/api/ehr/${id}/coach`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setErr(j.error === 'limit' ? '오늘 사용할 수 있는 횟수를 모두 썼어요.' : j.error === 'phi' ? '실제 환자 정보로 보이는 내용이 있어 가상 정보로 바꾼 뒤에 다시 눌러 주세요.' : j.error === 'nogoal' ? '간호과정에 목표를 먼저 적어 주세요.' : '지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
+        return null;
+      }
+      if (typeof j.left === 'number') setLeft(j.left);
+      return j as { result: Res | null; text: string };
+    } catch { setErr('지금은 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); return null; } finally { setBusy(false); }
+  };
+  const start = async (kind: 'dx' | 'eval') => {
+    if (!cur || busy) return;
+    const j = await call({ step: kind, care: cur });
+    if (j) { setTurn({ kind, dx: cur.dx || '', res: j.result, raw: j.text, ans: '', comment: '' }); setAns(''); }
+  };
+  const follow = async () => {
+    if (!turn || !cur || !ans.trim() || busy) return;
+    const j = await call({ step: 'follow', kind: turn.kind, care: cur, answer: ans.trim() });
+    if (j) setTurn({ ...turn, ans: ans.trim(), comment: j.result?.comment || j.text });
+  };
+  const list = (a?: Ev[]) => (a && a.length ? a.map((e, k) => <li key={k}>{e.text}{e.src && <span className="ac-src"> 차트 근거: {e.src}</span>}</li>) : <li className="ac-no">해당하는 내용이 없어요.</li>);
+  return (
+    <div className="ac">
+      <style>{`
+        .ac .ac-fab { position: fixed; bottom: 83px; right: ${skill ? 82 : 18}px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cdbf9f; background: #fffaf0; color: #5b4a2a; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+        .ac .ac-sheet { position: fixed; bottom: 140px; right: ${skill ? 372 : 18}px; z-index: 71; width: 360px; max-width: calc(100vw - 36px); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: #fffaf0; color: #3a3326; border: 1px solid #cdbf9f; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, serif; font-size: 13.5px; line-height: 1.65; }
+        .ac .ac-hd { padding: 12px 14px 8px; border-bottom: 1px solid #e3d8bf; } .ac .ac-hd b { font-size: 15px; } .ac .ac-hd small { display: block; color: #7c6d4d; font-size: 12px; }
+        .ac .ac-bd { padding: 10px 14px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+        .ac select, .ac textarea { width: 100%; box-sizing: border-box; border: 1px solid #cdbf9f; background: #fff; border-radius: 3px; font: inherit; font-size: 13px; padding: 6px 8px; color: inherit; }
+        .ac textarea { height: 64px; resize: none; }
+        .ac .ac-row { display: flex; gap: 14px; } .ac .ac-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #5b4a2a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ac .ac-btn:disabled { opacity: .4; cursor: default; text-decoration: none; }
+        .ac h5 { margin: 4px 0 0; font-size: 12.5px; color: #7c6d4d; letter-spacing: .02em; } .ac ul { margin: 2px 0 0; padding-left: 18px; } .ac li { margin-bottom: 3px; }
+        .ac .ac-src { display: block; color: #8a7b5a; font-size: 12px; } .ac .ac-no { color: #8a7b5a; list-style: none; margin-left: -18px; }
+        .ac .ac-q { border-top: 1px solid #e3d8bf; padding-top: 10px; font-weight: 700; } .ac .ac-me { color: #5b4a2a; } .ac .ac-err { color: #b42318; font-size: 12.5px; } .ac .ac-left { color: #8a7b5a; font-size: 12px; }
+      `}</style>
+      <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
+      {open && (
+        <div className="ac-sheet" role="dialog" aria-label="AI 코치">
+          <div className="ac-hd"><b>AI 코치</b><small>차트와 별개의 학습 도우미예요. 기록으로 저장되지 않아요.</small></div>
+          <div className="ac-bd">
+            {care.length === 0 ? <p>간호과정에 진단을 먼저 입력해 주세요.</p> : (
+              <>
+                <label>
+                  <span className="ac-left">함께 볼 간호진단</span>
+                  <select value={Math.min(idx, care.length - 1)} onChange={e => { setIdx(Number(e.target.value)); setTurn(null); setErr(''); }}>
+                    {care.map((c, k) => <option key={k} value={k}>{c.dx}</option>)}
+                  </select>
+                </label>
+                <div className="ac-row">
+                  <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거 보기</button>
+                  <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가하기</button>
+                </div>
+                {busy && <p className="ac-left">차트를 살펴보고 있어요.</p>}
+                {err && <p className="ac-err">{err}</p>}
+                {turn && turn.dx === cur?.dx && (
+                  <>
+                    {turn.res ? (
+                      turn.kind === 'dx' ? (
+                        <>
+                          <h5>차트에서 확인된 근거</h5><ul>{list(turn.res.found)}</ul>
+                          <h5>차트에서 확인되지 않은 근거</h5><ul>{turn.res.missing && turn.res.missing.length ? turn.res.missing.map((m, k) => <li key={k}>{m}</li>) : <li className="ac-no">해당하는 내용이 없어요.</li>}</ul>
+                        </>
+                      ) : (
+                        <>
+                          <h5>세우신 목표</h5><p style={{ margin: '2px 0 0' }}>{turn.res.goal || cur?.goal}</p>
+                          <h5>지금 차트의 값</h5><ul>{list(turn.res.measured)}</ul>
+                        </>
+                      )
+                    ) : <p style={{ whiteSpace: 'pre-wrap' }}>{turn.raw}</p>}
+                    {turn.res?.question && <p className="ac-q">{turn.res.question}</p>}
+                    {!turn.comment ? (
+                      <>
+                        <textarea value={ans} onChange={e => setAns(e.target.value)} placeholder="생각하신 내용을 적어 주세요." aria-label="답변" />
+                        <div><button type="button" className="ac-btn" disabled={busy || !ans.trim() || left <= 0} onClick={follow}>답변 보내기</button></div>
+                      </>
+                    ) : (
+                      <>
+                        <h5>적어 주신 답변</h5><p className="ac-me" style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap' }}>{turn.ans}</p>
+                        <h5>코치의 의견</h5><p style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap' }}>{turn.comment}</p>
+                      </>
+                    )}
+                  </>
+                )}
+                <p className="ac-left">오늘 남은 횟수 {left}회</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -28,6 +28,7 @@ import EhrNurse, { type Roster } from './EhrNurse';
 import { printNameTag, printTickets, type TicketKind } from '../print';
 import { DX, ACTS, MATS, DIETS, FORMS2, RET_KINDS, dxName, dxCode } from '../codes';
 import SkillPanel from '../skills/SkillPanel';
+import AiCoach from './AiCoach';
 import ChartDoc from './ChartDoc';
 import CursorLoading from './CursorLoading';
 import FormPanel, { FORMS, FORM_CSS, type FormKey } from './EhrForms';
@@ -677,6 +678,7 @@ export default function EhrEditor({
   ai,
   aiLeft,
   skillLeft,
+  coachLeft,
   userName,
   printKind,
   roster,
@@ -686,6 +688,7 @@ export default function EhrEditor({
   ai: boolean;
   aiLeft?: number;
   skillLeft?: number;
+  coachLeft?: number;
   userName?: string;
   id: string;
   initialTitle: string;
@@ -1291,6 +1294,7 @@ export default function EhrEditor({
         <span className="who">{userName}</span>
         <LogoutButton />
       </div>
+      {ai && !locked && <AiCoach id={id} data={data} left={coachLeft ?? 0} skill={info.mode === 'skill' && !!info.skill} />}
       {info.mode === 'skill' && info.skill && <SkillPanel id={id} data={data} ai={ai} aiLeft={skillLeft ?? 0} onSubmit={skillSubmit} />}
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
