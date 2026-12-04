@@ -47,23 +47,24 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
   return (
     <div className="ac">
       <style>{`
-        .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cdbf9f; background: #fffaf0; color: #5b4a2a; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 360px; max-width: calc(100vw - 36px); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: #fffaf0; color: #3a3326; border: 1px solid #cdbf9f; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-family: 'Noto Serif KR', 'Nanum Myeongjo', Batang, serif; font-size: 13.5px; line-height: 1.65; }
-        .ac .ac-hd { padding: 12px 14px 8px; border-bottom: 1px solid #e3d8bf; } .ac .ac-hd b { font-size: 15px; } .ac .ac-hd small { display: block; color: #7c6d4d; font-size: 12px; }
+        .ac { --acg: #1f7a52; --acl: #d3e8dc; --acb: #f3faf6; }
+        .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--acg); color: #fff; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
+        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 360px; max-width: calc(100vw - 36px); max-height: min(72vh, 600px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 1px solid var(--acg); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-size: 13px; line-height: 1.6; overflow: hidden; }
+        .ac .ac-hd { padding: 11px 14px 9px; background: var(--acb); border-bottom: 1px solid var(--acl); } .ac .ac-hd b { font-size: 14.5px; color: var(--acg); display: inline-flex; align-items: center; gap: 6px; } .ac .ac-hd small { display: block; color: var(--sub-text); font-size: 12px; margin-top: 2px; }
         .ac .ac-bd { padding: 10px 14px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
-        .ac select, .ac textarea { width: 100%; box-sizing: border-box; border: 1px solid #cdbf9f; background: #fff; border-radius: 3px; font: inherit; font-size: 13px; padding: 6px 8px; color: inherit; }
-        .ac textarea { height: 64px; resize: none; }
-        .ac .ac-dl { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid #e3d8bf; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid #e3d8bf; background: none; font: inherit; font-size: 13.5px; color: inherit; padding: 6px 2px 6px 10px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:hover { background: rgba(0,0,0,.03); } .ac .ac-dl button.on { font-weight: 700; border-left-color: #5b4a2a; }
-        .ac .ac-row { display: flex; gap: 14px; } .ac .ac-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #5b4a2a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ac .ac-btn:disabled { opacity: .4; cursor: default; text-decoration: none; }
-        .ac h5 { margin: 4px 0 0; font-size: 12.5px; color: #7c6d4d; letter-spacing: .02em; } .ac ul { margin: 2px 0 0; padding-left: 18px; } .ac li { margin-bottom: 3px; }
-        .ac .ac-src { display: block; color: #8a7b5a; font-size: 12px; } .ac .ac-no { color: #8a7b5a; list-style: none; margin-left: -18px; }
-        .ac .ac-full { border-top: 1px solid #e3d8bf; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-        .ac .ac-q { border-top: 1px solid #e3d8bf; padding-top: 10px; font-weight: 700; } .ac .ac-me { color: #5b4a2a; } .ac .ac-err { color: #b42318; font-size: 12.5px; } .ac .ac-left { color: #8a7b5a; font-size: 12px; }
+        .ac textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 6px 8px; color: inherit; height: 64px; resize: none; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
+        .ac .ac-dl { display: flex; flex-direction: column; margin-top: 4px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--border); background: #fff; font: inherit; color: inherit; padding: 7px 10px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--acb); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--acb); color: var(--acg); }
+        .ac .ac-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 4px 11px; border-radius: 4px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; } .ac .ac-btn:hover:not(:disabled) { background: var(--acb); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
+        .ac h5 { margin: 4px 0 0; font-size: 12.5px; color: var(--acg); } .ac ul { margin: 2px 0 0; padding-left: 18px; } .ac li { margin-bottom: 3px; }
+        .ac .ac-src { display: block; color: var(--sub-text); font-size: 12px; } .ac .ac-no { color: var(--sub-text); list-style: none; margin-left: -18px; }
+        .ac .ac-full { border-top: 1px solid var(--acl); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        .ac .ac-q { border-top: 1px solid var(--acl); padding-top: 10px; font-weight: 700; } .ac .ac-me { color: var(--text); } .ac .ac-err { color: #b42318; font-size: 12.5px; } .ac .ac-left { color: var(--sub-text); font-size: 12px; }
       `}</style>
       <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
       {open && (
         <div className="ac-sheet" role="dialog" aria-label="AI 코치">
-          <div className="ac-hd"><b>AI 코치</b><small>차트와 별개의 학습 도우미예요. 기록으로 저장되지 않아요.</small></div>
+          <div className="ac-hd"><b><AiMark size={14} />AI 코치</b><small>차트와 별개의 학습 도우미예요. 기록으로 저장되지 않아요.</small></div>
           <div className="ac-bd">
             {care.length === 0 && <p>간호과정에 진단을 먼저 입력하시면 진단 근거와 목표 평가를 함께 볼 수 있어요.</p>}
             {care.length > 0 && (
