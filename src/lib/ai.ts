@@ -3,8 +3,13 @@
 export type ChatMsg = { role: 'user' | 'assistant'; content: string };
 
 // 실패 원인은 서버 로그에만 남긴다(키는 응답에 없다)
+export let lastAiError = '';
 async function fail(res: Response): Promise<null> {
-  console.error('[ai] http', res.status, (await res.text().catch(() => '')).slice(0, 300));
+  const body = (await res.text().catch(() => '')).slice(0, 300);
+  console.error('[ai] http', res.status, body);
+  // 화면에 보여 줄 짧은 원인 (키와 요청 내용은 들어가지 않는다)
+  const msg = (/"message"\s*:\s*"([^"]{1,120})/.exec(body) || [])[1] || '';
+  lastAiError = `${res.status}${msg ? ' ' + msg : ''}`;
   return null;
 }
 
@@ -21,8 +26,9 @@ async function withRetry(call: () => Promise<Response>): Promise<Response> {
 export const aiConfigured = () => !!process.env.AI_API_KEY;
 
 export async function askModel(system: string, messages: ChatMsg[], maxTokens = 450): Promise<string | null> {
+  lastAiError = '';
   const key = process.env.AI_API_KEY;
-  if (!key) return null;
+  if (!key) { lastAiError = '서버에 AI_API_KEY가 없음'; return null; }
   const provider = process.env.AI_PROVIDER === 'openai' ? 'openai' : process.env.AI_PROVIDER === 'anthropic' ? 'anthropic' : 'gemini';
   try {
     if (provider === 'gemini') {
@@ -71,6 +77,7 @@ export async function askModel(system: string, messages: ChatMsg[], maxTokens = 
     const j = await res.json();
     return j?.content?.[0]?.text?.trim() || null;
   } catch (e) {
+    lastAiError = '연결 실패';
     console.error('[ai] fetch error', e instanceof Error ? e.message : e);
     return null;
   }
