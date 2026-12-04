@@ -2371,6 +2371,10 @@ export default function EhrNurse({
         .ns-ot thead th { position: sticky; top: 0; z-index: 6; height: 28px; box-sizing: border-box; background-clip: padding-box; box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border); }
         .ns-ocs .ns-ocb td { position: sticky; top: 28px; z-index: 5; height: 28px; box-sizing: border-box; box-shadow: inset 0 -1px 0 var(--border); }
         .ns-ocs-c { z-index: 0; }
+        .ns-ocs .ns-ot { border-collapse: separate; border-spacing: 0; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+        .ns-ocs .ns-ot th, .ns-ocs .ns-ot td { border-width: 0 1px 1px 0; }
+        .ns-ocs .ns-ot thead th { box-shadow: none; line-height: 18px; padding-top: 0; padding-bottom: 0; }
+        .ns-ocs .ns-ocb td { box-shadow: none; padding-top: 0; padding-bottom: 0; line-height: 26px; }
         .ns-dxl { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; } .ns-dxl:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
         .ns-ot th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
         .ns-ot td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
