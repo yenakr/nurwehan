@@ -784,6 +784,7 @@ export default function EhrNurse({
     setData(d => ({ ...d, notes: [...d.notes, { time: `${date} ${hm()}`, focus: '투약 보류', text: `D)\n${it.r.name} ${it.r.dose || ''}${it.r.unit || ''} ${it.r.route || ''} 투약 보류. 사유: ${reason}${note.trim() ? ` (${note.trim()})` : ''}\n\nA)\n담당의에게 보고 필요 여부 확인함.`, author: userName, shift: duty }] }));
   };
   const [ordMsg, setOrdMsg] = useState('');
+  const [addAsk, setAddAsk] = useState<number | null>(null);
   // 1회추가: 같은 약을 1회만 더 주는 처방. 구분 칸에 '추가'로 나온다
   const addOnce = (idx: number) => {
     const o = data.orders[idx];
@@ -791,7 +792,6 @@ export default function EhrNurse({
     const n: Row = { ...o, pri: '추가', cnt: '1회', st: '', sd: todayStr, ed: '' };
     Object.keys(n).forEach(k => { if (/^t\d+$/.test(k)) delete n[k]; });
     setData(d => ({ ...d, orders: [...d.orders.slice(0, idx + 1), n, ...d.orders.slice(idx + 1)] }));
-    setOrdMsg(`${o.name} 1회 추가 처방을 냈습니다`);
   };
   const ask = (it: Item) => {
     if (!live) { setOrdMsg('조회일이 오늘이 아니라 수행 처리할 수 없습니다'); return; }
@@ -1312,7 +1312,8 @@ export default function EhrNurse({
                       {data.orders[dctx.idx]?.pri === '구두' && <button type="button" onClick={() => { const at = dctx.idx; setData(d => ({ ...d, orders: d.orders.filter((_, k) => k !== at) })); setDctx(null); }}>구두처방 삭제</button>}
                     </> : <>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
-                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', 'verbal'], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') addOnce(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '', at: hm(), rec: hm(), way: '구두' }); setVdlg({ idx: dctx.idx }); } else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
+                    {data.orders[dctx.idx]?.pri === '추가' && data.orders[dctx.idx]?.st === '추가' && <button type="button" onClick={() => { const at = dctx.idx; setData(d => ({ ...d, orders: d.orders.filter((_, k) => k !== at) })); setDctx(null); }}>1회추가 취소</button>}
+                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', 'verbal'], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') setAddAsk(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '', at: hm(), rec: hm(), way: '구두' }); setVdlg({ idx: dctx.idx }); } else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
                     </>}
                   </div>
                 </>)}
@@ -1413,6 +1414,18 @@ export default function EhrNurse({
                 <label className="w"><span>처방 내용</span><textarea rows={3} value={vf.text} onChange={e => setVf(x => ({ ...x, text: e.target.value }))} aria-label="처방 내용" /></label>
               </div>
               <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" disabled={!vf.text.trim()} onClick={() => { const n: Row = { name: vf.text.trim(), dose: '', unit: '', route: '', cnt: '', pri: '구두', st: '', sd: todayStr, ed: '', vdoc: vf.doc.trim() || data.info.doctor || '', vby: userName, vway: vf.way, vat: vf.at, vrec: vf.rec }; const at = vdlg.idx; setData(d => ({ ...d, orders: [...d.orders.slice(0, at + 1), n, ...d.orders.slice(at + 1)] })); setVdlg(null); }}>저장</button><button type="button" onClick={() => setVdlg(null)}>취소</button></div>
+            </div>
+          </div>
+        </div>
+      )}
+      {addAsk !== null && data.orders[addAsk] && (
+        <div className="ns-nmd" role="dialog" aria-label="1회추가 확인">
+          <button type="button" className="ns-nmk" aria-label="닫기" onClick={() => setAddAsk(null)} />
+          <div className="ns-nmb" style={{ maxWidth: 460 }}>
+            <header><b>1회추가</b><button type="button" onClick={() => setAddAsk(null)}>닫기</button></header>
+            <div className="ns-nmc">
+              <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>{data.orders[addAsk].name}<br />1회 추가 처방을 내시겠어요?</p>
+              <div className="ns-nfa"><span style={{ flex: 1 }} /><button type="button" onClick={() => { addOnce(addAsk); setAddAsk(null); }}>확인</button><button type="button" onClick={() => setAddAsk(null)}>취소</button></div>
             </div>
           </div>
         </div>
