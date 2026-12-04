@@ -44,7 +44,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
     if (j) setTurn({ ...turn, ans: ans.trim(), comment: j.result?.comment || j.text });
   };
 
-  const ev = (a?: Ev[]) => (a && a.length ? a.map((e, k) => <div key={k} className="ac-ev"><p>{e.text}</p>{e.src && <small>차트 근거 {e.src}</small>}</div>) : <p className="ac-no">해당하는 내용이 없어요.</p>);
+  const ev = (a?: Ev[]) => (a && a.length ? a.map((e, k) => <div key={k} className="ac-ev"><p>{e.text}</p>{e.src && <small>{e.src}</small>}</div>) : <p className="ac-no">해당하는 내용이 없어요.</p>);
   const [pick, setPick] = useState(true);
   const selIdx = Math.min(idx, Math.max(0, care.length - 1));
   return (
@@ -52,10 +52,10 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
       <style>{`
         .ac { --acg: #1f7a52; --acl: #d3e8dc; --acb: #f3faf6; }
         .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--acg); color: #fff; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
-        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 420px; max-width: calc(100vw - 36px); max-height: min(78vh, 680px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 0; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.28); font-size: 14px; line-height: 1.65; overflow: hidden; }
+        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 420px; max-width: calc(100vw - 36px); max-height: calc(100vh - 160px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 0; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.28); font-size: 14px; line-height: 1.65; overflow: hidden; }
                 .ac .ac-hd { flex: none; padding: 0 8px 0 16px; height: 44px; display: flex; align-items: center; justify-content: space-between; background: var(--acg); color: #fff; } .ac .ac-hd b { font-size: 15px; display: inline-flex; align-items: center; gap: 7px; } .ac .ac-x { border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .85; } .ac .ac-x:hover { opacity: 1; }
-        .ac .ac-top { flex: none; padding: 14px 16px 12px; background: var(--acb); border-bottom: 1px solid var(--acl); display: flex; flex-direction: column; gap: 10px; }
-        .ac .ac-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+        .ac .ac-top { flex: none; padding: 10px 16px; gap: 8px; background: var(--acb); border-bottom: 1px solid var(--acl); display: flex; flex-direction: column; gap: 10px; }
+        .ac .ac-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
         .ac .ac-sc > * { flex: none; } .ac .ac-sc:empty { display: none; }
         .ac .ac-ft { flex: none; padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--background, #fff); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
@@ -64,11 +64,11 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
         .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--acb); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-        .ac .ac-sec h5 { margin: 0 0 6px; font-size: 13px; color: var(--acg); }
-        .ac .ac-ev { border-left: 2px solid var(--acl); padding: 1px 0 1px 10px; margin-bottom: 8px; } .ac .ac-ev p { margin: 0; } .ac .ac-ev small { display: block; margin-top: 1px; color: var(--sub-text); font-size: 12px; }
+        .ac .ac-sec h5 { margin: 0 0 4px; font-size: 13px; color: var(--acg); }
+        .ac .ac-ev { border-left: 2px solid var(--acl); padding: 0 0 0 10px; margin-bottom: 5px; } .ac .ac-ev p { margin: 0; } .ac .ac-ev small { display: block; margin: 0; color: var(--sub-text); font-size: 12px; line-height: 1.4; }
         .ac .ac-sec p { margin: 0; } .ac .ac-no { color: var(--sub-text); }
-        .ac .ac-q { background: var(--acb); border: 1px solid var(--acl); border-radius: 6px; padding: 10px 12px; font-weight: 700; }
-        .ac textarea { display: block; width: 100%; box-sizing: border-box; min-height: 84px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 8px 10px; color: inherit; resize: vertical; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
+        .ac .ac-q { background: var(--acb); border: 1px solid var(--acl); border-radius: 6px; padding: 8px 12px; font-weight: 700; }
+        .ac textarea { display: block; width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 8px 10px; color: inherit; resize: vertical; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
         .ac .ac-err { margin: 0; color: #b42318; font-size: 13px; } .ac .ac-left { margin: 0; color: var(--sub-text); font-size: 12px; }
       `}</style>
       <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
@@ -110,8 +110,8 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                     </>
                   ) : (
                     <>
-                      <div className="ac-sec"><h5>세우신 목표</h5><p>{turn.res.goal || cur?.goal}</p></div>
-                      <div className="ac-sec"><h5>지금 차트의 값</h5>{ev(turn.res.measured)}</div>
+                      <div className="ac-sec"><h5>현재목표</h5><p>{turn.res.goal || cur?.goal}</p></div>
+                      <div className="ac-sec"><h5>현재상태</h5>{ev(turn.res.measured)}</div>
                     </>
                   )
                 ) : <p style={{ whiteSpace: 'pre-wrap' }}>{turn.raw}</p>}
