@@ -1251,7 +1251,6 @@ export default function EhrEditor({
           <button type="button" className="back" title="새로고침 (PDA 투약 반영)" aria-label="새로고침" disabled={spin} onClick={async () => { setSpin(true); await pullRef.current(); setTimeout(() => setSpin(false), 400); }}>{spin ? '…' : '↻'}</button>
           <VClock base={info.vbase} onSet={setClock} />
           <span className={`st ${status}`}>{status === 'saved' ? '저장됨' : status === 'saving' ? '저장 중…' : '저장 실패'}</span>
-          {ai && !locked && aiOn && info.mode !== 'skill' && <button type="button" className="aib" onClick={() => setAiDlg(true)} aria-label="AI 피드백" title="AI 피드백"><AiMark size={16} /></button>}
           {info.mode !== 'skill' && locked && !info.reviewed && <button type="button" className="subm out" onClick={unsubmit}>제출 취소</button>}
           <div className="more">
             <button type="button" className="mbtn" aria-label="더보기" onClick={() => setMoreOpen(o => !o)}>&middot;&middot;&middot;</button>
@@ -1259,7 +1258,7 @@ export default function EhrEditor({
               <>
                 <button type="button" className="mbk" aria-label="닫기" onClick={() => setMoreOpen(false)} />
                 <div className="mm">
-                  {ai && !locked && info.mode !== 'skill' && <button type="button" onClick={() => { toggleAi(); setMoreOpen(false); }}>AI 피드백 {aiOn ? '끄기' : '켜기'}</button>}
+                  {ai && !locked && info.mode !== 'skill' && <button type="button" onClick={() => { toggleAi(); setMoreOpen(false); }}>AI 코치 {aiOn ? '끄기' : '켜기'}</button>}
                   <button
                     type="button"
                     className="del"
@@ -1294,25 +1293,11 @@ export default function EhrEditor({
         <span className="who">{userName}</span>
         <LogoutButton />
       </div>
-      {ai && !locked && aiOn && info.mode !== 'skill' && <AiCoach id={id} data={data} left={coachLeft ?? 0} skill={false} />}
+      {ai && !locked && aiOn && info.mode !== 'skill' && <AiCoach id={id} data={data} left={coachLeft ?? 0} fb={fb} fbBusy={fbBusy} fbLeft={fbLeft} onFull={askFb} onFbClose={() => setFb('')} />}
       {info.mode === 'skill' && info.skill && <SkillPanel id={id} data={data} ai={ai} aiLeft={skillLeft ?? 0} onSubmit={skillSubmit} />}
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
       {info.comment && <div className="cmt"><b>의견</b><p>{info.comment}</p></div>}
-      {aiDlg && (
-        <div className="aidk" onClick={() => !fbBusy && setAiDlg(false)}>
-          <div className="aidw" role="dialog" aria-label="AI 피드백" onClick={e => e.stopPropagation()}>
-            <h3><AiMark size={18} />AI 피드백</h3>
-            <p>작성한 간호기록과 간호과정을 살펴보고 보완할 점을 알려줘요.</p>
-            <div className="aidc"><span>남은 횟수</span><b>{fbLeft}회</b></div>
-            <div className="aida">
-              <button type="button" onClick={() => setAiDlg(false)} disabled={fbBusy}>취소</button>
-              <button type="button" className="go" disabled={fbBusy || fbLeft <= 0} onClick={async () => { await askFb(); setAiDlg(false); }}>{fbBusy ? '살펴보는 중' : '실행'}</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {fb && <div className="cmt ai"><b style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><AiMark size={14} />AI 피드백</b><button type="button" className="cx" aria-label="닫기" onClick={() => setFb('')}>&times;</button><p>{fb}</p></div>}
 
       {switching && <CursorLoading />}
       <fieldset disabled={locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
