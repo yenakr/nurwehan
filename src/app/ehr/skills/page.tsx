@@ -31,18 +31,17 @@ export default async function SkillsPage() {
   return (
     <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '28px 0' }}>
       <style>{`
-        .sk-h { display: flex; align-items: baseline; gap: 8px; margin: 22px 0 8px; font-size: 14px; font-weight: 800; color: var(--primary); }
-        .sk-h small { color: var(--sub-text); font-weight: 600; }
-        .sk-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-        .sk-c { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); text-decoration: none; color: inherit; min-width: 0; box-sizing: border-box; transition: box-shadow .12s, transform .12s; }
-        .sk-c:hover { box-shadow: 0 4px 14px rgba(14,74,132,.14); transform: translateY(-1px); }
-        .sk-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e8f0f9; color: var(--primary); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+        .sk-h { margin: 26px 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--text, #222); font-size: 14px; font-weight: 800; color: var(--text, #222); }
+        .sk-h small { margin-left: 6px; color: var(--sub-text); font-weight: 500; }
+        .sk-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 28px; }
+        .sk-c { display: flex; align-items: baseline; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--border); cursor: pointer; min-width: 0; box-sizing: border-box; color: inherit; text-decoration: none; }
+        .sk-c:hover .sk-t b { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+        .sk-n { flex: none; width: 22px; color: var(--sub-text); font-size: 13px; font-variant-numeric: tabular-nums; }
         .sk-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-        .sk-t b { font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
-        .sk-t small { color: var(--sub-text); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .sk-ing { flex: none; font-size: 11px; font-weight: 700; color: #fff; background: #16a34a; border-radius: 999px; padding: 2px 8px; }
-        .sk-c { cursor: pointer; } .sk-re { flex: none; border: 1px solid var(--border); background: #fff; border-radius: 999px; font: inherit; font-size: 11px; font-weight: 700; padding: 2px 8px; color: var(--sub-text); cursor: pointer; }
-        .sk-go { flex: none; color: var(--sub-text); font-size: 18px; }
+        .sk-t b { font-size: 14.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+        .sk-ing { flex: none; font-size: 12px; font-weight: 700; color: var(--primary); }
+        .sk-re { flex: none; border: 0; background: none; font: inherit; font-size: 12px; padding: 0; color: var(--sub-text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+        .sk-go { flex: none; color: var(--sub-text); }
       `}</style>
       <div className="container" style={{ maxWidth: 860 }}>
         <p style={{ margin: '0 0 6px' }}><Link href="/ehr">← EHR 선택</Link></p>
@@ -52,7 +51,7 @@ export default async function SkillsPage() {
             <div className="sk-h">{name}<small>{keys.length}</small></div>
             <div className="sk-g">
               {keys.map(k => { const s = SKILLS.find(x => x.key === k); if (!s) return null; const no = SKILLS.indexOf(s) + 1; return (
-                <SkillCard key={s.key} startKey={s.key} no={no} title={s.title} goal={s.goal} going={going.has(`sk:${s.key}:def`) || going.has(`sk:${s.key}`)} />
+                <SkillCard key={s.key} startKey={s.key} no={no} title={s.title} going={going.has(`sk:${s.key}:def`) || going.has(`sk:${s.key}`)} />
               ); })}
             </div>
           </section>
