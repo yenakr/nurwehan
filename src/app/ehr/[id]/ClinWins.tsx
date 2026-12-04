@@ -485,9 +485,9 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
 }
 
 // ─── 간호계획 (간호진단/문제 - 간호결과 - 간호중재). 병동 F-O-I 에서 골라 적용 ───
-export function CarePlanWin({ data, setData, userName, initHist }: P & { initHist?: boolean }) {
+export function CarePlanWin({ data, setData, userName, initHist, initCur }: P & { initHist?: boolean; initCur?: number }) {
   const [foi, setFoi] = useState(false);
-  const [cur, setCur] = useState(0);
+  const [cur, setCur] = useState(initCur || 0);
   const [tab, setTab] = useState<'edit' | 'hist'>(initHist ? 'hist' : 'edit');
   const [q, setQ] = useState('');
   const [dx, setDx] = useState('');
