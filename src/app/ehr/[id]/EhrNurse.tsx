@@ -82,9 +82,9 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'vacc', label: '방종이력' },
   { id: 'rxcmp', label: '전처방 비교' },
   { id: 'futsch', label: '환자향후일정조회' },
-  { id: 'sticker', label: '스티커 출력' },
+  { id: 'sticker', label: '환자 네임스티커 출력' },
   { id: 'cmnreq', label: '공통업무지원 의뢰' },
-  { id: 'comm', label: '간호의사소통' },
+  { id: 'comm', label: '간호 의사소통' },
   { id: 'docmemo', label: '진료메모' },
   { id: 'dcplan', label: '퇴원후 건강계획' },
   { id: 'usage', label: '용법조회' },
@@ -92,11 +92,11 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'caution', label: 'Caution 관리' },
   { id: 'allergy', label: '알레르기 관리' },
   { id: 'chk', label: 'Checklist' },
-  { id: 'dose', label: '투약용량 계산' },
+  { id: 'dose', label: '투약용량계산식' },
   { id: 'fee', label: '수가정보조회' },
   { id: 'narcq', label: '환자별 마약처방조회' },
   { id: 'guide', label: '복약지도서' },
-  { id: 'dietmgt', label: '식사발행/식이관리' },
+  { id: 'dietmgt', label: '식사발행' },
   { id: 'memohist', label: '간호메모 이력조회' },
   { id: 'wl:work', label: '간호단위 WORKLIST' },
   { id: 'wl:proc', label: '처치종류별 환자관리' },
@@ -124,24 +124,30 @@ const STUBS: { id: string; label: string }[] = [
   { id: 's:narc', label: '마약관리' }, { id: 's:blood', label: '혈액관리' }, { id: 's:path', label: '병리검사 바코드 출력' }, { id: 's:bchk', label: '병동일괄채혈(간호)' },
   { id: 's:sched', label: '일정관리' }, { id: 'dna', label: '간호활동(Daily Nursing Activity)' }, { id: 's:mealq', label: '식사내역조회' },
   { id: 's:rev', label: '심사요청' }, { id: 's:wprint', label: '병동일괄출력' },
-  { id: 'cmnstat', label: '공통업무지원 의뢰현황' }, { id: 'opdrsv', label: '외래검사예약현황(환자별)' }, { id: 'opdcal', label: '외래예약' }, { id: 'unauthw', label: '미인증 기록관리(작성자별)' },
-  { id: 's:team', label: '병실팀관리' }, 
+  { id: 'cmnstat', label: '공통업무지원 의뢰현황' }, { id: 'opdrsv', label: '외래검사예약현황(환자별)' }, { id: 'opdcal', label: '외래예약/조회' }, { id: 'unauthw', label: '미인증기록 관리' },
+  { id: 's:team', label: '병실팀관리' },
+  { id: 's:rxlabel', label: '투약라벨' }, { id: 's:admplan', label: '입원예정환자조회' }, { id: 's:rep', label: '근무보고(병동)' }, { id: 's:acrd', label: '인증평가 항목조회' }, { id: 's:subn', label: '대체간호사 근무일지' },
+  { id: 's:asmt', label: 'ASSESSMENT TOOL' }, { id: 's:img', label: '이미지 등록 및 조회' }, { id: 's:smsx', label: 'SMS 예문관리' }, { id: 's:sms', label: 'SMS 전송' }, { id: 's:dmg2', label: '약품파손발생보고(공통)' },
+  { id: 's:wsel', label: '병동환자선택' }, { id: 's:emrpt', label: 'EMR환자조회' }, { id: 's:hhsel', label: '가정간호환자선택' }, { id: 's:visit', label: '병동 방문자 관리' }, { id: 's:covid', label: '코로나19 검사의뢰서' },
+  { id: 's:emracc', label: '사용자 EMR 접근권한 확인' }, { id: 's:emrreq', label: 'EMR 열람신청' }, { id: 's:emredit', label: 'EMR(간호기록)수정/삭제신청' }, { id: 's:cert2', label: '인증서관리' }, { id: 's:emrv', label: 'EMR통합뷰' },
+
 ];
 
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
-  { name: '환자선택', items: [] },
-  { name: '정보조회', items: ['s:edu', 'hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', 'labres', 's:pathq', 'cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', 's:labcd', 'druginfo', 'fee', 's:drugs', 's:abbr', 's:dmg', 's:norcv', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 'imgrsv', 's:round2', 'overview', 'prn', 's:imgcp', 'dxhist', 'surghist', 'vacc', 'dir'] },
-  { name: '의사소통', items: ['consult', 'docreq', 'cmnreq', 'staff', 'comm', 'docmemo'] },
+  { name: '환자선택', items: ['s:wsel', 's:emrpt', 's:hhsel', 'sticker', 'wardpt', 's:visit', 's:covid'] },
+  { name: '정보조회', items: ['s:edu', '-', 'hist', 'adm', 's:hh', 's:opsch', 's:rsv', 's:vac', '-', 'patinfo', 's:guide', 's:ptsch', 's:ptcnd', 's:hbv', '-', 'labres', 's:pathq', 'cert', 's:ref1', 's:ref2', 's:ref3', 'futsch', 's:dtl', '-', 's:labcd', 'druginfo', 's:drugs', '|', 's:abbr', 's:dmg', 's:norcv', '-', 's:chemo', 's:dxpt', 's:dpmv', 's:roomst', 'wardpt', 'imgrsv', 's:round2', 's:emrv', 'prn', 's:imgcp'] },
+  { name: '의사소통', items: ['s:rep', 's:acrd', '-', 's:subn', 's:asmt', 's:img', 'comm', 'caution', '-', 's:smsx', 's:sms', '-', 'dose', 's:dmg2', '-', 'docreq', 'cmnreq', 'cmnstat', 'staff', 'docmemo', 'memohist'] },
   { name: '기록', items: ['nurseinfo', 's:init2', 'care', 'notes', 's:move', 'dcplan', 'flowsheet', 'body', 'bulk', 'bst', 'bstw', 's:poct', 'tfn', 's:preop', 's:cpr', 'miss', 's:emr', 'vitals', 'nact', 'unauth', 'caution', 'allergy', 'chk'] },
   { name: '처방', items: ['mat', 's:matret', 's:matpub', 's:rxuse', 's:rxq', 's:rxpt', 's:inj', 'ret', 's:retchk', 's:pillid', 'medrec', 's:narc', 's:blood', 's:path', 's:bchk', 'rxcmp', 'dose', 'narcq', 'guide'] },
-  { name: '예약', items: ['opdcal', 'opdrsv', 'adm', 'discharge'] },
-  { name: '병동', items: ['todo', 'handoff', 's:sched', 'usage', 'dna', 'wl:proc', 'dietmgt', 's:mealq', 'wl:work', 'wardpt', 's:rev', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', 'handover', 'cmnstat'] },
+  { name: '예약', items: ['opdcal', '-', 'opdrsv', 'discharge'] },
+  { name: '병동', items: ['todo', 'handoff', 's:rxlabel', 's:sched', 'usage', '-', 'dna', 'wl:proc', '-', 'dietmgt', 's:mealq', '-', 'wl:work', 's:admplan', 's:rev', '-', 'wl:round', 's:wprint', 's:team', 'wl:ulcer', 'wl:cls', '-', 'handover'] },
+  { name: '협진', items: ['consult'] },
   { name: '회송', items: [] },
-  { name: '의무기록', items: ['unauthw'] },
+  { name: '의무기록', items: ['unauthw', '-', 's:emracc', 's:emrreq', 's:emredit', 's:cert2'] },
   { name: '인력', items: [] },
   { name: '교육', items: [] },
-  { name: '연결', items: [] },
+  { name: '연결GORI', items: [] },
   { name: '원내공통', items: [] },
   { name: 'QPS(공통)', items: [] },
   { name: '원내전화번호', items: ['dir'] },
@@ -1028,19 +1034,32 @@ export default function EhrNurse({
         <div className="ns-nav">{nav}</div>
       </div>
       {mOpen === 2 && ddPos && (mq.trim() || cat) && (() => {
-        const ms = (ids: string[]) => ids.map(id => MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id)).filter((m): m is { id: string; label: string } => !!m);
-        const list: { key: string; label: string; disabled?: boolean; run: () => void }[] = mq.trim()
+        // '-' 는 구분선, '|' 는 다음 열로 넘김
+        const ms = (ids: string[]) => ids.map(id => (id === '-' || id === '|' ? { id, label: '' } : MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id))).filter((m): m is { id: string; label: string } => !!m);
+        type DI = { key: string; label: string; disabled?: boolean; run: () => void; sep?: boolean; col?: boolean; sub?: boolean };
+        const SUBM = ['opdcal', 'unauthw', 'wl:cls', 's:subn'];
+        const dis = (id: string) => id.startsWith('s:') || id === '-' || id === '|';
+        const list: DI[] = mq.trim()
           ? [...MENUS, ...STUBS].filter(m => m.label.toLowerCase().includes(mq.trim().toLowerCase())).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setMq(''); setCat(''); } }))
           : cat === '예약'
-            ? [...ms(CATS.find(c => c.name === '예약')?.items || []).map(m => ({ key: m.id, label: m.label, run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).filter(a => /^퇴원/.test(a.label)).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
-            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setCat(''); } }));
+            ? [...ms(CATS.find(c => c.name === '예약')?.items || []).map(m => ({ key: m.id, label: m.label, sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).filter(a => /^퇴원/.test(a.label)).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
+            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map((m, k) => ({ key: m.id + k, label: m.label, disabled: dis(m.id), sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } }));
+        const colAt = list.findIndex(x => x.col);
+        const one = (x: DI) => x.sep ? <div key={x.key} className="ns-ddsep" /> : <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}{x.sub && <span className="ns-ddarw">{'\u25B8'}</span>}</button>;
         return createPortal(
           <>
             <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
-            <div className={`ns-dd ${list.length > 14 ? 'ns-dd2' : ''}`} style={{ left: list.length > 14 ? Math.max(4, Math.min(ddPos.left, window.innerWidth - 600)) : ddPos.left, top: ddPos.top, zIndex: 9999, ...(list.length > 14 ? { gridTemplateRows: `repeat(${Math.ceil(list.length / 2)}, auto)` } : {}) }}>
-              {list.map(x => <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}</button>)}
+            {colAt >= 0 ? (
+              <div className="ns-dd ns-dd3" style={{ left: Math.max(4, Math.min(ddPos.left, window.innerWidth - 640)), top: ddPos.top, zIndex: 9999 }}>
+                <div className="ns-ddc">{list.slice(0, colAt).map(one)}</div>
+                <div className="ns-ddc">{list.slice(colAt + 1).map(one)}</div>
+              </div>
+            ) : (
+            <div className={`ns-dd ${list.length > 14 && !list.some(x => x.sep) ? 'ns-dd2' : ''}`} style={{ left: list.length > 14 && !list.some(x => x.sep) ? Math.max(4, Math.min(ddPos.left, window.innerWidth - 600)) : ddPos.left, top: ddPos.top, zIndex: 9999, ...(list.length > 14 && !list.some(x => x.sep) ? { gridTemplateRows: `repeat(${Math.ceil(list.length / 2)}, auto)` } : {}) }}>
+              {list.map(one)}
               {list.length === 0 && <span className="ns-nnone">No data to display</span>}
             </div>
+            )}
           </>,
           document.body
         );
@@ -2040,6 +2059,8 @@ export default function EhrNurse({
         .ns-ddbk { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
         .ns-dd { position: fixed; z-index: 41; min-width: 170px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 4px; }
         .ns-dd.ns-dd2 { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(260px, auto)); max-height: none; overflow: visible; column-gap: 4px; }
+        .ns-dd3 { flex-direction: row; max-height: 80vh; overflow: auto; } .ns-ddc { display: flex; flex-direction: column; min-width: 270px; } .ns-ddc + .ns-ddc { border-left: 1px solid var(--border); }
+        .ns-ddsep { height: 1px; background: var(--border); margin: 4px 6px; flex: none; } .ns-dd button { position: relative; } .ns-ddarw { position: absolute; right: 10px; font-size: 10px; color: var(--sub-text); }
         .ns-dd button { border: 0; background: transparent; text-align: left; font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text); }
         .ns-dd button:hover:not(:disabled) { background: #eaf0f7; }
         .ns-dd button:disabled { opacity: .4; cursor: default; }
