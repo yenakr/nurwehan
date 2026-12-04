@@ -76,6 +76,11 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-sec p { margin: 0; } .ac .ac-no { color: var(--sub-text); }
         .ac .ac-q { border-left: 3px solid var(--acg); padding: 2px 0 2px 10px; font-weight: 700; }
         .ac textarea { display: block; width: 100%; box-sizing: border-box; min-height: 64px; border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; padding: 8px 10px; color: inherit; resize: vertical; } .ac textarea:focus { outline: 2px solid var(--acl); border-color: var(--acg); }
+        .ac .ac-load { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--sub-text); }
+        .ac .ac-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--acl); border-top-color: var(--acg); animation: acspin .8s linear infinite; flex: none; }
+        .ac .ac-dots i { font-style: normal; animation: acdot 1.2s infinite; opacity: .2; } .ac .ac-dots i:nth-child(2) { animation-delay: .2s; } .ac .ac-dots i:nth-child(3) { animation-delay: .4s; }
+        @keyframes acspin { to { transform: rotate(360deg); } } @keyframes acdot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .ac .ac-spin, .ac .ac-dots i { animation: none; } .ac .ac-dots i { opacity: 1; } }
         .ac .ac-err { margin: 0; color: #b42318; font-size: 13px; } .ac .ac-left { margin: 0; color: var(--sub-text); font-size: 12px; }
       `}</style>
       <button type="button" className="ac-fab" aria-label="간호과정 도우미" onClick={() => setOpen(o => !o)}><AiMark size={14} />간호과정 도우미</button>
@@ -106,7 +111,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
             )}
           </div>
           <div className="ac-sc">
-            {busy && <p className="ac-left">차트를 살펴보고 있어요.</p>}
+            {busy && <p className="ac-load" role="status"><span className="ac-spin" aria-hidden />차트를 살펴보고 있어요<span className="ac-dots" aria-hidden><i>.</i><i>.</i><i>.</i></span></p>}
             {err && <p className="ac-err">{err}</p>}
             {turn && turn.dx === cur?.dx && (
               <>
