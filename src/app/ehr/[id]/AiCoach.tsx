@@ -52,17 +52,17 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
       <style>{`
         .ac { --acg: #1f7a52; --acl: #d3e8dc; --acb: #f3faf6; }
         .ac .ac-fab { position: fixed; bottom: 83px; right: 18px; z-index: 70; height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--acg); color: #fff; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.25); }
-        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 420px; max-width: calc(100vw - 36px); height: min(78vh, 680px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 1px solid var(--acg); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.25); font-size: 14px; line-height: 1.65; overflow: hidden; }
-        .ac .ac-hd { flex: none; padding: 11px 16px 9px; background: var(--acb); border-bottom: 1px solid var(--acl); } .ac .ac-hd b { font-size: 15px; color: var(--acg); display: inline-flex; align-items: center; gap: 6px; } .ac .ac-hd small { display: block; color: var(--sub-text); font-size: 12px; margin-top: 2px; }
-        .ac .ac-top { flex: none; padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-        .ac .ac-sc { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
-        .ac .ac-sc > * { flex: none; }
-        .ac .ac-ft { flex: none; padding: 10px 16px 12px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ac .ac-sheet { position: fixed; bottom: 140px; right: 18px; z-index: 71; width: 420px; max-width: calc(100vw - 36px); max-height: min(78vh, 680px); display: flex; flex-direction: column; background: var(--background, #fff); color: var(--text); border: 0; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.28); font-size: 14px; line-height: 1.65; overflow: hidden; }
+                .ac .ac-hd { flex: none; padding: 0 8px 0 16px; height: 44px; display: flex; align-items: center; justify-content: space-between; background: var(--acg); color: #fff; } .ac .ac-hd b { font-size: 15px; display: inline-flex; align-items: center; gap: 7px; } .ac .ac-x { border: 0; background: none; color: #fff; font-size: 22px; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .85; } .ac .ac-x:hover { opacity: 1; }
+        .ac .ac-top { flex: none; padding: 14px 16px 12px; background: var(--acb); border-bottom: 1px solid var(--acl); display: flex; flex-direction: column; gap: 10px; }
+        .ac .ac-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+        .ac .ac-sc > * { flex: none; } .ac .ac-sc:empty { display: none; }
+        .ac .ac-ft { flex: none; padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--background, #fff); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
-        .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--border); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--acb); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--acb); color: var(--acg); }
-        .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--acg); }
-        .ac .ac-row { display: flex; gap: 6px; flex-wrap: wrap; }
-        .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 5px 12px; border-radius: 4px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--acb); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
+        .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--acb); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--acb); color: var(--acg); }
+        .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--text); font-size: 15px; } .ac .ac-cur .ac-lb { display: block; margin-bottom: 1px; }
+        .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
+        .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--acb); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ac .ac-sec h5 { margin: 0 0 6px; font-size: 13px; color: var(--acg); }
         .ac .ac-ev { border-left: 2px solid var(--acl); padding: 1px 0 1px 10px; margin-bottom: 8px; } .ac .ac-ev p { margin: 0; } .ac .ac-ev small { display: block; margin-top: 1px; color: var(--sub-text); font-size: 12px; }
@@ -74,7 +74,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
       <button type="button" className="ac-fab" aria-label="AI 코치" onClick={() => setOpen(o => !o)}><AiMark size={14} />AI 코치</button>
       {open && (
         <div className="ac-sheet" role="dialog" aria-label="AI 코치">
-          <div className="ac-hd"><b><AiMark size={14} />AI 코치</b><small>차트와 별개의 학습 도우미예요. 기록으로 저장되지 않아요.</small></div>
+          <div className="ac-hd"><b><AiMark size={14} />AI 코치</b><button type="button" className="ac-x" aria-label="닫기" onClick={() => setOpen(false)}>×</button></div>
           <div className="ac-top">
             {care.length === 0 ? <p className="ac-left" style={{ fontSize: 13 }}>간호과정에 진단을 먼저 입력하시면 진단 근거와 목표 평가를 함께 볼 수 있어요.</p> : (
               <>
@@ -86,7 +86,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                     </div>
                   </div>
                 ) : (
-                  <div className="ac-cur"><span><span className="ac-lb">간호진단 </span><b>{cur?.dx}</b></span><button type="button" className="ac-lk" onClick={() => setPick(true)}>바꾸기</button></div>
+                  <div className="ac-cur"><span><span className="ac-lb">간호진단</span><b>{cur?.dx}</b></span><button type="button" className="ac-lk" onClick={() => setPick(true)}>바꾸기</button></div>
                 )}
                 {!pick && (
                   <div className="ac-row">
@@ -100,7 +100,6 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
           <div className="ac-sc">
             {busy && <p className="ac-left">차트를 살펴보고 있어요.</p>}
             {err && <p className="ac-err">{err}</p>}
-            {!pick && !turn && !busy && !err && <p className="ac-left" style={{ fontSize: 13 }}>위 버튼을 누르면 이 진단을 차트 근거로 함께 살펴봐요.</p>}
             {turn && turn.dx === cur?.dx && (
               <>
                 {turn.res ? (
