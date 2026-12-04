@@ -108,7 +108,7 @@ export default function AdminDashboardClient({
           background: var(--background); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
           transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .tile:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(14, 74, 132, 0.1); }
+        .tile:hover { border-color: var(--primary); box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 10%, transparent); }
         .tileIcon { font-size: 1.5rem; }
         .tileText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .tileLabel { font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }

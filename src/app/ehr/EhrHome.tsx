@@ -296,7 +296,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
 
       <style jsx global>{`
         .ehrWard .shell { border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; font-size: 13px; color: #1f2937; }
-        .ehrWard .top { display: flex; align-items: stretch; background: linear-gradient(#233a5c, #17283f); }
+        .ehrWard .top { display: flex; align-items: stretch; background: linear-gradient(var(--bar-1), var(--bar-2)); }
         .ehrWard .logo { flex: 0 0 auto; display: flex; align-items: center; padding: 0 18px; color: #e8c97a; font-weight: 800; letter-spacing: 1px; border-right: 1px solid rgba(255,255,255,0.15); }
         .ehrWard .top nav { display: flex; flex-wrap: wrap; }
         .ehrWard .mi { position: relative; }
@@ -304,7 +304,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         .ehrWard .dd { position: absolute; top: 100%; left: 0; z-index: 20; min-width: 130px; background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 16px rgba(15,23,42,0.18); display: flex; flex-direction: column; }
         .ehrWard .dd button { border: 0; background: #fff; text-align: left; padding: 9px 14px; font-size: 13px; font-family: inherit; color: #1f2937; cursor: pointer; white-space: nowrap; }
         .ehrWard .dd button:hover { background: #eef6ff; }
-        .ehrWard .dd button.on { color: #0e4a84; font-weight: 800; }
+        .ehrWard .dd button.on { color: var(--primary); font-weight: 800; }
         .ehrWard .top nav .mi > button.sp { color: #f5d98b; }
         .ehrWard .top nav .mi > button.on { color: #38d6ff; box-shadow: inset 0 -3px 0 #38d6ff; }
         .ehrWard .tw { overflow-x: auto; min-height: calc(100vh - 220px); }
@@ -323,9 +323,9 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         .ehrWard .bdg { font-style: normal; font-size: 10.5px; font-weight: 700; margin-left: 4px; padding: 1px 5px; border-radius: 4px; color: #fff; background: #64748b; white-space: nowrap; }
         .ehrWard .b_낙상, .ehrWard .b_욕창 { background: #d97706; }
         .ehrWard .b_격리 { background: #7c3aed; }
-        .ehrWard .b_금식 { background: #0e4a84; }
+        .ehrWard .b_금식 { background: var(--primary); }
         .ehrWard .b_알레르기 { background: #dc2626; }
-        .ehrWard td.nm { font-weight: 800; color: #0e4a84; }
+        .ehrWard td.nm { font-weight: 800; color: var(--primary); }
         .ehrWard tr.empty td { color: #94a3b8; }
         .ehrWard .stt { background: #e8f0fb; color: #1d4e89; border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
         .ehrWard .kt { display: inline-block; min-width: 22px; text-align: center; border-radius: 4px; padding: 1px 6px; font-weight: 800; color: #fff; background: #94a3b8; }
@@ -348,7 +348,7 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         }
         .ehrWard .ctxbg { position: fixed; inset: 0; z-index: 50; }
         .ehrWard .ctx { position: fixed; z-index: 51; width: 180px; background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 16px rgba(15,23,42,0.22); display: flex; flex-direction: column; }
-        .ehrWard .ctx b { padding: 8px 12px; font-size: 12.5px; color: #0e4a84; border-bottom: 1px solid #e1e5ea; }
+        .ehrWard .ctx b { padding: 8px 12px; font-size: 12.5px; color: var(--primary); border-bottom: 1px solid #e1e5ea; }
         .ehrWard .ctx button { border: 0; background: #fff; text-align: left; padding: 9px 12px; font-size: 13px; font-family: inherit; color: #1f2937; cursor: pointer; }
         .ehrWard .ctx button:hover { background: #eef6ff; }
         .ehrWard .err { color: #b91c1c; font-size: 0.8125rem; margin-top: 10px; }

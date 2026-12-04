@@ -169,7 +169,7 @@ function TypingRow({
   return (
     <div style={{ marginBottom: '12px', padding: '10px 12px 12px', border: '1px solid var(--border)', borderRadius: '10px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-        <div style={{ flex: 1, minWidth: 0, fontSize: '1.0625rem', fontWeight: 800, color: '#0E4A84', lineHeight: 1.4 }}>{text}</div>
+        <div style={{ flex: 1, minWidth: 0, fontSize: '1.0625rem', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.4 }}>{text}</div>
         <button
           type="button"
           onClick={onSpeak}

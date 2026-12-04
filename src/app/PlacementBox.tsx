@@ -65,7 +65,7 @@ export default function PlacementBox({ placements }: { placements: Placement[] }
               <span style={{ fontSize: '1.0625rem', fontWeight: 800 }}>
                 {p.hospital} {p.ward}
               </span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, backgroundColor: '#FFFFFF', color: '#0E4A84', padding: '2px 8px', borderRadius: '999px' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 700, backgroundColor: '#FFFFFF', color: 'var(--primary)', padding: '2px 8px', borderRadius: '999px' }}>
                 {subjectLabel(p.subject)}
               </span>
               {p.shift && SHIFT_TIME[p.shift] && (

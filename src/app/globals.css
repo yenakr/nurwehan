@@ -3,6 +3,8 @@
 :root {
   --primary: #0E4A84;
   --primary-hover: #08345E;
+  --bar-1: #233a5c; /* EHR 어두운 상단 막대 */
+  --bar-2: #17283f;
   --accent: #38BDF8; /* 하늘색 강조 버튼용 */
   --accent-hover: #0EA5E9;
   

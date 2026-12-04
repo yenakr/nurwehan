@@ -115,7 +115,7 @@ export function StaffWin({ data, setData, userName, duty, draft }: P & { draft?:
         .sw-t th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
         .sw-t td { border: 1px solid var(--border); padding: 5px 8px; text-align: center; overflow-wrap: anywhere; }
         .sw-t td.l { text-align: left; }
-        .sw-t tr.on td { background: rgba(14,74,132,.1); }
+        .sw-t tr.on td { background: color-mix(in srgb, var(--primary) 10%, transparent); }
         .sw-t em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); }
         .sw-t td button { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 4px; padding: 2px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
         .sw-t .none { color: var(--sub-text); padding: 20px; }
@@ -203,7 +203,7 @@ function NxCss() {
       .nx-t { width: 100%; min-width: 0; table-layout: auto; border-collapse: collapse; }
       .nx-t th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; }
       .nx-t td { border: 1px solid var(--border); padding: 5px 8px; text-align: center; }
-      .nx-t tr.on td { background: rgba(14,74,132,.1); }
+      .nx-t tr.on td { background: color-mix(in srgb, var(--primary) 10%, transparent); }
       .nx-t td button { border: 1px solid var(--primary); background: transparent; color: var(--primary); border-radius: 4px; padding: 3px 12px; font-weight: 700; cursor: pointer; }
       .nx-t .none { color: var(--sub-text); }
       .nx-t .u { color: #dc2626; }

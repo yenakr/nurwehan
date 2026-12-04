@@ -888,9 +888,9 @@ export default function ApplyForm({ user, clinicalWeeks = [] }: ApplyFormProps) 
           transform: translateY(-2px);
         }
         .slot-card.selected {
-          border-color: #0E4A84;
+          border-color: var(--primary);
           background: #f0f7ff;
-          box-shadow: 0 4px 12px rgba(14, 74, 132, 0.1);
+          box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 10%, transparent);
         }
         .slot-card.disabled {
           opacity: 0.6;
@@ -903,7 +903,7 @@ export default function ApplyForm({ user, clinicalWeeks = [] }: ApplyFormProps) 
           position: absolute;
           top: 12px;
           right: 12px;
-          background: #0E4A84;
+          background: var(--primary);
           color: white;
           font-size: 0.6875rem;
           font-weight: 800;
