@@ -46,6 +46,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
 
   const ev = (a?: Ev[]) => (a && a.length ? a.map((e, k) => <div key={k} className="ac-ev"><p>{e.text}</p>{e.src && <small>{e.src}</small>}</div>) : <p className="ac-no">해당하는 내용이 없어요.</p>);
   const [pick, setPick] = useState(true);
+  const [useOpen, setUseOpen] = useState(false);
   const selIdx = Math.min(idx, Math.max(0, care.length - 1));
   return (
     <div className="ac">
@@ -57,7 +58,12 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-top { flex: none; padding: 10px 16px; gap: 8px; background: var(--acb); border-bottom: 1px solid var(--acl); display: flex; flex-direction: column; gap: 10px; }
         .ac .ac-sc { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
         .ac .ac-sc > * { flex: none; } .ac .ac-sc:empty { display: none; }
-        .ac .ac-ft { flex: none; padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--background, #fff); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ac .ac-ft { flex: none; padding: 10px 12px 12px 16px; border-top: 1px solid var(--border); background: var(--background, #fff); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ac .ac-full { flex: 1; padding: 8px 14px; }
+        .ac .ac-use { position: relative; flex: none; display: inline-flex; }
+        .ac .ac-ib { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; border-radius: 6px; color: var(--sub-text); cursor: pointer; } .ac .ac-ib:hover, .ac .ac-ib[aria-expanded="true"] { background: var(--acb); color: var(--acg); }
+        .ac .ac-pop { position: absolute; right: 0; bottom: calc(100% + 8px); width: 168px; padding: 10px 12px; background: #fff; border: 1px solid var(--acl); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.16); display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+        .ac .ac-pop b { font-size: 12px; color: var(--sub-text); font-weight: 700; margin-bottom: 2px; } .ac .ac-pop > span { display: flex; justify-content: space-between; } .ac .ac-pop i { font-style: normal; font-weight: 700; color: var(--acg); }
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
         .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--acb); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--acb); color: var(--acg); }
         .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--text); font-size: 15px; } .ac .ac-cur .ac-lb { display: block; margin-bottom: 1px; }
@@ -134,8 +140,13 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
             )}
           </div>
           <div className="ac-ft">
-            <button type="button" className="ac-btn" disabled={fbBusy || fbLeft <= 0} onClick={onFull}>{fbBusy ? '살펴보는 중' : '차트 전체 피드백 받기'}</button>
-            <span className="ac-left">코치 {left}회, 전체 피드백 {fbLeft}회 남음</span>
+            <button type="button" className="ac-btn ac-full" disabled={fbBusy || fbLeft <= 0} onClick={onFull}>{fbBusy ? '살펴보는 중' : '차트 전체 피드백 받기'}</button>
+            <span className="ac-use">
+              <button type="button" className="ac-ib" aria-label="사용량 보기" title="사용량" aria-expanded={useOpen} onClick={() => setUseOpen(o => !o)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r=".6" fill="currentColor" /></svg>
+              </button>
+              {useOpen && <span className="ac-pop" role="status"><b>오늘 남은 횟수</b><span>코치 질문<i>{left}회</i></span><span>전체 피드백<i>{fbLeft}회</i></span></span>}
+            </span>
           </div>
         </div>
       )}
