@@ -498,6 +498,7 @@ export default function EhrNurse({
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean; oth?: boolean } | null>(null);
   const [toName, setToName] = useState('');
   const [careHist, setCareHist] = useState(false);
+  const [careSel, setCareSel] = useState(0);
   const [dotSel, setDotSel] = useState(-1);
   const [ldlg, setLdlg] = useState<number | null>(null);
   const [lf, setLf] = useState({ ins: '', chg: '' });
@@ -1261,7 +1262,7 @@ export default function EhrNurse({
               <div className="ns-nfs">
                 <section className="ns-nfsec dx">
                   <h4>간호진단 / 문제</h4>
-                  {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
+                  {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
                 </section>
                 <section className="ns-nfsec memo">
                   <div className="ns-nftab">
@@ -1837,7 +1838,7 @@ export default function EhrNurse({
                   </div>
                   <div className="ns-ovd">
                     <h4>간호진단 / 문제</h4>
-                    {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <li key={k}>{c.dx}</li>)}</ul>}
+                    {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
                     <h4>처방 메모</h4>
                     {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()}
                     <h4>7일 내 미실시 검사</h4>
@@ -1968,7 +1969,7 @@ export default function EhrNurse({
             ) : w === 'dna' ? (
               <DnaWin data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'care' ? (
-              <CarePlanWin key={String(careHist)} initHist={careHist} data={data} setData={setData} userName={userName} onClose={onClose} />
+              <CarePlanWin key={`${careHist}-${careSel}`} initHist={careHist} initCur={careSel} data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'chk' ? (
               <ChecklistWin key={chkMode} initMode={chkMode} data={data} setData={setData} userName={userName} onClose={onClose} />
             ) : w === 'dose' ? (
@@ -2370,6 +2371,7 @@ export default function EhrNurse({
         .ns-ot thead th { position: sticky; top: 0; z-index: 6; height: 28px; box-sizing: border-box; background-clip: padding-box; box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border); }
         .ns-ocs .ns-ocb td { position: sticky; top: 28px; z-index: 5; height: 28px; box-sizing: border-box; box-shadow: inset 0 -1px 0 var(--border); }
         .ns-ocs-c { z-index: 0; }
+        .ns-dxl { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; } .ns-dxl:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
         .ns-ot th { background: var(--muted-background); border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; white-space: nowrap; }
         .ns-ot td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
         .ns-ot td.ns-otn { min-width: 180px; }
