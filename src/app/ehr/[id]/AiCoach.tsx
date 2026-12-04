@@ -53,6 +53,7 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
         .ac .ac-bd { padding: 10px 14px 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
         .ac select, .ac textarea { width: 100%; box-sizing: border-box; border: 1px solid #cdbf9f; background: #fff; border-radius: 3px; font: inherit; font-size: 13px; padding: 6px 8px; color: inherit; }
         .ac textarea { height: 64px; resize: none; }
+        .ac .ac-dl { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid #e3d8bf; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid #e3d8bf; background: none; font: inherit; font-size: 13.5px; color: inherit; padding: 6px 2px 6px 10px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:hover { background: rgba(0,0,0,.03); } .ac .ac-dl button.on { font-weight: 700; border-left-color: #5b4a2a; }
         .ac .ac-row { display: flex; gap: 14px; } .ac .ac-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #5b4a2a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ac .ac-btn:disabled { opacity: .4; cursor: default; text-decoration: none; }
         .ac h5 { margin: 4px 0 0; font-size: 12.5px; color: #7c6d4d; letter-spacing: .02em; } .ac ul { margin: 2px 0 0; padding-left: 18px; } .ac li { margin-bottom: 3px; }
         .ac .ac-src { display: block; color: #8a7b5a; font-size: 12px; } .ac .ac-no { color: #8a7b5a; list-style: none; margin-left: -18px; }
@@ -65,12 +66,12 @@ export default function AiCoach({ id, data, left: left0, skill }: { id: string; 
           <div className="ac-bd">
             {care.length === 0 ? <p>간호과정에 진단을 먼저 입력해 주세요.</p> : (
               <>
-                <label>
+                <div>
                   <span className="ac-left">함께 볼 간호진단</span>
-                  <select value={Math.min(idx, care.length - 1)} onChange={e => { setIdx(Number(e.target.value)); setTurn(null); setErr(''); }}>
-                    {care.map((c, k) => <option key={k} value={k}>{c.dx}</option>)}
-                  </select>
-                </label>
+                  <div className="ac-dl" role="radiogroup" aria-label="간호진단">
+                    {care.map((c, k) => <button key={k} type="button" role="radio" aria-checked={k === Math.min(idx, care.length - 1)} className={k === Math.min(idx, care.length - 1) ? 'on' : ''} onClick={() => { setIdx(k); setTurn(null); setErr(''); }}>{c.dx}</button>)}
+                  </div>
+                </div>
                 <div className="ac-row">
                   <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거 보기</button>
                   <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가하기</button>

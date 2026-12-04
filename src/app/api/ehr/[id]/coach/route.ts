@@ -50,7 +50,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const row = await getCase(user.id, (await params).id);
   if (!row) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const d = migrate(row.data);
-  if (findPhi(d).length) return NextResponse.json({ error: 'phi' }, { status: 422 });
+  // 학생이 직접 쓴 내용만 검사한다(시나리오 자체의 가상 연락처 등은 보내지 않으므로 대상이 아니다)
+  if (findPhi({ care, answer }).length) return NextResponse.json({ error: 'phi' }, { status: 422 });
   if (!(await takeAiQuota(user.id, BUCKET, COACH_LIMIT))) return NextResponse.json({ error: 'limit' }, { status: 429 });
   const i = d.info;
   const chart = [
