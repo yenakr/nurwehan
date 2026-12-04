@@ -66,12 +66,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   ].join('\n').slice(0, 8000);
   const mine = `[학생 간호과정]\n진단: ${care.dx}\n자료: ${care.data}\n목표: ${care.goal}\n계획: ${care.plan}\n평가: ${care.eval}`;
   const msgs = [{ role: 'user' as const, content: `${chart}\n\n${mine}${step === 'follow' ? `\n\n[앞선 질문 종류] ${kind === 'eval' ? '목표 평가' : '진단 근거'}\n[학생의 답] ${answer}` : ''}` }];
-  const out = await askModel(SYS[step], msgs, 700);
-  if (!out) {
-    await refundAiQuota(user.id, BUCKET);
-    return NextResponse.json({ error: 'failed', why: lastAiError }, { status: 502 });
+  // 모델이 JSON 앞뒤에 글을 붙이거나 형식을 어기는 일이 있어, 괄호 범위만 잘라 읽고 안 되면 한 번 더 요청한다
+  const parse = (t: string | null): unknown => {
+    if (!t) return null;
+    const m = t.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const raw = m[0];
+    for (const c of [raw, raw.replace(/,\s*([}\]])/g, '$1').replace(/[\u0000-\u001f]+/g, ' ')]) { try { return JSON.parse(c); } catch { /* 다음 시도 */ } }
+    return null;
+  };
+  let out = await askModel(SYS[step], msgs, 700);
+  let json: unknown = parse(out);
+  if (out && !json) {
+    out = await askModel(SYS[step], [...msgs, { role: 'assistant' as const, content: out.slice(0, 1500) }, { role: 'user' as const, content: '형식이 올바르지 않습니다. 설명 없이 JSON 한 개만, 문자열 안의 따옴표는 쓰지 말고 다시 출력하세요.' }], 700);
+    json = parse(out);
   }
-  let json: unknown = null;
-  try { json = JSON.parse(out.replace(/^```(?:json)?\s*|\s*```$/g, '').trim()); } catch { /* 아래에서 글로 돌려준다 */ }
-  return NextResponse.json({ result: json, text: json ? '' : out.slice(0, 900), left: await aiQuotaLeft(user.id, BUCKET, COACH_LIMIT) });
+  if (!json) {
+    await refundAiQuota(user.id, BUCKET);
+    return NextResponse.json({ error: 'failed', why: out ? '응답 형식 오류' : lastAiError }, { status: 502 });
+  }
+  return NextResponse.json({ result: json, text: '', left: await aiQuotaLeft(user.id, BUCKET, COACH_LIMIT) });
 }
