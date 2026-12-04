@@ -68,7 +68,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
         .ac .ac-lb { font-size: 12px; color: var(--sub-text); }
         .ac .ac-dl { display: flex; flex-direction: column; border: 1px solid var(--acl); border-radius: 6px; overflow: hidden; } .ac .ac-dl button { text-align: left; border: 0; border-bottom: 1px solid var(--acl); background: #fff; font: inherit; color: inherit; padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; } .ac .ac-dl button:last-child { border-bottom: 0; } .ac .ac-dl button:hover { background: var(--muted-background); } .ac .ac-dl button.on { font-weight: 700; border-left-color: var(--acg); background: var(--muted-background); color: var(--acg); }
         .ac .ac-cur { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ac .ac-cur b { color: var(--text); font-size: 15px; } .ac .ac-cur .ac-lb { display: block; margin-bottom: 1px; }
-        .ac .ac-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ac .ac-row .ac-w { grid-column: 1 / -1; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
+        .ac .ac-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ac .ac-row .ac-btn { padding: 9px 8px; background: var(--acg); color: #fff; } .ac .ac-row .ac-btn:hover:not(:disabled) { background: #186343; }
         .ac .ac-btn { border: 1px solid var(--acg); background: #fff; padding: 6px 14px; border-radius: 5px; font: inherit; font-weight: 700; color: var(--acg); cursor: pointer; white-space: nowrap; } .ac .ac-btn:hover:not(:disabled) { background: var(--muted-background); } .ac .ac-btn:disabled { opacity: .4; cursor: default; }
         .ac .ac-lk { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; color: var(--sub-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
         .ac .ac-sec h5 { margin: 0 0 4px; font-size: 13px; color: var(--acg); }
@@ -99,7 +99,7 @@ export default function AiCoach({ id, data, left: left0, fb, fbBusy, fbLeft, onF
                   <div className="ac-row">
                     <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('dx')}>진단 근거</button>
                     <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('eval')}>목표 평가</button>
-                    <button type="button" className="ac-btn ac-w" disabled={busy || left <= 0} onClick={() => start('plan')}>중재 제안</button>
+                    <button type="button" className="ac-btn" disabled={busy || left <= 0} onClick={() => start('plan')}>중재 제안</button>
                   </div>
                 )}
               </>
