@@ -1,4 +1,5 @@
 import { SCENARIO_DAY } from './ordday';
+import { cleanProc, type Proc } from './process/proc';
 import { composeHandover, HANDOVER_MARK } from './handoverText';
 export type Row = Record<string, string>;
 
@@ -46,6 +47,7 @@ export type ChartData = {
   anes: Row[]; // 마취기록
   pda: Row[]; // PDA 수행 이벤트(기기 간 동기화)
   forms: Record<string, Row[]>; // 평가도구(낙상, 욕창, 통증, 수술 전 확인)
+  proc?: Proc; // 간호과정 연습 진행 상태
 };
 
 const LISTS = ['progress', 'orders', 'vitals', 'io', 'bst', 'diet', 'dxcode', 'nact', 'mat', 'dietord', 'ret', 'dcmed', 'dcnote', 'sched', 'acu', 'docs', 'labs', 'notes', 'care', 'transfusion', 'nutrition', 'consult', 'consent', 'surgery', 'appts', 'handover', 'risk', 'history', 'imaging', 'memos', 'mar', 'lines', 'iv', 'wounds', 'edu', 'specimen', 'transport', 'moves', 'cpr', 'anes', 'pda'] as const;
@@ -134,6 +136,8 @@ export function migrate(raw: unknown): ChartData {
       else out.memos = [...out.memos, { type: '간호메모', text, time: '', author: '', shift: '' }];
     }
   }
+  const pr = cleanProc(r.proc);
+  if (pr) out.proc = pr;
   out.forms = r.forms && typeof r.forms === 'object' && !Array.isArray(r.forms) ? (r.forms as Record<string, Row[]>) : {};
 
   const meds = Array.isArray(r.meds) ? (r.meds as Row[]) : [];

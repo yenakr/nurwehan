@@ -29,6 +29,7 @@ import EhrNurse, { type Roster } from './EhrNurse';
 import { printNameTag, printTickets, type TicketKind } from '../print';
 import { DX, ACTS, MATS, DIETS, FORMS2, RET_KINDS, dxName, dxCode } from '../codes';
 import SkillPanel from '../skills/SkillPanel';
+import ProcPanel from '../process/ProcPanel';
 import AiCoach from './AiCoach';
 import ChartDoc from './ChartDoc';
 import CursorLoading from './CursorLoading';
@@ -1242,7 +1243,7 @@ export default function EhrEditor({
 
   const navBtns = (
     <>
-        <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
+        <button type="button" className="back" onClick={() => router.push(data.proc ? '/ehr/process' : info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {data.proc ? '간호과정' : info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
         <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? `/ehr/pda?mode=skill&only=${id}` : '/ehr/pda?mode=free')} title="바코드, QR로 투약 확인하는 PDA 화면">PDA</button>
           <button type="button" className="back" onClick={() => { setWin(null); setScreen(screen === 'main' ? (info.mode === 'skill' ? 'chart' : 'doc') : 'main'); }}>{screen === 'main' ? '병동뷰' : '간호 화면'}</button>
     </>
@@ -1310,6 +1311,7 @@ export default function EhrEditor({
         <LogoutButton />
       </div>
       {ai && !locked && aiOn && info.mode !== 'skill' && <AiCoach id={id} data={data} left={coachLeft ?? 0} fb={fb} fbBusy={fbBusy} fbLeft={fbLeft} onFull={askFb} onFbClose={() => setFb('')} />}
+      {data.proc && <ProcPanel id={id} data={data} setData={setData} setClock={setClock} status={status} />}
       {info.mode === 'skill' && info.skill && <SkillPanel id={id} data={data} ai={ai} aiLeft={skillLeft ?? 0} onSubmit={skillSubmit} />}
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
