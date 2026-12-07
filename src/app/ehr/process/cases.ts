@@ -20,7 +20,7 @@ export const PCASES: PCase[] = [
   {
     key: 'postop-pain', title: '수술 후 통증', sub: '복강경 담낭절제술 1일째',
     name: '서영희', age: '56', sex: 'F', ward: '82병동', bed: '815-2', dx: 'Gallbladder stone with cholecystitis, s/p laparoscopic cholecystectomy (POD 1)', start: '09:00',
-    brief: '복강경 담낭절제술을 받고 하루가 지난 환자예요. 오전 9시, 아침 활력징후를 측정하고 처음 사정하는 상황이에요. 아래 자료에서 필요한 것을 골라 간호과정을 진행해요.',
+    brief: '복강경 담낭절제술 후 1일째, 오전 9시 첫 사정.',
     items: [
       { id: 's1', g: '주관적', text: '"수술한 배가 많이 아파요. 움직이거나 기침하면 더 아파요."', rel: true },
       { id: 's2', g: '주관적', text: '"아파서 숨을 깊게 쉬기가 겁나요."', rel: true },
@@ -54,7 +54,7 @@ export const PCASES: PCase[] = [
   {
     key: 'post', post: true, title: '사후 평가', sub: '새 사례를 직접 작성',
     name: '(사례 작성)', age: '', sex: '', ward: '', bed: '', dx: '', start: '09:00',
-    brief: '제시된 환자는 없어요. 선택한 사례를 직접 정해 아래 양식에 간호과정을 작성해요.', items: [], segs: [],
+    brief: '사례를 직접 정해 간호과정 작성', items: [], segs: [],
   },
 ];
 export const caseOf = (key: string) => PCASES.find(c => c.key === key);
