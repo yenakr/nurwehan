@@ -6,6 +6,38 @@ import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Proc, type Sheet } from './proc';
 import { caseOf, dayOf, injectSeg } from './cases';
 
+
+// 단계별 학습 안내 (사례와 다른 주제로 예를 든다. 사후 평가에서는 보여 주지 않는다)
+const GUIDE: { t: string; pts: string[]; eg?: string }[] = [
+  { t: '사정이란', pts: [
+    '환자의 상태를 파악하려고 자료를 모으고 정리하는 단계예요. 면담, 관찰, 측정, 기록 확인으로 모아요.',
+    '주관적 자료는 환자가 말한 것, 객관적 자료는 측정하거나 관찰한 것이에요.',
+    '자료는 해석을 붙이지 않고 있는 그대로 써요. "불안해 보임"보다 "손을 떨고 맥박 110회/분"처럼 써요.',
+    '모든 자료가 필요하지는 않아요. 서로 연결되는 단서끼리 묶어 보면 어떤 문제를 가리키는지 보여요.'] },
+  { t: '간호진단이란', pts: [
+    '간호사가 독자적으로 다루는 건강문제에 대한 판단이에요. 의학적 진단(병명)과 달라요.',
+    '보통 문제, 관련 요인(원인), 증상과 징후(근거) 세 부분으로 써요.',
+    '우선순위는 생명과 안전에 대한 위협, 환자가 가장 힘들어하는 문제, 지금 간호로 달라질 수 있는 문제 순으로 살펴요.',
+    '진단은 사정 자료로 뒷받침되어야 해요. 근거 자료가 몇 개 있는지, 서로 일관되는지 확인해요.'],
+    eg: '다른 주제의 예: 낙상 위험성, 관련 요인 약물로 인한 어지러움, 근거 자료 야간에 화장실 갈 때 휘청거림' },
+  { t: '계획이란', pts: [
+    '목표는 간호사가 할 일이 아니라 환자에게 나타날 변화로 써요. "환자는 ~한다"의 형태예요.',
+    '좋은 목표는 측정할 수 있어요. 무엇을(지표), 어느 수준까지(목표 수준), 언제까지(평가 시각) 정해요.',
+    '중재는 진단의 원인에 맞고 목표를 이루는 데 도움이 되어야 해요. 왜 이 중재인지 이유를 함께 써요.',
+    '중재에는 간호사가 스스로 하는 것, 처방에 따르는 것, 다른 팀과 함께하는 것이 있어요. 처방이 필요한 것은 처방 범위 안에서만 계획해요.'],
+    eg: '다른 주제의 예: 변비 환자의 목표 "환자는 3일 안에 하루 1회 부드러운 변을 본다" (지표 배변 횟수와 변의 상태, 수준 하루 1회, 시각 3일 뒤)' },
+  { t: '수행이란', pts: [
+    '계획한 중재를 실제로 하는 단계예요. 계획한 것과 실제로 한 것은 달라질 수 있어서 따로 적어요.',
+    '시각, 한 일, 환자의 반응을 함께 써요. 한 일만 쓰고 반응을 빼지 않아요.',
+    '투약 전에는 환자와 처방, 약을 확인해요. 계획과 다르게 했다면 이유를 적어요.',
+    '이 사례에서는 시간이 지나면 시나리오에서 실제로 수행된 간호가 열려요. 열린 정보를 보고 한 일을 기록해요.'] },
+  { t: '평가란', pts: [
+    '목표를 이루었는지 판단하는 단계예요. 처음 세운 목표를 바꾸지 않고, 재평가 자료와 비교해요.',
+    '평가 시각에 가장 가까운 자료를 찾아 목표 수준과 견주어 보고, 달성, 부분 달성, 미달성으로 나눠요.',
+    '판단 근거에는 어떤 자료가 어떤 수준이었는지 숫자와 함께 써요.',
+    '달성하지 못했다면 사정, 진단, 목표, 중재 중 어디를 다시 볼지 생각해요. 앞으로의 계획은 유지, 수정, 종결 중 하나와 그 이유를 써요.'] },
+];
+
 const nowIso = () => new Date().toISOString();
 const hm = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -120,6 +152,13 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     <div className="pp-seg"><b>{s.title}</b>{s.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
   );
 
+  const Guide = () => (post ? null : (
+    <details className="pp-gd" key={step}><summary>{GUIDE[step].t}</summary>
+      <ul>{GUIDE[step].pts.map((x, i) => <li key={i}>{x}</li>)}</ul>
+      {GUIDE[step].eg && <p className="pp-mute">{GUIDE[step].eg}</p>}
+    </details>
+  ));
+
   const body = () => {
     if (proc.phase === 'fb') return (
       <div className="pp-sec">
@@ -148,6 +187,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     if (step === 0) return (
       <div className="pp-sec">
         <h4>1. 사정</h4>
+        {Guide()}
         {post ? (
           <>
             <label>사례 자료 (환자 정보와 사정 자료)</label>
@@ -174,6 +214,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     if (step === 1) return (
       <div className="pp-sec">
         <h4>2. 진단</h4>
+        {Guide()}
         <label>우선순위 간호진단 1개</label>
         {I(dx.text, v => setSheet(s => ({ ...s, dx: { ...s.dx, text: v } })), '예: 급성 통증')}
         {!post && (
@@ -191,6 +232,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     if (step === 2) return (
       <div className="pp-sec">
         <h4>3. 계획</h4>
+        {Guide()}
         <label>환자 목표</label>
         {T(pl.goal, v => setSheet(s => ({ ...s, plan: { ...s.plan, goal: v } })), 2, '환자가 어떤 상태가 되는 것이 목표인가요')}
         <div className="pp-two">
@@ -217,6 +259,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     if (step === 3) return (
       <div className="pp-sec">
         <h4>4. 수행</h4>
+        {Guide()}
         <h5>계획한 중재</h5>
         <ol className="pp-ol">{(proc.locked?.sheet.plan.ivs || sheet.plan.ivs).filter(i => i.text.trim()).map((i, k) => <li key={k}>{i.text}</li>)}</ol>
         {!post && (
@@ -246,6 +289,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
     return (
       <div className="pp-sec">
         <h4>5. 평가</h4>
+        {Guide()}
         {!post && (
           <div className="pp-goal"><b>{rev ? '현재 목표' : '처음 세운 목표'}</b>
             <p>{goalSheet.plan.goal || '(목표 없음)'}</p>
@@ -347,6 +391,7 @@ const CSS = `
 .pp-sum{padding:6px 12px;border-bottom:1px solid var(--border,#ccc);display:flex;flex-direction:column;gap:2px}
 .pp-sum div{display:flex;gap:8px}.pp-sum em{flex:none;width:30px;font-style:normal;color:var(--sub-text)}.pp-sum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pp-body{flex:1;min-height:0;overflow-y:auto;padding:10px 12px}
+.pp-gd{margin:0 0 8px;padding:4px 8px;border:1px solid var(--border,#ccc);border-radius:3px}.pp-gd summary{cursor:pointer;color:var(--primary);font-size:12px}.pp-gd ul{margin:6px 0 4px;padding-left:18px}.pp-gd li{margin:3px 0;line-height:1.55}
 .pp-sec h4{margin:0 0 8px;font-size:14px}.pp-sec h5{margin:14px 0 4px;font-size:13px}
 .pp-sec label{display:block;margin:10px 0 3px;font-weight:600}
 .pp-sec label.pp-chk{display:flex;gap:6px;align-items:flex-start;font-weight:400;margin:4px 0}.pp-chk input{margin-top:2px;flex:none}.pp-chk span{min-width:0;overflow-wrap:anywhere}
