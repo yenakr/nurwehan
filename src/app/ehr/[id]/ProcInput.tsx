@@ -181,9 +181,9 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
       {hist && (
         <div className="pi-h">
           <table>
-            <thead><tr><th>일시</th><th>행위</th><th>재료명</th><th>수량</th><th>단위</th><th>등록자</th></tr></thead>
+            <thead><tr><th>일시</th><th>행위</th><th>재료명</th><th>수량</th><th>단위</th><th>등록자</th><th /></tr></thead>
             <tbody>
-              {data.mat.length ? [...data.mat].reverse().map((m, k) => <tr key={k}><td>{m.time}</td><td>{m.act}</td><td>{m.item}</td><td>{m.qty}</td><td>{m.unit}</td><td>{m.by}</td></tr>) : <tr><td colSpan={6} className="pi-none">No data to display</td></tr>}
+              {data.mat.length ? data.mat.map((m, k) => ({ m, k })).reverse().map(({ m, k }) => <tr key={k}><td>{m.time}</td><td>{m.act}</td><td>{m.item}</td><td>{m.qty}</td><td>{m.unit}</td><td>{m.by}</td><td>{(m.time || '').slice(0, 5) === ymd(vnow()).slice(5) && !m.rat ? <button type="button" onClick={() => setData(d => ({ ...d, mat: d.mat.filter((_, j) => j !== k) }))}>삭제</button> : ''}</td></tr>) : <tr><td colSpan={7} className="pi-none">No data to display</td></tr>}
             </tbody>
           </table>
         </div>

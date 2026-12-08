@@ -25,10 +25,11 @@ export function MatReturn({ data, setData, userName, onClose }: { data: ChartDat
   const doReturn = () => {
     const rows = list.filter(r => sel[r.k]);
     if (!rows.length) { setMsg('반납할 항목을 선택하세요'); return; }
+    if (rows.some(r => r.date === ymd(vnow()))) { setMsg('당일 처방은 반납이 아니라 처치/재료입력의 저장내역에서 삭제합니다'); return; }
     if (rows.some(r => !r.m.rtime || !(Number(r.m.rqty) > 0) || Number(r.m.rqty) > Number(r.m.qty))) { setMsg('반납(시간)과 반납(횟수)을 확인하세요'); return; }
     const at = `${ymd(vnow())} ${p2(vnow().getHours())}:${p2(vnow().getMinutes())}`;
     rows.forEach(r => edit(r.k, { rby: userName, rat: at }));
-    setSel({}); setMsg(`${rows.length}건 반납했습니다`);
+    setSel({}); setMsg(`${rows.length}건 반납했습니다. 엑셀로 출력해 재료와 함께 전달하세요`);
   };
   const xls = () => {
     const head = ['처방장소', '진료과', '처방일자', '코드', '처치/재료명', '횟수', '입력자', '반납(시간)', '반납(횟수)', '반납자', '반납일시'];
