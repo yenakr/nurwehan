@@ -7,7 +7,7 @@ import { notFound, redirect } from 'next/navigation';
 import { listCases } from '@/lib/ehr';
 import { PCASES } from './cases';
 import StartBtn from './StartBtn';
-import { GUIDE, QUESTS } from './guide';
+import { GUIDE } from './guide';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -34,53 +34,96 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
     end: prs.some(r => st(r).end && r.sk !== 'pr:post'),
     post: prs.some(r => st(r).end && r.sk === 'pr:post'),
   };
-  const nDone = QUESTS.filter(q => done[q.k]).length;
   const stateOf = (key: string) => { const r = prs.find(x => x.sk === `pr:${key}`); if (!r) return ''; const x = st(r); return x.end ? '완료' : `${GUIDE[Math.min(x.step, 4)].name} 단계 진행 중`; };
+  const cur = PCASES.filter(c => !c.post).map(c => ({ c, r: prs.find(x => x.sk === `pr:${c.key}`) })).find(x => x.r && !st(x.r).end);
+  const curStep = cur?.r ? Math.min(st(cur.r).step, 4) : -1;
   return (
-    <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '28px 0' }}>
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 16px' }}>
-        <p style={{ margin: 0 }}><Link href="/ehr" style={{ color: 'var(--sub-text)', fontSize: 13 }}>&larr; EHR</Link></p>
-        <h1 style={{ fontSize: 22, margin: '8px 0 6px' }}>간호과정</h1>
-        <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--sub-text)' }}>사정, 진단, 계획, 수행, 평가 순서로 사례 한 건을 끝까지 써 봐요.</p>
-        <section style={{ background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 16px', marginBottom: 16 }}>
-          <b style={{ fontSize: 15 }}>내 진행</b>
-          <div style={{ display: 'flex', gap: 4, margin: '10px 0 8px' }} aria-label={`과제 ${nDone}/${QUESTS.length}`}>
-            {QUESTS.map(q => <i key={q.k} style={{ flex: 1, height: 6, borderRadius: 3, background: done[q.k] ? 'var(--primary)' : 'var(--border)' }} />)}
-          </div>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '4px 12px', fontSize: 13 }}>
-            {QUESTS.map(q => <li key={q.k} style={{ color: done[q.k] ? 'var(--primary)' : 'var(--sub-text)', fontWeight: done[q.k] ? 700 : 400 }}>{done[q.k] ? '✓' : '○'} {q.t}</li>)}
-          </ul>
+    <main className="ph" style={{ flex: 1 }}>
+      <style>{`
+        .ph { background: #f2f4f6; padding: 20px 0 60px; }
+        .ph-w { max-width: 600px; margin: 0 auto; padding: 0 20px; }
+        .ph-back { color: #6b7684; font-size: 14px; }
+        .ph h1 { font-size: 30px; line-height: 1.3; margin: 18px 0 6px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; }
+        .ph-sub { margin: 0 0 24px; color: #6b7684; font-size: 16px; line-height: 1.5; }
+        .ph-card { background: #fff; border-radius: 22px; padding: 24px; margin-bottom: 14px; }
+        .ph-hero b { display: block; font-size: 20px; font-weight: 800; color: #191f28; letter-spacing: -0.01em; }
+        .ph-hero p { margin: 6px 0 18px; color: #6b7684; font-size: 15px; }
+        .ph-steps { display: flex; gap: 6px; margin: 16px 0 6px; }
+        .ph-steps i { flex: 1; height: 6px; border-radius: 3px; background: #e5e8eb; }
+        .ph-steps i.on { background: var(--primary); }
+        .ph-lbls { display: flex; justify-content: space-between; font-size: 12px; color: #8b95a1; }
+        .ph-lbls span.on { color: var(--primary); font-weight: 700; }
+        .ph-h { font-size: 20px; font-weight: 800; color: #191f28; margin: 30px 0 12px; letter-spacing: -0.01em; }
+        .ph-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 6px; scrollbar-width: none; }
+        .ph-rail::-webkit-scrollbar { display: none; }
+        .ph-g { flex: 0 0 82%; max-width: 360px; scroll-snap-align: start; background: #fff; border-radius: 22px; padding: 22px; box-sizing: border-box; }
+        .ph-g em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--primary); }
+        .ph-g strong { display: block; font-size: 22px; font-weight: 800; margin: 6px 0 4px; color: #191f28; }
+        .ph-g p { margin: 0 0 14px; color: #6b7684; font-size: 15px; line-height: 1.5; }
+        .ph-g ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+        .ph-g li { font-size: 14.5px; line-height: 1.55; color: #333d4b; padding-left: 14px; position: relative; }
+        .ph-g li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: #b0b8c1; }
+        .ph-g .ph-no { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2f4f6; }
+        .ph-g .ph-no span { display: block; font-size: 12px; font-weight: 700; color: #8b95a1; margin-bottom: 8px; }
+        .ph-case { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+        .ph-case + .ph-case { border-top: 1px solid #f2f4f6; }
+        .ph-case b { display: block; font-size: 17px; font-weight: 700; color: #191f28; }
+        .ph-case span { font-size: 14px; color: #6b7684; }
+        .ph-case .ph-st { color: var(--primary); font-weight: 700; margin-left: 6px; }
+        .ph-adm { margin: 12px 4px 0; font-size: 13px; color: #8b95a1; display: flex; gap: 14px; flex-wrap: wrap; }
+        .ph-adm a { color: #6b7684; text-decoration: underline; }
+      `}</style>
+      <div className="ph-w">
+        <Link href="/ehr" className="ph-back">&larr; EHR</Link>
+        <h1>간호과정</h1>
+        <p className="ph-sub">사정부터 평가까지, 사례 한 건을 끝까지 써 봐요.</p>
+
+        <section className="ph-card ph-hero">
+          {cur ? <>
+            <b>{cur.c.title}</b>
+            <p>{GUIDE[curStep].name} 단계까지 했어요. 이어서 해볼까요?</p>
+            <StartBtn k={cur.c.key} ai={ai} going />
+          </> : <>
+            <b>{done.end ? '다음 사례도 도전해요' : '첫 사례를 시작해요'}</b>
+            <p>{PCASES[0].title}, {PCASES[0].sub}</p>
+            <StartBtn k={PCASES[0].key} ai={ai} going={false} />
+          </>}
+          <div className="ph-steps" aria-hidden="true">{GUIDE.map((g, n) => <i key={g.name} className={cur ? (n <= curStep ? 'on' : '') : done.end ? 'on' : ''} />)}</div>
+          <div className="ph-lbls">{GUIDE.map((g, n) => <span key={g.name} className={cur && n === curStep ? 'on' : ''}>{g.name}</span>)}</div>
         </section>
-        <section style={{ marginBottom: 18 }}>
-          <b style={{ fontSize: 15 }}>단계별 가이드</b>
-          <div style={{ marginTop: 8, background: 'var(--background)', border: '1px solid var(--border)', borderRadius: 8 }}>
-            {GUIDE.map((g, n) => (
-              <details key={g.name} style={{ borderTop: n ? '1px solid var(--border)' : 'none', padding: '10px 16px' }} open={n === 0}>
-                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 14 }}>{n + 1}. {g.name} <span style={{ fontWeight: 400, color: 'var(--sub-text)', fontSize: 13 }}>{g.q}</span></summary>
-                <div style={{ fontSize: 13, lineHeight: 1.65, marginTop: 8 }}>
-                  <b style={{ color: 'var(--primary)' }}>쓰는 법</b>
-                  <ul style={{ margin: '2px 0 8px', paddingLeft: 18 }}>{g.how.map((t, k) => <li key={k}>{t}</li>)}</ul>
-                  <b style={{ color: 'var(--primary)' }}>자주 하는 실수</b>
-                  <ul style={{ margin: '2px 0 0', paddingLeft: 18 }}>{g.slip.map((t, k) => <li key={k}>{t}</li>)}</ul>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-        <b style={{ fontSize: 15 }}>사례</b>
-                {PCASES.map(c => {
-          const going = mine.some(m => m.sampleKey === `pr:${c.key}`);
-          return (
-            <div key={c.key} style={{ padding: '14px 2px', borderTop: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
-                <div><b style={{ fontSize: 15 }}>{c.title}</b> <span style={{ color: 'var(--sub-text)', fontSize: 13 }}>{c.sub}</span>{stateOf(c.key) && <span style={{ color: 'var(--primary)', fontSize: 12, marginLeft: 8 }}>{stateOf(c.key)}</span>}</div>
+
+        <h2 className="ph-h">단계별로 알아봐요</h2>
+        <div className="ph-rail">
+          {GUIDE.map((g, n) => (
+            <article key={g.name} className="ph-g">
+              <em>STEP {n + 1}</em>
+              <strong>{g.name}</strong>
+              <p>{g.q}</p>
+              <ul>{g.how.map((t, k) => <li key={k}>{t}</li>)}</ul>
+              <div className="ph-no"><span>이런 실수를 조심해요</span><ul>{g.slip.map((t, k) => <li key={k}>{t}</li>)}</ul></div>
+            </article>
+          ))}
+        </div>
+
+        <h2 className="ph-h">사례</h2>
+        <section className="ph-card" style={{ paddingTop: 6, paddingBottom: 6 }}>
+          {PCASES.map(c => {
+            const going = mine.some(m => m.sampleKey === `pr:${c.key}`);
+            return (
+              <div key={c.key} className="ph-case">
+                <div><b>{c.title}</b><span>{c.sub}{stateOf(c.key) && <span className="ph-st">{stateOf(c.key)}</span>}</span></div>
                 <StartBtn k={c.key} ai={ai} going={going} />
               </div>
-              
-              {!c.post && <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--sub-text)' }}>{ai ? 'AI 피드백 사용' : 'AI 피드백 없음'}{admin && <> | <Link href={`/ehr/process/worksheet/${c.key}`} style={{ color: 'var(--primary)' }}>종이 워크시트</Link> | <a href="/api/ehr/process/export" style={{ color: 'var(--primary)' }}>기록 내려받기</a> | <Link href={ai ? '/ehr/process?ai=off' : '/ehr/process'} style={{ color: 'var(--primary)' }}>{ai ? 'AI 끈 목록' : 'AI 켠 목록'}</Link></>}</p>}
-            </div>
-          );
-        })}
+            );
+          })}
+        </section>
+        {admin && (
+          <div className="ph-adm">
+            <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>종이 워크시트</Link>
+            <a href="/api/ehr/process/export">기록 내려받기</a>
+            <Link href={ai ? '/ehr/process?ai=off' : '/ehr/process'}>{ai ? 'AI 끈 목록' : 'AI 켠 목록'}</Link>
+          </div>
+        )}
       </div>
     </main>
   );
