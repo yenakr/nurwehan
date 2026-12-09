@@ -147,3 +147,65 @@ export function LineTubeView({ data, onClose }: { data: ChartData; onClose?: () 
     </div>
   );
 }
+
+// 마약관리: 마약, 향정 처방의 수령 확인, 투약량과 잔량 기록, 반납, 인계 서명
+import { narcOf } from '../narc';
+export function NarcMgmt({ data, setData, userName, onClose }: { data: ChartData; setData: React.Dispatch<React.SetStateAction<ChartData>>; userName: string; onClose: () => void }) {
+  const [msg, setMsg] = useState('');
+  const [kind, setKind] = useState<Record<string, string>>({});
+  const stamp = () => { const t = vnow(); return `${ymd(t)} ${p2(t.getHours())}:${p2(t.getMinutes())}`; };
+  const rows = data.orders.filter(o => o.name && o.kind !== 'sec' && o.kind !== 'memo' && o.pri !== 'D/C' && narcOf(o.name)).map(o => ({ o, k: narcOf(o.name) }));
+  const rec = (n: string) => data.memos.find(m => m.type === 'narcmg' && m.item === n);
+  const put = (n: string, f: Record<string, string>) => setData(d => {
+    const cur = d.memos.find(m => m.type === 'narcmg' && m.item === n);
+    const next: Row = { ...(cur || { type: 'narcmg', item: n }), ...f };
+    return { ...d, memos: [...d.memos.filter(m => m !== cur), next] };
+  });
+  const last = [...data.memos].reverse().find(m => m.type === 'narchand');
+  const days = (s?: string) => (s ? Math.floor((vnow().getTime() - new Date(`${s.slice(0, 10)}T00:00:00`).getTime()) / 864e5) : 0);
+  const doReturn = (n: string) => {
+    const r = rec(n);
+    if (!r?.recv) { setMsg('수령 확인 후 반납할 수 있습니다'); return; }
+    if (days(r.recv) >= 5) { setMsg('수령 후 5일이 지난 약품은 반납할 수 없습니다'); return; }
+    const t = kind[n] || '잔량 반납';
+    if (t === '잔량 반납' && !(Number(r.rem) > 0)) { setMsg('잔량을 입력하세요'); return; }
+    put(n, { ret: `${t} ${stamp()} ${userName}` });
+    setMsg('반납 처리했습니다. 반납리스트에 간호사 서명 후 전달하세요');
+  };
+  return (
+    <div className="rw">
+      <div className="rw-q"><b>마약관리</b><span style={{ marginLeft: 'auto' }}>{data.info.name} {data.info.ptNo}</span></div>
+      <div className="sc"><table>
+        <thead><tr><th>구분</th><th>처방명</th><th>용량</th><th>수령</th><th>투약량</th><th>잔량</th><th>반납</th></tr></thead>
+        <tbody>
+          {rows.map(({ o, k }, i) => {
+            const r = rec(o.name || '');
+            const n = o.name || '';
+            return (
+              <tr key={i}>
+                <td className="c">{k}</td><td>{o.name}</td><td className="c">{o.dose}{o.unit}</td>
+                <td className="c">{r?.recv ? `${r.recv.slice(5)} ${r.by}` : <button type="button" onClick={() => put(n, { recv: stamp(), by: userName })}>수령</button>}</td>
+                <td className="c"><input style={{ width: 60 }} inputMode="decimal" value={r?.use || ''} disabled={!r?.recv} onChange={e => put(n, { use: e.target.value.replace(/[^0-9.]/g, '') })} aria-label="투약량" /></td>
+                <td className="c"><input style={{ width: 60 }} inputMode="decimal" value={r?.rem || ''} disabled={!r?.recv} onChange={e => put(n, { rem: e.target.value.replace(/[^0-9.]/g, '') })} aria-label="잔량" /></td>
+                <td className="c">{r?.ret ? r.ret : (
+                  <span style={{ display: 'inline-flex', gap: 4 }}>
+                    <select value={kind[n] || '잔량 반납'} onChange={e => setKind(x => ({ ...x, [n]: e.target.value }))} aria-label="반납 구분"><option>잔량 반납</option><option>전량 반납</option><option>폐기 반납</option></select>
+                    <button type="button" onClick={() => doReturn(n)}>반납</button>
+                  </span>
+                )}</td>
+              </tr>
+            );
+          })}
+          {rows.length === 0 && <tr><td colSpan={7} className="none">No data to display</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="bar">
+        {msg && <span style={{ marginRight: 'auto', color: '#b45309', fontWeight: 700 }}>{msg}</span>}
+        {!msg && last && <span style={{ marginRight: 'auto', color: 'var(--sub-text)' }}>마지막 인계 {last.time} {last.author}</span>}
+        <button type="button" onClick={() => { setData(d => ({ ...d, memos: [...d.memos, { type: 'narchand', time: stamp(), author: userName } as Row] })); setMsg('인계 확인했습니다'); }}>인계 확인</button>
+        <button type="button" onClick={onClose}>종료</button>
+      </div>
+      <style>{`.rw{display:flex;flex-direction:column;height:100%;min-height:0;font-size:12.5px}.rw-q{display:flex;padding:10px 12px;border-bottom:1px solid var(--border)}.rw .sc{flex:1;min-height:0;overflow:auto}.rw table{width:100%;border-collapse:collapse;min-width:0!important}.rw th{background:#eaf0f7;border:1px solid var(--border);padding:4px 6px;position:sticky;top:0}.rw td{border:1px solid #e3e8ef;padding:3px 6px}.rw td.c{text-align:center}.rw td.none{padding:16px;text-align:center;color:var(--sub-text)}.rw .bar{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--border)}.rw .bar button,.rw td button{border:1px solid var(--border);background:#fff;border-radius:3px;padding:3px 12px;font:inherit;cursor:pointer}`}</style>
+    </div>
+  );
+}
