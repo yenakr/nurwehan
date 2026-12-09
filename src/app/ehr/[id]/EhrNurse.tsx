@@ -547,6 +547,8 @@ export default function EhrNurse({
   const [fScale, setFScale] = useState<{ it: string; d: string; h: string } | null>(null);
   const [fEdit, setFEdit] = useState<{ it: string; d: string; h: string } | null>(null);
   const [fVal, setFVal] = useState('');
+  const [fTgt, setFTgt] = useState<{ it: string; lo: string; hi: string } | null>(null);
+  const [fTgtMg, setFTgtMg] = useState(false);
   const [grpH, setGrpH] = useState('');
   const [grpI, setGrpI] = useState('');
   const [usageQ, setUsageQ] = useState('');
@@ -645,6 +647,15 @@ export default function EhrNurse({
     return VMAP[it] ? r[VMAP[it]] || '' : '';
   };
   const fGet = (it: string, d: string, h: string) => data.memos.find(m => m.type === 'flow' && m.date === d && m.item === it && m.hour === h);
+  const isCaut = (it: string, d: string, h: string) => data.memos.some(m => m.type === 'fcaut' && m.date === d && m.item === it && m.hour === h);
+  const tgtOf = (it: string) => { const m = data.memos.find(x => x.type === 'ftgt' && x.item === it); if (!m) return null; const [lo, hi] = (m.text || '').split('|'); return { lo, hi }; };
+  const cellFlag = (it: string, d: string, h: string, val: string) => {
+    const t = tgtOf(it); const n = Number(val);
+    const out = !!t && val !== '' && !Number.isNaN(n) && ((t.lo !== '' && n < Number(t.lo)) || (t.hi !== '' && n > Number(t.hi)));
+    return `${isCaut(it, d, h) ? 'ns-fl-cau' : ''} ${out ? 'ns-fl-out' : ''}`;
+  };
+  const setCaut = (it: string, d: string, h: string, on: boolean) => setData(dd => ({ ...dd, memos: [...dd.memos.filter(m => !(m.type === 'fcaut' && m.date === d && m.item === it && m.hour === h)), ...(on ? [{ type: 'fcaut', date: d, item: it, hour: h, author: userName } as Row] : [])] }));
+  const setTgt = (it: string, lo: string, hi: string) => setData(dd => ({ ...dd, memos: [...dd.memos.filter(m => !(m.type === 'ftgt' && m.item === it)), ...(lo || hi ? [{ type: 'ftgt', item: it, text: `${lo}|${hi}`, author: userName } as Row] : [])] }));
   const fNum = (it: string, d: string, h: string) => Number(fGet(it, d, h)?.text) || 0;
   const ioTotal = (d: string, h: string) => IN.reduce((a, it) => a + fNum(it, d, h), 0) - OUT.reduce((a, it) => a + fNum(it, d, h), 0);
   const SHIFT_H: Record<'D' | 'E' | 'N', string[]> = { D: ALLH.slice(7, 15), E: ALLH.slice(15, 23), N: [ALLH[23], ...ALLH.slice(0, 7)] };
@@ -929,7 +940,7 @@ export default function EhrNurse({
           <tbody>
             {parts.map(({ label, items, kind }) => (
               <Fragment key={label}>
-                <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}<em>{items.length}</em></td></tr>
+                <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}</td></tr>
                 {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">No data to display</td></tr>}
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
@@ -1673,7 +1684,7 @@ export default function EhrNurse({
                           }
                           const auto = !c ? vitAt(it, d, h) : '';
                           return (
-                            <td key={key} className={`${c ? 'ns-fl-v' : auto ? 'ns-fl-a' : ''} ${isNow(d, h) ? 'ns-fl-now' : ''} ${!c && auto && vitRow(d, h)?.auth === '미인증' ? 'ns-fl-un' : ''}`} title={!c && auto && vitRow(d, h)?.auth === '미인증' ? '미인증 기록 (PDA) — 우클릭 → 인증저장' : undefined} onDoubleClick={() => { if (SCALE_ITEMS[it]) { setFScale({ it, d, h }); return; } setFEdit({ it, d, h }); setFVal(c?.text || auto); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setFCtx({ x: Math.min(e.clientX, window.innerWidth - 260), y: Math.max(4, Math.min(e.clientY, window.innerHeight - 470)), it, d, h }); }}>
+                            <td key={key} className={`${c ? 'ns-fl-v' : auto ? 'ns-fl-a' : ''} ${cellFlag(it, d, h, c ? c.text || '' : auto)} ${isNow(d, h) ? 'ns-fl-now' : ''} ${!c && auto && vitRow(d, h)?.auth === '미인증' ? 'ns-fl-un' : ''}`} title={!c && auto && vitRow(d, h)?.auth === '미인증' ? '미인증 기록 (PDA) — 우클릭 → 인증저장' : undefined} onDoubleClick={() => { if (SCALE_ITEMS[it]) { setFScale({ it, d, h }); return; } setFEdit({ it, d, h }); setFVal(c?.text || auto); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); setFCtx({ x: Math.min(e.clientX, window.innerWidth - 260), y: Math.max(4, Math.min(e.clientY, window.innerHeight - 470)), it, d, h }); }}>
                               {on ? <input autoFocus value={fVal} onChange={e => setFVal(e.target.value)} onBlur={() => { fSet(it, d, h, fVal); setFEdit(null); }} onKeyDown={e => { if (e.key === 'Enter') { fSet(it, d, h, fVal); setFEdit(null); } if (e.key === 'Escape') setFEdit(null); }} /> : <>{c?.text || auto}{c?.memo && <sup title={c.memo}>●</sup>}</>}
                             </td>
                           );
@@ -1702,7 +1713,7 @@ export default function EhrNurse({
                                   return its.map((it, ix) => (
                                     <tr key={it}>
                                       {ix === 0 && <th className="ns-fl-g1 ns-fl-sub" rowSpan={its.length}>{sb.s}</th>}
-                                      <th className="ns-fl-c ns-fl-c2">{FLB[it] || it}</th>
+                                      <th className="ns-fl-c ns-fl-c2">{FLB[it] || it}{tgtOf(it) && <i className="ns-fl-tgv">목표 {tgtOf(it)!.lo}~{tgtOf(it)!.hi}</i>}</th>
                                       {FR.map(c0 => cellOf(it, c0, false))}
                                     </tr>
                                   ));
@@ -1729,7 +1740,7 @@ export default function EhrNurse({
                               {g.items.map((it, ix) => (
                                 <tr key={it}>
                                   {ix === 0 && <th className="ns-fl-g1" rowSpan={g.items.length}>{tog}</th>}
-                                  <th className="ns-fl-c ns-fl-c2">{it.startsWith('ivd:') ? it.slice(4) : FLB[it] || it}</th>
+                                  <th className="ns-fl-c ns-fl-c2">{it.startsWith('ivd:') ? it.slice(4) : FLB[it] || it}{tgtOf(it) && <i className="ns-fl-tgv">목표 {tgtOf(it)!.lo}~{tgtOf(it)!.hi}</i>}</th>
                                   {FR.map(c0 => cellOf(it, c0, isIO))}
                                 </tr>
                               ))}
@@ -1765,6 +1776,13 @@ export default function EhrNurse({
                     <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (!c) { setFCtx(null); return; } const m = window.prompt('메모', c.memo || ''); if (m !== null) setData(d => ({ ...d, memos: d.memos.map(x => (x === c ? { ...x, memo: m } : x)) })); setFCtx(null); }}>메모(O)</button>
                     <button type="button" onClick={() => { fSet(fCtx.it, fCtx.d, fCtx.h, ''); setFCtx(null); }}>입력값 삭제(P)</button>
                     <button type="button" onClick={() => { setFHist(fCtx.it); setFCtx(null); }}>이력조회(Q)</button>
+                    <hr />
+                    <button type="button" disabled={isCaut(fCtx.it, fCtx.d, fCtx.h)} onClick={() => { setCaut(fCtx.it, fCtx.d, fCtx.h, true); setFCtx(null); }}>주의설정(Y)</button>
+                    <button type="button" disabled={!isCaut(fCtx.it, fCtx.d, fCtx.h)} onClick={() => { setCaut(fCtx.it, fCtx.d, fCtx.h, false); setFCtx(null); }}>주의설정해제(Z)</button>
+                    <hr />
+                    <button type="button" onClick={() => { const t = tgtOf(fCtx.it); setFTgt({ it: fCtx.it, lo: t?.lo || '', hi: t?.hi || '' }); setFCtx(null); }}>Target 설정(A)</button>
+                    <button type="button" disabled={!tgtOf(fCtx.it)} onClick={() => { setTgt(fCtx.it, '', ''); setFCtx(null); }}>Target 설정취소(G)</button>
+                    <button type="button" onClick={() => { setFTgtMg(true); setFCtx(null); }}>Target 설정관리(E)</button>
                     <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) { setSrSeed({ time: `${fCtx.d} ${fCtx.h}:00`, line: `${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}` }); openMenu('notes'); } setFCtx(null); }}>SR(간호기록)보내기(S)</button>
                     <button type="button" disabled>SR(간호기록)보내기[다건](R)</button>
                     <hr />
@@ -1774,6 +1792,29 @@ export default function EhrNurse({
                     <button type="button" disabled>통증관리 기록시간 일괄 수정(X)</button>
                     <hr />
                     {vitRow(fCtx.d, fCtx.h)?.auth === '미인증' && <button type="button" onClick={() => { const vr = vitRow(fCtx.d, fCtx.h); setData(dd => ({ ...dd, vitals: dd.vitals.map(x => (x === vr ? { ...x, auth: '' } : x)) })); setFCtx(null); }}>인증저장 (PDA 입력값)</button>}
+                  </div>
+                )}
+                {fTgt && (
+                  <div className="ns-fl-cfg" style={{ left: 40, top: 80 }} onClick={e => e.stopPropagation()}>
+                    <b>Target 설정, {FLB[fTgt.it] || fTgt.it}</b>
+                    <div className="ns-fl-tgf">
+                      <label>하한<input inputMode="decimal" value={fTgt.lo} onChange={e => setFTgt({ ...fTgt, lo: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+                      <label>상한<input inputMode="decimal" value={fTgt.hi} onChange={e => setFTgt({ ...fTgt, hi: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+                    </div>
+                    <p style={{ margin: '6px 0 0', color: 'var(--sub-text)', fontSize: 12 }}>범위를 벗어난 값은 빨간색으로 표시해요.</p>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>
+                      <button type="button" onClick={() => setFTgt(null)}>취소</button>
+                      <button type="button" className="ns-fl-cl" disabled={!fTgt.lo && !fTgt.hi} onClick={() => { setTgt(fTgt.it, fTgt.lo, fTgt.hi); setFTgt(null); }}>저장</button>
+                    </div>
+                  </div>
+                )}
+                {fTgtMg && (
+                  <div className="ns-fl-cfg" style={{ left: 40, top: 80 }} onClick={e => e.stopPropagation()}>
+                    <b>Target 설정관리</b>
+                    {data.memos.filter(m => m.type === 'ftgt').length === 0 ? <p>No data to display</p> : (
+                      <table style={{ minWidth: 0, marginTop: 6 }}><tbody>{data.memos.filter(m => m.type === 'ftgt').map((m, k) => { const [lo, hi] = (m.text || '').split('|'); return <tr key={k}><td>{FLB[m.item || ''] || m.item}</td><td>{lo}~{hi}</td><td><button type="button" onClick={() => setTgt(m.item || '', '', '')}>삭제</button></td></tr>; })}</tbody></table>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}><button type="button" className="ns-fl-cl" onClick={() => setFTgtMg(false)}>닫기</button></div>
                   </div>
                 )}
                 {fHist && (
@@ -2279,6 +2320,9 @@ export default function EhrNurse({
         .ns-org-p { margin: 0 0 8px; font-size: 13px; }
         @media (max-width: 700px) { .ns-org { grid-template-columns: 1fr; } }
         .ns-fl-a { color: #2563eb; }
+        .ns-fl td.ns-fl-cau { box-shadow: inset 0 0 0 2px #dc2626; } .ns-fl td.ns-fl-out { color: #c62828; font-weight: 700; }
+        .ns-fl-tgv { display: block; font-style: normal; font-weight: 400; font-size: 10.5px; color: var(--sub-text); }
+        .ns-fl-tgf { display: flex; gap: 10px; margin-top: 8px; } .ns-fl-tgf label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; } .ns-fl-tgf input { width: 80px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 3px; }
         .ns-fl table { min-width: 0; border-collapse: collapse; font-size: 12.5px; width: 100%; }
         .ns-fl th, .ns-fl td { border: 1px solid var(--border); padding: 4px 6px; text-align: center; height: 28px; white-space: nowrap; }
         .ns-fl tbody th { text-align: left; background: #f6f8fb; font-weight: 600; }
