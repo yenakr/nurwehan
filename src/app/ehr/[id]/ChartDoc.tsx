@@ -60,7 +60,7 @@ function OrdersView({ data }: { data: ChartData }) {
           const list = med ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items;
           return (
             <Fragment key={label}>
-              <tr className="b"><td colSpan={8}>&#9654; {label} &#9664;</td></tr>
+              <tr className="b"><td colSpan={8}>{label.replace(/ /g, '')}<em>{items.length}</em></td></tr>
               {list.length === 0 && <tr><td colSpan={8} className="none">No data to display</td></tr>}
               {list.map((it, k) => {
                 const o = it.r; const stop = o.pri === 'D/C' || o.st === '취소'; seq += 1;
@@ -204,7 +204,7 @@ export default function ChartDoc({ data, title, onBack, onEdit }: { data: ChartD
         .cd-lab { margin-top: 8px; background: #fff; border: 1px solid #aeb6c0; overflow: hidden; }
         .cd-o { width: 100%; border-collapse: collapse; font-size: 13px; } .cd-o th { background: #f1f4f7; border: 1px solid var(--border, #e2e8f0); padding: 5px 8px; font-size: 12px; white-space: nowrap; position: sticky; top: 0; z-index: 2; } .cd-o td { border: 1px solid var(--border, #e2e8f0); padding: 6px 8px; vertical-align: top; white-space: nowrap; }
         .cd-o td.nm { white-space: normal; min-width: 220px; } .cd-o td.q, .cd-o td.st { text-align: center; } .cd-o td.none { color: #64748b; white-space: normal; } .cd-o i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--primary); margin-right: 4px; } .cd-o i.n { color: #b9770e; }
-        .cd-o tr.b td { background: #cfe3e8; color: #1f3b45; font-weight: 800; padding: 5px; letter-spacing: 2px; white-space: normal; } .cd-o tr.sh td { background: #f2f6f8; font-weight: 700; color: var(--primary); } .cd-o tr.x b { text-decoration: line-through; opacity: .6; }
+        .cd-o tr.b td { background: #eef1f6; color: #222; font-weight: 700; padding: 5px 8px; border-left: 4px solid var(--primary); white-space: normal; } .cd-o tr.b em { font-style: normal; font-weight: 400; color: #666; margin-left: 8px; font-size: 11px; } .cd-o tr.sh td { background: #f2f6f8; font-weight: 700; color: var(--primary); } .cd-o tr.x b { text-decoration: line-through; opacity: .6; }
         @media (max-width: 900px) { .cd { grid-template-columns: 1fr; height: auto; } .cd-l, .cd-m { max-height: 320px; } .cd-bd { grid-template-columns: 1fr; } .cd-yr { display: none; } }
       `}</style>
       <aside className="cd-l">

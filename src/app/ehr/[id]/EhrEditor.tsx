@@ -1027,7 +1027,7 @@ export default function EhrEditor({
                         return (
                           <tr key={i} className="sec">
                             <td colSpan={15}>
-                              <input value={r.name || ''} onChange={e => setCell('orders', i, 'name', e.target.value)} />
+                              <input value={(r.name || '').replace(/[▶◀]/g, '').replace(/\s+/g, ' ').trim()} onChange={e => setCell('orders', i, 'name', e.target.value)} />
                             </td>
                             <td className="x"><button type="button" aria-label="행 삭제" onClick={() => delRow('orders', i)}>×</button></td>
                           </tr>
@@ -1614,9 +1614,9 @@ export default function EhrEditor({
         .ehr .chk label { display: flex; gap: 8px; align-items: center; }
         .ehr .ds .chk input[type='checkbox'] { width: auto; flex: none; border: 0; padding: 0; margin: 0; }
         .ehr .chk label { justify-content: flex-start; text-align: left; white-space: nowrap; }
-        .ehr .ord tr.sec td { background: var(--tl); }
+        .ehr .ord tr.sec td { background: #eef1f6; border-left: 4px solid var(--primary); }
         .ehr .ord tr.sec td.x { background: #fff; }
-        .ehr .ord tr.sec input { font-weight: 800; color: #12303a; }
+        .ehr .ord tr.sec input { font-weight: 700; color: var(--text); }
         .ehr .ord tr.memo input { color: #be185d; }
         .ehr .adds { display: flex; gap: 6px; padding: 8px; }
         .ehr .add { border: 1px solid var(--ln); background: #f8fafc; border-radius: 4px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: #1d4e89; font-family: inherit; cursor: pointer; }

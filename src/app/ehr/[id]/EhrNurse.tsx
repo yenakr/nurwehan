@@ -929,7 +929,7 @@ export default function EhrNurse({
           <tbody>
             {parts.map(({ label, items, kind }) => (
               <Fragment key={label}>
-                <tr className="ns-ocb"><td colSpan={COLS}>▶ {label} ◀</td></tr>
+                <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}<em>{items.length}</em></td></tr>
                 {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">No data to display</td></tr>}
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
@@ -1631,12 +1631,9 @@ export default function EhrNurse({
                   <i />
                   <input value={i.ptNo || ''} readOnly style={{ width: 90 }} aria-label="환자번호" /><input value={i.name || ''} readOnly style={{ width: 70 }} aria-label="환자명" />
                   <i />
-                  <select disabled aria-label="시간 단위"><option>8시간+Actual</option></select>
-                  <select disabled aria-label="표시 개수"><option>15개</option></select>
-                  <select disabled aria-label="정렬"><option>부서별</option></select>
-                  <button type="button" className="ns-fl-ic" aria-label="새로고침" disabled>&#8635;</button>
                   <button type="button" className="ns-fl-ic" aria-label="설정" onClick={() => setFCfg(v => !v)}>&#9881;</button>
                 </div>
+                {fTab === 'obs' && <NurseForm kind="vitals" compact data={data} setData={setData} userName={userName} />}
                 <div className="ns-fl-t" ref={flowRef} hidden={fTab === 'lab' || fTab === 'resp' || fTab === 'civ'}
                   onMouseDown={e => { if ((e.target as HTMLElement).closest('input,button')) return; drag.current = { x: e.clientX, l: e.currentTarget.scrollLeft }; }}
                   onMouseMove={e => { if (drag.current && e.buttons === 1) e.currentTarget.scrollLeft = drag.current.l - (e.clientX - drag.current.x); }}
@@ -1768,22 +1765,14 @@ export default function EhrNurse({
                     <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (!c) { setFCtx(null); return; } const m = window.prompt('메모', c.memo || ''); if (m !== null) setData(d => ({ ...d, memos: d.memos.map(x => (x === c ? { ...x, memo: m } : x)) })); setFCtx(null); }}>메모(O)</button>
                     <button type="button" onClick={() => { fSet(fCtx.it, fCtx.d, fCtx.h, ''); setFCtx(null); }}>입력값 삭제(P)</button>
                     <button type="button" onClick={() => { setFHist(fCtx.it); setFCtx(null); }}>이력조회(Q)</button>
-                    <button type="button" disabled>Trend</button>
                     <button type="button" onClick={() => { const c = fGet(fCtx.it, fCtx.d, fCtx.h); if (c) { setSrSeed({ time: `${fCtx.d} ${fCtx.h}:00`, line: `${fCtx.h}시 ${fCtx.it} ${c.text}${c.memo ? ` (${c.memo})` : ''}` }); openMenu('notes'); } setFCtx(null); }}>SR(간호기록)보내기(S)</button>
                     <button type="button" disabled>SR(간호기록)보내기[다건](R)</button>
                     <hr />
                     {NFG.some(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { setHid([...hid, fCtx.it]); setFCtx(null); }}>항목숨기기(U)</button>}
-                    <button type="button" disabled>항목삭제(V)</button>
                     <hr />
                     {NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it))) && <button type="button" onClick={() => { const cg = NFG.find(c => c.subs.some(x => x.items.includes(fCtx.it)))!; setGrpH(fCtx.h); setGrpI(fCtx.it); openMenu(`grp:${cg.g}`); setFCtx(null); }}>그룹기록(W)</button>}
                     <button type="button" disabled>통증관리 기록시간 일괄 수정(X)</button>
                     <hr />
-                    <button type="button" disabled>주의설정(Y)</button>
-                    <button type="button" disabled>주의설정해제(Z)</button>
-                    <hr />
-                    <button type="button" disabled>Target 설정(A)</button>
-                    <button type="button" disabled>Target 설정취소(G)</button>
-                    <button type="button" disabled>Target 설정관리(E)</button>
                     {vitRow(fCtx.d, fCtx.h)?.auth === '미인증' && <button type="button" onClick={() => { const vr = vitRow(fCtx.d, fCtx.h); setData(dd => ({ ...dd, vitals: dd.vitals.map(x => (x === vr ? { ...x, auth: '' } : x)) })); setFCtx(null); }}>인증저장 (PDA 입력값)</button>}
                   </div>
                 )}
@@ -1814,11 +1803,9 @@ export default function EhrNurse({
                 })()}</div>}
                 <div className="ns-fl-sc">
                   <button type="button" onClick={() => setFCfg(v => !v)}>환자별 항목설정 &rsaquo;</button>
-                  <button type="button" disabled>신체계측 &rsaquo;</button>
                   <button type="button" onClick={() => openMenu('cprrec')}>CPR &rsaquo;</button>
                   <button type="button" onClick={() => openMenu('vitals')}>V/S 참조 &rsaquo;</button>
                   <button type="button" onClick={() => setFTab('io')}>I/O 참조 &rsaquo;</button>
-                  <button type="button" disabled>마취기록지 &rsaquo;</button>
                   <button type="button" onClick={() => openMenu('labres')}>검사결과 &rsaquo;</button>
                   <button type="button" className="ns-fl-end" onClick={() => onClose()}>종료</button>
                 </div>
@@ -2370,7 +2357,8 @@ export default function EhrNurse({
         .ns-nhd .ns-cmp { margin-left: auto; border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
         .ns-otw { overflow-x: auto; }
         .ns-ocs .ns-ot { min-width: 760px; }
-        .ns-ocb td { background: #cfe3e8; color: #1f3b45; text-align: left; font-weight: 800; padding: 5px; letter-spacing: 2px; }
+        .ns-ocb td { background: #eef1f6; color: var(--text); text-align: left; font-weight: 700; padding: 5px 10px; border-left: 4px solid var(--primary) !important; }
+        .ns-ocb td em { font-style: normal; font-weight: 400; color: var(--sub-text); margin-left: 8px; font-size: 12px; }
         .ns-ocq { text-align: center; color: var(--sub-text); width: 34px; }
         .ns-ocn { min-width: 74px; }
         .ns-nr .ns-nbox.ns-nb0 { border: 0; box-shadow: none; padding: 0; background: transparent; }
