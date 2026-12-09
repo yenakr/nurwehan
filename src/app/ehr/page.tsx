@@ -40,7 +40,7 @@ export default async function EhrPage({ searchParams }: { searchParams: Promise<
             </a>
             <a href="/ehr/process" style={{ ...card, borderColor: 'var(--primary)' }}>
               <span style={{ fontSize: 40 }}>📝</span>
-              <b style={{ fontSize: 22 }}>간호과정 연습</b>
+              <b style={{ fontSize: 22 }}>간호과정</b>
               <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>사례 환자를 사정하고 간호진단, 계획, 평가를 작성해 AI 피드백을 받아요.</span>
             </a>
           </div>
