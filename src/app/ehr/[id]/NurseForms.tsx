@@ -13,7 +13,7 @@ const nowStr = () => { const t = vnow(); return `${p2(t.getHours())}:${p2(t.getM
 const stamp = (d: string, t: string) => `${d.slice(5)} ${t}`;
 
 type Kind = 'vitals' | 'bst' | 'mat' | 'nact';
-type Props = { kind: Kind; data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string };
+type Props = { kind: Kind; data: ChartData; setData: Dispatch<SetStateAction<ChartData>>; userName: string; compact?: boolean };
 
 const num = (v: string) => (v.trim() === '' ? NaN : Number(v));
 
@@ -28,7 +28,7 @@ const LIMITS: Record<string, { min: number; max: number; lo?: number; hi?: numbe
   glu: { min: 10, max: 900, lo: 70, hi: 250, label: '혈당' },
 };
 
-export default function NurseForm({ kind, data, setData, userName }: Props) {
+export default function NurseForm({ kind, data, setData, userName, compact }: Props) {
   const [date, setDate] = useState(todayStr);
   const [time, setTime] = useState(nowStr);
   const [f, setF] = useState<Record<string, string>>({});
@@ -116,7 +116,7 @@ export default function NurseForm({ kind, data, setData, userName }: Props) {
   };
 
   return (
-    <div className="nf">
+    <div className={compact ? 'nf nf-c' : 'nf'}>
       <div className="nf-time">
         {kind !== 'vitals' && <label>일자<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>}
         <label>시간<input type="time" value={time} onChange={e => setTime(e.target.value)} /></label>
@@ -235,6 +235,7 @@ export default function NurseForm({ kind, data, setData, userName }: Props) {
         <button type="button" className="go" onClick={save}>저장</button>
       </div>
 
+      {!compact && <>
       <h4>최근 기록</h4>
       <table className="nf-t">
         <thead>
@@ -257,8 +258,11 @@ export default function NurseForm({ kind, data, setData, userName }: Props) {
           {recent.length === 0 && <tr><td colSpan={8} className="nf-none">No data to display</td></tr>}
         </tbody>
       </table>
+      </>}
 
       <style>{`
+        .nf-c { padding: 8px 12px !important; gap: 8px !important; flex-direction: row !important; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid var(--border); background: #f8fafc; }
+        .nf-c .nf-time { margin: 0; }
         .nf { padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
         .nf h4 { margin: 6px 0 0; font-size: 13px; color: var(--sub-text); }
         .nf-time { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
