@@ -37,6 +37,7 @@ import { StaffWin, DocReqWin, RichMemo } from './NurseExtras';
 import { DEPTS, buildDirectory } from '../directory';
 import { confirmDialog } from '@/components/Dialog';
 import Rules from './Rules';
+import FlowTrend, { type TSeries } from './FlowTrend';
 import { MealQuery, BloodMgmt } from './MealBlood';
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
@@ -564,15 +565,19 @@ export default function EhrNurse({
   const FH = fShift === 'D' ? ALLH.slice(7, 15) : fShift === 'E' ? ALLH.slice(15, 23) : fShift === 'N' ? [...ALLH.slice(23), ...ALLH.slice(0, 7)] : ALLH;
   const todayS = (() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; })();
   const addD = (ds: string, n: number) => { const t = new Date(`${ds}T00:00:00`); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+  const [fRange, setFRange] = useState<'all' | '1' | '3' | '7'>('all');
+  const [fMet, setFMet] = useState<'bt' | 'bp' | 'hr' | 'rr' | 'spo2'>('bt');
+  const [fHide, setFHide] = useState(false);
   const FDAYS = useMemo(() => {
     const a0 = (data.info.admit || '').slice(0, 10);
     let st = /^\d{4}-\d{2}-\d{2}$/.test(a0) ? a0 : addD(todayS, -6);
     if (st < addD(todayS, -13)) st = addD(todayS, -13);
+    if (fRange !== 'all' && st < addD(todayS, -(Number(fRange) - 1))) st = addD(todayS, -(Number(fRange) - 1));
     const out: string[] = [];
     for (let x = st; x <= addD(todayS, 1); x = addD(x, 1)) out.push(x);
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.info.admit, todayS]);
+  }, [data.info.admit, todayS, fRange]);
   const FCOLS = FDAYS.flatMap(d => FH.map(h => ({ d, h })));
   const flowRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; l: number } | null>(null);
@@ -666,7 +671,23 @@ export default function EhrNurse({
   const SHIFT_H: Record<'D' | 'E' | 'N', string[]> = { D: ALLH.slice(7, 15), E: ALLH.slice(15, 23), N: [ALLH[23], ...ALLH.slice(0, 7)] };
   const SUM_AT: Record<string, 'D' | 'E' | 'N'> = fShift === 'all' ? { '14': 'D', '22': 'E', '23': 'N' } : fShift === 'D' ? { '14': 'D' } : fShift === 'E' ? { '22': 'E' } : { '06': 'N' };
   type FRc = { d: string; h: string; sum?: 'D' | 'E' | 'N' };
-  const FR: FRc[] = FDAYS.flatMap(d => FH.flatMap(h => [{ d, h } as FRc, ...(SUM_AT[h] ? [{ d, h, sum: SUM_AT[h] } as FRc] : [])]));
+  const hasAt = (d: string, h: string) => !!vitRow(d, h) || data.memos.some(m => (m.type === 'flow' || m.type === 'fcaut') && m.date === d && m.hour === h) || (d === todayS && Number(h) === vnow().getHours());
+  const FR: FRc[] = FDAYS.flatMap(d => FH.flatMap(h => [...(!fHide || hasAt(d, h) ? [{ d, h } as FRc] : []), ...(SUM_AT[h] && (!fHide || SHIFT_H[SUM_AT[h]].some(x => hasAt(d, x))) ? [{ d, h, sum: SUM_AT[h] } as FRc] : [])]));
+  const trendItems: Record<string, string[]> = { bt: ['체온 (℃)'], bp: ['수축기혈압', '이완기혈압'], hr: ['맥박 (회/분)'], rr: ['호흡 (회/분)'], spo2: ['SpO2 (%)'] };
+  const trendSeries: TSeries[] = (trendItems[fMet] || []).map(it => {
+    const t = tgtOf(it);
+    const pts = FDAYS.flatMap((d, k) => ALLH.flatMap(h => { const v = vitAt(it, d, h); const n = Number(v); return v !== '' && !Number.isNaN(n) ? [{ x: k * 24 + Number(h), y: n, d, h }] : []; }));
+    return { name: FLB[it] || it, pts, lo: t && t.lo !== '' ? Number(t.lo) : undefined, hi: t && t.hi !== '' ? Number(t.hi) : undefined };
+  });
+  const pickCell = (d: string, h: string) => {
+    if (fShift !== 'all' && !FH.includes(h)) setFShift('all');
+    if (fHide) setFHide(false);
+    setTimeout(() => {
+      const el = flowRef.current; if (!el) return;
+      const k = FDAYS.indexOf(d); const per = 24 + 3;
+      el.scrollLeft = Math.max(0, (k * per + Number(h)) * 52 - el.clientWidth / 2);
+    }, 30);
+  };
   const sumItem = (it: string, d: string, sh: 'D' | 'E' | 'N') => SHIFT_H[sh].reduce((a, h) => a + fNum(it, d, h), 0);
   const sumAny = (it: string, d: string, sh: 'D' | 'E' | 'N') => SHIFT_H[sh].some(h => fGet(it, d, h));
   const hdOf = (d: string) => { const a0 = (data.info.admit || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(a0) || visit || d < a0) return 0; return Math.round((new Date(`${d}T00:00:00`).getTime() - new Date(`${a0}T00:00:00`).getTime()) / 864e5) + 1; };
@@ -1672,8 +1693,20 @@ export default function EhrNurse({
                   <i />
                   <input value={i.ptNo || ''} readOnly style={{ width: 90 }} aria-label="환자번호" /><input value={i.name || ''} readOnly style={{ width: 70 }} aria-label="환자명" />
                   <i />
+                  <span className="ns-fl-rg">
+                    {([['1', '오늘'], ['3', '3일'], ['7', '7일'], ['all', '전체']] as const).map(([k, l]) => <button key={k} type="button" className={fRange === k ? 'ns-on' : ''} onClick={() => setFRange(k)}>{l}</button>)}
+                    <button type="button" className={fHide ? 'ns-on' : ''} onClick={() => setFHide(v => !v)}>빈 시간 접기</button>
+                  </span>
                   <button type="button" className="ns-fl-ic" aria-label="설정" onClick={() => setFCfg(v => !v)}>&#9881;</button>
                 </div>
+                {fTab === 'obs' && (
+                  <div className="ns-ftr">
+                    <div className="ns-fl-b">
+                      {([['bt', '체온'], ['bp', '혈압'], ['hr', '맥박'], ['rr', '호흡'], ['spo2', 'SpO2']] as const).map(([k, l]) => <button key={k} type="button" className={fMet === k ? 'ns-on' : ''} onClick={() => setFMet(k)}>{l}</button>)}
+                    </div>
+                    <FlowTrend series={trendSeries} days={FDAYS} onPick={pickCell} />
+                  </div>
+                )}
                 {fTab === 'obs' && <NurseForm kind="vitals" compact data={data} setData={setData} userName={userName} />}
                 <div className="ns-fl-t" ref={flowRef} hidden={fTab === 'lab' || fTab === 'resp' || fTab === 'civ'}
                   onMouseDown={e => { if ((e.target as HTMLElement).closest('input,button')) return; drag.current = { x: e.clientX, l: e.currentTarget.scrollLeft }; }}
@@ -1760,7 +1793,7 @@ export default function EhrNurse({
                             return (
                               <tr key={g.g}>
                                 <th className="ns-fl-g1">{tog}</th>
-                                <th className="ns-fl-c ns-fl-c2">{g.items.length}개 항목 (접힘)</th>
+                                <th className="ns-fl-c ns-fl-c2">(접힘)</th>
                                 <td colSpan={FR.length} style={{ cursor: 'default' }} />
                               </tr>
                             );
@@ -2300,6 +2333,7 @@ export default function EhrNurse({
         .ns-rt th { background: #f6f8fb; }
         .ns-rtn th, .ns-rtn td { white-space: nowrap; padding: 3px 3px; font-size: 11.5px; }
         .ns-nfsec .ns-rt { margin-top: 0; } .ns-nfsec .ns-rt th, .ns-nfsec .ns-rt td { border: 0; border-top: 1px solid #eef2f6; padding: 3px 4px; } .ns-nfsec .ns-rt th { background: none; border-top: 0; border-bottom: 1px solid var(--border); }
+        .ns-ftr { padding: 6px 8px 0; display: flex; flex-direction: column; gap: 6px; } .ns-fl-rg { display: inline-flex; gap: 4px; margin-left: 8px; } .ns-fl-rg button { padding: 2px 9px; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; font-size: 12.5px; } .ns-fl-rg button.ns-on { background: var(--primary); border-color: var(--primary); color: #fff; }
         .ns-fl-t { overflow: auto; cursor: grab; user-select: none; max-height: 70vh; }
         .ns-fl-t:active { cursor: grabbing; }
         .ns-fl .ns-fl-c { position: sticky; left: 0; z-index: 2; background: #f6f8fb; min-width: 150px; text-align: left; }
