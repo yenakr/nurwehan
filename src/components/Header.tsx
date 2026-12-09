@@ -197,7 +197,7 @@ export default function Header() {
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <ThemePicker />
+          {(pathname === '/ehr' || pathname.startsWith('/ehr/')) && <ThemePicker />}
           {!loading && (
             isLoggedIn ? (
               <>

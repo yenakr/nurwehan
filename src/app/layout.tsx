@@ -33,6 +33,7 @@ export const viewport: Viewport = {
 };
 
 import { THEME_BOOT } from "@/components/theme";
+import ThemeSync from "@/components/ThemeSync";
 import Header from "@/components/Header";
 import DialogHost from "@/components/Dialog";
 import BottomNav from "@/components/BottomNav";
@@ -50,6 +51,7 @@ export default function RootLayout({
           <Header />
           {children}
         </div>
+        <ThemeSync />
         <BottomNav />
         <DialogHost />
       </body>

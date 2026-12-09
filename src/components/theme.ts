@@ -14,10 +14,13 @@ export const THEMES = [
   { id: 'slate', name: '회색', p: '#475569', h: '#334155', b1: '#3a4452', b2: '#262d38' },
 ] as const;
 export const THEME_KEY = 'nw.theme';
+// 테마는 EHR 화면에만 적용한다. 다른 화면은 기본 색을 쓴다.
+export const isEhrPath = (p: string) => p === '/ehr' || p.startsWith('/ehr/');
 export function applyTheme(id: string) {
-  const t = THEMES.find(x => x.id === id) || THEMES[0];
   const s = document.documentElement.style;
+  if (!isEhrPath(location.pathname)) { ['--primary', '--primary-hover', '--bar-1', '--bar-2'].forEach(k => s.removeProperty(k)); return; }
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
   s.setProperty('--primary', t.p); s.setProperty('--primary-hover', t.h); s.setProperty('--bar-1', t.b1); s.setProperty('--bar-2', t.b2);
 }
 // 첫 화면이 깜빡이지 않도록 head에서 먼저 실행하는 코드
-export const THEME_BOOT = `try{var i=localStorage.getItem('${THEME_KEY}');var T=${JSON.stringify(THEMES)};for(var k=0;k<T.length;k++){if(T[k].id===i){var s=document.documentElement.style;s.setProperty('--primary',T[k].p);s.setProperty('--primary-hover',T[k].h);s.setProperty('--bar-1',T[k].b1);s.setProperty('--bar-2',T[k].b2);}}}catch(e){}`;
+export const THEME_BOOT = `try{if(!/^\\/ehr(\\/|$)/.test(location.pathname))throw 0;var i=localStorage.getItem('${THEME_KEY}');var T=${JSON.stringify(THEMES)};for(var k=0;k<T.length;k++){if(T[k].id===i){var s=document.documentElement.style;s.setProperty('--primary',T[k].p);s.setProperty('--primary-hover',T[k].h);s.setProperty('--bar-1',T[k].b1);s.setProperty('--bar-2',T[k].b2);}}}catch(e){}`;
