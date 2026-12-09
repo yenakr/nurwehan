@@ -60,7 +60,7 @@ function OrdersView({ data }: { data: ChartData }) {
           const list = med ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items;
           return (
             <Fragment key={label}>
-              <tr className="b"><td colSpan={8}>{label.replace(/ /g, '')}<em>{items.length}</em></td></tr>
+              <tr className="b"><td colSpan={8}>{label.replace(/ /g, '')}</td></tr>
               {list.length === 0 && <tr><td colSpan={8} className="none">No data to display</td></tr>}
               {list.map((it, k) => {
                 const o = it.r; const stop = o.pri === 'D/C' || o.st === '취소'; seq += 1;
