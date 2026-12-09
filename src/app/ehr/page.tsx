@@ -24,8 +24,8 @@ export default async function EhrPage({ searchParams }: { searchParams: Promise<
     const card = { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, minHeight: 280, padding: 32, borderRadius: 16, background: 'var(--background)', border: '2px solid var(--border)', textDecoration: 'none', color: 'inherit' } as const;
     return (
       <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', display: 'grid', alignItems: 'center', padding: '28px 0' }}>
-        <div className="container" style={{ maxWidth: 980, width: '100%' }}>
-          <style>{`.ehrPick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } @media (max-width: 700px) { .ehrPick { grid-template-columns: 1fr; } }`}</style>
+        <div className="container" style={{ maxWidth: 1100, width: '100%' }}>
+          <style>{`.ehrPick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } @media (max-width: 700px) { .ehrPick { grid-template-columns: 1fr; } }`}</style>
           <h1 style={{ margin: '0 0 22px', fontSize: 24, textAlign: 'center' }}>어떤 EHR로 연습할까요?</h1>
           <div className="ehrPick">
             <a href="/ehr?go=1" style={{ ...card, borderColor: 'var(--primary)' }}>
@@ -37,6 +37,11 @@ export default async function EhrPage({ searchParams }: { searchParams: Promise<
               <span style={{ fontSize: 40 }}>🎯</span>
               <b style={{ fontSize: 22 }}>핵심술기 EHR</b>
               <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>술기 시나리오를 수행하고 체크리스트와 AI 피드백으로 채점해요.</span>
+            </a>
+            <a href="/ehr/process" style={{ ...card, borderColor: 'var(--primary)' }}>
+              <span style={{ fontSize: 40 }}>📝</span>
+              <b style={{ fontSize: 22 }}>간호과정 연습</b>
+              <span style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>사례 환자를 사정하고 간호진단, 계획, 평가를 작성해 AI 피드백을 받아요.</span>
             </a>
           </div>
         </div>
