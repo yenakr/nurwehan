@@ -359,6 +359,11 @@ export default function EhrNurse({
   const isoName = i.iso && !/^(없음|해당 없음|무|-)$/.test(i.iso.trim()) ? i.iso : '';
   const [isoOpen, setIsoOpen] = useState(false);
   const [bodyOpen, setBodyOpen] = useState(true);
+  const PCARDS: [string, string][] = [['body', '기본 신체사항 및 활력징후'], ['addr', '주소 및 연락처'], ['docmemo', '진료메모'], ['nurcomm', '간호 의사소통']];
+  const [pcOn, setPcOn] = useState<Record<string, boolean>>({ body: true, addr: true, docmemo: true, nurcomm: true });
+  const [pcDlg, setPcDlg] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => { try { const j = localStorage.getItem('ns.pcards'); if (j) setPcOn(o => ({ ...o, ...JSON.parse(j) })); } catch { /* 읽기 불가 */ } }, []);
+  const pcSave = (v: Record<string, boolean>) => { setPcOn(v); try { localStorage.setItem('ns.pcards', JSON.stringify(v)); } catch { /* 저장 불가 */ } };
   useEffect(() => {
     if (!isoName) { setIsoOpen(false); return; }
     try { setIsoOpen(sessionStorage.getItem(`ehr.iso.${caseId}`) !== isoName); } catch { setIsoOpen(true); }
@@ -1166,8 +1171,9 @@ export default function EhrNurse({
             {(() => {
               const v = [...data.vitals].filter(r => r.time).sort((x, y) => (x.at || x.time || '').localeCompare(y.at || y.time || '')).slice(-1)[0];
               const kg = (i.weight || '').replace(/[^\d.]/g, '');
-              return (
-                <div className="ns-bpx">
+              return (<>
+                <div className="ns-bpx ns-pcs"><button type="button" className="ns-pcb" onClick={() => setPcDlg({ ...pcOn })}>환자정보 설정</button></div>
+                {pcOn.body && <div className="ns-bpx">
                   <button type="button" className="ns-bph" onClick={() => setBodyOpen(o => !o)} aria-expanded={bodyOpen}>기본신체사항 및 활력징후<span>{bodyOpen ? '\u25B2' : '\u25BC'}</span></button>
                   {bodyOpen && (
                     <dl>
@@ -1177,8 +1183,14 @@ export default function EhrNurse({
                       <dt>SpO2</dt><dd>{v?.spo2 ? `${v.spo2}%` : ''}</dd>
                     </dl>
                   )}
-                </div>
-              );
+                </div>}
+                {pcOn.addr && <div className="ns-bpx">
+                  <div className="ns-bph" style={{ cursor: 'default' }}>주소 및 연락처</div>
+                  <dl className="ns-adl">
+                    {([['주소', 'addr'], ['휴대폰', 'mobile'], ['집전화', 'tel']] as const).map(([lb, k]) => <Fragment key={k}><dt>{lb}</dt><dd><input aria-label={lb} value={i[k] || ''} onChange={e => setData(d => ({ ...d, info: { ...d.info, [k]: e.target.value } }))} /></dd></Fragment>)}
+                  </dl>
+                </div>}
+              </>);
             })()}
             {(() => {
               const labs: { k: string; c: string; t: string }[] = [
@@ -1212,18 +1224,18 @@ export default function EhrNurse({
           </div>
           <div className="ns-ngrp"><button type="button" className="ns-gh" onClick={() => tg('m0')}>메모<em>{fold.m0 ? '▸' : '▾'}</em></button></div>
           {!fold.m0 && <>
-          <div className="ns-nbox ns-mbox ns-mdoc">
+          {pcOn.docmemo && <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모</button>
             {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}</p>)}
             {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
-          </div>
-          <div className="ns-nbox ns-mbox ns-mnur">
+          </div>}
+          {pcOn.nurcomm && <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통</button>
             {<>
               {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}</p>)}
               {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
             </>}
-          </div>
+          </div>}
           </>}
           <div className="ns-nbox ns-duty">
             <div className="ns-nd3">
@@ -1305,6 +1317,24 @@ export default function EhrNurse({
           </div>
         </aside>
 
+        {pcDlg && (
+          <div className="ns-pcd" role="dialog" aria-label="환자정보 설정" onClick={() => setPcDlg(null)}>
+            <div onClick={e => e.stopPropagation()}>
+              <b>환자정보 설정</b>
+              {([['환자정보 및 질환정보', ['body', 'addr']], ['메모', ['docmemo', 'nurcomm']]] as const).map(([g, ks]) => (
+                <fieldset key={g}><legend>{g}</legend>
+                  {ks.map(k => <label key={k}><input type="checkbox" checked={!!pcDlg[k]} onChange={e => setPcDlg({ ...pcDlg, [k]: e.target.checked })} />{PCARDS.find(x => x[0] === k)?.[1]}</label>)}
+                </fieldset>
+              ))}
+              <div className="ns-pcf">
+                <button type="button" onClick={() => setPcDlg({ body: true, addr: true, docmemo: true, nurcomm: true })}>초기화</button>
+                <span />
+                <button type="button" onClick={() => setPcDlg(null)}>취소</button>
+                <button type="button" className="ns-pcy" onClick={() => { pcSave(pcDlg); setPcDlg(null); }}>적용</button>
+              </div>
+            </div>
+          </div>
+        )}
         <main className={`ns-nc ${actOn ? 'ns-nca' : ''}`}>
           <div className="ns-nhd">
             <span>처방조회</span>
@@ -2189,6 +2219,9 @@ export default function EhrNurse({
         .ns-nph .ns-nsx { color: #cbd5e1; font-size: 12px; }
         .ns-nph .ns-nno .ns-nsum { margin-left: 5px; padding: 0 4px; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
         .ns-nph .ns-nno { margin-left: auto; font-size: 12px; font-weight: 700; color: #e8c97a; border: 1px solid rgba(232,201,122,.5); border-radius: 4px; padding: 1px 7px; }
+        .ns-pcs { padding: 6px 12px; text-align: right; } .ns-pcb { border: 0; background: none; color: var(--sub-text); font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; }
+        .ns-adl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; padding: 0 12px 10px; font-size: 12.5px; } .ns-adl dt { color: var(--sub-text); align-self: center; } .ns-adl dd { margin: 0; } .ns-adl input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--border); padding: 2px 0; font-size: 12.5px; background: transparent; }
+        .ns-pcd { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; } .ns-pcd > div { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; width: 320px; max-width: 92vw; display: flex; flex-direction: column; gap: 8px; } .ns-pcd fieldset { border: 1px solid var(--border); border-radius: 4px; margin: 0; padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .ns-pcd legend { font-size: 12px; color: var(--sub-text); padding: 0 4px; } .ns-pcd label { display: flex; gap: 6px; align-items: center; } .ns-pcf { display: flex; gap: 6px; margin-top: 4px; } .ns-pcf span { flex: 1; } .ns-pcf button { padding: 4px 12px; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; } .ns-pcf .ns-pcy { background: var(--primary); color: #fff; border-color: var(--primary); }
         .ns-bpx { border-top: 1px solid var(--border); } .ns-bph { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-weight: 700; color: var(--primary); cursor: pointer; font-size: 13px; } .ns-bph span { font-size: 10px; }
         .ns-bpx dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 10px; margin: 0; padding: 0 12px 10px; font-size: 12.5px; } .ns-bpx dt { color: var(--sub-text); } .ns-bpx dd { margin: 0; font-weight: 600; min-height: 1em; }
         .ns-nkv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; font-size: 13px; }
