@@ -110,7 +110,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dietmgt', label: '식사발행' },
   { id: 'mealq', label: '식사내역조회' },
   { id: 'rules', label: '규정집' },
-  { id: 'proc', label: '간호과정' },
+  { id: 'proc', label: '작성 화면' },
   { id: 'bloodmg', label: '혈액관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
   { id: 'wl:work', label: '간호단위 WORKLIST' },
@@ -1076,6 +1076,7 @@ export default function EhrNurse({
         <b>홈</b>
         <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 1); setCat(''); setMq(''); }}>메뉴 ▾</button>
         <input className="ns-mq" placeholder="메뉴찾기" aria-label="메뉴찾기" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
+        {procNode && <button type="button" className={`ns-pwb ${win === 'proc' ? 'ns-on' : ''}`} onClick={() => (win === 'proc' ? onClose() : openMenu('proc'))}>작성 화면</button>}
         {mOpen >= 1 && <button type="button" className={`ns-wk ${mOpen === 2 ? 'ns-on' : ''}`} onClick={() => setMOpen(mOpen === 2 ? 1 : 2)}>업무</button>}
         {mOpen === 2 && <span className="ns-sepv" />}
         {mOpen === 2 && CATS.map(c => <button key={c.name} type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button>)}
@@ -1117,7 +1118,7 @@ export default function EhrNurse({
           <span className={!win ? 'ns-on' : ''}>
             <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>To-Do List</button>
           </span>
-          {tabs.filter(id => id !== 'todo').map(id => (
+          {tabs.filter(id => id !== 'todo' && id !== 'proc').map(id => (
             <span key={id} className={win === id || win2 === id ? 'ns-on' : ''}>
               <button type="button" title={win === id ? '누르면 최소화' : '누르면 열기'} onClick={() => { if (win === id) onClose(); else openMenu(id); }}>{winLabel(id)}</button>
               {win2 === id && <button type="button" aria-label="분할 해제" title="분할 해제" onClick={() => setWin2(null)}>▢</button>}
@@ -2586,6 +2587,8 @@ export default function EhrNurse({
         .ns-nwin header button { color: #fff; font-size: 22px; line-height: 1; padding: 0 6px; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
+        .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .ns-pwb { margin-left: 8px; padding: 4px 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-pwb.ns-on { outline: 2px solid #fff; outline-offset: -4px; }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }
         .ns-nwb > .ns-fl { flex: 1 1 auto; min-height: 0; padding-bottom: 0; }
         .ns-nwb > .ns-fl > .ns-fl-t { flex: 1 1 auto; max-height: none; min-height: 0; }
