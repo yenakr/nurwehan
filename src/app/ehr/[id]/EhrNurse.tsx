@@ -110,7 +110,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dietmgt', label: '식사발행' },
   { id: 'mealq', label: '식사내역조회' },
   { id: 'rules', label: '규정집' },
-  { id: 'proc', label: '작성 화면' },
+  { id: 'proc', label: '간호과정' },
   { id: 'bloodmg', label: '혈액관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
   { id: 'wl:work', label: '간호단위 WORKLIST' },
@@ -1076,7 +1076,7 @@ export default function EhrNurse({
         <b>홈</b>
         <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 1); setCat(''); setMq(''); }}>메뉴 ▾</button>
         <input className="ns-mq" placeholder="메뉴찾기" aria-label="메뉴찾기" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
-        {procNode && <button type="button" className={`ns-pwb ${win === 'proc' ? 'ns-on' : ''}`} onClick={() => (win === 'proc' ? onClose() : openMenu('proc'))}>작성 화면</button>}
+        {procNode && <button type="button" className={`ns-pwb ${win === 'proc' ? 'ns-on' : ''}`} onClick={() => (win === 'proc' ? onClose() : openMenu('proc'))}>간호과정</button>}
         {mOpen >= 1 && <button type="button" className={`ns-wk ${mOpen === 2 ? 'ns-on' : ''}`} onClick={() => setMOpen(mOpen === 2 ? 1 : 2)}>업무</button>}
         {mOpen === 2 && <span className="ns-sepv" />}
         {mOpen === 2 && CATS.map(c => <button key={c.name} type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button>)}
