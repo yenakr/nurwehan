@@ -35,6 +35,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
   const sheet: Sheet = rev && proc.rev ? proc.rev.sheet : proc.work;
   const setSheet = (fn: (s: Sheet) => Sheet) => upd(p => (p.phase === 'rev' && p.rev ? { ...p, rev: { ...p.rev, sheet: fn(p.rev.sheet) } } : { ...p, work: fn(p.work) }));
   const post = proc.post;
+  const own = post && !(c && c.items.length); // 사례를 직접 쓰는 사후 평가
   const step = proc.step;
   const locked = !!proc.locked && proc.phase === 'work';
   const frozen = proc.phase === 'fb' || proc.phase === 'end';
@@ -65,10 +66,10 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
   // 단계별로 빠진 곳
   const miss = (s: Sheet, upto: number): string[] => {
     const m: string[] = [];
-    if (upto >= 0 && !(post ? s.assess.caseText.trim() : s.assess.picks.length)) m.push(post ? '사정: 사례 자료' : '사정: 자료 선택');
+    if (upto >= 0 && !(own ? s.assess.caseText.trim() : s.assess.picks.length)) m.push(own ? '사정: 사례 자료' : '사정: 자료 선택');
     if (upto >= 0 && !(s.assess.subj.trim() || s.assess.obj.trim())) m.push('사정: 자료 기록');
     if (upto >= 1 && !s.dx.text.trim()) m.push('진단: 간호진단');
-    if (upto >= 1 && !(post ? s.dx.note.trim() : s.dx.basis.length)) m.push('진단: 근거 자료');
+    if (upto >= 1 && !(own ? s.dx.note.trim() : s.dx.basis.length)) m.push('진단: 근거 자료');
     if (upto >= 2) {
       if (!s.plan.goal.trim()) m.push('계획: 목표');
       if (!s.plan.indicator.trim() || !s.plan.target.trim()) m.push('계획: 측정 기준');
@@ -157,7 +158,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
         <h4>제출 완료</h4>
         {proc.fb && <><h5>AI 피드백</h5><FbView fb={proc.fb} /></>}
         <h5>{post ? '제출한 내용' : '처음 목표'}</h5>
-        <Summary s={proc.locked?.sheet || proc.draft?.sheet || sheet} />
+        <Summary s={post ? proc.draft?.sheet || sheet : proc.locked?.sheet || proc.draft?.sheet || sheet} />
         {!post && proc.rev && <><h5>수정본</h5><Summary s={proc.rev.sheet} /></>}
       </div>
     );
@@ -165,7 +166,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
       <div className="pp-sec">
         <h4>1. 사정</h4>
         {Guide()}
-        {post ? (
+        {own ? (
           <>
             <label>사례 자료</label>
             {T(a.caseText, v => setSheet(s => ({ ...s, assess: { ...s.assess, caseText: v } })), 6, '')}
@@ -193,7 +194,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
         {Guide()}
         <label>간호진단</label>
         {I(dx.text, v => setSheet(s => ({ ...s, dx: { ...s.dx, text: v } })), '')}
-        {!post && (
+        {!own && (
           <>
             <label>근거 자료</label>
             {picked.length ? picked.map(i => (
@@ -201,7 +202,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
             )) : <p className="pp-mute">사정에서 고른 자료 없음</p>}
           </>
         )}
-        <label>{post ? '근거 자료와 설명' : '근거 설명'}</label>
+        <label>{own ? '근거 자료와 설명' : '근거 설명'}</label>
         {T(dx.note, v => setSheet(s => ({ ...s, dx: { ...s.dx, note: v } })), 3)}
       </div>
     );
@@ -226,7 +227,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
           </div>
         ))}
         {!ro && pl.ivs.length < 8 && <button type="button" className="pp-b" onClick={() => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: [...s.plan.ivs, { text: '', why: '' }] } }))}>중재 추가</button>}
-        {!post && !proc.locked && !rev && (
+        {!own && !proc.locked && !rev && (
           <div className="pp-row"><button type="button" className="pp-b pri" disabled={miss(sheet, 2).length > 0} onClick={submitPlan}>진단과 계획 제출</button>
             {miss(sheet, 2).length > 0 && <span className="pp-mute">빠진 곳: {miss(sheet, 2).join(', ')}</span>}</div>
         )}
@@ -238,7 +239,7 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
         {Guide()}
         <h5>계획한 중재</h5>
         <ol className="pp-ol">{(proc.locked?.sheet.plan.ivs || sheet.plan.ivs).filter(i => i.text.trim()).map((i, k) => <li key={k}>{i.text}</li>)}</ol>
-        {!post && (
+        {!own && (
           <>
             {!proc.locked && !rev && <p className="pp-mute">계획 제출 후 열려요.</p>}
             {(proc.locked || rev) && (
@@ -266,18 +267,18 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
       <div className="pp-sec">
         <h4>5. 평가</h4>
         {Guide()}
-        {!post && (
+        {!own && (
           <div className="pp-goal"><b>{rev ? '현재 목표' : '처음 목표'}</b>
             <p>{goalSheet.plan.goal || '(목표 없음)'}</p>
             <p className="pp-mute">{goalSheet.plan.indicator} {goalSheet.plan.target}, 평가 시각 {goalSheet.plan.evalAt || '-'}</p>
             {rev && proc.locked && <p className="pp-mute">처음 목표: {proc.locked.sheet.plan.goal}</p>}</div>
         )}
-        {!post && shownSegs.filter(s => s.kind === 're').map(s => <Seg key={s.id} s={s} />)}
-        {!post && !shownSegs.some(s => s.kind === 're') && <p className="pp-mute">열린 재평가 자료 없음</p>}
-        {!post && nextSeg && !rev && <div className="pp-row"><button type="button" className="pp-b" onClick={() => setClock(dayOf(nextSeg.at))}>시간 경과 ({nextSeg.at}까지)</button><span className="pp-mute">현재 {clockHM}</span></div>}
+        {!own && shownSegs.filter(s => s.kind === 're').map(s => <Seg key={s.id} s={s} />)}
+        {!own && !shownSegs.some(s => s.kind === 're') && <p className="pp-mute">열린 재평가 자료 없음</p>}
+        {!own && nextSeg && !rev && <div className="pp-row"><button type="button" className="pp-b" onClick={() => setClock(dayOf(nextSeg.at))}>시간 경과 ({nextSeg.at}까지)</button><span className="pp-mute">현재 {clockHM}</span></div>}
         <label>목표 달성 여부</label>
         <div className="pp-rad">{(['달성', '부분 달성', '미달성'] as const).map(j => <label key={j}><input type="radio" name="pj" disabled={frozen} checked={sheet.ev.judge === j} onChange={() => setSheet(s => ({ ...s, ev: { ...s.ev, judge: j } }))} />{j}</label>)}</div>
-        <label>{post ? '재평가 자료와 판단 근거' : '판단 근거 (처음 목표와 재평가 자료를 비교해요)'}</label>
+        <label>{own ? '재평가 자료와 판단 근거' : '판단 근거 (처음 목표와 재평가 자료를 비교해요)'}</label>
         {T(sheet.ev.basis, v => setSheet(s => ({ ...s, ev: { ...s.ev, basis: v } })), 4)}
         <label>앞으로의 계획</label>
         {T(sheet.ev.later, v => setSheet(s => ({ ...s, ev: { ...s.ev, later: v } })), 3)}
@@ -299,10 +300,10 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
       {open && (
         <aside className="pp">
           <div className="pp-h">
-            <div><b>간호과정 연습</b><span>{c ? c.title : ''}{!post && c ? `, ${c.name} ${c.age}/${c.sex}` : ''}</span></div>
+            <div><b>간호과정 연습</b><span>{c ? c.title : ''}{!own && c ? `, ${c.name} ${c.age}/${c.sex}` : ''}</span></div>
             <button type="button" className="pp-x" onClick={() => setOpen(false)}>접기</button>
           </div>
-          <div className="pp-ph">{phaseLabel}{!post && <>{proc.ai ? ' | AI 피드백' : ''}</>}{c && !post ? <> | 현재 {clockHM}</> : null}</div>
+          <div className="pp-ph">{phaseLabel}{!post && <>{proc.ai ? ' | AI 피드백' : ''}</>}{c && !own ? <> | 현재 {clockHM}</> : null}</div>
           {(proc.phase === 'work' || rev) && (
             <nav className="pp-st">{STEPS.map((n, k) => (
               <button key={n} type="button" className={step === k ? 'on' : ''} onClick={() => goStep(k)}>{k + 1} {n}{k <= 2 && locked ? ' (제출)' : k < 4 && stepDone(k) ? ' ✓' : ''}</button>
