@@ -54,14 +54,15 @@ export async function POST(req: Request) {
   if (findPhi({ draft, first }).length) return NextResponse.json({ error: 'phi' }, { status: 422 });
   const shown = Array.isArray(b?.shown) ? (b.shown as unknown[]).map(String) : [];
   const segs = c.segs.filter(s => shown.includes(s.id));
-  const pick = (s: Sheet) => c.items.filter(i => s.assess.picks.includes(i.id)).map(i => i.text);
+  const pick = (s: Sheet) => [...c.items.filter(i => s.assess.picks.includes(i.id)).map(i => i.text), ...s.assess.cites.map(x => `(${x.g}, ${x.src}) ${x.text}`)];
+  const basisOf = (s: Sheet) => [...c.items.filter(i => s.dx.basis.includes(i.id)).map(i => i.text), ...s.assess.cites.filter(x => s.dx.basis.includes(x.id)).map(x => x.text)];
   const txt = [
     `[환자 사례] ${c.title}, ${c.age}세 ${c.sex === 'F' ? '여' : '남'}, ${c.dx}`,
     `[초기 자료]\n${c.items.map(i => `- (${i.g}) ${i.text}`).join('\n')}`,
     `[공개된 수행, 재평가 자료]\n${segs.length ? segs.map(s => `${s.title}\n${s.lines.map(l => `- ${l}`).join('\n')}`).join('\n') : '(없음)'}`,
     `[처음 세운 목표] ${first.plan.goal} / 지표 ${first.plan.indicator} / 목표 수준 ${first.plan.target} / 평가 시각 ${first.plan.evalAt}`,
     `[학생 초안]\n사정: 선택한 자료 ${pick(draft).join(' | ') || '(없음)'}\n  주관적 기록: ${draft.assess.subj}\n  객관적 기록: ${draft.assess.obj}`,
-    `진단: ${draft.dx.text}\n  근거로 고른 자료: ${c.items.filter(i => draft.dx.basis.includes(i.id)).map(i => i.text).join(' | ') || '(없음)'}\n  근거 설명: ${draft.dx.note}`,
+    `진단: ${draft.dx.text}\n  근거로 고른 자료: ${basisOf(draft).join(' | ') || '(없음)'}\n  근거 설명: ${draft.dx.note}`,
     `계획: 목표 ${draft.plan.goal} / 지표 ${draft.plan.indicator} / 목표 수준 ${draft.plan.target} / 평가 시각 ${draft.plan.evalAt}\n${draft.plan.ivs.filter(i => i.text.trim()).map((i, k) => `  중재${k + 1}: ${i.text} (이유: ${i.why})`).join('\n')}`,
     `수행 기록:\n${draft.done.filter(x => x.text.trim()).map(x => `  ${x.time} ${x.text}`).join('\n')}`,
     `평가: ${draft.ev.judge}\n  판단 근거: ${draft.ev.basis}\n  앞으로의 계획: ${draft.ev.later}`,
