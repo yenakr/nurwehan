@@ -110,6 +110,7 @@ const MENUS: { id: string; label: string }[] = [
   { id: 'dietmgt', label: '식사발행' },
   { id: 'mealq', label: '식사내역조회' },
   { id: 'rules', label: '규정집' },
+  { id: 'proc', label: '간호과정' },
   { id: 'bloodmg', label: '혈액관리' },
   { id: 'memohist', label: '간호메모 이력조회' },
   { id: 'wl:work', label: '간호단위 WORKLIST' },
@@ -150,7 +151,7 @@ const STUBS: { id: string; label: string }[] = [
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자선택', items: ['sticker', 'wardpt'] },
-  { name: '정보조회', items: ['edu', '-', 'hist', 'adm', 'mealq', 'rules', '-', 'patinfo', '-', 'labres', 'cert', 'futsch', '-', 'druginfo', '-', 'imgrsv', 'prn'] },
+  { name: '정보조회', items: ['proc', 'edu', '-', 'hist', 'adm', 'mealq', 'rules', '-', 'patinfo', '-', 'labres', 'cert', 'futsch', '-', 'druginfo', '-', 'imgrsv', 'prn'] },
   { name: '의사소통', items: ['asmt', 'comm', 'caution', '-', 'docreq', 'cmnreq', 'cmnstat', 'staff', 'docmemo', 'memohist'] },
   { name: '기록', items: ['nurseinfo', 'care', 'notes', 'dcplan', 'flowsheet', 'body', 'bulk', 'bst', 'bstw', 'tfn', 'miss', 'vitals', 'nact', 'lnq', 'bloodmg', 'unauth', 'allergy', 'chk'] },
   { name: '처방', items: ['mat', 'matret', 'ret', 'medrec', 'narcmg', 'rxcmp', 'dose', 'narcq', 'guide'] },
@@ -332,8 +333,9 @@ function BodyFig({ dots, width, onDot, sel }: { dots: Dot[]; width: number; onDo
 }
 
 export default function EhrNurse({
-  data, setData, userName: userNameRaw, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel,
+  data, setData, userName: userNameRaw, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel, procNode,
 }: {
+  procNode?: ReactNode;
   data: ChartData;
   setData: Dispatch<SetStateAction<ChartData>>;
   userName: string;
@@ -356,6 +358,7 @@ export default function EhrNurse({
   const [date, setDate] = useState(() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; });
   const [ward, setWard] = useState(i.ward || '');
   const [maxed, setMaxed] = useState(false);
+  useEffect(() => { if (procNode) openMenu('proc'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { const w0 = sessionStorage.getItem('nw.openWin'); if (w0) { sessionStorage.removeItem('nw.openWin'); openMenu(w0); } } catch { /* 저장 불가 */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { if (caseId && !skillMode) localStorage.setItem('ehr.lastPt', String(caseId)); } catch { /* 저장 불가 */ } }, [caseId]);
   const [team, setTeam] = useState(() => teamOf(i.bed || ''));
@@ -504,7 +507,7 @@ export default function EhrNurse({
   const [figOpen, setFigOpen] = useState(true);
   const [rOpen, setROpen] = useState(true);
   const [win2, setWin2] = useState<string | null>(null);
-  const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'bstw', 'miss', 'tfn', 'prn', 'imgrsv', 'hist', 'cert', 'cmnstat', 'opdrsv', 'opdcal', 'unauthw', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'matret', 'edu', 'asmt', 'emracc', 'lnq', 'narcmg', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'mealq', 'bloodmg', 'rules', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
+  const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'bstw', 'miss', 'tfn', 'prn', 'imgrsv', 'hist', 'cert', 'cmnstat', 'opdrsv', 'opdcal', 'unauthw', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'matret', 'edu', 'asmt', 'emracc', 'lnq', 'narcmg', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'mealq', 'bloodmg', 'rules', 'proc', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
   const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
   const [drugQ, setDrugQ] = useState('');
@@ -1080,7 +1083,7 @@ export default function EhrNurse({
       </div>
       {mOpen === 2 && ddPos && (mq.trim() || cat) && (() => {
         // '-' 는 구분선, '|' 는 다음 열로 넘김
-        const ms = (ids: string[]) => ids.map(id => (id === '-' || id === '|' ? { id, label: '' } : MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id))).filter((m): m is { id: string; label: string } => !!m);
+        const ms = (ids: string[]) => ids.map(id => (id === '-' || id === '|' ? { id, label: '' } : MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id))).filter(m => !(m && m.id === 'proc' && !procNode)).filter((m): m is { id: string; label: string } => !!m);
         type DI = { key: string; label: string; disabled?: boolean; run: () => void; sep?: boolean; col?: boolean; sub?: boolean };
         const SUBM = ['opdcal', 'unauthw', 'wl:cls', 's:subn'];
         const dis = (id: string) => id.startsWith('s:') || id === '-' || id === '|';
@@ -2034,6 +2037,8 @@ export default function EhrNurse({
                   </tbody>
                 </table>
               </div>
+            ) : w === 'proc' ? (
+              <>{procNode}</>
             ) : w === 'rules' ? (
               <Rules />
             ) : w === 'mealq' ? (
