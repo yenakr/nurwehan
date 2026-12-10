@@ -529,6 +529,47 @@ export default function EhrNurse({
   const [tabs, setTabs] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [srSeed, setSrSeed] = useState<{ time: string; line: string } | null>(null);
+  // 간호과정: EHR 화면에서 기록을 우클릭하면 사정 자료로 가져간다
+  const [cm, setCm] = useState<{ x: number; y: number; text: string; src: string } | null>(null);
+  const [cmMsg, setCmMsg] = useState('');
+  const cellText = (el: Element) => { const inp = el.querySelector('input,textarea,select') as HTMLInputElement | null; return ((el as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim() || (inp ? inp.value.trim() : ''); };
+  const onCtx = (e: React.MouseEvent) => {
+    if (!procNode || data.proc?.phase === 'end') return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input,textarea,select,.pp,.ns-cm')) return;
+    const sel = (window.getSelection()?.toString() || '').replace(/\s+/g, ' ').trim();
+    let text = sel;
+    if (!text) {
+      const td = t.closest('td,th') as HTMLElement | null;
+      const tr = t.closest('tr');
+      if (!tr) return;
+      if (tr.closest('.ns-fl') && td && td.tagName === 'TD') text = `${cellText(tr.querySelector('th') || td)} ${cellText(td)}`.trim();
+      else text = Array.from(tr.children).map(cellText).filter(Boolean).join(' ');
+    }
+    if (!text) return;
+    e.preventDefault();
+    const dlg = t.closest('[role=dialog]');
+    const wid = dlg?.getAttribute('aria-label');
+    setCm({ x: Math.min(e.clientX, window.innerWidth - 190), y: Math.min(e.clientY, window.innerHeight - 100), text: text.slice(0, 300), src: wid ? winLabel(wid) || '' : '처방조회' });
+  };
+  const addCite = (g: '주관적' | '객관적') => {
+    if (!cm) return;
+    let h = 0; const key = cm.src + cm.text; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+    const cite = { id: `c${(h >>> 0).toString(36)}`, src: cm.src, text: cm.text, g };
+    const p = data.proc;
+    if (!p) return;
+    if ((p.locked && p.phase === 'work') || p.phase === 'fb') { setCmMsg('지금은 사정을 고칠 수 없어요'); setCm(null); return; }
+    setData(d => {
+      if (!d.proc) return d;
+      const pp = d.proc;
+      const add = (sh: typeof pp.work) => (sh.assess.cites.some(x => x.id === cite.id) ? sh : { ...sh, assess: { ...sh.assess, cites: [...sh.assess.cites, cite] } });
+      return { ...d, proc: pp.phase === 'rev' && pp.rev ? { ...pp, rev: { ...pp.rev, sheet: add(pp.rev.sheet) } } : { ...pp, work: add(pp.work) } };
+    });
+    setCmMsg('사정에 추가함');
+    setCm(null);
+  };
+  useEffect(() => { if (!cm) return; const f = () => setCm(null); window.addEventListener('click', f); window.addEventListener('scroll', f, true); return () => { window.removeEventListener('click', f); window.removeEventListener('scroll', f, true); }; }, [cm]);
+  useEffect(() => { if (!cmMsg) return; const t = setTimeout(() => setCmMsg(''), 1800); return () => clearTimeout(t); }, [cmMsg]);
   const openMenu = (id: string) => {
     if (id === 'todo') { setWin2(null); onClose(); return; } // To-Do List = 기본창(처방조회), 열린 창은 내려 둔다
     if (id === 'handover') { router.push(`/ehr/handover?ward=${encodeURIComponent(ward)}&team=${encodeURIComponent(team)}`); return; }
@@ -1071,7 +1112,9 @@ export default function EhrNurse({
   const all = [...g.base, ...g.med, ...g.prn, ...g.lab];
 
   return (
-    <div className={`ns-nu ${win ? 'ns-hasw' : ''}`}>
+    <div className={`ns-nu ${win ? 'ns-hasw' : ''}`} onContextMenu={onCtx}>
+      {cm && <div className="ns-cm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button></div>}
+      {cmMsg && <div className="ns-cmm">{cmMsg}</div>}
       <div className="ns-nmenu">
         <b>홈</b>
         <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 1); setCat(''); setMq(''); }}>메뉴 ▾</button>
@@ -2587,6 +2630,7 @@ export default function EhrNurse({
         .ns-nwin header button { color: #fff; font-size: 22px; line-height: 1; padding: 0 6px; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
+        .ns-cm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-cm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-cm button:hover { background: #f2f4f6; } .ns-cmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
         .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .ns-pwb { margin-left: 8px; padding: 4px 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-pwb.ns-on { outline: 2px solid #fff; outline-offset: -4px; }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }

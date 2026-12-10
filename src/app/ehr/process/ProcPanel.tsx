@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
-import { chartSources } from './chartSources';
 import { NANDA } from './nanda';
 import { caseOf, dayOf, injectSeg } from './cases';
 
@@ -65,11 +64,8 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
 
   const items = c?.items || [];
   const picked = [...items.filter(i => sheet.assess.picks.includes(i.id)).map(i => ({ id: i.id, text: i.text })), ...sheet.assess.cites.map(x => ({ id: x.id, text: x.text }))];
-  const [srcTab, setSrcTab] = useState('');
   const [nOpen, setNOpen] = useState(false);
   const [nQ, setNQ] = useState('');
-  const groups = chartSources(data).filter(g => g.rows.length);
-  const curTab = groups.find(g => g.tab === srcTab) || groups[0];
   const goalSheet = proc.locked?.sheet.plan && !rev ? proc.locked.sheet : sheet; // 평가는 처음 세운 목표와 비교한다
 
   // 단계별로 빠진 곳
@@ -183,31 +179,16 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           </>
         ) : (
           <>
-            <p className="pp-lead">차트를 보면서 간호문제와 관련된 기록을 눌러 가져오세요. 직접 쓴 간호기록도 함께 보여요.</p>
-            <div className="pp-chips">{groups.map(g => <button key={g.tab} type="button" className={curTab?.tab === g.tab ? 'on' : ''} onClick={() => setSrcTab(g.tab)}>{g.tab}</button>)}</div>
-            <div className="pp-srcs">
-              {curTab?.rows.map(r => {
-                const on = a.cites.some(x => x.id === r.id);
-                return (
-                  <button key={r.id} type="button" disabled={ro} className={`pp-src ${on ? 'on' : ''}`} onClick={() => setSheet(s => {
-                    const has = s.assess.cites.some(x => x.id === r.id);
-                    const cites: Cite[] = has ? s.assess.cites.filter(x => x.id !== r.id) : [...s.assess.cites, { id: r.id, src: r.src, text: r.text, g: r.g }];
-                    return { ...s, assess: { ...s.assess, cites }, dx: { ...s.dx, basis: has ? s.dx.basis.filter(x => x !== r.id) : s.dx.basis } };
-                  })}><small>{r.src}</small>{r.text}</button>
-                );
-              })}
-            </div>
-            {a.cites.length > 0 && (
-              <div className="pp-cited">
-                <b>가져온 자료</b>
+            <div className="pp-cited">
+                <b>사정 자료</b>
+                {a.cites.length === 0 && <p className="pp-mute">EHR 화면에서 기록을 우클릭해 추가</p>}
                 {a.cites.map(x => (
                   <div key={x.id} className="pp-ci">
                     <p><small>{x.src}</small>{x.text}</p>
-                    <div className="pp-seg2">{(['주관적', '객관적'] as const).map(g => <button key={g} type="button" disabled={ro} className={x.g === g ? 'on' : ''} onClick={() => setSheet(s => ({ ...s, assess: { ...s.assess, cites: s.assess.cites.map(y => (y.id === x.id ? { ...y, g } : y)) } }))}>{g}</button>)}</div>
+                    <div className="pp-seg2">{!ro && <button type="button" aria-label="삭제" onClick={() => setSheet(s => ({ ...s, assess: { ...s.assess, cites: s.assess.cites.filter(y => y.id !== x.id) }, dx: { ...s.dx, basis: s.dx.basis.filter(y => y !== x.id) } }))}>&times;</button>}{(['주관적', '객관적'] as const).map(g => <button key={g} type="button" disabled={ro} className={x.g === g ? 'on' : ''} onClick={() => setSheet(s => ({ ...s, assess: { ...s.assess, cites: s.assess.cites.map(y => (y.id === x.id ? { ...y, g } : y)) } }))}>{g}</button>)}</div>
                   </div>
                 ))}
               </div>
-            )}
           </>
         )}
         <label>주관적 자료</label>
