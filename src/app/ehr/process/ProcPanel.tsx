@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
-import { STEPS, copySheet, type Proc, type Sheet } from './proc';
+import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
+import { chartSources } from './chartSources';
 import { caseOf, dayOf, injectSeg } from './cases';
 
 
@@ -62,13 +63,16 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
   const clockHM = (() => { const d = new Date(nowMs); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
 
   const items = c?.items || [];
-  const picked = items.filter(i => sheet.assess.picks.includes(i.id));
+  const picked = [...items.filter(i => sheet.assess.picks.includes(i.id)).map(i => ({ id: i.id, text: i.text })), ...sheet.assess.cites.map(x => ({ id: x.id, text: x.text }))];
+  const [srcTab, setSrcTab] = useState('');
+  const groups = chartSources(data).filter(g => g.rows.length);
+  const curTab = groups.find(g => g.tab === srcTab) || groups[0];
   const goalSheet = proc.locked?.sheet.plan && !rev ? proc.locked.sheet : sheet; // 평가는 처음 세운 목표와 비교한다
 
   // 단계별로 빠진 곳
   const miss = (s: Sheet, upto: number): string[] => {
     const m: string[] = [];
-    if (upto >= 0 && !(own ? s.assess.caseText.trim() : s.assess.picks.length)) m.push(own ? '사정: 사례 자료' : '사정: 자료 선택');
+    if (upto >= 0 && !(own ? s.assess.caseText.trim() : s.assess.picks.length + s.assess.cites.length)) m.push(own ? '사정: 사례 자료' : '사정: 자료 선택');
     if (upto >= 0 && !(s.assess.subj.trim() || s.assess.obj.trim())) m.push('사정: 자료 기록');
     if (upto >= 1 && !s.dx.text.trim()) m.push('진단: 간호진단');
     if (upto >= 1 && !(own ? s.dx.note.trim() : s.dx.basis.length)) m.push('진단: 근거 자료');
@@ -175,13 +179,31 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           </>
         ) : (
           <>
-            {(['주관적', '객관적'] as const).map(g => (
-              <div key={g} className="pp-grp"><b>{g} 자료</b>
-                {items.filter(i => i.g === g).map(i => (
-                  <label key={i.id} className="pp-chk"><input type="checkbox" disabled={ro} checked={a.picks.includes(i.id)} onChange={() => setSheet(s => ({ ...s, assess: { ...s.assess, picks: flip(s.assess.picks, i.id) } }))} /><span>{i.text}</span></label>
+            <p className="pp-lead">차트를 보면서 간호문제와 관련된 기록을 눌러 가져오세요. 직접 쓴 간호기록도 함께 보여요.</p>
+            <div className="pp-chips">{groups.map(g => <button key={g.tab} type="button" className={curTab?.tab === g.tab ? 'on' : ''} onClick={() => setSrcTab(g.tab)}>{g.tab}</button>)}</div>
+            <div className="pp-srcs">
+              {curTab?.rows.map(r => {
+                const on = a.cites.some(x => x.id === r.id);
+                return (
+                  <button key={r.id} type="button" disabled={ro} className={`pp-src ${on ? 'on' : ''}`} onClick={() => setSheet(s => {
+                    const has = s.assess.cites.some(x => x.id === r.id);
+                    const cites: Cite[] = has ? s.assess.cites.filter(x => x.id !== r.id) : [...s.assess.cites, { id: r.id, src: r.src, text: r.text, g: r.g }];
+                    return { ...s, assess: { ...s.assess, cites }, dx: { ...s.dx, basis: has ? s.dx.basis.filter(x => x !== r.id) : s.dx.basis } };
+                  })}><small>{r.src}</small>{r.text}</button>
+                );
+              })}
+            </div>
+            {a.cites.length > 0 && (
+              <div className="pp-cited">
+                <b>가져온 자료</b>
+                {a.cites.map(x => (
+                  <div key={x.id} className="pp-ci">
+                    <p><small>{x.src}</small>{x.text}</p>
+                    <div className="pp-seg2">{(['주관적', '객관적'] as const).map(g => <button key={g} type="button" disabled={ro} className={x.g === g ? 'on' : ''} onClick={() => setSheet(s => ({ ...s, assess: { ...s.assess, cites: s.assess.cites.map(y => (y.id === x.id ? { ...y, g } : y)) } }))}>{g}</button>)}</div>
+                  </div>
                 ))}
               </div>
-            ))}
+            )}
           </>
         )}
         <label>주관적 자료</label>
@@ -193,6 +215,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     if (step === 1) return (
       <div className="pp-sec">
         <h4>2. 진단</h4>
+        <p className="pp-lead">가져온 자료가 가리키는 간호문제를 진단으로 쓰고, 근거가 되는 자료를 골라요.</p>
         {Guide()}
         <label>간호진단</label>
         {I(dx.text, v => setSheet(s => ({ ...s, dx: { ...s.dx, text: v } })), '')}
@@ -211,6 +234,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     if (step === 2) return (
       <div className="pp-sec">
         <h4>3. 계획</h4>
+        <p className="pp-lead">목표를 측정할 수 있게 쓰고, 중재와 그 이유를 적어요.</p>
         {Guide()}
         <label>환자 목표</label>
         {T(pl.goal, v => setSheet(s => ({ ...s, plan: { ...s.plan, goal: v } })), 2, '')}
@@ -238,6 +262,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     if (step === 3) return (
       <div className="pp-sec">
         <h4>4. 수행</h4>
+        <p className="pp-lead">계획을 제출하면 수행 정보가 열려요. 한 일을 시간 순서로 기록해요.</p>
         {Guide()}
         <h5>계획한 중재</h5>
         <ol className="pp-ol">{(proc.locked?.sheet.plan.ivs || sheet.plan.ivs).filter(i => i.text.trim()).map((i, k) => <li key={k}>{i.text}</li>)}</ol>
@@ -268,6 +293,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     return (
       <div className="pp-sec">
         <h4>5. 평가</h4>
+        <p className="pp-lead">처음 목표와 재평가 자료를 비교해서 달성 여부를 판단해요.</p>
         {Guide()}
         {!own && (
           <div className="pp-goal"><b>{rev ? '현재 목표' : '처음 목표'}</b>
@@ -308,7 +334,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           <div className="pp-ph">{phaseLabel}{!post && <>{proc.ai ? ' | AI 피드백' : ''}</>}{c && !own ? <> | 현재 {clockHM}</> : null}</div>
           {(proc.phase === 'work' || rev) && (
             <nav className="pp-st">{STEPS.map((n, k) => (
-              <button key={n} type="button" className={`${step === k ? 'on' : ''} ${step !== k && (k <= 2 && locked ? true : k < 4 && stepDone(k)) ? 'dn' : ''}`} onClick={() => goStep(k)}>{n}</button>
+              <button key={n} type="button" className={`${step === k ? 'on' : ''} ${step !== k && (k <= 2 && locked ? true : k < 4 && stepDone(k)) ? 'dn' : ''}`} onClick={() => goStep(k)}>{k + 1} {n}</button>
             ))}</nav>
           )}
           {(step > 0 || proc.locked || proc.phase !== 'work') && <div className="pp-sum">
@@ -366,10 +392,21 @@ const CSS = `
 .pp-h .pp-x{align-self:flex-start;text-decoration:none;color:#8b95a1;font-size:13px;padding:4px 0}
 .pp-ph{padding:0 20px 12px;color:#8b95a1;font-size:12.5px}
 .pp-st{display:flex;gap:6px;padding:0 20px 12px}
-.pp-st button{flex:1;padding:0;border:0;background:none;font-size:12px;color:#8b95a1;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
-.pp-st button::before{content:'';height:5px;border-radius:3px;background:#e5e8eb}
-.pp-st button.dn::before{background:color-mix(in srgb,var(--primary) 45%,white)}
-.pp-st button.on{color:var(--primary);font-weight:700}.pp-st button.on::before{background:var(--primary)}
+.pp-st button{flex:1;padding:9px 0;border:0;border-radius:12px;background:#f2f4f6;font-size:13.5px;font-weight:600;color:#6b7684;cursor:pointer;white-space:nowrap}
+.pp-st button:hover{background:#e8ebef}
+.pp-st button.dn{background:color-mix(in srgb,var(--primary) 12%,white);color:var(--primary)}
+.pp-st button.on{background:var(--primary);color:#fff;font-weight:700}
+.pp-lead{margin:0 0 12px;color:#4e5968;font-size:14px;line-height:1.55}
+.pp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.pp-chips button{padding:7px 13px;border:0;border-radius:999px;background:#f2f4f6;color:#4e5968;font-size:13px;font-weight:600;cursor:pointer}
+.pp-chips button.on{background:#191f28;color:#fff}
+.pp-srcs{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:6px}
+.pp-src{display:block;width:100%;text-align:left;padding:11px 14px;border:2px solid transparent;border-radius:14px;background:#f7f8fa;font:inherit;font-size:14px;line-height:1.5;color:#333d4b;cursor:pointer}
+.pp-src small,.pp-ci small{display:block;font-size:12px;color:#8b95a1;margin-bottom:2px}
+.pp-src:hover{background:#f2f4f6}.pp-src.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,white);color:#191f28}
+.pp-cited{margin:14px 0 4px}.pp-cited>b{display:block;font-size:15px;font-weight:800;margin-bottom:6px}
+.pp-ci{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f2f4f6}.pp-ci p{margin:0;font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.pp-seg2{display:flex;flex:none;background:#f2f4f6;border-radius:10px;padding:2px}.pp-seg2 button{border:0;background:none;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:600;color:#6b7684;cursor:pointer}.pp-seg2 button.on{background:#fff;color:#191f28}
 .pp-sum{margin:0 20px 8px;padding:12px 14px;border-radius:14px;background:#f2f4f6;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .pp-sum div{display:flex;gap:10px}.pp-sum em{flex:none;width:30px;font-style:normal;color:#8b95a1}.pp-sum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pp-body{flex:1;min-height:0;overflow-y:auto;padding:8px 20px 20px}

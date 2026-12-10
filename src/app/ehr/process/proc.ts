@@ -2,7 +2,7 @@
 export type Iv = { text: string; why: string };
 export type Done = { time: string; text: string };
 export type Sheet = {
-  assess: { picks: string[]; subj: string; obj: string; caseText: string };
+  assess: { picks: string[]; cites: Cite[]; subj: string; obj: string; caseText: string };
   dx: { text: string; basis: string[]; note: string };
   plan: { goal: string; indicator: string; target: string; evalAt: string; ivs: Iv[] };
   done: Done[];
@@ -25,7 +25,7 @@ export type Proc = {
 };
 
 export const emptySheet = (): Sheet => ({
-  assess: { picks: [], subj: '', obj: '', caseText: '' },
+  assess: { picks: [], cites: [], subj: '', obj: '', caseText: '' },
   dx: { text: '', basis: [], note: '' },
   plan: { goal: '', indicator: '', target: '', evalAt: '', ivs: [{ text: '', why: '' }] },
   done: [{ time: '', text: '' }],
@@ -33,6 +33,7 @@ export const emptySheet = (): Sheet => ({
 });
 export const newProc = (key: string, ai: boolean, post: boolean): Proc => ({ key, ai: ai && !post, post, phase: 'work', step: 0, work: emptySheet(), shown: [] });
 
+export type Cite = { id: string; src: string; text: string; g: '주관적' | '객관적' }; // 차트에서 가져온 자료
 export const STEPS = ['사정', '진단', '계획', '수행', '평가'] as const;
 
 // 저장된 값이 깨졌어도 화면이 죽지 않게 모양을 맞춘다
@@ -43,7 +44,7 @@ export function cleanSheet(raw: unknown): Sheet {
   const a = r.assess || {}, d = r.dx || {}, p = r.plan || {}, v = r.ev || {};
   const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
   return {
-    assess: { picks: arr(a.picks).map(x => s(x, 20)).filter(Boolean).slice(0, 40), subj: s(a.subj), obj: s(a.obj), caseText: s(a.caseText, 8000) },
+    assess: { cites: arr((a as Record<string, unknown>).cites).slice(0, 40).map(x => { const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>; return { id: s(o.id, 12), src: s(o.src, 40), text: s(o.text, 400), g: (o.g === '주관적' ? '주관적' : '객관적') as Cite['g'] }; }).filter(x => x.id && x.text), picks: arr(a.picks).map(x => s(x, 20)).filter(Boolean).slice(0, 40), subj: s(a.subj), obj: s(a.obj), caseText: s(a.caseText, 8000) },
     dx: { text: s(d.text, 300), basis: arr(d.basis).map(x => s(x, 20)).filter(Boolean).slice(0, 40), note: s(d.note) },
     plan: {
       goal: s(p.goal), indicator: s(p.indicator, 200), target: s(p.target, 200), evalAt: s(p.evalAt, 5),
