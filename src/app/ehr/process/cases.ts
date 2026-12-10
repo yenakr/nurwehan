@@ -11,6 +11,7 @@ export type PCase = {
   brief: string;
   items: Item[];
   segs: Seg[];
+  build?: (d: ChartData) => void; // 사례별 차트 기록(환자 정보, 처방, 기록)
 };
 
 const DAY = '2026-11-20';
@@ -52,9 +53,48 @@ export const PCASES: PCase[] = [
     ],
   },
   {
-    key: 'post', post: true, title: '사후 평가', sub: '새 사례를 직접 작성',
-    name: '(사례 작성)', age: '', sex: '', ward: '', bed: '', dx: '', start: '09:00',
-    brief: '사례를 직접 정해 간호과정 작성', items: [], segs: [],
+    key: 'post', post: true, title: '사후 평가', sub: '복강경 충수절제술 1일째',
+    name: '김민수', age: '48', sex: 'M', ward: '83병동', bed: '821-3', dx: 'Acute appendicitis, s/p laparoscopic appendectomy (POD 1)', start: '09:00',
+    brief: '복강경 충수절제술 후 1일째, 오전 9시 첫 사정.',
+    items: [
+      { id: 's1', g: '주관적', text: '"가만히 있을 때도 아픈데, 일어나면 더 아파요."', rel: true },
+      { id: 's2', g: '주관적', text: '"일어나려고 하면 배가 당겨서 겁이 나요."', rel: true },
+      { id: 's3', g: '주관적', text: '"어젯밤에 아파서 잠을 설쳤어요."', rel: true },
+      { id: 's4', g: '주관적', text: '"아직 방귀는 안 나왔고, 물은 조금 마셨어요."', rel: false },
+      { id: 's5', g: '주관적', text: '"회사에서 일하다가 배가 아파서 병원에 왔어요."', rel: false },
+      { id: 'o1', g: '객관적', text: '통증 NRS 안정 시 4점, 침상에서 일어날 때 6점 (복부 수술 부위)', rel: true },
+      { id: 'o2', g: '객관적', text: '혈압 132/80 mmHg, 맥박 92회/분, 호흡 20회/분, 체온 37.1℃, SpO2 98%', rel: true },
+      { id: 'o3', g: '객관적', text: '상체를 일으킬 때 얼굴을 찡그리고 손으로 복부를 지지함', rel: true },
+      { id: 'o4', g: '객관적', text: '수술 부위 드레싱 건조, 삼출물 없음', rel: false },
+      { id: 'o5', g: '객관적', text: '현재 처방: 아세트아미노펜 1g IV 8시간마다', rel: true },
+      { id: 'o6', g: '객관적', text: 'WBC 8.6, Hb 14.1 (오늘 아침 검사)', rel: false },
+      { id: 'o7', g: '객관적', text: '키 172cm, 체중 70kg', rel: false },
+      { id: 'o8', g: '객관적', text: '소변줄과 배액관 없음. 자가 배뇨함', rel: false },
+      { id: 'o9', g: '객관적', text: '알레르기 없음', rel: false },
+    ],
+    segs: [
+      { id: 'd1', at: '09:35', kind: 'do', title: '수행 정보 1 (09:15~09:35)', lines: ['09:15 처방에 따라 아세트아미노펜 1g IV를 투여함 (30분간 주입).', '09:25 복부를 베개로 지지하며 옆으로 돌아누운 뒤 일어나 앉는 방법을 알려 줌. 환자가 2회 연습함.'], kindOfRow: 'mar',
+        rows: [{ time: dayOf('09:15'), name: 'Acetaminophen inj 1g/100ml', dose: '1g', route: 'IV', slot: '09:00', by: '박간호', wb: '확인' }] },
+      { id: 'r1', at: '10:00', kind: 're', title: '재평가 자료 1 (10:00)', lines: ['통증 NRS 안정 시 2점, 침상에서 일어날 때 4점', '혈압 128/78 mmHg, 맥박 86회/분, 호흡 18회/분, 체온 37.0℃, SpO2 98%', '전보다 편하게 앉을 수 있다고 함.'], kindOfRow: 'vit',
+        rows: [vit('11-20 10:00', '128/78', '86', '18', '37.0', '98', '4')] },
+      { id: 'd2', at: '10:45', kind: 'do', title: '수행 정보 2 (10:30~10:45)', lines: ['10:30 복부를 지지하며 침상 가장자리에 앉도록 돕고, 간호사가 옆에서 부축하며 복도 보행을 시작함.', '10:40 15m를 걸은 뒤 의자에 앉아 쉬도록 함.'] },
+      { id: 'r2', at: '11:00', kind: 're', title: '재평가 자료 2 (11:00)', lines: ['통증 NRS 보행 중 5점, 앉아 쉰 뒤 2점', '혈압 130/80 mmHg, 맥박 94회/분, 호흡 20회/분, 체온 37.0℃, SpO2 98%', '걷는 중 절개 부위 통증으로 잠시 쉬고 싶다고 함.'], kindOfRow: 'vit',
+        rows: [vit('11-20 11:00', '130/80', '94', '20', '37.0', '98', '5')] },
+    ],
+    build: d => {
+      Object.assign(d.info, {
+        height: '172', weight: '70', cc: '수술 부위 통증', pmh: '특이사항 없음', fh: '특이사항 없음', social: '배우자와 자녀와 거주, 흡연 안 함',
+        hpi: '급성 충수염으로 어제 복강경 충수절제술을 시행함.', pe: '혈압 132/80 (mmHg)  맥박 92 (/min)  호흡 20 (/min)  체온 37.1 (℃)\nAbdomen: 복강경 포트 3곳, 드레싱 건조',
+        plan: '- 통증 조절, 조기 보행, 식이 단계적 진행',
+      });
+      d.orders = [
+        sec('▶ 기본처방 ◀'), od('Check V/S q [4] hrs', '', '', '', '', '', [], '1'), od('Check I/O q [8] hrs', '', '', '', '', '', [], '1'),
+        sec('▶ 주사약 ◀'), od('Acetaminophen inj 1g/100ml', '1', 'g', '3', 'IV', '집계완료', ['01:00', '09:00', '17:00'], '1'),
+      ];
+      d.vitals = [vit('11-19 21:00', '130/82', '90', '18', '37.0', '98', '5'), vit('11-20 08:40', '132/80', '92', '20', '37.1', '98', '4')];
+      d.notes = [{ time: '11-20 06:30', focus: '수술 후 경과', text: 'D)\n통증으로 잠을 설쳤다고 함. 수술 부위 드레싱 건조함.\n\nA)\n활력징후 측정함.\n\nR)\n계속 관찰함.', author: '김간호', shift: 'N' }];
+      d.forms = { pain: [painForm('11-20 08:40', '4', '복부 수술 부위', '당김, 쑤심', '지속적, 일어날 때 심해짐', '체위 변경', '가만히 누워 있을 때', '침상 안정', '')] };
+    },
   },
 ];
 export const caseOf = (key: string) => PCASES.find(c => c.key === key);
@@ -69,7 +109,7 @@ export function buildProcChart(c: PCase, ai: boolean): { title: string; data: Ch
     hpi: '담낭 결석에 의한 급성 담낭염으로 어제 복강경 담낭절제술을 시행함.', pe: '혈압 138/86 (mmHg)  맥박 96 (/min)  호흡 22 (/min)  체온 37.3 (℃)\nAbdomen: 복강경 포트 4곳, 거즈 건조',
     plan: '- 통증 조절, 조기 보행, 식이 단계적 진행',
   };
-  if (!c.post) {
+  if (c.items.length) {
     d.orders = [
       sec('▶ 기본처방 ◀'), od('Check V/S q [4] hrs', '', '', '', '', '', [], '1'), od('Check I/O q [8] hrs', '', '', '', '', '', [], '1'),
       sec('▶ 주사약 ◀'),
@@ -81,6 +121,7 @@ export function buildProcChart(c: PCase, ai: boolean): { title: string; data: Ch
     d.notes = [{ time: '11-20 06:30', focus: '수술 후 경과', text: 'D)\n밤에 통증으로 두 번 깼다고 함. 수술 부위 거즈 건조함.\n\nA)\n활력징후 측정함.\n\nR)\n계속 관찰함.', author: '김간호', shift: 'N' }];
     d.forms = { pain: [painForm('11-20 08:40', '7', '복부 수술 부위', '쑤심, 당김', '지속적, 움직일 때 심해짐', '기침, 체위 변경', '가만히 누워 있을 때', '침상 안정', '')] };
   }
+  c.build?.(d);
   d.proc = newProc(c.key, ai, !!c.post);
   return { title: `[간호과정] ${c.title}${c.post ? '' : `, ${c.name}`}`, data: migrate(d) };
 }
