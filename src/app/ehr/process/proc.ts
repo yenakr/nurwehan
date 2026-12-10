@@ -3,7 +3,7 @@ export type Iv = { text: string; why: string };
 export type Done = { time: string; text: string };
 export type Sheet = {
   assess: { picks: string[]; cites: Cite[]; subj: string; obj: string; caseText: string };
-  dx: { text: string; basis: string[]; note: string };
+  dx: { text: string; rel: string; basis: string[]; note: string }; // text: NANDA-I 진단명, rel: 관련 요인
   plan: { goal: string; indicator: string; target: string; evalAt: string; ivs: Iv[] };
   done: Done[];
   ev: { judge: '' | '달성' | '부분 달성' | '미달성'; basis: string; later: string };
@@ -26,7 +26,7 @@ export type Proc = {
 
 export const emptySheet = (): Sheet => ({
   assess: { picks: [], cites: [], subj: '', obj: '', caseText: '' },
-  dx: { text: '', basis: [], note: '' },
+  dx: { text: '', rel: '', basis: [], note: '' },
   plan: { goal: '', indicator: '', target: '', evalAt: '', ivs: [{ text: '', why: '' }] },
   done: [{ time: '', text: '' }],
   ev: { judge: '', basis: '', later: '' },
@@ -45,7 +45,7 @@ export function cleanSheet(raw: unknown): Sheet {
   const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
   return {
     assess: { cites: arr((a as Record<string, unknown>).cites).slice(0, 40).map(x => { const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>; return { id: s(o.id, 12), src: s(o.src, 40), text: s(o.text, 400), g: (o.g === '주관적' ? '주관적' : '객관적') as Cite['g'] }; }).filter(x => x.id && x.text), picks: arr(a.picks).map(x => s(x, 20)).filter(Boolean).slice(0, 40), subj: s(a.subj), obj: s(a.obj), caseText: s(a.caseText, 8000) },
-    dx: { text: s(d.text, 300), basis: arr(d.basis).map(x => s(x, 20)).filter(Boolean).slice(0, 40), note: s(d.note) },
+    dx: { text: s(d.text, 300), rel: s((d as Record<string, unknown>).rel, 300), basis: arr(d.basis).map(x => s(x, 20)).filter(Boolean).slice(0, 40), note: s(d.note) },
     plan: {
       goal: s(p.goal), indicator: s(p.indicator, 200), target: s(p.target, 200), evalAt: s(p.evalAt, 5),
       ivs: arr(p.ivs).slice(0, 12).map(x => { const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>; return { text: s(o.text, 1000), why: s(o.why, 1000) }; }),
