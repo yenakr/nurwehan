@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     `[공개된 수행, 재평가 자료]\n${segs.length ? segs.map(s => `${s.title}\n${s.lines.map(l => `- ${l}`).join('\n')}`).join('\n') : '(없음)'}`,
     `[처음 세운 목표] ${first.plan.goal} / 지표 ${first.plan.indicator} / 목표 수준 ${first.plan.target} / 평가 시각 ${first.plan.evalAt}`,
     `[학생 초안]\n사정: 선택한 자료 ${pick(draft).join(' | ') || '(없음)'}\n  주관적 기록: ${draft.assess.subj}\n  객관적 기록: ${draft.assess.obj}`,
-    `진단: ${draft.dx.text}\n  근거로 고른 자료: ${basisOf(draft).join(' | ') || '(없음)'}\n  근거 설명: ${draft.dx.note}`,
+    `진단(NANDA-I): ${draft.dx.text}\n  관련 요인: ${draft.dx.rel}\n  근거로 고른 자료: ${basisOf(draft).join(' | ') || '(없음)'}\n  근거 설명: ${draft.dx.note}`,
     `계획: 목표 ${draft.plan.goal} / 지표 ${draft.plan.indicator} / 목표 수준 ${draft.plan.target} / 평가 시각 ${draft.plan.evalAt}\n${draft.plan.ivs.filter(i => i.text.trim()).map((i, k) => `  중재${k + 1}: ${i.text} (이유: ${i.why})`).join('\n')}`,
     `수행 기록:\n${draft.done.filter(x => x.text.trim()).map(x => `  ${x.time} ${x.text}`).join('\n')}`,
     `평가: ${draft.ev.judge}\n  판단 근거: ${draft.ev.basis}\n  앞으로의 계획: ${draft.ev.later}`,
