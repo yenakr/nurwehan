@@ -300,27 +300,27 @@ export default function ProcPanel({ data, setData, setClock, id, status }: { dat
       {open && (
         <aside className="pp">
           <div className="pp-h">
-            <div><b>간호과정 연습</b><span>{c ? c.title : ''}{!own && c ? `, ${c.name} ${c.age}/${c.sex}` : ''}</span></div>
+            <div><b>간호과정</b><span>{c ? c.title : ''}{!own && c ? `, ${c.name} ${c.age}/${c.sex}` : ''}</span></div>
             <button type="button" className="pp-x" onClick={() => setOpen(false)}>접기</button>
           </div>
           <div className="pp-ph">{phaseLabel}{!post && <>{proc.ai ? ' | AI 피드백' : ''}</>}{c && !own ? <> | 현재 {clockHM}</> : null}</div>
           {(proc.phase === 'work' || rev) && (
             <nav className="pp-st">{STEPS.map((n, k) => (
-              <button key={n} type="button" className={step === k ? 'on' : ''} onClick={() => goStep(k)}>{k + 1} {n}{k <= 2 && locked ? ' (제출)' : k < 4 && stepDone(k) ? ' ✓' : ''}</button>
+              <button key={n} type="button" className={`${step === k ? 'on' : ''} ${step !== k && (k <= 2 && locked ? true : k < 4 && stepDone(k)) ? 'dn' : ''}`} onClick={() => goStep(k)}>{n}</button>
             ))}</nav>
           )}
-          <div className="pp-sum">
+          {(step > 0 || proc.locked || proc.phase !== 'work') && <div className="pp-sum">
             <div><em>진단</em><span>{(proc.locked?.sheet.dx.text || sheet.dx.text) || '-'}</span></div>
             <div><em>목표</em><span>{(proc.locked?.sheet.plan.goal || sheet.plan.goal) || '-'}{(proc.locked?.sheet.plan.evalAt || sheet.plan.evalAt) ? ` (${proc.locked?.sheet.plan.evalAt || sheet.plan.evalAt})` : ''}</span></div>
             <div><em>수행</em><span>{sheet.done.filter(x => x.text.trim()).length}건 기록</span></div>
-          </div>
+          </div>}
           <div className="pp-body" ref={bodyRef}>{body()}</div>
           <div className="pp-f">
             <span className="pp-mute">{status === 'saving' ? '저장 중…' : status === 'error' ? '저장 실패' : proc.saved ? `임시 저장 ${hm(proc.saved)}` : '자동 저장됨'}</span>
             <button type="button" className="pp-b" disabled={frozen} onClick={save}>임시 저장</button>
             {(proc.phase === 'work' || rev) && <>
               <button type="button" className="pp-b" disabled={step === 0} onClick={() => goStep(step - 1)}>이전</button>
-              <button type="button" className="pp-b" disabled={step === 4} onClick={() => goStep(step + 1)}>다음</button>
+              <button type="button" className="pp-b pri" disabled={step === 4} onClick={() => goStep(step + 1)}>다음</button>
             </>}
           </div>
         </aside>
@@ -355,38 +355,48 @@ function FbView({ fb }: { fb: NonNullable<Proc['fb']> }) {
 }
 
 const CSS = `
-.pp-tab{position:fixed;right:0;top:50%;z-index:70;transform:translateY(-50%);writing-mode:vertical-rl;padding:14px 7px;border:1px solid var(--primary);border-right:0;background:var(--primary);color:#fff;font-size:13px;cursor:pointer;border-radius:4px 0 0 4px}
-.pp{position:fixed;right:0;top:52px;bottom:0;z-index:70;width:min(430px,100vw);display:flex;flex-direction:column;background:var(--background,#fff);border-left:1px solid var(--border,#ccc);font-size:13px;color:var(--text,#222);box-sizing:border-box}
+.pp-tab{position:fixed;right:0;top:50%;z-index:70;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 9px;border:0;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px 0 0 12px}
+.pp{position:fixed;right:0;top:52px;bottom:0;z-index:70;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;border-left:1px solid #e5e8eb;font-size:14px;color:#191f28;box-sizing:border-box}
 .pp *{box-sizing:border-box}
-.pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px 6px;border-bottom:1px solid var(--border,#ccc)}
-.pp-h div{display:flex;flex-direction:column;gap:2px;min-width:0}.pp-h b{font-size:14px}.pp-h span{color:var(--sub-text);overflow-wrap:anywhere}
-.pp-ph{padding:5px 12px;color:var(--sub-text);font-size:12px;border-bottom:1px solid var(--border,#ccc)}
-.pp-st{display:flex;border-bottom:1px solid var(--border,#ccc)}
-.pp-st button{flex:1;padding:8px 2px;border:0;border-bottom:2px solid transparent;background:none;font-size:12px;color:var(--sub-text);cursor:pointer;white-space:nowrap}
-.pp-st button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
-.pp-sum{padding:6px 12px;border-bottom:1px solid var(--border,#ccc);display:flex;flex-direction:column;gap:2px}
-.pp-sum div{display:flex;gap:8px}.pp-sum em{flex:none;width:30px;font-style:normal;color:var(--sub-text)}.pp-sum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pp-body{flex:1;min-height:0;overflow-y:auto;padding:10px 12px}
-.pp-gd{margin:0 0 8px;padding:4px 8px;border:1px solid var(--border,#ccc);border-radius:3px}.pp-gd summary{cursor:pointer;color:var(--primary);font-size:12px}.pp-gd ul{margin:6px 0 4px;padding-left:18px}.pp-gd li{margin:3px 0;line-height:1.55}
-.pp-sec h4{margin:0 0 8px;font-size:14px}.pp-sec h5{margin:14px 0 4px;font-size:13px}
-.pp-sec label{display:block;margin:10px 0 3px;font-weight:600}
-.pp-sec label.pp-chk{display:flex;gap:6px;align-items:flex-start;font-weight:400;margin:4px 0}.pp-chk input{margin-top:2px;flex:none}.pp-chk span{min-width:0;overflow-wrap:anywhere}
-.pp-grp{margin-top:8px}.pp-grp>b{display:block;padding-bottom:3px;border-bottom:1px solid var(--border,#ccc)}
-.pp-ta,.pp-in{width:100%;padding:6px 8px;border:1px solid var(--border,#bbb);border-radius:3px;font:inherit;background:var(--background,#fff);color:inherit;resize:vertical}
-.pp-ta:read-only,.pp-in:read-only{background:var(--muted-background,#f5f5f5)}
-.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp-time{width:120px}
-.pp-iv,.pp-dn{display:flex;flex-direction:column;gap:4px;margin:6px 0;padding-bottom:8px;border-bottom:1px dotted var(--border,#ccc)}
-.pp-dn .pp-time{width:110px}
-.pp-b{padding:5px 10px;border:1px solid var(--border,#aaa);background:var(--background,#fff);color:inherit;border-radius:3px;font-size:12px;cursor:pointer}
-.pp-b.pri{background:var(--primary);border-color:var(--primary);color:#fff}.pp-b:disabled{opacity:.45;cursor:default}
-.pp-x{align-self:flex-end;border:0;background:none;color:var(--sub-text);font-size:12px;cursor:pointer;text-decoration:underline}
-.pp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.pp-mute{color:var(--sub-text);font-size:12px;margin:4px 0}
-.pp-seg{margin:6px 0;padding:6px 8px;border:1px solid var(--border,#ccc);border-radius:3px}.pp-seg p{margin:3px 0;overflow-wrap:anywhere}
-.pp-goal{margin:4px 0 8px;padding:6px 8px;border:1px solid var(--primary);border-radius:3px}.pp-goal p{margin:3px 0;overflow-wrap:anywhere}
-.pp-rad{display:flex;gap:14px}.pp-rad label{font-weight:400;display:flex;gap:4px;align-items:center;margin:2px 0}
-.pp-ol{margin:4px 0;padding-left:20px}.pp-ol li{margin:2px 0;overflow-wrap:anywhere}
-.pp-fb{margin:8px 0}.pp-fb p{margin:4px 0;overflow-wrap:anywhere;line-height:1.55}.pp-fbi{margin:6px 0;padding-top:6px;border-top:1px dotted var(--border,#ccc)}
-.pp-sm p{margin:4px 0;overflow-wrap:anywhere;line-height:1.5}
-.pp-f{display:flex;align-items:center;gap:6px;padding:8px 12px;border-top:1px solid var(--border,#ccc)}.pp-f .pp-mute{flex:1;margin:0}
+.pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:18px 20px 4px}
+.pp-h div{display:flex;flex-direction:column;gap:3px;min-width:0}.pp-h b{font-size:20px;font-weight:800;letter-spacing:-.01em}.pp-h span{color:#6b7684;font-size:14px;overflow-wrap:anywhere}
+.pp-h .pp-x{align-self:flex-start;text-decoration:none;color:#8b95a1;font-size:13px;padding:4px 0}
+.pp-ph{padding:0 20px 12px;color:#8b95a1;font-size:12.5px}
+.pp-st{display:flex;gap:6px;padding:0 20px 12px}
+.pp-st button{flex:1;padding:0;border:0;background:none;font-size:12px;color:#8b95a1;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.pp-st button::before{content:'';height:5px;border-radius:3px;background:#e5e8eb}
+.pp-st button.dn::before{background:color-mix(in srgb,var(--primary) 45%,white)}
+.pp-st button.on{color:var(--primary);font-weight:700}.pp-st button.on::before{background:var(--primary)}
+.pp-sum{margin:0 20px 8px;padding:12px 14px;border-radius:14px;background:#f2f4f6;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pp-sum div{display:flex;gap:10px}.pp-sum em{flex:none;width:30px;font-style:normal;color:#8b95a1}.pp-sum span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pp-body{flex:1;min-height:0;overflow-y:auto;padding:8px 20px 20px}
+.pp-gd{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#f2f4f6}.pp-gd summary{cursor:pointer;color:#4e5968;font-size:13px;font-weight:600}.pp-gd ul{margin:8px 0 2px;padding-left:18px}.pp-gd li{margin:4px 0;line-height:1.6;color:#333d4b}
+.pp-sec h4{margin:4px 0 10px;font-size:22px;font-weight:800;letter-spacing:-.02em}.pp-sec h5{margin:20px 0 8px;font-size:15px;font-weight:700}
+.pp-sec label{display:block;margin:18px 0 6px;font-weight:700;font-size:14px;color:#333d4b}
+.pp-sec label.pp-chk{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:8px 0;padding:13px 14px;border-radius:14px;background:#f7f8fa;cursor:pointer;line-height:1.5;font-size:14px;color:#333d4b}
+.pp-chk input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border-radius:50%;border:2px solid #cfd5dc;background:#fff;display:grid;place-content:center}
+.pp-chk input:checked{background:var(--primary);border-color:var(--primary)}
+.pp-chk input:checked::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pp-chk:has(input:checked){background:color-mix(in srgb,var(--primary) 9%,white);color:#191f28}
+.pp-chk span{min-width:0;overflow-wrap:anywhere}
+.pp-grp{margin-top:14px}.pp-grp>b{display:block;padding:0 2px 2px;font-size:15px;font-weight:800;color:#191f28}
+.pp-ta,.pp-in{width:100%;padding:13px 14px;border:2px solid transparent;border-radius:14px;font:inherit;line-height:1.55;background:#f2f4f6;color:inherit;resize:vertical;outline:none}
+.pp-ta:focus,.pp-in:focus{border-color:var(--primary);background:#fff}
+.pp-ta:read-only,.pp-in:read-only{background:#f7f8fa;color:#4e5968}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pp-time{width:130px}
+.pp-iv,.pp-dn{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:14px;border-radius:16px;background:#f7f8fa}
+.pp-iv .pp-ta,.pp-dn .pp-ta,.pp-dn .pp-in{background:#fff}
+.pp-b{padding:10px 16px;border:0;background:#e8ebef;color:#333d4b;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.pp-b.pri{background:var(--primary);color:#fff}.pp-b:disabled{opacity:.4;cursor:default}
+.pp-x{align-self:flex-end;border:0;background:none;color:#8b95a1;font-size:13px;cursor:pointer;text-decoration:underline}
+.pp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pp-mute{color:#8b95a1;font-size:13px;margin:6px 0}
+.pp-seg{margin:10px 0;padding:14px;border-radius:16px;background:#f7f8fa}.pp-seg b{display:block;margin-bottom:4px}.pp-seg p{margin:4px 0;overflow-wrap:anywhere;line-height:1.6}
+.pp-goal{margin:6px 0 12px;padding:14px;border-radius:16px;background:#f2f4f6}.pp-goal p{margin:4px 0;overflow-wrap:anywhere}
+.pp-rad{display:flex;gap:8px}.pp-rad label{flex:1;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;margin:0;padding:12px 4px;border-radius:12px;background:#f2f4f6;cursor:pointer;font-size:14px}
+.pp-rad label:has(input:checked){background:var(--primary);color:#fff}.pp-rad input{display:none}
+.pp-ol{margin:4px 0;padding-left:20px}.pp-ol li{margin:4px 0;overflow-wrap:anywhere;line-height:1.55}
+.pp-fb{margin:8px 0}.pp-fb p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}.pp-fbi{margin:10px 0;padding:12px 14px;border-radius:14px;background:#f7f8fa}
+.pp-sm p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}
+.pp-f{display:flex;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid #f2f4f6}.pp-f .pp-mute{flex:1;margin:0;font-size:12px}
 `;
