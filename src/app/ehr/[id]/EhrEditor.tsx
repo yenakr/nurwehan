@@ -1311,7 +1311,6 @@ export default function EhrEditor({
         <LogoutButton />
       </div>
       {ai && !locked && aiOn && info.mode !== 'skill' && <AiCoach id={id} data={data} left={coachLeft ?? 0} fb={fb} fbBusy={fbBusy} fbLeft={fbLeft} onFull={askFb} onFbClose={() => setFb('')} />}
-      {data.proc && <ProcPanel id={id} data={data} setData={setData} setClock={setClock} status={status} />}
       {info.mode === 'skill' && info.skill && <SkillPanel id={id} data={data} ai={ai} aiLeft={skillLeft ?? 0} onSubmit={skillSubmit} />}
 
       {locked && <div className="lkb">{info.reviewed ? '확인 완료' : '제출했어요. 확인 전에는 제출 취소로 고칠 수 있어요'}</div>}
@@ -1321,6 +1320,7 @@ export default function EhrEditor({
       <fieldset disabled={locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       {screen === 'main' ? (
         <EhrNurse
+          procNode={data.proc ? <ProcPanel win id={id} data={data} setData={setData} setClock={setClock} status={status} /> : undefined}
           data={data}
           setData={setData}
           userName={userName || ''}
