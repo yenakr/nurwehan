@@ -360,7 +360,7 @@ const CSS = `
 .pp-tab{position:fixed;right:0;top:50%;z-index:70;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 9px;border:0;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px 0 0 12px}
 .pp{position:fixed;right:0;top:52px;bottom:0;z-index:70;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;border-left:1px solid #e5e8eb;font-size:14px;color:#191f28;box-sizing:border-box}
 .pp *{box-sizing:border-box}
-.pp-win{position:static;width:100%;max-width:720px;height:calc(100vh - 150px);margin:0 auto;border-left:0}
+.pp-win{position:static;width:100%;max-width:720px;flex:1;min-height:0;margin:0 auto;border-left:0}
 .pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:18px 20px 4px}
 .pp-h div{display:flex;flex-direction:column;gap:3px;min-width:0}.pp-h b{font-size:20px;font-weight:800;letter-spacing:-.01em}.pp-h span{color:#6b7684;font-size:14px;overflow-wrap:anywhere}
 .pp-h .pp-x{align-self:flex-start;text-decoration:none;color:#8b95a1;font-size:13px;padding:4px 0}

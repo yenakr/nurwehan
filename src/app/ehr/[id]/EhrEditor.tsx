@@ -1243,7 +1243,7 @@ export default function EhrEditor({
 
   const navBtns = (
     <>
-        <button type="button" className="back" onClick={() => router.push(data.proc ? '/ehr/process' : info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {data.proc ? '간호과정' : info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
+        <button type="button" className="back" onClick={() => router.push(data.proc ? '/ehr/process' : info.mode === 'skill' ? '/ehr/skills' : `/ehr?view=${encodeURIComponent(info.ward === '응급실' ? '응급' : info.ward || '')}`)}>&larr; {data.proc ? '사례 목록' : info.mode === 'skill' ? '핵심술기' : info.ward === '응급실' ? '응급' : info.ward || '목록'}</button>
         <button type="button" className="back" onClick={() => router.push(info.mode === 'skill' ? `/ehr/pda?mode=skill&only=${id}` : '/ehr/pda?mode=free')} title="바코드, QR로 투약 확인하는 PDA 화면">PDA</button>
           <button type="button" className="back" onClick={() => { setWin(null); setScreen(screen === 'main' ? (info.mode === 'skill' ? 'chart' : 'doc') : 'main'); }}>{screen === 'main' ? '병동뷰' : '간호 화면'}</button>
     </>
