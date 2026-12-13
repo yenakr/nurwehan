@@ -150,16 +150,13 @@ const STUBS: { id: string; label: string }[] = [
 
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
-  { name: '환자선택', items: ['sticker', 'wardpt'] },
-  { name: '정보조회', items: ['proc', 'edu', '-', 'hist', 'adm', 'mealq', 'rules', '-', 'patinfo', '-', 'labres', 'cert', 'futsch', '-', 'druginfo', '-', 'imgrsv', 'prn'] },
-  { name: '의사소통', items: ['asmt', 'comm', 'caution', '-', 'docreq', 'cmnreq', 'cmnstat', 'staff', 'docmemo', 'memohist'] },
-  { name: '기록', items: ['nurseinfo', 'care', 'notes', 'dcplan', 'flowsheet', 'body', 'bulk', 'bst', 'bstw', 'tfn', 'miss', 'vitals', 'nact', 'lnq', 'bloodmg', 'unauth', 'allergy', 'chk'] },
-  { name: '처방', items: ['mat', 'matret', 'ret', 'medrec', 'narcmg', 'rxcmp', 'dose', 'narcq', 'guide'] },
-  { name: '예약', items: ['opdcal', '-', 'opdrsv', 'discharge'] },
-  { name: '병동', items: ['todo', 'handoff', 'usage', '-', 'dna', 'wl:proc', '-', 'dietmgt', '-', 'wl:work', '-', 'wl:round', 'wl:ulcer', 'wl:cls', '-', 'handover'] },
-  { name: '협진', items: ['consult'] },
-  { name: '의무기록', items: ['unauthw', '-', 'emracc'] },
-  { name: '원내전화번호', items: ['dir'] },
+  { name: '환자', items: ['sticker', 'wardpt', '-', 'patinfo', 'hist', 'adm', 'allergy', 'caution', '-', 'edu', 'cert', 'imgrsv'] },
+  { name: '관찰과 기록', items: ['flowsheet', 'vitals', 'bst', 'bstw', 'tfn', 'body', '-', 'notes', 'care', 'nurseinfo', 'dcplan', 'nact', 'lnq', 'bulk', '-', 'asmt', 'bloodmg', 'mealq', '-', 'labres', 'futsch', 'miss', 'unauth', 'chk'] },
+  { name: '투약과 처치', items: ['mat', 'matret', 'ret', '-', 'medrec', 'dose', 'rxcmp', 'prn', 'druginfo', 'guide', '-', 'narcmg', 'narcq'] },
+  { name: '소통과 인계', items: ['handoff', 'handover', '-', 'comm', 'docreq', 'cmnreq', 'cmnstat', 'docmemo', 'memohist', '-', 'consult', 'staff', 'dir'] },
+  { name: '병동 업무', items: ['todo', 'usage', 'dna', 'dietmgt', '-', 'wl:proc', 'wl:work', 'wl:round', 'wl:ulcer', 'wl:cls'] },
+  { name: '예약과 퇴원', items: ['opdcal', 'opdrsv', 'discharge'] },
+  { name: '참고', items: ['proc', 'rules', '-', 'unauthw', 'emracc'] },
 ];
 
 const ORG = buildDirectory();
@@ -201,7 +198,6 @@ const NFG: { g: string; guide: string; subs: { s: string; items: string[] }[] }[
     { s: '격리 및 예방', items: ['격리 종류', '격리 표지 부착', '개인보호구 착용 확인', '손위생 교육', '환경 소독'] },
   ] },
 ];
-const SCR: Record<string, string> = { todo: 'MNR101F1', notes: 'MNR210F1', patinfo: 'MNR120F1', dxhist: 'MNR130F1', surghist: 'MNR131F1', vacc: 'MNR132F1', labres: 'MNR310F1', medrec: 'MNR410F1', flowsheet: 'MNR281F1', overview: 'MNR110F1', vitals: 'MNR281F2', bst: 'MNR281F3', mat: 'MNR520F1', matret: 'MNR282F1', edu: 'MNZ150F1', asmt: 'MNW360F1', narcmg: 'MNR530F1', lnq: 'MNW930F5', emracc: 'MEM180F1', nact: 'MNR510F1', qr: 'MNR900F1', staff: 'MNR700F1', rxcmp: 'MDI604F1', futsch: 'SWF380F1', sticker: 'MNZ939F1', cmnreq: 'MDM610F1', dcplan: 'MNR320F1', usage: 'MDI120F1', unauth: 'MNR260F1' };
 // 서명은 성만 보여 주고, 마우스를 올리면 이름 전체가 뜬다
 function Sig({ v }: { v: string }) {
   const j = v.indexOf('/');
@@ -550,22 +546,31 @@ export default function EhrNurse({
     e.preventDefault();
     const dlg = t.closest('[role=dialog]');
     const wid = dlg?.getAttribute('aria-label');
-    setCm({ x: Math.min(e.clientX, window.innerWidth - 190), y: Math.min(e.clientY, window.innerHeight - 100), text: text.slice(0, 300), src: wid ? winLabel(wid) || '' : '처방조회' });
+    setCm({ x: Math.min(e.clientX, window.innerWidth - 190), y: Math.min(e.clientY, window.innerHeight - 160), text: text.slice(0, 300), src: wid ? winLabel(wid) || '' : '처방조회' });
   };
-  const addCite = (g: '주관적' | '객관적') => {
+  const editSheet = (fn: (sh: NonNullable<typeof data.proc>['work']) => NonNullable<typeof data.proc>['work']) => setData(d => {
+    const pp = d.proc; if (!pp) return d;
+    return { ...d, proc: pp.phase === 'rev' && pp.rev ? { ...pp, rev: { ...pp.rev, sheet: fn(pp.rev.sheet) } } : { ...pp, work: fn(pp.work) } };
+  });
+  const addCite = (to: '주관적' | '객관적' | '수행' | '평가') => {
     if (!cm) return;
-    let h = 0; const key = cm.src + cm.text; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
-    const cite = { id: `c${(h >>> 0).toString(36)}`, src: cm.src, text: cm.text, g };
     const p = data.proc;
     if (!p) return;
-    if ((p.locked && p.phase === 'work') || p.phase === 'fb') { setCmMsg('지금은 사정을 고칠 수 없어요'); setCm(null); return; }
-    setData(d => {
-      if (!d.proc) return d;
-      const pp = d.proc;
-      const add = (sh: typeof pp.work) => (sh.assess.cites.some(x => x.id === cite.id) ? sh : { ...sh, assess: { ...sh.assess, cites: [...sh.assess.cites, cite] } });
-      return { ...d, proc: pp.phase === 'rev' && pp.rev ? { ...pp, rev: { ...pp.rev, sheet: add(pp.rev.sheet) } } : { ...pp, work: add(pp.work) } };
-    });
-    setCmMsg('사정에 추가함');
+    const open = p.phase === 'rev' || p.phase === 'work';
+    const planned = p.phase === 'rev' || p.locked;
+    if (!open || (to === '주관적' || to === '객관적' ? p.locked && p.phase === 'work' : !planned)) { setCmMsg(to === '수행' || to === '평가' ? '계획을 제출한 뒤에 추가할 수 있어요' : '지금은 사정을 고칠 수 없어요'); setCm(null); return; }
+    const text = cm.text, src = cm.src;
+    if (to === '수행') {
+      const t = vnow();
+      editSheet(sh => ({ ...sh, done: [...sh.done, { time: `${pad(t.getHours())}:${pad(t.getMinutes())}`, text: `${text} (${src})` }].slice(0, 20) }));
+    } else if (to === '평가') {
+      editSheet(sh => ({ ...sh, ev: { ...sh.ev, basis: `${sh.ev.basis}${sh.ev.basis ? '\n' : ''}${src}: ${text}` } }));
+    } else {
+      let h = 0; const key = src + text; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+      const cite = { id: `c${(h >>> 0).toString(36)}`, src, text, g: to };
+      editSheet(sh => (sh.assess.cites.some(x => x.id === cite.id) ? sh : { ...sh, assess: { ...sh.assess, cites: [...sh.assess.cites, cite] } }));
+    }
+    setCmMsg(to === '수행' ? '수행 기록에 추가함' : to === '평가' ? '평가 근거에 추가함' : '사정에 추가함');
     setCm(null);
   };
   useEffect(() => { if (!cm) return; const f = () => setCm(null); window.addEventListener('click', f); window.addEventListener('scroll', f, true); return () => { window.removeEventListener('click', f); window.removeEventListener('scroll', f, true); }; }, [cm]);
@@ -1113,7 +1118,7 @@ export default function EhrNurse({
 
   return (
     <div className={`ns-nu ${win ? 'ns-hasw' : ''}`} onContextMenu={onCtx}>
-      {cm && <div className="ns-cm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button></div>}
+      {cm && <div className="ns-cm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button><button type="button" onClick={() => addCite('수행')}>수행 기록에 추가</button><button type="button" onClick={() => addCite('평가')}>평가 근거에 추가</button></div>}
       {cmMsg && <div className="ns-cmm">{cmMsg}</div>}
       <div className="ns-nmenu">
         <b>홈</b>
