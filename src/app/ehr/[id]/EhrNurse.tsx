@@ -52,9 +52,9 @@ import DrugInfo from './DrugInfo';
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
 const MENUS: { id: string; label: string }[] = [
-  { id: 'todo', label: 'To-Do List' },
+  { id: 'todo', label: '오늘 업무' },
   { id: 'notes', label: '간호기록' },
-  { id: 'overview', label: '오버뷰' },
+  { id: 'overview', label: '환자 현황' },
   { id: 'flowsheet', label: 'Flowsheet' },
   { id: 'medrec', label: '투약이력조회' },
   { id: 'labres', label: '검사결과조회' },
@@ -151,11 +151,11 @@ const STUBS: { id: string; label: string }[] = [
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자', items: ['sticker', 'wardpt', '-', 'patinfo', 'hist', 'adm', 'allergy', 'caution', '-', 'edu', 'cert', 'imgrsv'] },
-  { name: '관찰과 기록', items: ['flowsheet', 'vitals', 'bst', 'bstw', 'tfn', 'body', '-', 'notes', 'care', 'nurseinfo', 'dcplan', 'nact', 'lnq', 'bulk', '-', 'asmt', 'bloodmg', 'mealq', '-', 'labres', 'futsch', 'miss', 'unauth', 'chk'] },
-  { name: '투약과 처치', items: ['mat', 'matret', 'ret', '-', 'medrec', 'dose', 'rxcmp', 'prn', 'druginfo', 'guide', '-', 'narcmg', 'narcq'] },
-  { name: '소통과 인계', items: ['handoff', 'handover', '-', 'comm', 'docreq', 'cmnreq', 'cmnstat', 'docmemo', 'memohist', '-', 'consult', 'staff', 'dir'] },
+  { name: '관찰 및 기록', items: ['flowsheet', 'vitals', 'bst', 'bstw', 'tfn', 'body', '-', 'notes', 'care', 'nurseinfo', 'dcplan', 'nact', 'lnq', 'bulk', '-', 'asmt', 'bloodmg', 'mealq', '-', 'labres', 'futsch', 'miss', 'unauth', 'chk'] },
+  { name: '투약 및 처치', items: ['mat', 'matret', 'ret', '-', 'medrec', 'dose', 'rxcmp', 'prn', 'druginfo', 'guide', '-', 'narcmg', 'narcq'] },
+  { name: '소통 및 인계', items: ['handoff', 'handover', '-', 'comm', 'docreq', 'cmnreq', 'cmnstat', 'docmemo', 'memohist', '-', 'consult', 'staff', 'dir'] },
   { name: '병동 업무', items: ['todo', 'usage', 'dna', 'dietmgt', '-', 'wl:proc', 'wl:work', 'wl:round', 'wl:ulcer', 'wl:cls'] },
-  { name: '예약과 퇴원', items: ['opdcal', 'opdrsv', 'discharge'] },
+  { name: '예약 및 퇴원', items: ['opdcal', 'opdrsv', 'discharge'] },
   { name: '참고', items: ['proc', 'rules', '-', 'unauthw', 'emracc'] },
 ];
 
@@ -317,7 +317,7 @@ export function bodyDots(data: ChartData): Dot[] {
 // 왼쪽이 뒷면, 오른쪽이 앞면
 function BodyFig({ dots, width, onDot, sel }: { dots: Dot[]; width: number; onDot?: (d: Dot, k: number) => void; sel?: number }) {
   return (
-    <svg viewBox="0 0 450 480" width={width} aria-label="오버뷰 신체">
+    <svg viewBox="0 0 450 480" width={width} aria-label="환자 현황 신체">
       <rect x="0" y="0" width="450" height="480" rx="8" fill="#fff" />
       <image href="/ehr/body-back.png" x="2" y="0" width="218" height="480" />
       <image href="/ehr/body-front.png" x="226" y="0" width="224" height="480" />
@@ -576,7 +576,7 @@ export default function EhrNurse({
   useEffect(() => { if (!cm) return; const f = () => setCm(null); window.addEventListener('click', f); window.addEventListener('scroll', f, true); return () => { window.removeEventListener('click', f); window.removeEventListener('scroll', f, true); }; }, [cm]);
   useEffect(() => { if (!cmMsg) return; const t = setTimeout(() => setCmMsg(''), 1800); return () => clearTimeout(t); }, [cmMsg]);
   const openMenu = (id: string) => {
-    if (id === 'todo') { setWin2(null); onClose(); return; } // To-Do List = 기본창(처방조회), 열린 창은 내려 둔다
+    if (id === 'todo') { setWin2(null); onClose(); return; } // 오늘 업무 = 기본창(처방조회), 열린 창은 내려 둔다
     if (id === 'handover') { router.push(`/ehr/handover?ward=${encodeURIComponent(ward)}&team=${encodeURIComponent(team)}`); return; }
     setTabs(t => (t.includes(id) ? t : [...t, id]));
     setRecent(r => [id, ...r.filter(x => x !== id)].slice(0, 8));
@@ -1164,7 +1164,7 @@ export default function EhrNurse({
       {(
         <div className="ns-ntabs">
           <span className={!win ? 'ns-on' : ''}>
-            <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>To-Do List</button>
+            <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>오늘 업무</button>
           </span>
           {tabs.filter(id => id !== 'todo' && id !== 'proc').map(id => (
             <span key={id} className={win === id || win2 === id ? 'ns-on' : ''}>
@@ -1354,9 +1354,9 @@ export default function EhrNurse({
         <aside className={`ns-nf ${figOpen ? '' : 'ns-nfc'}`}>
           <div className="ns-fig">
             <div className="ns-fighd">
-              {figOpen && <b>오버뷰</b>}
+              {figOpen && <b>환자 현황</b>}
               <span>
-                <button type="button" className="ns-figb" aria-expanded={figOpen} title={figOpen ? '접기' : '오버뷰 펼치기'} onClick={() => setFigOpen(v => !v)}>{figOpen ? '◀' : '▶'}</button>
+                <button type="button" className="ns-figb" aria-expanded={figOpen} title={figOpen ? '접기' : '환자 현황 펼치기'} onClick={() => setFigOpen(v => !v)}>{figOpen ? '◀' : '▶'}</button>
               </span>
             </div>
             {figOpen && (<>
@@ -2236,9 +2236,10 @@ export default function EhrNurse({
         .ns-ntabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 8px 0; background: #dfe6ee; border-bottom: 1px solid var(--border); position: relative; z-index: 41; height: 34px; box-sizing: border-box; margin-left: 240px; margin-bottom: -34px; overflow-x: auto; }
         .ns-ntabs-e { align-self: center; font-style: normal; font-size: 12px; color: var(--sub-text); }
         .ns-ngrid > *:not(.ns-nl) { padding-top: 46px; box-sizing: border-box; }
-        .ns-ntabs span { display: inline-flex; align-items: center; background: #f6f8fb; border: 1px solid var(--border); border-bottom: 0; border-radius: 6px 6px 0 0; }
-        .ns-ntabs span.ns-on { background: #fff; font-weight: 700; }
-        .ns-ntabs span:not(.ns-on) { opacity: .75; }
+        .ns-ntabs { align-items: center; background: #f2f4f6; gap: 6px; padding: 4px 10px; }
+        .ns-ntabs span { display: inline-flex; align-items: center; background: #fff; border: 0; border-radius: 999px; padding: 0 4px 0 6px; }
+        .ns-ntabs span.ns-on { background: var(--primary); color: #fff; font-weight: 700; }
+        .ns-ntabs span:not(.ns-on) { opacity: .9; }
         .ns-ddbk { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
         .ns-dd { position: fixed; z-index: 41; min-width: 170px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 4px; }
         .ns-dd.ns-dd2 { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(260px, auto)); max-height: none; overflow: visible; column-gap: 4px; }
