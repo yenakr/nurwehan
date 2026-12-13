@@ -532,7 +532,7 @@ export default function EhrNurse({
   const onCtx = (e: React.MouseEvent) => {
     if (!procNode || data.proc?.phase === 'end') return;
     const t = e.target as HTMLElement;
-    if (t.closest('input,textarea,select,.pp,.ns-cm')) return;
+    if (t.closest('input,textarea,select,.pp,.ns-ccm')) return;
     const sel = (window.getSelection()?.toString() || '').replace(/\s+/g, ' ').trim();
     let text = sel;
     if (!text) {
@@ -1118,8 +1118,8 @@ export default function EhrNurse({
 
   return (
     <div className={`ns-nu ${win ? 'ns-hasw' : ''}`} onContextMenu={onCtx}>
-      {cm && <div className="ns-cm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button><button type="button" onClick={() => addCite('수행')}>수행 기록에 추가</button><button type="button" onClick={() => addCite('평가')}>평가 근거에 추가</button></div>}
-      {cmMsg && <div className="ns-cmm">{cmMsg}</div>}
+      {cm && <div className="ns-ccm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button><button type="button" onClick={() => addCite('수행')}>수행 기록에 추가</button><button type="button" onClick={() => addCite('평가')}>평가 근거에 추가</button></div>}
+      {cmMsg && <div className="ns-ccmm">{cmMsg}</div>}
       <div className="ns-nmenu">
         <b>홈</b>
         <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 1); setCat(''); setMq(''); }}>메뉴 ▾</button>
@@ -1489,13 +1489,13 @@ export default function EhrNurse({
 
       <div className="ns-bbar">
         <div>
-          {([['일일관리', ''], ['마약처방', 'narcq'], ['반납약품', 'ret'], ['처치입력', 'mat'], ['퇴원계획', 'discharge'], ['환자분류', 'wl:cls'], ['검사결과', 'labres'], ['마약/향정대장', ''], ['검사희망일변경', ''], ['경구마약/향정대장', ''], ['정맥주사', ''], ['공통업무지원', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} className={id ? '' : 'ns-bdis'} onClick={() => id && openMenu(id)}>{k} ›</button>)}
+          {([['마약 처방', 'narcq'], ['약품 반납', 'ret'], ['처치 입력', 'mat'], ['퇴원 계획', 'discharge'], ['환자 분류', 'wl:cls'], ['검사 결과', 'labres'], ['마약 대장', 'narcmg'], ['업무 의뢰', 'cmnreq']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => openMenu(id)}>{k}</button>)}
         </div>
         <div className="ns-bbr">
           <button type="button" className={actOn ? 'ns-bp' : ''} aria-pressed={actOn} onClick={() => setActOn(v => !v)} onContextMenu={e => { e.preventDefault(); setActCtx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY - 44 }); }}>간호활동</button>
-          <button type="button" onClick={printOrders}>처방출력</button>
+          <button type="button" onClick={printOrders}>처방 출력</button>
           <span className="ns-cm">
-            <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>공통출력</button>
+            <button type="button" onClick={() => setCmOpen(v => !v)} aria-expanded={cmOpen}>출력</button>
           </span>
           <button type="button" onClick={printBed}>침상카드</button>
           <button type="button" onClick={onLabel}>투약라벨</button>
@@ -2635,7 +2635,7 @@ export default function EhrNurse({
         .ns-nwin header button { color: #fff; font-size: 22px; line-height: 1; padding: 0 6px; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
-        .ns-cm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-cm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-cm button:hover { background: #f2f4f6; } .ns-cmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
+        .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
         .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .ns-pwb { margin-left: 8px; padding: 4px 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-pwb.ns-on { outline: 2px solid #fff; outline-offset: -4px; }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }
@@ -2645,10 +2645,10 @@ export default function EhrNurse({
         .ns-nwb > .ns-fl > .ns-fl-bt { position: static; margin-top: auto; flex: none; margin-left: -12px; margin-right: -12px; }
         .ns-nwb:has(.dw-f, .dm-b, .wl-foot, .gr-ft, .nf-act, .rw .bar, .ns-fl-sc) { padding-bottom: 0; } .ns-nwb:has(.dw-f, .dm-b, .wl-foot) > div { padding-bottom: 0 !important; }
         .ns-ndq { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font: inherit; margin-bottom: 8px; background: var(--background); color: var(--text); }
-        .ns-bbar { position: sticky; bottom: 0; z-index: 40; margin-left: 240px; box-shadow: 0 -2px 6px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #dfe6ee; border-top: 1px solid var(--border); }
-        .ns-bbar > div { display: flex; flex-wrap: wrap; gap: 4px; }
-        .ns-bbar button.ns-bdis, .ns-bbar button:disabled { background: #eceff3; color: #94a3b8; border-color: #dde2e8; cursor: default; }
-        .ns-bbar button { font: inherit; font-size: 12px; font-weight: 700; padding: 3px 10px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; }
+        .ns-bbar { position: sticky; bottom: 0; z-index: 40; margin-left: 240px; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border-top: 1px solid #e5e8eb; }
+        .ns-bbar > div { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ns-bbar button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 13px; border: 0; border-radius: 999px; background: #f2f4f6; color: #333d4b; cursor: pointer; white-space: nowrap; }
+        .ns-bbar button:hover { background: #e8ebef; } .ns-bbar button.ns-bp { background: var(--primary); color: #fff; }
         .ns-bbar .ns-cm { position: relative; display: inline-block; } .ns-cmm { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.18); display: flex; flex-direction: column; min-width: 150px; padding: 4px; } .ns-cmm button { text-align: left; border: 0; background: none; padding: 7px 10px; font: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap; } .ns-cmm button:hover { background: #eaf0f7; }
         .ns-act { position: sticky; bottom: 0; z-index: 4; max-height: 34vh; overflow: auto; border-top: 2px solid var(--primary); background: #fff; box-shadow: 0 -3px 8px rgba(0,0,0,.1); margin: 8px -12px -10px; }
         .ns-act table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px !important; }
