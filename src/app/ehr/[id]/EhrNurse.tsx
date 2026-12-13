@@ -52,7 +52,7 @@ import DrugInfo from './DrugInfo';
 export type Roster = { id: string; ward: string | null; bed: string | null; name: string | null; ageSex: string | null; ptNo: string | null; doctor: string | null; admit?: string | null; disDate?: string | null; orders?: Row[] };
 
 const MENUS: { id: string; label: string }[] = [
-  { id: 'todo', label: '홈' },
+  { id: 'todo', label: '대시보드' },
   { id: 'notes', label: '간호기록' },
   { id: 'overview', label: '환자 현황' },
   { id: 'flowsheet', label: 'Flowsheet' },
@@ -576,7 +576,7 @@ export default function EhrNurse({
   useEffect(() => { if (!cm) return; const f = () => setCm(null); window.addEventListener('click', f); window.addEventListener('scroll', f, true); return () => { window.removeEventListener('click', f); window.removeEventListener('scroll', f, true); }; }, [cm]);
   useEffect(() => { if (!cmMsg) return; const t = setTimeout(() => setCmMsg(''), 1800); return () => clearTimeout(t); }, [cmMsg]);
   const openMenu = (id: string) => {
-    if (id === 'todo') { setWin2(null); onClose(); return; } // 홈 = 기본창(처방조회), 열린 창은 내려 둔다
+    if (id === 'todo') { setWin2(null); onClose(); return; } // 대시보드 = 기본창(처방조회), 열린 창은 내려 둔다
     if (id === 'handover') { router.push(`/ehr/handover?ward=${encodeURIComponent(ward)}&team=${encodeURIComponent(team)}`); return; }
     setTabs(t => (t.includes(id) ? t : [...t, id]));
     setRecent(r => [id, ...r.filter(x => x !== id)].slice(0, 8));
@@ -1164,7 +1164,7 @@ export default function EhrNurse({
       {(
         <div className="ns-ntabs">
           <span className={!win ? 'ns-on' : ''}>
-            <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>홈</button>
+            <button type="button" title="기본창" onClick={() => { if (win) { setWin2(null); onClose(); } }}>대시보드</button>
           </span>
           {tabs.filter(id => id !== 'todo' && id !== 'proc').map(id => (
             <span key={id} className={win === id || win2 === id ? 'ns-on' : ''}>
