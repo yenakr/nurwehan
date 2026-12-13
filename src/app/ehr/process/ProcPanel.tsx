@@ -147,7 +147,6 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
   const body = () => {
     if (proc.phase === 'fb') return (
       <div className="pp-sec">
-        <h4>초안 제출 완료</h4>
         {proc.ai ? (
           <>
             {fbBusy && <p className="pp-mute">피드백 작성 중</p>}
@@ -317,7 +316,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     );
   };
 
-  const phaseLabel = post ? '사후 평가' : { work: '초안 작성', fb: '초안 제출 완료', rev: '수정본 작성', end: '제출 완료' }[proc.phase];
+  const phaseLabel = post ? '사후 평가' : { work: '초안 작성', fb: '피드백', rev: '수정본 작성', end: '제출 완료' }[proc.phase];
   return (
     <>
       <style>{CSS}</style>
@@ -371,9 +370,9 @@ function FbView({ fb }: { fb: NonNullable<Proc['fb']> }) {
   return (
     <div className="pp-fb">
       {fb.good && <><b>잘 연결된 부분</b><p>{fb.good}</p></>}
-      {fb.checks.length > 0 && <b>다시 확인할 부분</b>}
+      {fb.checks.length > 0 && <b>제안</b>}
       {fb.checks.map((k, i) => (
-        <div key={i} className="pp-fbi"><p><b>{i + 1}. {k.step}</b> {k.issue}</p><p className="pp-mute">다시 확인: {k.recheck}</p></div>
+        <div key={i} className="pp-fbi"><p><b>{i + 1}. {k.step}</b> {k.issue}</p><p className="pp-mute">제안: {k.recheck}</p></div>
       ))}
     </div>
   );
@@ -383,7 +382,12 @@ const CSS = `
 .pp-tab{position:fixed;right:0;top:50%;z-index:70;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 9px;border:0;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px 0 0 12px}
 .pp{position:fixed;right:0;top:52px;bottom:0;z-index:70;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;border-left:1px solid #e5e8eb;font-size:14px;color:#191f28;box-sizing:border-box}
 .pp *{box-sizing:border-box}
-.pp-win{position:static;width:100%;max-width:720px;flex:1;min-height:0;margin:0 auto;border-left:0}
+.pp-win{position:static;width:100%;max-width:none;flex:1;min-height:0;margin:0;border-left:0;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto}
+.pp-win>.pp-h,.pp-win>.pp-ph,.pp-win>.pp-st,.pp-win>.pp-sum{grid-column:1}
+.pp-win>.pp-h{grid-row:1;padding:20px 20px 4px 24px}.pp-win>.pp-ph{grid-row:2;padding-left:24px}.pp-win>.pp-st{grid-row:3;flex-direction:column;padding:4px 20px 12px 24px}.pp-win>.pp-sum{grid-row:4;margin:0 20px 8px 24px}
+.pp-win>.pp-st button{padding:11px 14px;text-align:left}
+.pp-win>.pp-body{grid-column:2;grid-row:1/6;padding:24px 32px 20px;border-left:1px solid #f2f4f6}
+.pp-win>.pp-f{grid-column:2;grid-row:6;padding:12px 32px 16px}
 .pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:18px 20px 4px}
 .pp-h div{display:flex;flex-direction:column;gap:3px;min-width:0}.pp-h b{font-size:20px;font-weight:800;letter-spacing:-.01em}.pp-h span{color:#6b7684;font-size:14px;overflow-wrap:anywhere}
 .pp-h .pp-x{align-self:flex-start;text-decoration:none;color:#8b95a1;font-size:13px;padding:4px 0}
