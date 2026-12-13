@@ -2203,7 +2203,6 @@ export default function EhrNurse({
               <NurseForm kind={w} data={data} setData={setData} userName={userName} />
             ) : drawer}
           </div>
-          <footer className="ns-wst"><span className="ok">★ 정상적으로 실행되었습니다.</span><span className="ns-wst-t">{(() => { const t = vnow(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}`; })()}</span></footer>
         </div>
       ))}
 
