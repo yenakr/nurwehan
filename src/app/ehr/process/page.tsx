@@ -44,7 +44,7 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         .ph { background: #f2f4f6; padding: 14px 0 48px; }
         .ph-w { max-width: 860px; margin: 0 auto; padding: 0 20px; }
         .ph-back { color: #6b7684; font-size: 14px; }
-        .ph h1 { font-size: 28px; line-height: 1.3; margin: 10px 0 4px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; }
+        .ph h1 { font-size: 28px; line-height: 1.3; margin: 10px 0 16px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; }
         .ph-sub { margin: 0 0 16px; color: #6b7684; font-size: 16px; line-height: 1.5; }
         .ph-card { background: #fff; border-radius: 22px; padding: 20px 24px; margin-bottom: 12px; }
         .ph-hero b { display: block; font-size: 20px; font-weight: 800; color: #191f28; letter-spacing: -0.01em; }
@@ -70,7 +70,6 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
       <div className="ph-w">
         <Link href="/ehr" className="ph-back">&larr; EHR</Link>
         <h1>간호과정</h1>
-        <p className="ph-sub">사정부터 평가까지, 사례 한 건을 끝까지 써 봐요.</p>
 
         <section className="ph-card ph-hero">
           {cur ? <>
