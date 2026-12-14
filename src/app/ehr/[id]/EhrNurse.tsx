@@ -216,8 +216,8 @@ const HIGH = /(insulin|lantus|novorapid|novomix|fiasp|pine inj|인슐린|heparin
 // 병실 기준 담당 팀: 1~3호실 1팀, 4호실 이후 2팀
 const PBAR = '<div class="pbar" style="position:sticky;top:0;background:#f3f6fa;border-bottom:1px solid #ccd;padding:8px 12px"><style>@media print{.pbar{display:none}}</style><button onclick="window.print()" style="font:inherit;padding:6px 16px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:4px;cursor:pointer">인쇄</button></div>';
 const teamOf = (bed: string | null) => ((Number((bed || '').split('-')[0]) || 0) % 100 <= 3 ? '1팀' : '2팀');
-const SUBS = ['먹는약', '주사약', '기타'];
-const subOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(`${r.route || ''}`) ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
+const SUBS = ['먹는약', '주사약', '기타', 'PRN'];
+const subOf = (r: Row) => (r.pri === 'PRN' ? 3 : /주사|IV|IM|SC|inj/i.test(`${r.route || ''}`) ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
 export { slotsOf, timesFor, group } from '../ordday';
 export type { Item, Groups } from '../ordday';
 
@@ -1005,10 +1005,10 @@ export default function EhrNurse({
   const ocs = () => {
     const isMeal = (it: Item) => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(it.r.name || '');
     const parts: { label: string; items: Item[]; kind: 'med' | 'base' | 'prn' | 'lab' }[] = [
-      { label: '기본처방', items: g.base.filter(it => !isMeal(it)), kind: 'base' }, { label: '식사 처방', items: g.base.filter(isMeal), kind: 'base' }, { label: '투 약', items: g.med, kind: 'med' },
-      { label: '약주사 PRN', items: g.prn, kind: 'prn' }, { label: '진단검사', items: g.lab, kind: 'lab' },
+      { label: '기본처방', items: g.base.filter(it => !isMeal(it)), kind: 'base' }, { label: '식사 처방', items: g.base.filter(isMeal), kind: 'base' }, { label: '투 약', items: [...g.med, ...g.prn], kind: 'med' },
+      { label: '진단검사', items: g.lab, kind: 'lab' },
     ];
-    const N = Math.min(7, Math.max(3, ...parts.flatMap(pp => pp.items.map(it => slotN(it, pp.kind)))));
+    const N = Math.min(7, Math.max(3, ...parts.flatMap(pp => pp.items.map(it => slotN(it, it.r.pri === 'PRN' && pp.kind === 'med' ? 'prn' : pp.kind)))));
     const COLS = 8 + N;
     let seq = 0;
     return (
@@ -1028,18 +1028,19 @@ export default function EhrNurse({
                 {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">내용 없음</td></tr>}
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
+                  const rk = kind === 'med' && r.pri === 'PRN' ? 'prn' : kind;
                   const subHead = kind === 'med' && (idx === 0 || subOf(arr[idx - 1].r) !== subOf(r)) ? <tr key={`sh${it.i}`} className="ns-subh"><td colSpan={COLS}>[{SUBS[subOf(r)]}]</td></tr> : null;
                   const wide = kind === 'base' && !r.dose && !r.unit && !r.cnt && !r.route; // 식이 같은 줄은 용량, 단위, 횟수, 경로 칸 없이 한 줄로 길게
                   const stop = r.pri === 'D/C' || r.st === '취소';
                   const done = slots(r);
                   const meal = /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || '');
-                  const times = kind === 'prn' || kind === 'lab' || meal ? [] : timesFor(r, kind);
+                  const times = rk === 'prn' || rk === 'lab' || meal ? [] : timesFor(r, rk);
                   const n = Math.max(times.length, done.length);
                   const labDone = r.st === '완료' || r.st === '집계완료';
                   seq += 1;
                   const cellFor = (k: number) => {
                     if (meal) return null;
-                    if (kind === 'lab') {
+                    if (rk === 'lab') {
                       if (k !== 0) return null;
                       return labDone ? <button type="button" className="ns-sl ns-sl-done" disabled={stop || r.st === '집계완료'} onClick={() => unSlot(it)}>{r.st}</button> : !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>완료 처리</button> : null;
                     }
@@ -1048,7 +1049,7 @@ export default function EhrNurse({
                       if ((r.ua || '').split(',').includes(done[k])) return <button type="button" className="ns-sl ns-sl-done ns-sl-un" title="미인증 서명(PDA 액팅) — 누르면 5 rights 확인 후 인증" disabled={stop} onClick={() => { setC5({}); setCert({ idx: it.i, key: done[k] }); }}><Sig v={r[done[k]] || ''} /></button>;
                       return <button type="button" className="ns-sl ns-sl-done" title={last ? '누르면 취소' : ''} disabled={stop || !last} onClick={() => unSlot(it)}><Sig v={r[done[k]] || ''} />{r[`v${done[k].slice(1)}`] ? ` (확인 ${r[`v${done[k].slice(1)}`]})` : ''}</button>;
                     }
-                    if (kind === 'prn') return k === done.length && !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>+ 투약</button> : null;
+                    if (rk === 'prn') return k === done.length && !stop ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>+ 투약</button> : null;
                     if (kind === 'base' && times.length === 0) return k === 0 && !stop && done.length === 0 ? <button type="button" className="ns-sl ns-sl-next" onClick={() => ask(it)}>수행 기록</button> : null;
                     const t = times[k] || '';
                     if (!t) return null;

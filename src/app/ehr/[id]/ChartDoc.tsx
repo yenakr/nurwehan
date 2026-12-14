@@ -41,15 +41,15 @@ const Generic = ({ rows }: { rows: Row[] }) => rows.length === 0 ? <p className=
 ))}</>;
 
 // 의사처방: 간호 화면의 처방조회와 같은 행 모양이되, 수정과 1~N회 칸 없이 읽기만 한다
-const SUBS = ['먹는약', '주사약', '기타'];
-const subOf = (r: Row) => (/주사|IV|IM|SC|inj/i.test(r.route || '') ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
+const SUBS = ['먹는약', '주사약', '기타', 'PRN'];
+const subOf = (r: Row) => (r.pri === 'PRN' ? 3 : /주사|IV|IM|SC|inj/i.test(r.route || '') ? 1 : /PO|경구/i.test(r.route || '') ? 0 : 2);
 function OrdersView({ data }: { data: ChartData }) {
   const today = (() => { const t = vnow(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
   const g = useMemo(() => group(viewOrders(data, today, today)), [data, today]);
   const isMeal = (r: Row) => /^\d{4}-\d{2}-\d{2} (조식|중식|석식)/.test(r.name || '');
   const parts: { label: string; items: { r: Row }[]; med?: boolean }[] = [
-    { label: '기본처방', items: g.base.filter(it => !isMeal(it.r)) }, { label: '식사 처방', items: g.base.filter(it => isMeal(it.r)) }, { label: '투 약', items: g.med, med: true },
-    { label: '약주사 PRN', items: g.prn }, { label: '진단검사', items: g.lab },
+    { label: '기본처방', items: g.base.filter(it => !isMeal(it.r)) }, { label: '식사 처방', items: g.base.filter(it => isMeal(it.r)) }, { label: '투 약', items: [...g.med, ...g.prn], med: true },
+    { label: '진단검사', items: g.lab },
   ];
   let seq = 0;
   return (
