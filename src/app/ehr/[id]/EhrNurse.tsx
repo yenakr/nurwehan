@@ -1446,7 +1446,8 @@ export default function EhrNurse({
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
-                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470) - (cm?.inline ? 230 : 0))), position: 'fixed', zIndex: 41 }}>
+                  <div className={`ns-fl-m ${cm?.inline ? 'ns-fl-m2' : ''}`} style={{ left: Math.min(dctx.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - (cm?.inline ? 400 : 210)), top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 330))), position: 'fixed', zIndex: 41 }}>
+                    <div className="ns-fl-c">
                     {dctx.lab ? <>
                       {!dctx.oth && <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>}
                       {!dctx.oth && <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>}
@@ -1456,10 +1457,10 @@ export default function EhrNurse({
                     </> : <>
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
                     {data.orders[dctx.idx]?.pri === '추가' && data.orders[dctx.idx]?.st === '추가' && <button type="button" onClick={() => { const at = dctx.idx; setData(d => ({ ...d, orders: d.orders.filter((_, k) => k !== at) })); setDctx(null); }}>1회추가 취소</button>}
-                    {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', 'verbal'], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') setAddAsk(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '', at: hm(), rec: hm(), way: '구두' }); setVdlg({ idx: dctx.idx }); } else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
+                    {([['1회추가', 'add1'], ['투약용량 계산', 'dose'], ['약품 반납', 'ret'], ['구두처방 입력', 'verbal'], ['수가 조회', 'fee'], ['약용법 조회', 'usage'], ['투약 라벨', 'label'], ['투약 설명서', 'guide'], ['투약 이력', 'medrec'], ['약물반응 이상보고', 'allergy']] as const).map(([k, id]) => <button key={k} type="button" onClick={() => { if (id === 'add1') setAddAsk(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '', at: hm(), rec: hm(), way: '구두' }); setVdlg({ idx: dctx.idx }); } else if (id === 'label') onLabel(); else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
                     </>}
-                    {cm?.inline && <>
-                      <div className="ns-ddsep" />
+                    </div>
+                    {cm?.inline && <div className="ns-fl-c ns-fl-cite">
                       <span className="ns-ccl">간호과정</span>
         <span className="ns-ccg">사정</span>
         <button type="button" className="ns-ccs" onClick={() => { addCite('주관적'); setDctx(null); }}>주관적 자료</button>
@@ -1468,7 +1469,7 @@ export default function EhrNurse({
         <button type="button" className="ns-ccs" onClick={() => { addCite('진단'); setDctx(null); }}>진단 관련 요인</button>
         <button type="button" className="ns-ccs" onClick={() => { addCite('수행'); setDctx(null); }}>수행 기록</button>
         <button type="button" className="ns-ccs" onClick={() => { addCite('평가'); setDctx(null); }}>평가 근거</button>
-                    </>}
+                    </div>}
                   </div>
                 </>)}
         </main>
@@ -2523,6 +2524,8 @@ export default function EhrNurse({
         .ns-fl-m { position: fixed; z-index: 90; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); display: flex; flex-direction: column; min-width: 190px; }
         .ns-fl-m button { text-align: left; border: 0; background: none; padding: 5px 14px; font: inherit; font-size: 13px; cursor: pointer; }
         .ns-fl-m button:hover { background: #eef2f7; }
+        .ns-fl-c { display: flex; flex-direction: column; min-width: 190px; } .ns-fl-m2 { flex-direction: row; } .ns-fl-cite { border-left: 1px solid #e5e8eb; padding-left: 4px; min-width: 170px; }
+        .ns-fl-m button { padding: 7px 14px; }
         .ns-fl-b { display: flex; gap: 6px; margin-top: 8px; }
         .ns-fl-b button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border: 1px solid var(--border); border-radius: 4px; background: #fff; cursor: pointer; }
         .ns-fl-b button.ns-on { background: var(--primary); color: #fff; border-color: var(--primary); }

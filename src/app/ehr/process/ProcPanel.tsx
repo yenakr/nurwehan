@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
-import { NANDA } from './nanda';
+import { NANDA2 } from './nanda2';
 import { caseOf, dayOf, injectSeg } from './cases';
 
 
@@ -207,8 +207,8 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           <div className="pp-nl">
             <input className="pp-in" autoFocus value={nQ} placeholder="진단명 검색" onChange={e => setNQ(e.target.value)} />
             <div className="pp-nlist">
-              {NANDA.map(g => { const it = g.items.filter(x => !nQ.trim() || x.includes(nQ.trim())); return it.length ? (
-                <div key={g.d}><b>{g.d}</b>{it.map(x => <button key={x} type="button" className={dx.text === x ? 'on' : ''} onClick={() => { setSheet(s => ({ ...s, dx: { ...s.dx, text: x } })); setNOpen(false); }}>{x}</button>)}</div>
+              {NANDA2.map(g => { const q = nQ.trim().toLowerCase(); const it = g.i.filter(([k, e]) => !q || k.toLowerCase().includes(q) || e.toLowerCase().includes(q)); return it.length ? (
+                <div key={g.no}><b>{g.no}. {g.d}</b>{it.map(([k, e]) => <button key={k + e} type="button" className={dx.text === k ? 'on' : ''} onClick={() => { setSheet(s => ({ ...s, dx: { ...s.dx, text: k } })); setNOpen(false); }}>{k}<small>{e}</small></button>)}</div>
               ) : null; })}
             </div>
           </div>
@@ -442,7 +442,7 @@ const CSS = `
 .pp-rad{display:flex;gap:8px}.pp-rad label{flex:1;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;margin:0;padding:12px 4px;border-radius:12px;background:#f2f4f6;cursor:pointer;font-size:14px}
 .pp-rad label:has(input:checked){background:var(--primary);color:#fff}.pp-rad input{display:none}
 .pp-ol{margin:4px 0;padding-left:20px}.pp-ol li{margin:4px 0;overflow-wrap:anywhere;line-height:1.55}
-.pp-fb{margin:0;font-size:15px}.pp-fb p{margin:0;overflow-wrap:anywhere;line-height:1.75;word-break:keep-all}.pp-fbh{margin:22px 0 10px;font-size:13px;font-weight:700;color:#6b7684;letter-spacing:0}.pp-fbh:first-child{margin-top:0}.pp-fbg{color:#191f28}.pp-fbi{margin:0 0 12px;padding:18px 20px;border-radius:16px;background:#f7f8fa}.pp-fbs{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--primary)}.pp-fbi p{color:#191f28}.pp-fbi .pp-fbr{margin-top:12px;padding-top:12px;border-top:1px solid #e5e8eb;color:#4e5968;font-size:14.5px}.pp-fbr b{display:block;margin-bottom:2px;font-size:12.5px;color:#6b7684}
+.pp-fb{margin:0;font-size:15px}.pp-fb p{margin:0;overflow-wrap:anywhere;line-height:1.75;word-break:keep-all}.pp-nlist small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#8b95a1}.pp-fbh{margin:22px 0 10px;font-size:13px;font-weight:700;color:#6b7684;letter-spacing:0}.pp-fbh:first-child{margin-top:0}.pp-fbg{color:#191f28}.pp-fbi{margin:0 0 12px;padding:18px 20px;border-radius:16px;background:#f7f8fa}.pp-fbs{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--primary)}.pp-fbi p{color:#191f28}.pp-fbi .pp-fbr{margin-top:12px;padding-top:12px;border-top:1px solid #e5e8eb;color:#4e5968;font-size:14.5px}.pp-fbr b{display:block;margin-bottom:2px;font-size:12.5px;color:#6b7684}
 .pp-sm p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}
 .pp-f{display:flex;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid #f2f4f6}.pp-f .pp-mute{flex:1;margin:0;font-size:12px}
 `;

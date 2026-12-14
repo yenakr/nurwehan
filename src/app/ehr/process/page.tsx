@@ -117,6 +117,9 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
             );
           })}
         </section>
+        <div className="ph-adm">
+          <Link href="/ehr/process/nanda">NANDA 분류</Link>
+        </div>
         {admin && (
           <div className="ph-adm">
             <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>종이 워크시트</Link>
