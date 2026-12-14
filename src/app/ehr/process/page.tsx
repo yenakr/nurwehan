@@ -124,7 +124,7 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         <Link href="/ehr/process/nanda" className="ph-nd"><span><b>NANDA 간호진단</b><i>영역별 진단명과 코드</i></span><em>&rsaquo;</em></Link>
         {admin && (
           <>
-            <h2 className="ph-h">교수용</h2>
+            <h2 className="ph-h">평가자용</h2>
             <div className="ph-tools">
               <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>워크시트 출력</Link>
               <a href="/api/ehr/process/export">기록 내려받기</a>
