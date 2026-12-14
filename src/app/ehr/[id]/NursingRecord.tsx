@@ -81,6 +81,39 @@ const CSS = `
   .nr-ctx { position: fixed; z-index: 91; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(15,23,42,.2); padding: 4px; min-width: 110px; } .nr-ctx button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; font: inherit; cursor: pointer; border-radius: 4px; } .nr-ctx button:hover { background: #eaf0f7; }
   .nr-fb { display: block; margin-top: 2px; font-size: 11px; color: var(--primary); font-weight: 600; }
   .nr-err { color: #c0152a; font-size: 12px; }
+  /* 보기 정리: 격자선 대신 가로 구분선, 연한 면, 둥근 모서리 */
+  .nr { font-size: 13.5px; color: #333d4b; }
+  .nr-top, .nr-bar { background: #fff; border-bottom: 1px solid #eceff3; padding: 12px 16px; gap: 8px; }
+  .nr-top .pt1 { font-size: 13.5px; } .nr-top .pt1 b { font-size: 15px; font-weight: 800; color: #191f28; }
+  .nr-top button, .nr-top input, .nr-bar button, .nr-bar input, .nr-bar select { border: 1px solid #e0e4e9; border-radius: 10px; padding: 6px 12px; background: #fff; }
+  .nr-top button.on, .nr-bar button.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+  .nr-3 { border-bottom: 0; background: #f7f8fa; gap: 10px; padding: 10px 12px; grid-template-columns: 170px 270px minmax(0, 1fr); }
+  .nr-3 > div { background: #fff; border: 0; border-radius: 14px; }
+  .nr-3 h4 { background: #fff; border-bottom: 1px solid #eceff3; padding: 11px 12px; font-size: 13px; font-weight: 800; color: #191f28; border-radius: 14px 14px 0 0; height: 40px; box-sizing: border-box; }
+  .nr-3 li { border-bottom: 0; padding: 9px 12px; margin: 1px 6px; border-radius: 8px; }
+  .nr-3 li.on { background: color-mix(in srgb, var(--primary) 12%, white); color: var(--primary); font-weight: 700; }
+  .nr-3 li.tp:hover { background: #f2f4f6; }
+  .nr-3 li.hd { background: none; margin: 8px 6px 2px; padding: 2px 6px; text-transform: none; }
+  .nr-ts { background: #fff; border-bottom: 1px solid #eceff3; top: 40px; }
+  .nr-ts input { padding: 9px 12px; }
+  .nr-3 .tb th { top: 40px; }
+  .nr th { background: #f7f8fa; border: 0; border-bottom: 1px solid #eceff3; padding: 9px 10px; font-weight: 700; color: #6b7684; }
+  .nr td { border: 0; border-bottom: 1px solid #f0f2f5; padding: 12px 10px; }
+  .nr td.c { line-height: 1.65; }
+  .nr tr.day td { background: #f7f8fa !important; color: #191f28; font-weight: 800; padding: 8px 10px; border-bottom: 1px solid #eceff3; }
+  .nr tr.red td { color: #d6283a; } .nr tr.red td:nth-child(2) { font-weight: 700; }
+  .nr-w { border-top: 1px solid #eceff3; background: #fff; padding: 14px 16px 16px; }
+  .nr-w textarea { border: 1px solid #e0e4e9; border-radius: 12px; padding: 12px !important; min-height: 110px; }
+  .nr-w textarea:focus { outline: 2px solid color-mix(in srgb, var(--primary) 30%, white); border-color: var(--primary); }
+  .nr-w input, .nr-w select { border-radius: 10px; border: 1px solid #e0e4e9; padding: 6px 10px !important; }
+  .nr-w .chips button { border-radius: 999px; padding: 4px 11px; font-size: 12.5px; }
+  .nr-w .btns button, .nr-w button { border-radius: 10px; }
+  .nr-w .btns button { padding: 8px 18px; border-color: #e0e4e9; font-weight: 600; }
+  .nr-w .btns button.p { font-weight: 700; }
+  .nr-pop { border-radius: 14px; border: 1px solid #e0e4e9; box-shadow: 0 10px 28px rgba(0,0,0,.14); overflow: hidden; }
+  .nr-pop-h { background: #f7f8fa; border-bottom: 1px solid #eceff3; padding: 10px 14px; }
+  .nr-pop button { border-radius: 8px; border-color: #e0e4e9; }
+  .nr-plan { border: 0; background: #f7f8fa; border-radius: 12px; padding: 8px 12px; }
 `;
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`; };
