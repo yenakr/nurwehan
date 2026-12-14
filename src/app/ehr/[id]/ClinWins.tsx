@@ -503,7 +503,7 @@ export function MedGuide({ data, onClose }: { data: ChartData; onClose: () => vo
   );
 }
 
-// ─── 간호계획 (간호진단/문제 - 간호결과 - 간호중재). 병동 F-O-I 에서 골라 적용 ───
+// ─── 간호계획 (간호진단/문제 - 간호결과 - 간호중재). 예시 문구에서 골라 적용 ───
 export function CarePlanWin({ data, setData, userName, initHist, initCur }: P & { initHist?: boolean; initCur?: number }) {
   const [foi, setFoi] = useState(false);
   const [cur, setCur] = useState(initCur || 0);
@@ -548,7 +548,7 @@ export function CarePlanWin({ data, setData, userName, initHist, initCur }: P & 
   if (foi) {
     return (
       <div className="rw">
-        <div className="rw-q"><b>병동 F-O-I</b>
+        <div className="rw-q"><b>예시 문구</b>
           <label>검색<input type="text" value={q} onChange={e => setQ(e.target.value)} /></label>
           <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
         </div>
@@ -585,7 +585,8 @@ export function CarePlanWin({ data, setData, userName, initHist, initCur }: P & 
   if (tab === 'hist') {
     return (
       <div className="rw">
-        <div className="rw-q"><b>간호과정</b><button type="button" onClick={() => setTab('edit')}>기록작성/수정</button><button type="button" className="p">간호계획 이력</button></div>
+        <div className="rw-q"><b>간호과정</b><button type="button" onClick={() => setTab('edit')}>기록작성/수정</button><button type="button" className="p">간호계획 이력</button>
+          <button type="button" disabled>예시에서 선택</button><button type="button" disabled>직접 입력</button><button type="button" disabled>삭제</button></div>
         <div className="sc"><table>
           <thead><tr><th>간호진단</th><th>간호결과</th><th>간호중재</th><th style={{ width: 84 }}>시작일</th><th style={{ width: 84 }}>종료일</th><th style={{ width: 60 }}>개시자</th></tr></thead>
           <tbody>
@@ -600,7 +601,7 @@ export function CarePlanWin({ data, setData, userName, initHist, initCur }: P & 
   return (
     <div className="rw">
       <div className="rw-q"><b>간호과정</b><button type="button" className="p">기록작성/수정</button><button type="button" onClick={() => setTab('hist')}>간호계획 이력</button>
-        <button type="button" onClick={() => { setFoi(true); setMsg(''); }}>병동 F-O-I</button>
+        <button type="button" onClick={() => { setFoi(true); setMsg(''); }}>예시에서 선택</button>
         <button type="button" onClick={addBlank}>직접 입력</button>
         <button type="button" onClick={del}>삭제</button>
         <span className="msg" style={{ marginLeft: 'auto' }}>{msg}</span>
