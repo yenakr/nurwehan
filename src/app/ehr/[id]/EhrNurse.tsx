@@ -42,7 +42,7 @@ import { MealQuery, BloodMgmt } from './MealBlood';
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
-import { isMed, slotsOf, timesFor, group, viewOrders, rollover, type Item, type Groups } from '../ordday';
+import { isMed, slotsOf, timesFor, group, viewOrders, rollover, mealShow, type Item, type Groups } from '../ordday';
 import { migrate, shiftChart, withBp, type ChartData, type Row } from '../types';
 import WardBulk, { type BulkPt } from '../WardBulk';
 import GroupRec from './GroupRec';
@@ -1024,7 +1024,7 @@ export default function EhrNurse({
           <tbody>
             {parts.map(({ label, items, kind }) => (
               <Fragment key={label}>
-                <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}</td></tr>
+                <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}{label === '식사 처방' && <button type="button" className="ns-ocb-b" onClick={() => openMenu('dietmgt')}>식사 발행</button>}</td></tr>
                 {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">내용 없음</td></tr>}
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
@@ -1066,7 +1066,7 @@ export default function EhrNurse({
                       {subHead}
                       <tr className={stop ? 'ns-x' : ''}>
                         <td className="ns-ocq">{seq}</td>
-                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); const oth = !lab && !((r.dose || r.route) && !/^check/i.test(r.name || '')); e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab: lab || oth, oth }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.urg === '1' && <>[응급] </>}{r.pri === 'D/C' ? r.name : (r.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, date)}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}{(r.hope || r.rsv) && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{[r.hope && `희망 ${r.hope.replace('T', ' ')}`, r.rsv && `예약 ${r.rsv.replace('T', ' ')}`].filter(Boolean).join(', ')}</span>}{r.pri === '구두' && r.vdoc && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{r.vway || '구두'}처방 {r.vdoc}{r.vat ? `, 전달 ${r.vat}` : ''}{r.vrec ? `, 기록 ${r.vrec}` : ''}, 간호입력 {r.vby}</span>}</td>
+                        <td className={`ns-otn${/^message:/i.test((r.name || '').trim()) ? ' ns-msg' : ''}`} colSpan={wide ? 5 : 1} onContextMenu={e => { const lab = isLab(r); const oth = !lab && !((r.dose || r.route) && !/^check/i.test(r.name || '')); e.preventDefault(); setDctx({ x: Math.min(e.clientX, window.innerWidth - 150), y: e.clientY, name: r.name || '', idx: it.i, lab: lab || oth, oth }); }}><b>{r.pri === 'D/C' && <>[D/C]</>}{r.st === '추가' && <>[처음]</>}{r.urg === '1' && <>[응급] </>}{r.pri === 'D/C' ? r.name : meal ? mealShow(r.name || '') : r.name}</b>{it.notes.map((m, k) => <span key={k} className="ns-onote">※ {m.replace(/^※\s*/, '')}</span>)}{(r.hope || r.rsv) && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{[r.hope && `희망 ${r.hope.replace('T', ' ')}`, r.rsv && `예약 ${r.rsv.replace('T', ' ')}`].filter(Boolean).join(', ')}</span>}{r.pri === '구두' && r.vdoc && <span className="ns-onote" style={{ color: 'var(--sub-text)' }}>{r.vway || '구두'}처방 {r.vdoc}{r.vat ? `, 전달 ${r.vat}` : ''}{r.vrec ? `, 기록 ${r.vrec}` : ''}, 간호입력 {r.vby}</span>}</td>
                         {!wide && <><td className={r.dchg ? 'ns-dred' : ''}>{r.dose}</td><td>{r.unit}</td><td>{r.cnt}</td><td title={USAGE_MAP.get(usageOf(r))?.text}>{usageOf(r)}</td></>}
                         <td className="ns-ocg">{r.pri && r.pri !== 'D/C' ? <i>{r.pri}</i> : null}{narcOf(r.name) && <i className="ns-nhi">[{narcOf(r.name)}]</i>}{(r.opt || '').split(' ').filter(Boolean).map(o => <i key={o} className={o === '비급여' ? 'ns-nhi' : 'ns-alone'}>[{o}]</i>)}{r.hold && <span className="ns-sl ns-hold" title={r.hold}>보류</span>}</td>
                         <td className="ns-otst">{status}{isChanged(r) && !stop && <span className="ns-chg" title={`이전 ${ackOf(r.name || '')?.text || ''}`}>변경</span>}</td>
@@ -2572,6 +2572,7 @@ export default function EhrNurse({
         .ns-otw { overflow-x: auto; }
         .ns-ocs .ns-ot { min-width: 760px; }
         .ns-ocb td { background: #eef1f6; color: var(--text); text-align: left; font-weight: 700; padding: 5px 10px; border-left: 4px solid var(--primary) !important; }
+        .ns-ocb td .ns-ocb-b { float: right; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 2px 12px; font: inherit; font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; }
         .ns-ocb td em { font-style: normal; font-weight: 400; color: var(--sub-text); margin-left: 8px; font-size: 12px; }
         .ns-ocq { text-align: center; color: var(--sub-text); width: 34px; }
         .ns-ocn { min-width: 74px; }

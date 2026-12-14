@@ -140,3 +140,6 @@ export function rollover(d: ChartData, today: string): ChartData {
   });
   return { ...d, orders, mar, memos, info: { ...d.info, slotDay: today } };
 }
+
+// 식사 처방 이름에서 날짜, [환자식], 종료일 안내를 걷어 내고 "조식 Soft diet" 꼴로 보여 준다
+export const mealShow = (n: string) => n.replace(/^\d{4}-\d{2}-\d{2}\s+(조식|중식|석식)\s+(\[환자식\]\s*)?/, '$1 ').replace(/\s*\(종료일\s*:\s*2999-12-31\)\s*$/, '').trim();

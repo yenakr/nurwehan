@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ChartData, Row } from '../types';
 import LabResults from './LabResults';
-import { group, viewOrders } from '../ordday';
+import { group, viewOrders, mealShow } from '../ordday';
 import { usageOf } from '../usage';
 import { narcOf } from '../narc';
 import { vnow } from '../vclock';
@@ -66,7 +66,7 @@ function OrdersView({ data }: { data: ChartData }) {
                 const o = it.r; const stop = o.pri === 'D/C' || o.st === '취소'; seq += 1;
                 const wide = !med && !o.dose && !o.unit && !o.cnt && !o.route;
                 const head = med && (k === 0 || subOf(list[k - 1].r) !== subOf(o)) ? <tr className="sh"><td colSpan={8}>[{SUBS[subOf(o)]}]</td></tr> : null;
-                const nm = (o.name || '').replace(/^\d{4}-\d{2}-\d{2}(?= (조식|중식|석식))/, today);
+                const nm = isMeal(o) ? mealShow(o.name || '') : (o.name || '');
                 return (
                   <Fragment key={k}>
                     {head}
