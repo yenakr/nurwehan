@@ -106,6 +106,7 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
           <>
             <h2 className="ph-h">평가자용</h2>
             <div className="ph-tools">
+              <Link href="/ehr/process/review">제출 현황</Link>
               <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>워크시트 출력</Link>
               <a href="/api/ehr/process/export">기록 내려받기</a>
               <Link href={ai ? '/ehr/process?ai=off' : '/ehr/process'}>{ai ? 'AI 피드백 켜짐' : 'AI 피드백 꺼짐'}</Link>

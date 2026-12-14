@@ -76,3 +76,6 @@ export function cleanProc(raw: unknown): Proc | undefined {
   return out;
 }
 export const copySheet = (s: Sheet): Sheet => clone(s);
+
+// 학생이 차트나 PDA에서 직접 기록한 투약 (시나리오가 열어 주는 기록은 제외)
+export const studentMar = (mar: Array<Record<string, string>>) => mar.filter(m => m.sc !== '1' && m.by !== '박간호' && m.st !== '미수행' && (m.name || '').trim());

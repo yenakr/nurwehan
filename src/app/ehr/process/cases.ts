@@ -133,6 +133,6 @@ function memo2(name: string): Row { return { kind: 'memo', name }; }
 export function injectSeg(d: ChartData, s: Seg): ChartData {
   if (!s.rows?.length) return d;
   if (s.kindOfRow === 'vit') return { ...d, vitals: [...d.vitals, ...s.rows], forms: { ...d.forms, pain: [...(d.forms?.pain || []), painForm(s.rows[0].time, s.rows[0].pain, '복부 수술 부위', '', '', '', '', '', '')] } };
-  if (s.kindOfRow === 'mar') return { ...d, mar: [...d.mar, ...s.rows] };
+  if (s.kindOfRow === 'mar') return { ...d, mar: [...d.mar, ...s.rows.map(r => ({ ...r, sc: '1' }))] };
   return d;
 }

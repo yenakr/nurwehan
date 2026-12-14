@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
-import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
+import { STEPS, copySheet, studentMar, type Cite, type Proc, type Sheet } from './proc';
 import { NANDA3 } from './nanda3';
 import { critOf } from './criteria';
 import { caseOf, dayOf, injectSeg } from './cases';
@@ -276,6 +276,26 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
             )}
           </>
         )}
+        {!own && (proc.locked || rev) && (() => {
+          const mine = studentMar(data.mar);
+          if (!mine.length) return null;
+          const line = (m: Record<string, string>) => `${m.name} ${m.dose || ''} ${m.route || ''} 투여함${m.note ? ` (${m.note})` : ''}`.replace(/\s+/g, ' ');
+          return (
+            <>
+              <h5>차트에 기록한 투약</h5>
+              {mine.map((m, k) => {
+                const t = (m.time || '').slice(11, 16);
+                const added = sheet.done.some(x => x.time === t && x.text.includes(m.name));
+                return (
+                  <div key={k} className="pp-ci">
+                    <p><small>{t}</small>{m.name} {m.dose} {m.route}{m.slot ? `, ${m.slot}` : ''}</p>
+                    {!frozen && !added && <button type="button" className="pp-b" onClick={() => setSheet(s => { const blank = s.done.findIndex(x => !x.text.trim() && !x.time); const row = { time: t, text: line(m) }; return { ...s, done: blank >= 0 ? s.done.map((y, j) => (j === blank ? row : y)) : s.done.length < 12 ? [...s.done, row] : s.done }; })}>수행 기록에 넣기</button>}
+                  </div>
+                );
+              })}
+            </>
+          );
+        })()}
         <h5>수행 기록</h5>
         {sheet.done.map((x, k) => (
           <div key={k} className="pp-dn">
