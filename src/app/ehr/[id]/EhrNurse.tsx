@@ -334,9 +334,10 @@ function BodyFig({ dots, width, onDot, sel }: { dots: Dot[]; width: number; onDo
 }
 
 export default function EhrNurse({
-  data, setData, userName: userNameRaw, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel, procNode,
+  data, setData, userName: userNameRaw, roster, caseId, win, onOpen, onClose, drawer, nav, actions, onChart, onLabel, procNode, noteAi,
 }: {
   procNode?: ReactNode;
+  noteAi?: boolean;
   data: ChartData;
   setData: Dispatch<SetStateAction<ChartData>>;
   userName: string;
@@ -512,7 +513,7 @@ export default function EhrNurse({
   const [win2, setWin2] = useState<string | null>(null);
   const OWN = ['todo', 'psum', 'timeout', 'cprrec', 'care', 'nurseinfo', 'body', 'dna', 'notes', 'patinfo', 'dxhist', 'surghist', 'vacc', 'labres', 'medrec', 'flowsheet', 'overview', 'adm', 'dir', 'bulk', 'staff', 'comm', 'docmemo', 'consult', 'druginfo', 'wardpt', 'docreq', 'vitals', 'bst', 'bstw', 'miss', 'tfn', 'prn', 'imgrsv', 'hist', 'cert', 'cmnstat', 'opdrsv', 'opdcal', 'unauthw', 'mat', 'nact', 'qr', 'rxcmp', 'futsch', 'sticker', 'cmnreq', 'dcplan', 'matret', 'edu', 'asmt', 'emracc', 'lnq', 'narcmg', 'usage', 'unauth', 'caution', 'allergy', 'chk', 'dose', 'fee', 'narcq', 'guide', 'dietmgt', 'mealq', 'bloodmg', 'rules', 'proc', 'memohist', 'handoff', 'wl:proc', 'wl:round', 'wl:ulcer', 'wl:cls', 'wl:work'];
   const isOwn = (x: string) => OWN.includes(x) || x.startsWith('grp:');
-  const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label);
+  const winLabel = (x: string) => (x === 'staff' ? '의료진, Notify' : x.startsWith('grp:') ? `그룹기록, ${x.slice(4)}` : MENUS.find(m => m.id === x)?.label ?? STUBS.find(m => m.id === x)?.label ?? GROUPS[x]?.label ?? x);
   const [drugQ, setDrugQ] = useState('');
   const [dctx, setDctx] = useState<{ x: number; y: number; name: string; idx: number; lab?: boolean; oth?: boolean } | null>(null);
   const [toName, setToName] = useState('');
@@ -1727,7 +1728,7 @@ export default function EhrNurse({
             })() : w === 'qr' ? (
               <QrView data={data} caseId={caseId} />
             ) : w === 'notes' ? (
-              <NursingRecord onCare={h => { setCareHist(h); openMenu('care'); }} seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
+              <NursingRecord aiId={noteAi ? caseId : undefined} onCare={h => { setCareHist(h); openMenu('care'); }} seed={srSeed} onSeed={() => setSrSeed(null)} data={data} setData={setData} userName={userName} duty={duty} today={date} grpItems={NFG.flatMap(c => c.subs.flatMap(x => x.items))} />
             ) : w === 'patinfo' ? (
               <PatInfo data={data} />
             ) : w === 'dxhist' ? (

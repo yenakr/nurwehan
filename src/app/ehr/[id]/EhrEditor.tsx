@@ -1331,6 +1331,7 @@ export default function EhrEditor({
           drawer={tabBody}
           nav={navBtns}
           caseId={id}
+          noteAi={ai && !locked && aiOn && info.mode !== 'skill'}
           actions={[
             { label: '네임지 출력', run: () => printNameTag(info, id) },
             ...(['투약', '주사', '수액'] as const).map(k => ({ label: `${k} 라벨 출력`, run: () => printTickets(data, k as TicketKind, id) })),
