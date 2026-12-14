@@ -148,12 +148,17 @@ const STUBS: { id: string; label: string }[] = [
 
 ];
 
+const GROUPS: Record<string, { label: string; kids: [string, string][] }> = {
+  'g:bst': { label: 'BST 기록', kids: [['bst', '개별'], ['bstw', '병동 일괄']] },
+  'g:body': { label: '신체계측', kids: [['body', '개별'], ['bulk', '일괄 입력']] },
+  'g:cmn': { label: '업무 의뢰', kids: [['cmnreq', '의뢰'], ['cmnstat', '현황']] },
+};
 const CATS: { name: string; items: string[] }[] = [
   { name: '최근사용', items: [] },
   { name: '환자', items: ['sticker', 'wardpt', '-', 'patinfo', 'hist', 'adm', 'allergy', 'caution', '-', 'edu', 'cert', 'imgrsv'] },
-  { name: '관찰 및 기록', items: ['flowsheet', 'vitals', 'bst', 'bstw', 'tfn', 'body', '-', 'notes', 'care', 'nurseinfo', 'dcplan', 'nact', 'lnq', 'bulk', '-', 'asmt', 'bloodmg', 'mealq', '-', 'labres', 'futsch', 'miss', 'unauth', 'chk'] },
+  { name: '관찰 및 기록', items: ['flowsheet', 'vitals', 'g:bst', 'tfn', 'g:body', '-', 'notes', 'care', 'nurseinfo', 'dcplan', 'nact', 'lnq', '-', 'asmt', 'bloodmg', 'mealq', '-', 'labres', 'futsch', 'miss', 'unauth', 'chk'] },
   { name: '투약 및 처치', items: ['mat', 'matret', 'ret', '-', 'medrec', 'dose', 'rxcmp', 'prn', 'druginfo', 'guide', '-', 'narcmg', 'narcq'] },
-  { name: '소통 및 인계', items: ['handoff', 'handover', '-', 'comm', 'docreq', 'cmnreq', 'cmnstat', 'docmemo', 'memohist', '-', 'consult', 'staff', 'dir'] },
+  { name: '소통 및 인계', items: ['handoff', 'handover', '-', 'comm', 'docreq', 'g:cmn', 'docmemo', 'memohist', '-', 'consult', 'staff', 'dir'] },
   { name: '병동 업무', items: ['todo', 'usage', 'dna', 'dietmgt', '-', 'wl:proc', 'wl:work', 'wl:round', 'wl:ulcer', 'wl:cls'] },
   { name: '예약 및 퇴원', items: ['opdcal', 'opdrsv', 'discharge'] },
   { name: '참고', items: ['proc', 'rules', '-', 'unauthw', 'emracc'] },
@@ -493,6 +498,7 @@ export default function EhrNurse({
     return () => { window.removeEventListener('resize', upd); clearInterval(t); root.style.overflowY = ''; };
   }, []);
   const [cat, setCat] = useState('');
+  const [ddSub, setDdSub] = useState('');
   const [admW, setAdmW] = useState('');
   const [notifyDraft, setNotifyDraft] = useState('');
   const [orgSel, setOrgSel] = useState('순환기내과');
@@ -1131,17 +1137,22 @@ export default function EhrNurse({
       </div>
       {mOpen === 2 && ddPos && (mq.trim() || cat) && (() => {
         // '-' 는 구분선, '|' 는 다음 열로 넘김
-        const ms = (ids: string[]) => ids.map(id => (id === '-' || id === '|' ? { id, label: '' } : MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id))).filter(m => !(m && m.id === 'proc' && !procNode)).filter((m): m is { id: string; label: string } => !!m);
-        type DI = { key: string; label: string; disabled?: boolean; run: () => void; sep?: boolean; col?: boolean; sub?: boolean };
+        const ms = (ids: string[]) => ids.map(id => (id === '-' || id === '|' ? { id, label: '' } : GROUPS[id] ? { id, label: GROUPS[id].label } : MENUS.find(m => m.id === id) || STUBS.find(m => m.id === id))).filter(m => !(m && m.id === 'proc' && !procNode)).filter((m): m is { id: string; label: string } => !!m);
+        type DI = { key: string; kids?: [string, string][]; label: string; disabled?: boolean; run: () => void; sep?: boolean; col?: boolean; sub?: boolean };
         const SUBM = ['opdcal', 'unauthw', 'wl:cls', 's:subn'];
         const dis = (id: string) => id.startsWith('s:') || id === '-' || id === '|';
         const list: DI[] = mq.trim()
           ? [...MENUS].filter(m => m.label.toLowerCase().includes(mq.trim().toLowerCase())).map(m => ({ key: m.id, label: m.label, disabled: m.id.startsWith('s:'), run: () => { openMenu(m.id); setMq(''); setCat(''); } }))
           : cat === '예약'
             ? [...ms(CATS.find(c => c.name === '예약')?.items || []).map(m => ({ key: m.id, label: m.label, sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).filter(a => /^퇴원/.test(a.label)).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
-            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map((m, k) => ({ key: m.id + k, label: m.label, disabled: dis(m.id), sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } }));
+            : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map((m, k) => ({ key: m.id + k, kids: GROUPS[m.id]?.kids, label: m.label, disabled: dis(m.id), sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } }));
         const colAt = list.findIndex(x => x.col);
-        const one = (x: DI) => x.sep ? <div key={x.key} className="ns-ddsep" /> : <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}{x.sub && <span className="ns-ddarw">{'\u25B8'}</span>}</button>;
+        const one = (x: DI) => x.sep ? <div key={x.key} className="ns-ddsep" /> : x.kids ? (
+          <Fragment key={x.key}>
+            <button type="button" aria-expanded={ddSub === x.key} onClick={() => setDdSub(ddSub === x.key ? '' : x.key)}>{x.label}<span className="ns-ddarw">{ddSub === x.key ? '\u25BE' : '\u25B8'}</span></button>
+            {ddSub === x.key && x.kids.map(([id, lb]) => <button key={id} type="button" className="ns-ddkid" onClick={() => { openMenu(id); setCat(''); setDdSub(''); }}>{lb}</button>)}
+          </Fragment>
+        ) : <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}{x.sub && <span className="ns-ddarw">{'\u25B8'}</span>}</button>;
         return createPortal(
           <>
             <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
@@ -2243,7 +2254,7 @@ export default function EhrNurse({
         .ns-dd { position: fixed; z-index: 41; min-width: 170px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 4px; }
         .ns-dd.ns-dd2 { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(260px, auto)); max-height: none; overflow: visible; column-gap: 4px; }
         .ns-dd3 { flex-direction: row; max-height: 80vh; overflow: auto; } .ns-ddc { display: flex; flex-direction: column; min-width: 270px; } .ns-ddc + .ns-ddc { border-left: 1px solid var(--border); }
-        .ns-ddsep { height: 1px; background: var(--border); margin: 4px 6px; flex: none; } .ns-dd button { position: relative; } .ns-ddarw { position: absolute; right: 10px; font-size: 10px; color: var(--sub-text); }
+        .ns-ddsep { height: 1px; background: var(--border); margin: 4px 6px; flex: none; } .ns-dd button { position: relative; } .ns-dd .ns-ddkid { padding-left: 26px; color: #4e5968; } .ns-ddarw { position: absolute; right: 10px; font-size: 10px; color: var(--sub-text); }
         .ns-dd button { border: 0; background: transparent; text-align: left; font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text); }
         .ns-dd button:hover:not(:disabled) { background: #eaf0f7; }
         .ns-dd button:disabled { opacity: .4; cursor: default; }
