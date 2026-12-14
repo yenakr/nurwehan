@@ -1122,10 +1122,9 @@ export default function EhrNurse({
       {cmMsg && <div className="ns-ccmm">{cmMsg}</div>}
       <div className="ns-nmenu">
         <b>홈</b>
-        <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 1); setCat(''); setMq(''); }}>메뉴 ▾</button>
+        <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 2); setCat(''); setMq(''); }}>메뉴 ▾</button>
         <input className="ns-mq" placeholder="메뉴찾기" aria-label="메뉴찾기" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
         {procNode && <button type="button" className={`ns-pwb ${win === 'proc' ? 'ns-on' : ''}`} onClick={() => (win === 'proc' ? onClose() : openMenu('proc'))}>간호과정</button>}
-        {mOpen >= 1 && <button type="button" className={`ns-wk ${mOpen === 2 ? 'ns-on' : ''}`} onClick={() => setMOpen(mOpen === 2 ? 1 : 2)}>업무</button>}
         {mOpen === 2 && <span className="ns-sepv" />}
         {mOpen === 2 && CATS.map(c => <button key={c.name} type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button>)}
         <div className="ns-nav">{nav}</div>
@@ -2225,12 +2224,12 @@ export default function EhrNurse({
         .ns-tools .subm { border-radius: 4px; padding: 5px 12px; }
         .ns-tools .mbtn { color: #fff; }
         .ns-nu { border: 1px solid #94a3b8; background: var(--background, #fff); color: var(--text); border-radius: 6px; overflow: clip; font-size: 13px; position: relative; }
-        .ns-nmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 0 12px; background: #fff; border-bottom: 1px solid #e5e8eb; }
+        .ns-nmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 0 12px; background: color-mix(in srgb, var(--primary) 9%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, #fff); }
         .ns-nmenu b { color: var(--primary); padding: 0 14px 0 6px; font-weight: 800; }
-        .ns-nmenu button { border: 0; background: transparent; color: #4e5968; padding: 13px 12px; font: inherit; font-weight: 600; cursor: pointer; } .ns-nmenu button:hover { color: #191f28; }
+        .ns-nmenu button { border: 0; background: transparent; color: #333d4b; padding: 13px 12px; font: inherit; font-weight: 600; cursor: pointer; } .ns-nmenu button:hover { color: #191f28; }
         .ns-mq { width: 110px; flex: none; padding: 3px 6px; font-size: 12.5px; margin-left: 4px; }
         .ns-nmenu button:disabled { opacity: .45; cursor: default; }
-        .ns-nmenu button.ns-on { color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+        .ns-nmenu button { border-radius: 999px; margin: 6px 0; padding: 7px 13px; } .ns-nmenu button.ns-on { background: var(--primary); color: #fff; } .ns-nmenu button:hover:not(.ns-on):not(:disabled) { background: color-mix(in srgb, var(--primary) 14%, #fff); }
         .ns-nsub { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; background: #eaf0f7; border-bottom: 1px solid var(--border); }
         .ns-nsub button { border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .ns-ntabs { display: flex; align-items: flex-end; gap: 2px; padding: 4px 8px 0; background: #dfe6ee; border-bottom: 1px solid var(--border); position: relative; z-index: 41; height: 34px; box-sizing: border-box; margin-left: 240px; margin-bottom: -34px; overflow-x: auto; }
@@ -2422,7 +2421,6 @@ export default function EhrNurse({
         .ns-nu .ns-mbox .ns-nsr button { padding: 3px 10px; }
         .ns-admw { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 13px; font-weight: 700; }
         .ns-sepv { width: 1px; height: 18px; background: rgba(255,255,255,.3); margin: 0 6px; }
-        .ns-nmenu .ns-wk { color: #e8c97a; }
         .ns-fig { display: block; }
         .ns-figb { border: 1px solid var(--border); background: #fff; border-radius: 4px; font: inherit; font-size: 11.5px; padding: 0 7px; cursor: pointer; }
         .ns-figl { display: flex; flex-direction: column; gap: 2px; font-size: 12px; align-self: stretch; }
@@ -2637,7 +2635,7 @@ export default function EhrNurse({
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
         .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
         .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .ns-pwb { margin-left: 8px; padding: 4px 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-pwb.ns-on { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
+        .ns-nmenu .ns-pwb { margin-left: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-nmenu .ns-pwb.ns-on { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }
         .ns-nwb > .ns-fl { flex: 1 1 auto; min-height: 0; padding-bottom: 0; }
         .ns-nwb > .ns-fl > .ns-fl-t { flex: 1 1 auto; max-height: none; min-height: 0; }
