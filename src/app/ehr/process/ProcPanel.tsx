@@ -210,7 +210,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
             <input className="pp-in" autoFocus value={nQ} placeholder="진단명 검색" onChange={e => setNQ(e.target.value)} />
             <div className="pp-ned"><button type="button" className={nEd ? '' : 'on'} onClick={() => setNEd(false)}>2024–2026</button><button type="button" className={nEd ? 'on' : ''} onClick={() => setNEd(true)}>2007</button></div>
             <div className="pp-nlist">
-              {(nEd ? NANDA2.map(g => ({ no: g.no, d: g.d, i: g.i as [string, string][] })) : NANDA3.map(g => ({ no: g.no, d: g.d, i: g.i as [string, string][] }))).map(g => { const q = nQ.trim().toLowerCase(); const it = g.i.filter(([k, e]) => !q || k.toLowerCase().includes(q) || e.toLowerCase().includes(q)); return it.length ? (
+              {(nEd ? NANDA2.map(g => ({ no: g.no, d: g.d, i: g.i as unknown as [string, string][] })) : NANDA3.map(g => ({ no: g.no, d: g.d, i: g.i as unknown as [string, string][] }))).map(g => { const q = nQ.trim().toLowerCase(); const it = g.i.filter(([k, e]) => !q || k.toLowerCase().includes(q) || e.toLowerCase().includes(q)); return it.length ? (
                 <div key={g.no}><b>{g.no}. {g.d}</b>{it.map(([k, e]) => <button key={k + e} type="button" className={dx.text === k ? 'on' : ''} onClick={() => { setSheet(s => ({ ...s, dx: { ...s.dx, text: k } })); setNOpen(false); }}>{k}<small>{e}</small></button>)}</div>
               ) : null; })}
             </div>
