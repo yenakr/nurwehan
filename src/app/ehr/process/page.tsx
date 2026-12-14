@@ -71,6 +71,9 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         .ph-case b { display: block; font-size: 17px; font-weight: 700; color: #191f28; }
         .ph-case span { font-size: 14px; color: #6b7684; }
         .ph-case .ph-st { color: var(--primary); font-weight: 700; margin-left: 6px; }
+        .ph-nd { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 18px 22px; border-radius: 20px; background: #fff; text-decoration: none; color: inherit; }
+        .ph-nd b { display: block; font-size: 16px; font-weight: 700; color: #191f28; } .ph-nd i { display: block; margin-top: 2px; font-style: normal; font-size: 13.5px; color: #8b95a1; } .ph-nd em { font-style: normal; font-size: 22px; color: #b0b8c1; }
+        .ph-tools { display: flex; flex-wrap: wrap; gap: 8px; } .ph-tools a { padding: 10px 16px; border-radius: 999px; background: #fff; color: #4e5968; font-size: 14px; font-weight: 600; text-decoration: none; }
         .ph-adm { margin: 12px 4px 0; font-size: 13px; color: #8b95a1; display: flex; gap: 14px; flex-wrap: wrap; }
         .ph-adm a { color: #6b7684; text-decoration: underline; }
       `}</style>
@@ -118,15 +121,16 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
             );
           })}
         </section>
-        <div className="ph-adm">
-          <Link href="/ehr/process/nanda">NANDA 분류</Link>
-        </div>
+        <Link href="/ehr/process/nanda" className="ph-nd"><span><b>NANDA 간호진단</b><i>영역별 진단명과 코드</i></span><em>&rsaquo;</em></Link>
         {admin && (
-          <div className="ph-adm">
-            <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>종이 워크시트</Link>
-            <a href="/api/ehr/process/export">기록 내려받기</a>
-            <Link href={ai ? '/ehr/process?ai=off' : '/ehr/process'}>{ai ? 'AI 끈 목록' : 'AI 켠 목록'}</Link>
-          </div>
+          <>
+            <h2 className="ph-h">교수용</h2>
+            <div className="ph-tools">
+              <Link href={`/ehr/process/worksheet/${PCASES[0].key}`}>워크시트 출력</Link>
+              <a href="/api/ehr/process/export">기록 내려받기</a>
+              <Link href={ai ? '/ehr/process?ai=off' : '/ehr/process'}>{ai ? 'AI 피드백 켜짐' : 'AI 피드백 꺼짐'}</Link>
+            </div>
+          </>
         )}
       </div>
     </main>
