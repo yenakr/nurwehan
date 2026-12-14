@@ -1124,7 +1124,16 @@ export default function EhrNurse({
 
   return (
     <div className={`ns-nu ${win ? 'ns-hasw' : ''}`} onContextMenu={onCtx}>
-      {cm && <div className="ns-ccm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}><button type="button" onClick={() => addCite('주관적')}>사정에 추가, 주관적</button><button type="button" onClick={() => addCite('객관적')}>사정에 추가, 객관적</button><button type="button" onClick={() => addCite('수행')}>수행 기록에 추가</button><button type="button" onClick={() => addCite('평가')}>평가 근거에 추가</button></div>}
+      {cm && <div className="ns-ccm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}>
+        <span className="ns-ccl">간호과정</span>
+        <span className="ns-ccg">사정</span>
+        <button type="button" className="ns-ccs" onClick={() => addCite('주관적')}>주관적 자료</button>
+        <button type="button" className="ns-ccs" onClick={() => addCite('객관적')}>객관적 자료</button>
+        <span className="ns-ccg">수행</span>
+        <button type="button" className="ns-ccs" onClick={() => addCite('수행')}>수행 기록</button>
+        <span className="ns-ccg">평가</span>
+        <button type="button" className="ns-ccs" onClick={() => addCite('평가')}>평가 근거</button>
+      </div>}
       {cmMsg && <div className="ns-ccmm">{cmMsg}</div>}
       <div className="ns-nmenu">
         <b>홈</b>
@@ -2644,7 +2653,7 @@ export default function EhrNurse({
         .ns-nwin header button { color: #8b95a1; font-size: 20px; line-height: 1; padding: 4px 9px; border-radius: 8px; } .ns-nwin header button:hover { background: #f2f4f6; color: #191f28; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
-        .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
+        .ns-ccm span { display: block; } .ns-ccl { padding: 6px 12px 4px; font-size: 12px; font-weight: 800; color: var(--primary); border-bottom: 1px solid #e5e8eb; margin-bottom: 2px; } .ns-ccg { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: #8b95a1; } .ns-ccm button.ns-ccs { padding-left: 20px; } .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
         .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .ns-nmenu .ns-pwb { margin-left: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-nmenu .ns-pwb.ns-on { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }
