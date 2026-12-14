@@ -114,6 +114,10 @@ const CSS = `
   .nr-pop-h { background: #f7f8fa; border-bottom: 1px solid #eceff3; padding: 10px 14px; }
   .nr-pop button { border-radius: 8px; border-color: #e0e4e9; }
   .nr-plan { border: 0; background: #f7f8fa; border-radius: 12px; padding: 8px 12px; }
+  .nr-m button.ai { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .nr-ai { position: relative; background: #f7f8fa; border-radius: 12px; padding: 12px 40px 12px 14px; margin: 6px 0 8px; font-size: 13px; line-height: 1.6; color: #333d4b; }
+  .nr-ai p { margin: 0 0 4px; } .nr-ai p:last-of-type { margin: 0; } .nr-ai b { display: block; color: #191f28; } .nr-ai .g { color: var(--primary); font-weight: 600; } .nr-ai .e { color: #d6283a; }
+  .nr-ai .x { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: #8b95a1; cursor: pointer; font: inherit; font-size: 12px; }
 `;
 const p2 = (n: number) => String(n).padStart(2, '0');
 const stamp = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}`; };
@@ -177,7 +181,8 @@ const DXT: Record<string, string[]> = {
 const nz = (x: string) => x.replace(/\s/g, '');
 const phFor = (f: string) => { const k = nz(f); return k ? PHRASES.filter(p => { const n = nz(p.focus); return n === k || (n.length >= 2 && (k.includes(n) || n.includes(k))) || (/통증/.test(k) && n === '통증') || (/감염/.test(k) && n === '감염위험') || (/낙상/.test(k) && n === '낙상위험') || (/체온|발열/.test(k) && n === '발열') || (/지식/.test(k) && n === '교육') || (/기도|가스/.test(k) && n === '호흡곤란'); }) : []; };
 
-export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [], seed = null, onSeed, onCare }: {
+export default function NursingRecord({ data, setData, userName, duty, today, grpItems = [], seed = null, onSeed, onCare, aiId }: {
+  aiId?: string;
   onCare?: (hist: boolean) => void;
   seed?: { time: string; line: string } | null; onSeed?: () => void;
   data: ChartData; setData: (f: (d: ChartData) => ChartData) => void; userName: string; duty: string; today: string; grpItems?: string[];
@@ -198,6 +203,21 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [edit, setEdit] = useState<number | null>(null);
+  const [aiFb, setAiFb] = useState<{ good: string; checks: { issue: string; tip: string }[] } | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState('');
+  const askAi = async () => {
+    if (!aiId || aiBusy) return;
+    if (text.trim().length < 10) { setAiErr('기록을 조금 더 쓴 뒤에 눌러 주세요'); return; }
+    setAiBusy(true); setAiErr(''); setAiFb(null);
+    try {
+      const r = await fetch(`/api/ehr/${aiId}/notefb`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, focus, time }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) setAiFb({ good: j.good || '', checks: j.checks || [] });
+      else setAiErr(j.error === 'limit' ? '오늘 사용할 수 있는 횟수를 모두 썼어요' : j.error === 'phi' ? '실제 환자 정보로 보이는 내용이 있어요. 가상 정보로 바꿔 주세요' : '지금은 불러오지 못했어요');
+    } catch { setAiErr('지금은 불러오지 못했어요'); }
+    setAiBusy(false);
+  };
   const [fbMode, setFbMode] = useState(false); // 다른 사람이 쓴 기록을 '피드백'으로 고치는 중
   const [ctx, setCtx] = useState<{ x: number; y: number; i: number } | null>(null);
   const [hist, setHist] = useState<number | null>(null);
@@ -421,6 +441,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
           <button type="button" onClick={tmp}>임시저장</button>
           <button type="button" onClick={load}>불러오기</button>
           <button type="button" className="p" onClick={save}>저장</button>
+          {aiId && <button type="button" className="ai" onClick={askAi} disabled={aiBusy}>{aiBusy ? 'AI 확인 중' : 'AI 도움'}</button>}
           <button type="button" onClick={reset}>초기화</button>
           <button type="button" disabled title="준비 중">서명</button>
           <button type="button" className="d" onClick={del}>기록 삭제</button>
@@ -431,6 +452,17 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
           {free ? <input style={{ width: 200 }} placeholder="간호진단/문제" value={focus} onChange={e => setFocus(e.target.value)} /> : <span>{focus}</span>}
           <button type="button" onClick={draft} style={{ padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 4, background: '#fff', cursor: 'pointer' }}>수행내용 불러오기</button>
         </div>
+        {(aiFb || aiErr) && (
+          <div className="nr-ai">
+            {aiErr && <p className="e">{aiErr}</p>}
+            {aiFb && <>
+              {aiFb.good && <p className="g">{aiFb.good}</p>}
+              {aiFb.checks.length === 0 && <p>더 확인할 점이 보이지 않아요.</p>}
+              {aiFb.checks.map((c, k) => <p key={k}><b>{c.issue}</b>{c.tip}</p>)}
+            </>}
+            <button type="button" className="x" onClick={() => { setAiFb(null); setAiErr(''); }}>닫기</button>
+          </div>
+        )}
         {dp && (
           <div className="nr-pop">
             <div className="nr-pop-h"><b>수행내용 선택</b><span>오늘 수행, 측정한 내역</span><button type="button" onClick={() => setDp(false)}>닫기</button></div>
