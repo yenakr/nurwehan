@@ -7,7 +7,7 @@ import { takeAiQuota, refundAiQuota } from '@/lib/practicum-ai';
 import { getCase } from '@/lib/ehr';
 import { migrate } from '@/app/ehr/types';
 import { findPhi } from '@/app/ehr/phi';
-import { cleanSheet, type Sheet } from '@/app/ehr/process/proc';
+import { cleanSheet, studentMar, type Sheet } from '@/app/ehr/process/proc';
 import { caseOf } from '@/app/ehr/process/cases';
 
 const BUCKET = '#procfb';
@@ -32,6 +32,7 @@ ${CRITS.map(c => `${c.id} (${['사정', '진단', '계획', '수행', '평가'][
 
 [규칙]
 - 모든 확인 항목은 위 작성 기준 중 가장 알맞은 하나를 ref에 id로 씁니다. 기준에 없는 지적은 하지 않습니다.
+- 수행 기록이 '학생이 차트에 직접 기록한 투약'과 시각, 약물, 용량에서 어긋나면 그 점을 수행 항목으로 지적합니다. 투약 기록이 없는데 투약했다고 쓴 경우도 같습니다.
 - 공개된 자료만 근거로 삼습니다. 사례에 없는 내용은 '제공된 사례에서 확인하기 어렵습니다'라고 씁니다.
 - 학생이 다른 타당한 진단, 목표, 중재를 선택했다면 근거가 이어지는 한 존중합니다. 정답이 하나라고 가정하지 않습니다.
 - 다시 확인할 부분은 가장 중요한 순서로 최대 3개만 씁니다. 각 항목에 '어디를 다시 볼지' 또는 '무엇을 확인할지'를 적습니다.
@@ -69,6 +70,7 @@ export async function POST(req: Request) {
     `[학생 초안]\n사정: 선택한 자료 ${pick(draft).join(' | ') || '(없음)'}\n  주관적 기록: ${draft.assess.subj}\n  객관적 기록: ${draft.assess.obj}`,
     `진단(NANDA-I): ${draft.dx.text}\n  관련 요인: ${draft.dx.rel}\n  근거로 고른 자료: ${basisOf(draft).join(' | ') || '(없음)'}\n  근거 설명: ${draft.dx.note}`,
     `계획: 목표 ${draft.plan.goal} / 지표 ${draft.plan.indicator} / 목표 수준 ${draft.plan.target} / 평가 시각 ${draft.plan.evalAt}\n${draft.plan.ivs.filter(i => i.text.trim()).map((i, k) => `  중재${k + 1}: ${i.text} (이유: ${i.why})`).join('\n')}`,
+    `[학생이 차트에 직접 기록한 투약]\n${studentMar(data?.mar || []).map(m => `  ${(m.time || '').slice(11, 16)} ${m.name} ${m.dose || ''} ${m.route || ''}${m.slot ? ` (${m.slot})` : ''}`).join('\n') || '  (없음)'}`,
     `수행 기록:\n${draft.done.filter(x => x.text.trim()).map(x => `  ${x.time} ${x.text}`).join('\n')}`,
     `평가: ${draft.ev.judge}\n  판단 근거: ${draft.ev.basis}\n  앞으로의 계획: ${draft.ev.later}`,
   ].join('\n\n').slice(0, 9000);
