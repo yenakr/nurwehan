@@ -1,4 +1,4 @@
-import { CRITS, critOf } from '@/app/ehr/process/textbook';
+import { CRITS, critOf } from '@/app/ehr/process/criteria';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { hasEhrAccess } from '@/lib/ehr-access';
@@ -27,11 +27,11 @@ const SYS = `당신은 간호대학생의 간호과정 학습을 돕는 보조�
 4. 계획한 중재가 진단과 목표에 연결되는가, 수행 기록이 시각과 내용을 갖추고 계획과 구분되어 있는가
 5. 평가에서 처음 세운 목표와 재평가 자료를 비교해 달성 여부를 판단했는가, 판단 근거와 앞으로의 계획이 이어지는가
 
-[교재 기준: 「근거기반간호 간호과정」]
-${CRITS.map(c => `${c.id} (${c.step === 0 ? '사정' : c.step === 1 ? '진단' : c.step === 2 ? '계획' : c.step === 3 ? '수행' : '평가'}, ${c.ch}장 p.${c.p}) ${c.text}`).join('\n')}
+[작성 기준]
+${CRITS.map(c => `${c.id} (${['사정', '진단', '계획', '수행', '평가'][c.step]}) ${c.text}`).join('\n')}
 
 [규칙]
-- 모든 확인 항목은 위 교재 기준 중 가장 알맞은 하나를 ref에 id로 씁니다. 기준에 없는 지적은 하지 않습니다.
+- 모든 확인 항목은 위 작성 기준 중 가장 알맞은 하나를 ref에 id로 씁니다. 기준에 없는 지적은 하지 않습니다.
 - 공개된 자료만 근거로 삼습니다. 사례에 없는 내용은 '제공된 사례에서 확인하기 어렵습니다'라고 씁니다.
 - 학생이 다른 타당한 진단, 목표, 중재를 선택했다면 근거가 이어지는 한 존중합니다. 정답이 하나라고 가정하지 않습니다.
 - 다시 확인할 부분은 가장 중요한 순서로 최대 3개만 씁니다. 각 항목에 '어디를 다시 볼지' 또는 '무엇을 확인할지'를 적습니다.
@@ -41,7 +41,7 @@ ${CRITS.map(c => `${c.id} (${c.step === 0 ? '사정' : c.step === 1 ? '진단' :
 - 인사, 격려, 칭찬 수식어, 이모지, 마크다운 강조, 요약 문장을 쓰지 않습니다. 사실과 확인할 자료만 담백하게 씁니다.
 
 [출력] 설명 없이 JSON 하나만 출력합니다. 문자열 안에 큰따옴표를 쓰지 않습니다.
-{"good":"잘 연결한 부분 1개 (1~2문장)","checks":[{"step":"사정|진단|계획|수행|평가","issue":"확인된 문제 (1~2문장)","recheck":"다시 확인할 자료 또는 질문 (1문장)","ref":"교재 기준 id (예: pl3)"}]}`;
+{"good":"잘 연결한 부분 1개 (1~2문장)","checks":[{"step":"사정|진단|계획|수행|평가","issue":"확인된 문제 (1~2문장)","recheck":"다시 확인할 자료 또는 질문 (1문장)","ref":"작성 기준 id (예: pl3)"}]}`;
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();

@@ -1,4 +1,4 @@
-// 간호과정 단계별 학습 가이드. 교재 흐름(ADPIE)에 맞춰 단계마다 핵심 질문, 쓰는 법, 흔한 실수를 둔다.
+// 간호과정 단계별 학습 가이드. ADPIE 흐름에 맞춰 단계마다 핵심 질문, 쓰는 법, 흔한 실수를 둔다.
 export type GStep = { name: string; q: string; how: string[]; slip: string[]; ex?: string };
 
 export const GUIDE: GStep[] = [

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { GStep } from './guide';
-import { BOOK, CH, critsOfStep } from './textbook';
+import { critsOfStep } from './criteria';
 
 const hl = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <b key={i} className="gp-k">{x}</b> : x));
 
@@ -29,8 +29,8 @@ export default function GuidePager({ steps, start = 0 }: { steps: GStep[]; start
         <div className="gp-no"><span>이런 실수를 조심해요</span><ul>{g.slip.map((t, k) => <li key={k}>{hl(t)}</li>)}</ul></div>
       </div>
       <details className="gp-tb" key={n}>
-        <summary>교재 기준 <small>{BOOK}</small></summary>
-        <ul>{critsOfStep(n).map(c => <li key={c.id}><div><b>{c.topic}</b><span>{c.text}</span></div><code>{CH[c.ch]} p.{c.p}</code></li>)}</ul>
+        <summary>작성 기준</summary>
+        <ul>{critsOfStep(n).map(c => <li key={c.id}><div><b>{c.topic}</b><span>{c.text}</span></div></li>)}</ul>
       </details>
       <style>{`
         .gp-tb { margin-top: 16px; padding-top: 12px; border-top: 1px solid #f2f4f6; }

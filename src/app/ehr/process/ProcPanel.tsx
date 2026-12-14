@@ -5,7 +5,7 @@ import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
 import { NANDA3 } from './nanda3';
-import { CH, critOf, critsOfStep } from './textbook';
+import { critOf } from './criteria';
 import { caseOf, dayOf, injectSeg } from './cases';
 
 
@@ -142,7 +142,6 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     <details className="pp-gd" key={step}><summary>{GUIDE[step].t}</summary>
       <ul>{GUIDE[step].pts.map((x, i) => <li key={i}>{x}</li>)}</ul>
       {GUIDE[step].eg && <p className="pp-mute">{GUIDE[step].eg}</p>}
-      <p className="pp-mute">{critsOfStep(step).map(c => `${CH[c.ch]} p.${c.p}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}</p>
     </details>
   ));
 
@@ -374,7 +373,7 @@ function FbView({ fb }: { fb: NonNullable<Proc['fb']> }) {
       {fb.good && <><h4 className="pp-fbh">잘 연결된 부분</h4><p className="pp-fbg">{fb.good}</p></>}
       {fb.checks.length > 0 && <h4 className="pp-fbh">제안</h4>}
       {fb.checks.map((k, i) => (
-        <div key={i} className="pp-fbi"><span className="pp-fbs">{i + 1}. {k.step}</span><p>{k.issue}</p><p className="pp-fbr"><b>제안</b>{k.recheck}</p>{k.ref && critOf(k.ref) && <p className="pp-fbb">교재 {CH[critOf(k.ref)!.ch]} p.{critOf(k.ref)!.p} {critOf(k.ref)!.topic}</p>}</div>
+        <div key={i} className="pp-fbi"><span className="pp-fbs">{i + 1}. {k.step}</span><p>{k.issue}</p><p className="pp-fbr"><b>제안</b>{k.recheck}</p>{k.ref && critOf(k.ref) && <p className="pp-fbb">기준: {critOf(k.ref)!.topic}</p>}</div>
       ))}
     </div>
   );
