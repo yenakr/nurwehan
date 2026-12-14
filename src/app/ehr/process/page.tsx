@@ -7,6 +7,7 @@ import { notFound, redirect } from 'next/navigation';
 import { listCases } from '@/lib/ehr';
 import { PCASES } from './cases';
 import StartBtn from './StartBtn';
+import GuidePager from './GuidePager';
 import { GUIDE } from './guide';
 import { prisma } from '@/lib/prisma';
 
@@ -40,12 +41,12 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
   return (
     <main className="ph" style={{ flex: 1 }}>
       <style>{`
-        .ph { background: #f2f4f6; padding: 20px 0 60px; }
-        .ph-w { max-width: 600px; margin: 0 auto; padding: 0 20px; }
+        .ph { background: #f2f4f6; padding: 14px 0 48px; }
+        .ph-w { max-width: 860px; margin: 0 auto; padding: 0 20px; }
         .ph-back { color: #6b7684; font-size: 14px; }
-        .ph h1 { font-size: 30px; line-height: 1.3; margin: 18px 0 6px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; }
-        .ph-sub { margin: 0 0 24px; color: #6b7684; font-size: 16px; line-height: 1.5; }
-        .ph-card { background: #fff; border-radius: 22px; padding: 24px; margin-bottom: 14px; }
+        .ph h1 { font-size: 28px; line-height: 1.3; margin: 10px 0 4px; font-weight: 800; letter-spacing: -0.02em; color: #191f28; }
+        .ph-sub { margin: 0 0 16px; color: #6b7684; font-size: 16px; line-height: 1.5; }
+        .ph-card { background: #fff; border-radius: 22px; padding: 20px 24px; margin-bottom: 12px; }
         .ph-hero b { display: block; font-size: 20px; font-weight: 800; color: #191f28; letter-spacing: -0.01em; }
         .ph-hero p { margin: 6px 0 18px; color: #6b7684; font-size: 15px; }
         .ph-steps { display: flex; gap: 6px; margin: 16px 0 6px; }
@@ -53,22 +54,10 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         .ph-steps i.on { background: var(--primary); }
         .ph-lbls { display: flex; justify-content: space-between; font-size: 12px; color: #8b95a1; }
         .ph-lbls span.on { color: var(--primary); font-weight: 700; }
-        .ph-h { font-size: 20px; font-weight: 800; color: #191f28; margin: 30px 0 12px; letter-spacing: -0.01em; }
-        .ph-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 6px; scrollbar-width: none; }
-        .ph-rail::-webkit-scrollbar { display: none; }
-        @media (min-width: 700px) { .ph-rail { margin: 0; padding: 0 0 6px; } .ph-g { flex-basis: 78%; } }
-        .ph-g { flex: 0 0 82%; max-width: 360px; scroll-snap-align: start; background: #fff; border-radius: 22px; padding: 22px; box-sizing: border-box; }
-        .ph-g em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--primary); }
-        .ph-g strong { display: block; font-size: 22px; font-weight: 800; margin: 6px 0 4px; color: #191f28; }
-        .ph-g p { margin: 0 0 14px; color: #6b7684; font-size: 15px; line-height: 1.5; }
-        .ph-g ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-        .ph-g li { font-size: 14.5px; line-height: 1.55; color: #333d4b; padding-left: 14px; position: relative; }
-        .ph-g li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: #b0b8c1; }
-        .ph-g .ph-no { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f2f4f6; }
-        .ph-g .ph-no span { display: block; font-size: 12px; font-weight: 700; color: #8b95a1; margin-bottom: 8px; }
+        .ph-h { font-size: 18px; font-weight: 800; color: #191f28; margin: 22px 0 10px; letter-spacing: -0.01em; }
         .ph-case { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
         .ph-case + .ph-case { border-top: 1px solid #f2f4f6; }
-        @media (max-width: 560px) { .ph-case { flex-direction: column; align-items: stretch; gap: 14px; } .ph-case .ph-btns { display: flex !important; } .ph-case .ph-btns button { flex: 1; padding: 13px 0 !important; } .ph-h { margin-top: 24px; } .ph-g { flex-basis: 86%; padding: 20px; } }
+        @media (max-width: 560px) { .ph-case { flex-direction: column; align-items: stretch; gap: 14px; } .ph-case .ph-btns { display: flex !important; } .ph-case .ph-btns button { flex: 1; padding: 13px 0 !important; } .ph-h { margin-top: 20px; } }
         .ph-case b { display: block; font-size: 17px; font-weight: 700; color: #191f28; }
         .ph-case span { font-size: 14px; color: #6b7684; }
         .ph-case .ph-st { color: var(--primary); font-weight: 700; margin-left: 6px; }
@@ -98,17 +87,7 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         </section>
 
         <h2 className="ph-h">단계별로 알아봐요</h2>
-        <div className="ph-rail">
-          {GUIDE.map((g, n) => (
-            <article key={g.name} className="ph-g">
-              <em>STEP {n + 1}</em>
-              <strong>{g.name}</strong>
-              <p>{g.q}</p>
-              <ul>{g.how.map((t, k) => <li key={k}>{t}</li>)}</ul>
-              <div className="ph-no"><span>이런 실수를 조심해요</span><ul>{g.slip.map((t, k) => <li key={k}>{t}</li>)}</ul></div>
-            </article>
-          ))}
-        </div>
+        <GuidePager steps={GUIDE} start={Math.max(curStep, 0)} />
 
         <h2 className="ph-h">사례</h2>
         <section className="ph-card" style={{ paddingTop: 6, paddingBottom: 6 }}>
