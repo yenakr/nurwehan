@@ -2426,9 +2426,10 @@ export default function EhrNurse({
         .ns-fl-t { overflow: auto; cursor: grab; user-select: none; max-height: 70vh; }
         .ns-fl-t:active { cursor: grabbing; }
         .ns-fl .ns-fl-c { position: sticky; left: 0; z-index: 2; background: #f6f8fb; min-width: 150px; text-align: left; }
-        .ns-fl thead th { position: sticky; top: 0; background: #eaf0f7; z-index: 1; }
-        .ns-fl thead th.ns-fl-c { z-index: 3; }
-        .ns-fl thead tr:nth-child(2) th { top: 29px; }
+        .ns-fl thead th { position: sticky; top: 0; background: #eaf0f7; z-index: 4; background-clip: padding-box; box-shadow: inset 0 -1px 0 var(--border), inset -1px 0 0 var(--border); }
+        .ns-fl thead th.ns-fl-c { z-index: 6; }
+        .ns-fl thead tr:first-child th:not(.ns-fl-c) { height: 28px; box-sizing: border-box; }
+        .ns-fl thead tr:nth-child(2) th { top: 28px; }
         .ns-fl-day { background: #dfe6ee !important; border-left: 2px solid #94a3b8 !important; }
         .ns-one { flex-wrap: nowrap !important; gap: 4px; }
         .ns-one button { flex: 1 1 0 !important; min-width: 0; padding-left: 4px !important; padding-right: 4px !important; font-size: 12px !important; }
@@ -2518,10 +2519,14 @@ export default function EhrNurse({
         .ns-fl-v { background: #eef6ff; font-weight: 700; }
         .ns-fl-g td { background: #c9d9ee; color: #17324f; text-align: left; font-weight: 800; cursor: default; border-top: 2px solid #8fa9c9; padding: 0; }
         .ns-fl-gl { position: sticky; left: 0; display: inline-block; padding: 5px 10px; }
-        .ns-fl-cfg { position: absolute; z-index: 6; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 10px 12px; max-width: 320px; font-size: 12.5px; }
-        .ns-fl-cfg .ns-fl-cl { background: var(--primary); color: #fff; border: 0; border-radius: 4px; padding: 4px 16px; font: inherit; font-weight: 700; cursor: pointer; }
-        .ns-fl-cfg h5 { margin: 6px 0 2px; font-size: 12px; color: var(--primary); }
-        .ns-fl-cfg label { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; }
+        .ns-fl-cfg { position: absolute; z-index: 7; background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 18px 20px 16px; width: 440px; max-width: calc(100% - 24px); max-height: 70vh; overflow: auto; font-size: 13px; }
+        .ns-fl-cfg > b { display: block; font-size: 16px; font-weight: 800; color: #191f28; margin-bottom: 4px; }
+        .ns-fl-cfg h5 { margin: 16px 0 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
+        .ns-fl-cfg label { display: inline-flex; align-items: center; margin: 0 6px 6px 0; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: #4e5968; cursor: pointer; font-size: 13px; line-height: 1.2; }
+        .ns-fl-cfg label input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; margin: 0; }
+        .ns-fl-cfg label:has(input:checked) { border-color: var(--primary); color: var(--primary); font-weight: 700; background: #fff; box-shadow: inset 0 0 0 1px var(--primary); }
+        .ns-fl-cfg label:has(input:disabled) { opacity: .55; cursor: default; }
+        .ns-fl-cfg .ns-fl-cl { background: var(--primary); color: #fff; border: 0; border-radius: 12px; padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer; }
         .ns-fl-h { font-size: 12px; color: var(--sub-text); margin: 6px 0; }
         .ns-fl-m { position: fixed; z-index: 90; background: #fff; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); display: flex; flex-direction: column; min-width: 190px; }
         .ns-fl-m button { text-align: left; border: 0; background: none; padding: 5px 14px; font: inherit; font-size: 13px; cursor: pointer; }
