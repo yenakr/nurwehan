@@ -211,11 +211,11 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
       <div className="head">
         <div className="tabs">
           <button className={activeTab === 'ALL' && group === 'student' ? 'on' : ''} onClick={() => { setActiveTab('ALL'); setGroup('student'); }}>
-            학생 {users.filter(u => u.role === 'STUDENT' || !u.role).length}
+            학생
           </button>
           {users.some(u => u.role && u.role !== 'STUDENT') && (
             <button className={activeTab === 'ALL' && group === 'staff' ? 'on' : ''} onClick={() => { setActiveTab('ALL'); setGroup('staff'); }}>
-              교수·관리 {users.filter(u => u.role && u.role !== 'STUDENT').length}
+              교수·관리
             </button>
           )}
           <button className={activeTab === 'PENDING' ? 'on' : ''} onClick={() => setActiveTab('PENDING')}>
@@ -267,7 +267,7 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
         sortedGrades.map(grade => (
           <section key={grade}>
             <h3 className="gtitle">
-              {grade === 0 ? '학년 미지정' : `${grade}학년`} <span>{groupedByGrade[grade].length}</span>
+              {grade === 0 ? '학년 미지정' : `${grade}학년`}
             </h3>
             <div className="list">
               {groupedByGrade[grade].map(user => (
@@ -275,7 +275,7 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
                   <div className="top">
                     <span className="name">{user.name}</span>
                     <span className="sid">{user.studentId}</span>
-                    <span className={`st ${user.approvalStatus.toLowerCase()}`}>{statusLabel(user.approvalStatus)}</span>
+                    {user.approvalStatus !== 'APPROVED' && <span className={`st ${user.approvalStatus.toLowerCase()}`}>{statusLabel(user.approvalStatus)}</span>}
                     {user.prof && (user.role === 'STUDENT' || !user.role) && <span className="bd pf">교수 신청</span>}
                     {user.checklist && <span className="bd">체크</span>}
                     {user.ehr && <span className="bd">EHR</span>}
@@ -347,35 +347,34 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
         .tabs button { padding: 8px 18px; border: none; background: transparent; border-radius: 9px; font-size: 0.9375rem; font-weight: 700; color: #64748b; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
         .tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
         .dot { background: #ef4444; color: #fff; border-radius: 999px; font-size: 0.75rem; padding: 1px 7px; }
-        .search { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.9375rem; background: #fff; }
-        .gtitle { font-size: 0.9375rem; font-weight: 800; color: #1e293b; margin: 8px 0 8px; }
-        .gtitle span { color: var(--sub-text); font-weight: 600; margin-left: 4px; }
-        .list { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-        .row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #f1f5f9; }
+        .search { width: 100%; padding: 13px 16px; border-radius: 14px; border: 0; font-size: 0.9375rem; background: #f2f4f6; }
+        .gtitle { font-size: 0.9375rem; font-weight: 800; color: #6b7684; margin: 12px 4px 8px; }
+        .list { background: #fff; border: 1px solid #e5e8eb; border-radius: 18px; overflow: hidden; }
+        .row { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid #f2f4f6; }
         .row.pending { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
         .top { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-        .top .name { white-space: nowrap; }
+        .top .name { white-space: nowrap; font-size: 0.9688rem; }
         .top .sid { font-size: 0.8125rem; color: #94a3b8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         .top .st { align-self: center; flex: 0 0 auto; }
-        .panel { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; padding: 14px; margin: 4px 0 2px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+        .panel { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; padding: 18px 20px; margin: 6px 0 2px; background: #f7f8fa; border-radius: 14px; }
         .fld { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .lb { font-size: 0.8125rem; font-weight: 700; color: #475569; white-space: nowrap; }
-        .seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 9px; overflow: hidden; background: #fff; }
-        .seg button { padding: 6px 11px; border: 0; background: #fff; font-size: 0.8125rem; font-weight: 700; color: #64748b; cursor: pointer; white-space: nowrap; }
-        .seg button + button { border-left: 1px solid #e2e8f0; }
-        .seg button.on { background: var(--primary); color: #fff; }
+        .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #eceff3; }
+        .seg button { padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; font-size: 0.8125rem; font-weight: 700; color: #6b7684; cursor: pointer; white-space: nowrap; }
+        
+        .seg button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
         .seg button.danger { background: #fee2e2; color: #b91c1c; }
         .seg button:disabled { opacity: .5; }
         .sw { position: relative; width: 44px; height: 26px; border-radius: 999px; border: 0; background: #cbd5e1; cursor: pointer; padding: 0; transition: background .15s; }
         .sw i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
-        .sw.on { background: #16a34a; }
+        .sw.on { background: var(--primary); }
         .sw.on i { transform: translateX(18px); }
         .sw:disabled { opacity: .5; }
         .ctl { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; }
         .ctl { flex: 1 1 100%; padding-top: 4px; }
         .ctl select { min-width: 0; }
         .row:not(.pending) { flex-wrap: wrap; }
-        .rst { padding: 5px 9px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 0.8125rem; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; }
+        .rst { padding: 7px 14px; border: 0; border-radius: 999px; background: #f2f4f6; font-size: 0.8125rem; font-weight: 700; color: #4e5968; cursor: pointer; white-space: nowrap; }
         .rst.on { color: #ef4444; border-color: #fecaca; }
         .tmp { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f1f5f9; font-size: 0.8125rem; }
         .tmp span { color: #64748b; }
@@ -386,13 +385,13 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
         .row:first-child { border-top: none; }
                 .name { font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px; }
         .sub { font-size: 0.8125rem; color: #94a3b8; margin-top: 2px; word-break: break-all; }
-        .st { font-size: 0.6875rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-        .bd { font-size: 0.6875rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #eef2f7; color: #475569; white-space: nowrap; }
-        .bd.pf { background: #ede9fe; color: #6d28d9; }
+        .st { font-size: 0.75rem; font-weight: 700; }
+        .bd { font-size: 0.75rem; font-weight: 600; color: #8b95a1; white-space: nowrap; }
+        .bd.pf { color: var(--primary); }
         .top { flex-wrap: wrap; }
-        .st.approved { background: #dcfce7; color: #15803d; }
-        .st.pending { background: #fef9c3; color: #a16207; }
-        .st.rejected { background: #fee2e2; color: #b91c1c; }
+        
+        .st.pending { color: #ca8a04; }
+        .st.rejected { color: #e5484d; }
         .who { flex: 1; min-width: 0; }
         .row select { padding: 5px 6px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 0.8125rem; }
         .btns { display: flex; gap: 8px; flex: 0 0 auto; }

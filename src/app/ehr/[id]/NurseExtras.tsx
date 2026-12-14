@@ -261,10 +261,12 @@ export function RichMemo({ value, onChange }: { value: string; onChange: (v: str
       </div>
       <div ref={ref} className="rm-ed" contentEditable suppressContentEditableWarning role="textbox" aria-label="간호메모" onInput={() => ref.current && onChange(toMarkup(ref.current))} />
       <style>{`
-        .rm-bar { display: flex; gap: 4px; margin-bottom: 4px; }
-        .rm-bar button { border: 1px solid var(--border); background: var(--background); color: var(--text); border-radius: 4px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-        .rm-bar select { border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; font: inherit; font-size: 12px; background: var(--background); color: var(--text); }
-        .rm-ed { min-height: 160px; padding: 8px; border: 1px solid #e0c97a; border-radius: 6px; background: #fbefc9; color: #3b2f0b; line-height: 1.5; outline: none; white-space: pre-wrap; }
+        .rm-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+        .rm-bar button { border: 0; background: #f2f4f6; color: #4e5968; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+        .rm-bar button:hover { background: #e8ebef; }
+        .rm-bar select { border: 0; border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 12.5px; font-weight: 600; background: #f2f4f6; color: #4e5968; }
+        .rm-ed { min-height: 160px; padding: 14px 16px; border: 0; border-radius: 14px; background: #f7f8fa; color: #191f28; font-size: 14px; line-height: 1.7; outline: none; white-space: pre-wrap; }
+        .rm-ed:focus { background: #f2f4f6; }
       `}</style>
     </div>
   );
