@@ -2,7 +2,7 @@ import { emptyChart, migrate, type ChartData, type Row } from '../types';
 import { od, sec, vit, painForm } from '../cases/h';
 import { newProc } from './proc';
 
-// 간호과정 연습 사례 (가상 환자, 교재와 별개로 새로 쓴 내용)
+// 간호과정 연습 사례 (가상 환자)
 export type Item = { id: string; g: '주관적' | '객관적'; text: string; rel: boolean }; // rel: 통증 진단과 직접 관련
 export type Seg = { id: string; at: string; kind: 'do' | 're'; title: string; lines: string[]; rows?: Row[]; kindOfRow?: 'mar' | 'vit' };
 export type PCase = {
