@@ -391,6 +391,8 @@ const CSS = `
 .pp-win>.pp-st button{padding:11px 14px;text-align:left}
 .pp-win>.pp-body{grid-column:2;grid-row:1/6;padding:24px 32px 20px;border-left:1px solid #f2f4f6}
 .pp-win>.pp-f{grid-column:2;grid-row:6;padding:12px 32px 16px}
+.pp-win-m{}
+@media (max-width:760px){.pp-win{display:flex;flex-direction:column;overflow-y:auto}.pp-win>.pp-h{padding:14px 16px 4px}.pp-win>.pp-ph{padding:0 16px 8px}.pp-win>.pp-st{flex-direction:row;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none}.pp-win>.pp-st button{flex:0 0 auto;padding:9px 14px;text-align:center}.pp-win>.pp-sum{margin:0 16px 8px}.pp-win>.pp-body{border-left:0;border-top:1px solid #f2f4f6;padding:16px;overflow:visible;flex:none}.pp-win>.pp-f{position:sticky;bottom:0;background:#fff;border-top:1px solid #f2f4f6;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.pp-fbi{padding:16px}}
 .pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:18px 20px 4px}
 .pp-h div{display:flex;flex-direction:column;gap:3px;min-width:0}.pp-h b{font-size:20px;font-weight:800;letter-spacing:-.01em}.pp-h span{color:#6b7684;font-size:14px;overflow-wrap:anywhere}
 .pp-h .pp-x{align-self:flex-start;text-decoration:none;color:#8b95a1;font-size:13px;padding:4px 0}

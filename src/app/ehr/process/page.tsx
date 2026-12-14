@@ -67,6 +67,7 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         .ph-g .ph-no span { display: block; font-size: 12px; font-weight: 700; color: #8b95a1; margin-bottom: 8px; }
         .ph-case { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
         .ph-case + .ph-case { border-top: 1px solid #f2f4f6; }
+        @media (max-width: 560px) { .ph-case { flex-direction: column; align-items: stretch; gap: 14px; } .ph-case .ph-btns { display: flex !important; } .ph-case .ph-btns button { flex: 1; padding: 13px 0 !important; } .ph-h { margin-top: 24px; } .ph-g { flex-basis: 86%; padding: 20px; } }
         .ph-case b { display: block; font-size: 17px; font-weight: 700; color: #191f28; }
         .ph-case span { font-size: 14px; color: #6b7684; }
         .ph-case .ph-st { color: var(--primary); font-weight: 700; margin-left: 6px; }
