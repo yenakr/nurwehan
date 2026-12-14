@@ -1507,14 +1507,14 @@ export default function EhrEditor({
         .ehr .rfa .go { background: var(--primary); border-color: var(--primary); color: #fff; }
         .ehr .rfa .go:disabled { opacity: .4; }
         .ehr .shell { border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; font-size: 12.5px; color: #1f2937; }
-        .ehr .top { display: flex; align-items: stretch; background: linear-gradient(var(--bar-1), var(--bar-2)); }
+        .ehr .top { display: flex; align-items: stretch; background: #fff; border-bottom: 1px solid #e5e8eb; }
         .ehr .wardSel { position: relative; flex: 0 0 auto; display: flex; }
-        .ehr .ward { border: 0; background: transparent; cursor: pointer; font-family: inherit; flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; color: #e2e8f0; font-weight: 700; font-size: 13px; border-right: 1px solid rgba(255,255,255,0.15); }
+        .ehr .ward { border: 0; background: transparent; cursor: pointer; font-family: inherit; flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; color: #191f28; font-weight: 700; font-size: 13px; border-right: 1px solid #e5e8eb; }
         .ehr .nav { display: flex; flex-wrap: wrap; }
-        .ehr .topgo { margin-left: auto; align-self: center; margin-right: 10px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 4px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .ehr .topgo { margin-left: auto; align-self: center; margin-right: 10px; border: 0; background: #f2f4f6; color: #333d4b; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .ehr .mi { position: relative; flex: 0 0 auto; }
-        .ehr .nav .mi > button { flex: 0 0 auto; border: 0; background: transparent; color: #e5ebf3; padding: 11px 14px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.08); }
-        .ehr .nav .mi > button.on { color: #38d6ff; box-shadow: inset 0 -3px 0 #38d6ff; }
+        .ehr .nav .mi > button { flex: 0 0 auto; border: 0; background: transparent; color: #4e5968; padding: 13px 14px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+        .ehr .nav .mi > button.on { color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
         .ehr .dd { position: absolute; top: 100%; left: 0; z-index: 20; min-width: 130px; background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 16px rgba(15,23,42,0.18); display: flex; flex-direction: column; }
         .ehr .dd button { border: 0; background: #fff; text-align: left; padding: 9px 14px; font-size: 12.5px; font-family: inherit; color: #1f2937; cursor: pointer; white-space: nowrap; }
         .ehr .dd button:hover { background: #eef6ff; }

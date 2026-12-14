@@ -315,17 +315,17 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
 
       <style jsx global>{`
         .ehrWard .shell { border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; font-size: 13px; color: #1f2937; }
-        .ehrWard .top { display: flex; align-items: stretch; background: linear-gradient(var(--bar-1), var(--bar-2)); }
-        .ehrWard .logo { flex: 0 0 auto; display: flex; align-items: center; padding: 0 18px; color: #e8c97a; font-weight: 800; letter-spacing: 1px; border-right: 1px solid rgba(255,255,255,0.15); }
+        .ehrWard .top { display: flex; align-items: stretch; background: #fff; border-bottom: 1px solid #e5e8eb; }
+        .ehrWard .logo { flex: 0 0 auto; display: flex; align-items: center; padding: 0 18px; color: var(--primary); font-weight: 800; letter-spacing: 1px; border-right: 1px solid #e5e8eb; }
         .ehrWard .top nav { display: flex; flex-wrap: wrap; }
         .ehrWard .mi { position: relative; }
-        .ehrWard .top nav .mi > button { flex: 0 0 auto; border: 0; background: transparent; color: #e5ebf3; padding: 12px 16px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.08); }
+        .ehrWard .top nav .mi > button { flex: 0 0 auto; border: 0; background: transparent; color: #4e5968; padding: 13px 16px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
         .ehrWard .dd { position: absolute; top: 100%; left: 0; z-index: 20; min-width: 130px; background: #fff; border: 1px solid #94a3b8; box-shadow: 0 6px 16px rgba(15,23,42,0.18); display: flex; flex-direction: column; }
         .ehrWard .dd button { border: 0; background: #fff; text-align: left; padding: 9px 14px; font-size: 13px; font-family: inherit; color: #1f2937; cursor: pointer; white-space: nowrap; }
         .ehrWard .dd button:hover { background: #eef6ff; }
         .ehrWard .dd button.on { color: var(--primary); font-weight: 800; }
-        .ehrWard .top nav .mi > button.sp { color: #f5d98b; }
-        .ehrWard .top nav .mi > button.on { color: #38d6ff; box-shadow: inset 0 -3px 0 #38d6ff; }
+        .ehrWard .top nav .mi > button.sp { color: var(--primary); }
+        .ehrWard .top nav .mi > button.on { color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
         .ehrWard .tw { overflow-x: auto; min-height: calc(100vh - 220px); }
         .ehrWard table { width: 100%; border-collapse: collapse; }
         .ehrWard th { background: #e9edf1; border: 1px solid #cfd5dc; padding: 7px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
