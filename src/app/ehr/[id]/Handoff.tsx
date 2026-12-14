@@ -73,7 +73,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
               <thead><tr><th>약품명</th><th>처방일</th><th>진료과</th><th>처방의</th><th>잔여</th></tr></thead>
               <tbody>
                 {meds.map((o, k) => <tr key={k}><td>{o.name}</td><td>{i.orderDate || i.admit}</td><td>{i.dept}</td><td>{i.doctor}</td><td /></tr>)}
-                {meds.length === 0 && <tr><td colSpan={5} className="ho-n">No data to display</td></tr>}
+                {meds.length === 0 && <tr><td colSpan={5} className="ho-n">내용 없음</td></tr>}
               </tbody>
             </table>
           ) : (
@@ -81,7 +81,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
               <thead><tr><th>한글상품명</th><th>성분/함량/제형</th><th>1회량</th><th>단위</th><th>횟수</th><th>용법</th><th>효능</th></tr></thead>
               <tbody>
                 {meds.map((o, k) => { const x = fmOf(o.name || ''); return <tr key={k}><td className="ho-t">{o.name}</td><td className="ho-t">{x ? `${x[3]} ${x[2]}` : ''}</td><td>{o.dose}</td><td>{o.unit}</td><td>{(o.cnt || '').replace('회', '')}</td><td>{o.route === 'PO' ? 'M' : o.route}</td><td className="ho-t">{x ? x[5] || x[4] : ''}</td></tr>; })}
-                {meds.length === 0 && <tr><td colSpan={7} className="ho-n">No data to display</td></tr>}
+                {meds.length === 0 && <tr><td colSpan={7} className="ho-n">내용 없음</td></tr>}
               </tbody>
             </table>
           )}
@@ -101,7 +101,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
             <tbody>
               {lines.map((l, k) => <tr key={k}><td>{/IV|PICC|CVC|Port|catheter|정맥/i.test(l.kind || '') ? 'Line' : 'Tube'}</td><td>{l.kind}</td><td>{l.site}</td><td>{l.ins}</td><td>{l.out}</td></tr>)}
               {data.wounds.map((w, k) => <tr key={`w${k}`}><td>Dressing</td><td>{w.kind}</td><td>{w.site}</td><td>{(w.time || '').slice(0, 10)}</td><td /></tr>)}
-              {lines.length + data.wounds.length === 0 && <tr><td colSpan={5} className="ho-n">No data to display</td></tr>}
+              {lines.length + data.wounds.length === 0 && <tr><td colSpan={5} className="ho-n">내용 없음</td></tr>}
             </tbody>
           </table>
         </section>
@@ -113,7 +113,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
           </table>
           <table>
             <thead><tr><th>측정일시</th><th>수축기BP</th><th>이완기BP</th><th>PR/HR</th><th>RR</th><th>BT</th><th>SpO2</th></tr></thead>
-            <tbody>{vit ? <tr><td>{vit.time}</td><td>{sb}</td><td>{db}</td><td>{vit.hr}</td><td>{vit.rr}</td><td>{vit.bt}</td><td>{vit.spo2}</td></tr> : <tr><td colSpan={7} className="ho-n">No data to display</td></tr>}</tbody>
+            <tbody>{vit ? <tr><td>{vit.time}</td><td>{sb}</td><td>{db}</td><td>{vit.hr}</td><td>{vit.rr}</td><td>{vit.bt}</td><td>{vit.spo2}</td></tr> : <tr><td colSpan={7} className="ho-n">내용 없음</td></tr>}</tbody>
           </table>
         </section>
         <section>
@@ -122,7 +122,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
             <thead><tr><th>기록일시</th><th>INTAKE 합계</th><th>OUTPUT 합계</th></tr></thead>
             <tbody>
               {dayIo.map(d => { const rs = data.io.filter(r => (r.time || '').slice(5, 10) === d); return <tr key={d}><td>{d} 합계</td><td>{rs.reduce((a, r) => a + sum(r.intake || ''), 0)}</td><td>{rs.reduce((a, r) => a + sum(r.output || ''), 0)}</td></tr>; })}
-              {ioRows.length === 0 && <tr><td colSpan={3} className="ho-n">No data to display</td></tr>}
+              {ioRows.length === 0 && <tr><td colSpan={3} className="ho-n">내용 없음</td></tr>}
             </tbody>
           </table>
         </section>
@@ -132,7 +132,7 @@ export default function Handoff({ data, setData, memo, onMemo }: { data: ChartDa
             <thead><tr><th>기록일자</th><th>통증</th><th>욕창</th><th>낙상</th><th>낙상 제외대상</th></tr></thead>
             <tbody>
               {painDays.map((d, k) => { const p = data.vitals.filter(r => (r.time || '').startsWith(d) && r.pain).slice(-1)[0]; return <tr key={d}><td>{d}</td><td>{p?.pain}</td><td>{k === 0 ? mScore(braden) : ''}</td><td>{k === 0 ? mScore(morse) : ''}</td><td /></tr>; })}
-              {painDays.length === 0 && <tr><td colSpan={5} className="ho-n">No data to display</td></tr>}
+              {painDays.length === 0 && <tr><td colSpan={5} className="ho-n">내용 없음</td></tr>}
             </tbody>
           </table>
         </section>

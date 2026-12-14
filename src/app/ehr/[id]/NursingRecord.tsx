@@ -352,7 +352,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
           <ul>
             {tq.trim() ? <>
               {hits.map(h => <li key={h.key} className="tp" onClick={() => (h.k ? put(h.text, h.k) : setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${h.text}`))}>{h.k && <b>{h.k}</b>}{h.text}<em>{h.tag}</em></li>)}
-              {hits.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+              {hits.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>내용 없음</li>}
             </> : <>
               {phs.flatMap(ph => (ph.n || []).map(t => <li key={`n${ph.focus}${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>))}
               {phs.flatMap(ph => (['d', 'a', 'r'] as const).flatMap(k => ph[k].map(t => <li key={`${ph.focus}${k}${t}`} className="tp" onClick={() => put(t, k.toUpperCase() as 'D' | 'A' | 'R')}><b>{k.toUpperCase()}</b> {t}</li>)))}
@@ -360,7 +360,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
               {gen.map(t => <li key={`g${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
               {prev.length > 0 && <li className="hd">이전 기록</li>}
               {prev.map(t => <li key={`p${t}`} className="tp" onClick={() => setText(x => `${x}${x && !/\s$/.test(x) ? ' ' : ''}${t}`)}>{t}</li>)}
-              {phs.length === 0 && own.length === 0 && gen.length === 0 && prev.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>No data to display</li>}
+              {phs.length === 0 && own.length === 0 && gen.length === 0 && prev.length === 0 && <li style={{ cursor: 'default', color: 'var(--sub-text)' }}>내용 없음</li>}
             </>}
           </ul>
         </div>
@@ -376,7 +376,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
                 out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
                 return out;
               })}
-              {rows.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={4} className="none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>

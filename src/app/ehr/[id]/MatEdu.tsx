@@ -84,7 +84,7 @@ export function MatReturn({ data, setData, userName, onClose }: { data: ChartDat
                 <td>{r.m.rby}</td><td>{r.m.rat}</td>
               </tr>
             ))}
-            {(!shown || list.length === 0) && <tr><td colSpan={16} style={{ padding: 16, color: 'var(--sub-text)' }}>No data to display</td></tr>}
+            {(!shown || list.length === 0) && <tr><td colSpan={16} style={{ padding: 16, color: 'var(--sub-text)' }}>내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -148,7 +148,7 @@ export function EduMgr({ onClose }: { onClose: () => void }) {
         .ed-f { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--border); }
       `}</style>
       <div className="ed-tb">{['환자교육자료와 검사 전/후 간호', 'FAQ', 'Safe Medication Guide'].map((t, k) => <button key={t} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}</div>
-      {tab !== 0 ? <p className="ed-no">No data to display</p> : (
+      {tab !== 0 ? <p className="ed-no">내용 없음</p> : (
         <>
           <div className="ed-q">
             <label>대분류</label><select value={big} onChange={e => { setBig(e.target.value); setMid(''); }}>{EDU_BIG.map(b => <option key={b}>{b}</option>)}</select>
@@ -167,7 +167,7 @@ export function EduMgr({ onClose }: { onClose: () => void }) {
                     <td style={{ textAlign: 'center' }}>{k + 1}</td><td>{r.big}</td><td>{r.mid}</td><td>{r.name}</td><td style={{ textAlign: 'center' }}>●</td><td style={{ textAlign: 'center' }}>{r.en ? '●' : ''}</td><td style={{ textAlign: 'center' }}>{r.nurse ? '●' : ''}</td><td>{r.dept}</td><td>{r.reg}</td><td>{r.reg.slice(0, 10)}</td>
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={10} className="ed-no">No data to display</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={10} className="ed-no">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>

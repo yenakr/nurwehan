@@ -17,7 +17,7 @@ export function MealQuery({ data }: { data: ChartData }) {
       <div className="mb-f"><label>조회기간 <input type="date" value={from} onChange={e => setFrom(e.target.value)} /> ~ <input type="date" value={to} onChange={e => setTo(e.target.value)} /></label></div>
       <div className="mb-t"><table className="ns-nlist"><thead><tr><th>구분</th><th>식이</th><th>시작일</th><th>종료일</th></tr></thead><tbody>
         {rows.map((r, k) => <tr key={k}><td>{r.kind}</td><td>{r.diet}</td><td>{r.s}</td><td>{r.e}</td></tr>)}
-        {rows.length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+        {rows.length === 0 && <tr><td colSpan={4} className="ns-nnone">내용 없음</td></tr>}
       </tbody></table></div>
       <style>{`.mb-w { display: flex; flex-direction: column; gap: 8px; font-size: 13px; } .mb-f input, .mb-g input, .mb-g select { padding: 3px 6px; } .mb-t { overflow: auto; max-height: 60vh; } .mb-g { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; } .mb-g label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--sub-text); } .mb-g button { padding: 5px 14px; border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: 4px; cursor: pointer; }`}</style>
     </div>
@@ -50,7 +50,7 @@ export function BloodMgmt({ data, setData, userName }: { data: ChartData; setDat
       {msg && <p style={{ margin: 0, color: 'var(--sub-text)' }}>{msg}</p>}
       <div className="mb-t"><table className="ns-nlist"><thead><tr><th>일시</th><th>단계</th><th>혈액명</th><th>혈액번호</th><th>BP</th><th>PR</th><th>RR</th><th>BT</th><th>비고</th><th>작성자</th></tr></thead><tbody>
         {rows.map((r, k) => <tr key={k}><td>{r.time}</td><td>{r.step}</td><td>{r.blood}</td><td>{r.bno}</td><td>{r.bp}</td><td>{r.pr}</td><td>{r.rr}</td><td>{r.bt}</td><td>{r.note}</td><td>{r.author}</td></tr>)}
-        {rows.length === 0 && <tr><td colSpan={10} className="ns-nnone">No data to display</td></tr>}
+        {rows.length === 0 && <tr><td colSpan={10} className="ns-nnone">내용 없음</td></tr>}
       </tbody></table></div>
       <style>{`.mb-w { display: flex; flex-direction: column; gap: 8px; font-size: 13px; } .mb-g input, .mb-g select { padding: 3px 6px; } .mb-t { overflow: auto; max-height: 60vh; } .mb-g { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; } .mb-g label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--sub-text); } .mb-g button { padding: 5px 14px; border: 1px solid var(--primary); background: var(--primary); color: #fff; border-radius: 4px; cursor: pointer; }`}</style>
     </div>

@@ -112,7 +112,7 @@ function BstOne({ data, setData, userName, onClose }: Props) {
               <thead><tr><th colSpan={6}>{dd}</th></tr><tr><th>시간</th><th>혈당(mg/dl)</th><th>약품명</th><th>용량</th><th>용법</th><th>Acting</th></tr></thead>
               <tbody>
                 {colOf(dd).map((r, k) => <tr key={k}><td>{stampOf(r.time)?.hm}</td><td>{r.glu}</td><td className="l">{r.ins}</td><td>{r.dose ? `${r.dose}U` : ''}</td><td>{r.ins ? 'SC' : ''}</td><td>{r.acting || ''}</td></tr>)}
-                {colOf(dd).length === 0 && <tr><td colSpan={6} className="ww-no">No data to display</td></tr>}
+                {colOf(dd).length === 0 && <tr><td colSpan={6} className="ww-no">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>
@@ -176,7 +176,7 @@ function BstWard({ roster, ward, caseId, data, setData, userName, duty, onClose 
                 </tr>
               );
             })}
-            {pts?.length === 0 && <tr><td colSpan={11} className="ww-no">No data to display</td></tr>}
+            {pts?.length === 0 && <tr><td colSpan={11} className="ww-no">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -210,7 +210,7 @@ function BstDetail({ pt, onClose }: { pt?: Pt; onClose: () => void }) {
       <div className="ww-pn">
         {[prev, day].map(dd => (
           <div key={dd} className="ww-half"><table className="ww-t"><thead><tr><th colSpan={3}>{dd}</th></tr><tr><th>시간</th><th>혈당(mg/dl)</th><th>Comment</th></tr></thead>
-            <tbody>{rows(dd).map((r, k) => <tr key={k}><td>{stampOf(r.time)?.hm}</td><td>{r.glu}</td><td className="l">{r.note}</td></tr>)}{rows(dd).length === 0 && <tr><td colSpan={3} className="ww-no">No data to display</td></tr>}</tbody></table></div>
+            <tbody>{rows(dd).map((r, k) => <tr key={k}><td>{stampOf(r.time)?.hm}</td><td>{r.glu}</td><td className="l">{r.note}</td></tr>)}{rows(dd).length === 0 && <tr><td colSpan={3} className="ww-no">내용 없음</td></tr>}</tbody></table></div>
         ))}
       </div>
       <div className="ww-df"><button type="button" onClick={onClose}>종료</button></div>
@@ -261,7 +261,7 @@ function Missing({ roster, ward, caseId, data, duty, onClose }: Props) {
               <tr key={r.id}><td>{rm}</td><td>{bd}</td><td>{d.info.ptNo}</td><td>{r.name || d.info.name}</td>
                 <td className={med ? 'ww-red' : ''}>{med ? `${med}건` : ''}</td><td className={act ? 'ww-red' : ''}>{act ? `${act}건` : ''}</td><td className={note ? '' : 'ww-red'}>{note ? '' : '미 비'}</td><td className={open ? 'ww-red' : ''}>{open ? `${open}건` : ''}</td><td /></tr>
             ); })}
-            {pts?.length === 0 && <tr><td colSpan={9} className="ww-no">No data to display</td></tr>}
+            {pts?.length === 0 && <tr><td colSpan={9} className="ww-no">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -329,7 +329,7 @@ function Transfusion({ data, setData, userName, onClose }: Props) {
           <table className="ww-t"><thead><tr><th>혈액번호</th><th>혈액명</th><th>상태</th><th>최근 기록</th></tr></thead>
             <tbody>
               {units.map(x => <tr key={x.key} className={sel === x.key ? 'on' : ''} onClick={() => pick(x.key)} style={{ cursor: 'pointer' }}><td>{x.bno}</td><td className="l">{x.blood}</td><td>{status(x)}</td><td>{[...x.steps].sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0]?.time}</td></tr>)}
-              {units.length === 0 && <tr><td colSpan={4} className="ww-no">No data to display</td></tr>}
+              {units.length === 0 && <tr><td colSpan={4} className="ww-no">내용 없음</td></tr>}
             </tbody></table>
         </div>
         <div className="ww-half">

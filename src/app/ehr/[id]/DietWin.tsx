@@ -62,7 +62,7 @@ export default function DietWin({ data, setData, userName }: { data: ChartData; 
       <tbody>
         {hist(w).map((m, k) => <tr key={k}><td>{m.date}</td><td>{m.end}</td><td>{m.meal}</td><td>{m.name}</td><td className="l">{m.note}</td></tr>)}
         {old.map((r, k) => <tr key={`o${k}`}><td>{r.start}</td><td>{r.end}</td><td>{r.note}</td><td>{r.type}</td><td /></tr>)}
-        {hist(w).length + old.length === 0 && <tr><td colSpan={5} className="dw-n">No data to display</td></tr>}
+        {hist(w).length + old.length === 0 && <tr><td colSpan={5} className="dw-n">내용 없음</td></tr>}
       </tbody>
     </table>
   );
@@ -98,7 +98,7 @@ export default function DietWin({ data, setData, userName }: { data: ChartData; 
             <table><thead><tr><th>처방일자</th><th>식사명</th><th>처방의</th><th>Kcal</th></tr></thead>
               <tbody>
                 {orders.map((r, k) => <tr key={k}><td>{r.start}</td><td className="l">{r.type}</td><td>{r.by}</td><td>{r.kcal || ''}</td></tr>)}
-                {orders.length === 0 && <tr><td colSpan={4} className="dw-n">No data to display</td></tr>}
+                {orders.length === 0 && <tr><td colSpan={4} className="dw-n">내용 없음</td></tr>}
               </tbody>
             </table>
           </section>

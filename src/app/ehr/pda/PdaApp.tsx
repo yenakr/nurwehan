@@ -327,7 +327,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
                 const l = meds.filter(it => routeOf(it.r) === rt);
                 return <div key={rt} className="pd-rgw"><h3 className="pd-rg">{rt || 'etc'} <small>{l.length}</small></h3>{l.map(it => medCard(it))}</div>;
               })}
-              {meds.length === 0 && <p className="pd-sub">No data to display</p>}
+              {meds.length === 0 && <p className="pd-sub">내용 없음</p>}
               {prns.length > 0 && <h2 className="pd-h">PRN <small>{prns.length}건</small></h2>}
               {prns.filter(it => !rf || routeOf(it.r) === rf).map(it => medCard(it, true))}
             </>
@@ -340,7 +340,7 @@ export default function PdaApp({ roster, userName, studentId = '', skill = false
                   <div className="pd-mt sp"><b>{it.r.name}</b>{it.r.spc ? <span className="pd-chip done">채취 {it.r.spc.split(' ')[0]}</span> : <span className="pd-chip">미채취</span>}</div>
                 </div>
               ))}
-              {specs.length === 0 && <p className="pd-sub">No data to display</p>}
+              {specs.length === 0 && <p className="pd-sub">내용 없음</p>}
             </>
           )}
           {kind === 'blood' && (

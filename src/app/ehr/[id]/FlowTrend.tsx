@@ -6,7 +6,7 @@ export type TSeries = { name: string; pts: TPt[]; lo?: number; hi?: number };
 /** 플로우시트 추이 그래프. x는 시작일 0시부터 지난 시간, 점을 누르면 표의 해당 칸으로 이동한다. */
 export default function FlowTrend({ series, days, onPick }: { series: TSeries[]; days: string[]; onPick: (d: string, h: string) => void }) {
   const all = series.flatMap(s => s.pts);
-  if (all.length === 0) return <p className="ft-none">No data to display</p>;
+  if (all.length === 0) return <p className="ft-none">내용 없음</p>;
   const W = 1000, H = 150, L = 38, R = 10, T = 10, B = 22;
   const x0 = Math.min(...all.map(p => p.x)), x1 = Math.max(...all.map(p => p.x));
   const span = Math.max(x1 - x0, 6);

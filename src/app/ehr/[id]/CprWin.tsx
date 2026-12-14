@@ -34,7 +34,7 @@ export function CprWin({ data, setData, userName, onClose }: { data: ChartData; 
         <section className="cp-l">
           <h4>CPR 기록 목록</h4>
           <div className="sc">
-            {list.length === 0 && <div className="none">No data to display</div>}
+            {list.length === 0 && <div className="none">내용 없음</div>}
             {list.map((r, n) => <button key={n} type="button" className={n === sel ? 'on' : ''} onClick={() => { setSel(n); setF(r); }}>{(r.at || '').replace('T', ' ')}</button>)}
           </div>
           <button type="button" onClick={() => { setSel(-1); setF({ ...blank, at: stamp() }); setMsg(''); }}>신규기록</button>

@@ -75,11 +75,11 @@ export default function DrugInfo({ data, initial }: { data: ChartData; initial: 
         </form>
         <ul>
           {hits.map(n => <li key={n}><button type="button" className={n === sel ? 'on' : ''} onClick={() => setSel(n)}>{n}</button></li>)}
-          {q.trim() && hits.length === 0 && <li style={{ padding: 10, color: 'var(--sub-text)' }}>No data to display</li>}
+          {q.trim() && hits.length === 0 && <li style={{ padding: 10, color: 'var(--sub-text)' }}>내용 없음</li>}
         </ul>
       </div>
       <div className="di-r">
-        {!sel && <p style={{ margin: 0, color: 'var(--sub-text)' }}>No data to display</p>}
+        {!sel && <p style={{ margin: 0, color: 'var(--sub-text)' }}>내용 없음</p>}
         {sel && (
           <>
             <h3>{sel}{bm.length > 0 && <span className={`di-tag ${age >= 65 ? 'hot' : ''}`}>노인부적절 약물{age >= 65 ? `, 환자 ${age}세` : ''}</span>}</h3>

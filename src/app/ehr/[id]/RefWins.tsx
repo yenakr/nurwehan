@@ -117,7 +117,7 @@ export function RxCompare({ data, onClose }: { data: ChartData; onClose: () => v
                 <Fragment key={s.key}><FragmentRows label={s.label} rows={rows} K={K} same={same} /></Fragment>
               );
             })}
-            {sections.every(s => !s.show || (s.l.length === 0 && s.r.length === 0)) && <tr><td colSpan={15} className="none">No data to display</td></tr>}
+            {sections.every(s => !s.show || (s.l.length === 0 && s.r.length === 0)) && <tr><td colSpan={15} className="none">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -193,7 +193,7 @@ export function FutureSched({ data, onClose }: { data: ChartData; onClose: () =>
                 <td className="c">{k + 1}</td><td className="c">{r.at}</td><td className="c">{r.kind}</td><td className="c">{r.dept}</td><td className="c" /><td className="c">{r.place}</td><td className="c" /><td className="c" /><td className="c">{r.doc}</td><td className="c" /><td className="c">{r.doc}</td><td className="c" /><td>{r.purpose}</td><td className="c">{r.paid}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={15} className="none">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={15} className="none">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -421,12 +421,12 @@ export function DcPlan({ data, setData, userName, onClose }: { data: ChartData; 
               <b>퇴원약</b>
               <table><thead><tr><th>약품명</th><th>용량</th><th>용법</th><th>일수</th><th>확인</th></tr></thead><tbody>
                 {data.dcmed.map((m, k) => <tr key={k}><td>{m.name}</td><td className="c">{m.dose}</td><td className="c">{m.route || m.freq}</td><td className="c">{m.days}</td><td className="c">{m.st}</td></tr>)}
-                {data.dcmed.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
+                {data.dcmed.length === 0 && <tr><td colSpan={5} className="none">내용 없음</td></tr>}
               </tbody></table>
               <b>외래 예약</b>
               <table><thead><tr><th>예약일시</th><th>진료과</th><th>진료의</th><th>비고</th></tr></thead><tbody>
                 {data.appts.filter(a => a.st !== '취소').map((a, k) => <tr key={k}><td className="c">{a.date} {a.time}</td><td className="c">{a.dept}</td><td className="c">{a.doc}</td><td>{a.purpose}</td></tr>)}
-                {data.appts.length === 0 && <tr><td colSpan={4} className="none">No data to display</td></tr>}
+                {data.appts.length === 0 && <tr><td colSpan={4} className="none">내용 없음</td></tr>}
               </tbody></table>
             </div>
           )}
@@ -465,7 +465,7 @@ export function UsageWin({ onClose, initQ = '' }: { onClose: () => void; initQ?:
           <thead><tr><th>번호</th><th>코드</th><th>적용구분</th><th>횟수</th><th>용법</th></tr></thead>
           <tbody>
             {rows.map((u, k) => <tr key={u.code} className={q.trim() && u.code.toLowerCase() === q.trim().toLowerCase() ? 'rw-hit' : ''}><td className="c">{k + 1}</td><td className="c"><b>{u.code}</b></td><td className="c">{KIND_LABEL[u.kind]}</td><td className="c">{u.times || '-'}</td><td>{u.text}</td></tr>)}
-            {rows.length === 0 && <tr><td colSpan={5} className="none">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={5} className="none">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -532,7 +532,7 @@ export function BedTransfer({ data, setData, roster, caseId, userName }: { data:
         <thead><tr><th>환자</th><th>현재 병상</th><th>예약 병상</th><th>예약일</th></tr></thead>
         <tbody>
           {live ? <tr style={{ cursor: 'pointer' }} onDoubleClick={() => { setTw(live.ward); setTb(live.bed); }} title="더블클릭하면 예약 정보가 입력돼요"><td className="c">{i.name}</td><td className="c">{[i.ward, i.bed].filter(Boolean).join(' ')}</td><td className="c">{live.ward} {live.bed}</td><td className="c">{rsv[2]}</td></tr>
-            : <tr><td colSpan={4} className="none">No data to display</td></tr>}
+            : <tr><td colSpan={4} className="none">내용 없음</td></tr>}
         </tbody>
       </table>
     </div>
