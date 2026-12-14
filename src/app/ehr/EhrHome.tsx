@@ -378,6 +378,25 @@ export default function EhrHome({ cases, initialView, ai, aiLeft, extra }: { cas
         .ehrWard .ctx button { border: 0; background: #fff; text-align: left; padding: 9px 12px; font-size: 13px; font-family: inherit; color: #1f2937; cursor: pointer; }
         .ehrWard .ctx button:hover { background: #eef6ff; }
         .ehrWard .err { color: #b91c1c; font-size: 0.8125rem; margin-top: 10px; }
+        .ehrWard .shell { border: 1px solid #e5e8eb; border-radius: 20px; font-size: 14px; }
+        .ehrWard th { background: #fff; border: 0; border-bottom: 1px solid #e5e8eb; padding: 12px 10px; font-size: 12.5px; font-weight: 600; color: #8b95a1; text-align: left; }
+        .ehrWard td { border: 0; border-bottom: 1px solid #f2f4f6; padding: 13px 10px; }
+        .ehrWard tbody tr:hover { background: #f7f8fa; }
+        .ehrWard td.room { background: #fff; text-align: left; vertical-align: top; width: 90px; padding-left: 20px; border-right: 0; }
+        .ehrWard td.room b { font-size: 16px; font-weight: 800; color: #191f28; }
+        .ehrWard td.room span { color: #8b95a1; }
+        .ehrWard td.bed { background: none; color: #6b7684; font-weight: 600; }
+        .ehrWard td.nm { font-weight: 700; }
+        .ehrWard .bdg { background: none !important; padding: 0; margin-left: 8px; font-size: 12px; font-weight: 600; color: #8b95a1; }
+        .ehrWard .b_알레르기 { color: #e5484d !important; }
+        .ehrWard .org { border: 0; padding: 0; margin-left: 8px; font-size: 12px; font-weight: 500; color: #8b95a1; }
+        .ehrWard .sbd, .ehrWard .sbd.rv { background: none; padding: 0; margin-left: 8px; font-size: 12px; color: var(--primary); }
+        .ehrWard .stt { background: none; padding: 0; color: var(--primary); font-weight: 600; }
+        .ehrWard .kt { background: none !important; padding: 0; min-width: 0; font-size: 15px; }
+        .ehrWard .k1 { color: #e5484d; } .ehrWard .k2 { color: #ea580c; } .ehrWard .k3 { color: #ca8a04; } .ehrWard .k4 { color: #16a34a; } .ehrWard .k5 { color: #6b7684; }
+        .ehrWard tr.empty td { color: #b0b8c1; padding-top: 9px; padding-bottom: 9px; }
+        .ehrWard td.plus { color: #b0b8c1; font-size: 15px; }
+        .ehrWard tr.empty:hover td.plus { color: var(--primary); }
       `}</style>
     </div>
   );
