@@ -14,8 +14,8 @@ export default async function NandaPage() {
   return (
     <main style={{ maxWidth: 820, margin: '0 auto', padding: '28px 20px 80px' }}>
       <Link href="/ehr/process" style={{ color: '#8b95a1', fontSize: 14, textDecoration: 'none' }}>&larr; 간호과정</Link>
-      <h1 style={{ margin: '10px 0 4px', fontSize: 26, fontWeight: 800 }}>NANDA 간호진단</h1>
-      <p style={{ margin: '0 0 20px', color: '#6b7684', fontSize: 14 }}>영역별 진단 목록. 2024–2026판과 2007판을 볼 수 있어요.</p>
+      <h1 style={{ margin: '10px 0 4px', fontSize: 26, fontWeight: 800 }}>NANDA-I 간호진단</h1>
+      <p style={{ margin: '0 0 20px', color: '#6b7684', fontSize: 14 }}>2024–2026판, 영역별 진단 목록</p>
       <NandaView />
     </main>
   );

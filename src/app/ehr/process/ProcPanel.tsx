@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
-import { NANDA2 } from './nanda2';
 import { NANDA3 } from './nanda3';
 import { caseOf, dayOf, injectSeg } from './cases';
 
@@ -67,7 +66,6 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
   const picked = [...items.filter(i => sheet.assess.picks.includes(i.id)).map(i => ({ id: i.id, text: i.text })), ...sheet.assess.cites.map(x => ({ id: x.id, text: x.text }))];
   const [nOpen, setNOpen] = useState(false);
   const [nQ, setNQ] = useState('');
-  const [nEd, setNEd] = useState(false);
   const goalSheet = proc.locked?.sheet.plan && !rev ? proc.locked.sheet : sheet; // 평가는 처음 세운 목표와 비교한다
 
   // 단계별로 빠진 곳
@@ -208,9 +206,8 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         {nOpen && !ro && (
           <div className="pp-nl">
             <input className="pp-in" autoFocus value={nQ} placeholder="진단명 검색" onChange={e => setNQ(e.target.value)} />
-            <div className="pp-ned"><button type="button" className={nEd ? '' : 'on'} onClick={() => setNEd(false)}>2024–2026</button><button type="button" className={nEd ? 'on' : ''} onClick={() => setNEd(true)}>2007</button></div>
             <div className="pp-nlist">
-              {(nEd ? NANDA2.map(g => ({ no: g.no, d: g.d, i: g.i as unknown as [string, string][] })) : NANDA3.map(g => ({ no: g.no, d: g.d, i: g.i as unknown as [string, string][] }))).map(g => { const q = nQ.trim().toLowerCase(); const it = g.i.filter(([k, e]) => !q || k.toLowerCase().includes(q) || e.toLowerCase().includes(q)); return it.length ? (
+              {NANDA3.map(g => ({ no: g.no, d: g.d, i: g.i as unknown as [string, string][] })).map(g => { const q = nQ.trim().toLowerCase(); const it = g.i.filter(([k, e]) => !q || k.toLowerCase().includes(q) || e.toLowerCase().includes(q)); return it.length ? (
                 <div key={g.no}><b>{g.no}. {g.d}</b>{it.map(([k, e]) => <button key={k + e} type="button" className={dx.text === k ? 'on' : ''} onClick={() => { setSheet(s => ({ ...s, dx: { ...s.dx, text: k } })); setNOpen(false); }}>{k}<small>{e}</small></button>)}</div>
               ) : null; })}
             </div>
