@@ -5,6 +5,7 @@ import type { ChartData } from '../types';
 import { vnow, parseV } from '../vclock';
 import { STEPS, copySheet, type Cite, type Proc, type Sheet } from './proc';
 import { NANDA3 } from './nanda3';
+import { CH, critOf, critsOfStep } from './textbook';
 import { caseOf, dayOf, injectSeg } from './cases';
 
 
@@ -141,6 +142,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     <details className="pp-gd" key={step}><summary>{GUIDE[step].t}</summary>
       <ul>{GUIDE[step].pts.map((x, i) => <li key={i}>{x}</li>)}</ul>
       {GUIDE[step].eg && <p className="pp-mute">{GUIDE[step].eg}</p>}
+      <p className="pp-mute">{critsOfStep(step).map(c => `${CH[c.ch]} p.${c.p}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}</p>
     </details>
   ));
 
@@ -372,7 +374,7 @@ function FbView({ fb }: { fb: NonNullable<Proc['fb']> }) {
       {fb.good && <><h4 className="pp-fbh">잘 연결된 부분</h4><p className="pp-fbg">{fb.good}</p></>}
       {fb.checks.length > 0 && <h4 className="pp-fbh">제안</h4>}
       {fb.checks.map((k, i) => (
-        <div key={i} className="pp-fbi"><span className="pp-fbs">{i + 1}. {k.step}</span><p>{k.issue}</p><p className="pp-fbr"><b>제안</b>{k.recheck}</p></div>
+        <div key={i} className="pp-fbi"><span className="pp-fbs">{i + 1}. {k.step}</span><p>{k.issue}</p><p className="pp-fbr"><b>제안</b>{k.recheck}</p>{k.ref && critOf(k.ref) && <p className="pp-fbb">교재 {CH[critOf(k.ref)!.ch]} p.{critOf(k.ref)!.p} {critOf(k.ref)!.topic}</p>}</div>
       ))}
     </div>
   );
@@ -444,7 +446,7 @@ const CSS = `
 .pp-rad{display:flex;gap:8px}.pp-rad label{flex:1;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;margin:0;padding:12px 4px;border-radius:12px;background:#f2f4f6;cursor:pointer;font-size:14px}
 .pp-rad label:has(input:checked){background:var(--primary);color:#fff}.pp-rad input{display:none}
 .pp-ol{margin:4px 0;padding-left:20px}.pp-ol li{margin:4px 0;overflow-wrap:anywhere;line-height:1.55}
-.pp-fb{margin:0;font-size:15px}.pp-fb p{margin:0;overflow-wrap:anywhere;line-height:1.75;word-break:keep-all}.pp-ned{display:flex;gap:6px;margin-top:8px}.pp-ned button{border:0;border-radius:999px;padding:6px 12px;background:#f2f4f6;color:#6b7684;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.pp-ned button.on{background:var(--primary);color:#fff}.pp-nlist small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#8b95a1}.pp-fbh{margin:22px 0 10px;font-size:13px;font-weight:700;color:#6b7684;letter-spacing:0}.pp-fbh:first-child{margin-top:0}.pp-fbg{color:#191f28}.pp-fbi{margin:0 0 12px;padding:18px 20px;border-radius:16px;background:#f7f8fa}.pp-fbs{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--primary)}.pp-fbi p{color:#191f28}.pp-fbi .pp-fbr{margin-top:12px;padding-top:12px;border-top:1px solid #e5e8eb;color:#4e5968;font-size:14.5px}.pp-fbr b{display:block;margin-bottom:2px;font-size:12.5px;color:#6b7684}
+.pp-fb{margin:0;font-size:15px}.pp-fb p{margin:0;overflow-wrap:anywhere;line-height:1.75;word-break:keep-all}.pp-ned{display:flex;gap:6px;margin-top:8px}.pp-ned button{border:0;border-radius:999px;padding:6px 12px;background:#f2f4f6;color:#6b7684;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.pp-ned button.on{background:var(--primary);color:#fff}.pp-nlist small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:#8b95a1}.pp-fbh{margin:22px 0 10px;font-size:13px;font-weight:700;color:#6b7684;letter-spacing:0}.pp-fbh:first-child{margin-top:0}.pp-fbg{color:#191f28}.pp-fbi{margin:0 0 12px;padding:18px 20px;border-radius:16px;background:#f7f8fa}.pp-fbs{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--primary)}.pp-fbi p{color:#191f28}.pp-fbi .pp-fbr{margin-top:12px;padding-top:12px;border-top:1px solid #e5e8eb;color:#4e5968;font-size:14.5px}.pp-fbb{margin:10px 0 0!important;font-size:12.5px!important;color:#8b95a1!important}.pp-fbr b{display:block;margin-bottom:2px;font-size:12.5px;color:#6b7684}
 .pp-sm p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}
 .pp-f{display:flex;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid #f2f4f6}.pp-f .pp-mute{flex:1;margin:0;font-size:12px}
 `;
