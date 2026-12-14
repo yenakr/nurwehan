@@ -41,7 +41,7 @@ function PrnList({ onClose }: { onClose?: () => void }) {
                 <td>{k + 1}</td><td>{r[0]}</td><td className="l">{r[1]}</td><td>{r[2]}</td><td>2999-12-31</td><td>{r[3]}</td><td>{r[4]}</td><td className="l">{r[5]}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={8} className="rl-no">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={8} className="rl-no">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -83,7 +83,7 @@ function ImgRsv({ data, ward, onClose }: { data: ChartData; roster: R[]; ward: s
           <thead><tr><th>순번</th><th>처방일자</th><th>환자번호</th><th>환자명</th><th>S/A</th><th>진료과</th><th>예약일시</th><th>처방명</th></tr></thead>
           <tbody>
             {rows.map((r, k) => <tr key={k}><td>{k + 1}</td><td>{r.date}</td><td>{i.ptNo}</td><td>{i.name}</td><td>{(i.ageSex || '').replace(/\s/g, '')}</td><td>{i.dept}</td><td>{r.rsv}</td><td className="l">{r.name}</td></tr>)}
-            {rows.length === 0 && <tr><td colSpan={8} className="rl-no">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={8} className="rl-no">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>

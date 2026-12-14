@@ -157,7 +157,7 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
           )}
           <div className="pi-ls">
             {tab === 'pre'
-              ? (pre.length ? pre.map(p => <button key={p.name} type="button" onClick={() => add(p.name, p.mats)}>{p.name}<small>{p.mats.map(m => m[0]).join(', ')}</small></button>) : <p className="pi-none">No data to display</p>)
+              ? (pre.length ? pre.map(p => <button key={p.name} type="button" onClick={() => add(p.name, p.mats)}>{p.name}<small>{p.mats.map(m => m[0]).join(', ')}</small></button>) : <p className="pi-none">내용 없음</p>)
               : MAT_SETS.map((st, k) => <button key={st.name} type="button" onClick={() => { setChk({}); setDlg(k); }}>{st.name}</button>)}
           </div>
         </div>
@@ -173,7 +173,7 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
                   <td>{r.ins}</td><td /><td>{r.cmt}</td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={9} className="pi-none">No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={9} className="pi-none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>
@@ -183,7 +183,7 @@ export default function ProcInput({ data, setData, userName, onClose }: { data: 
           <table>
             <thead><tr><th>일시</th><th>행위</th><th>재료명</th><th>수량</th><th>단위</th><th>등록자</th><th /></tr></thead>
             <tbody>
-              {data.mat.length ? data.mat.map((m, k) => ({ m, k })).reverse().map(({ m, k }) => <tr key={k}><td>{m.time}</td><td>{m.act}</td><td>{m.item}</td><td>{m.qty}</td><td>{m.unit}</td><td>{m.by}</td><td>{(m.time || '').slice(0, 5) === ymd(vnow()).slice(5) && !m.rat ? <button type="button" onClick={() => setData(d => ({ ...d, mat: d.mat.filter((_, j) => j !== k) }))}>삭제</button> : ''}</td></tr>) : <tr><td colSpan={7} className="pi-none">No data to display</td></tr>}
+              {data.mat.length ? data.mat.map((m, k) => ({ m, k })).reverse().map(({ m, k }) => <tr key={k}><td>{m.time}</td><td>{m.act}</td><td>{m.item}</td><td>{m.qty}</td><td>{m.unit}</td><td>{m.by}</td><td>{(m.time || '').slice(0, 5) === ymd(vnow()).slice(5) && !m.rat ? <button type="button" onClick={() => setData(d => ({ ...d, mat: d.mat.filter((_, j) => j !== k) }))}>삭제</button> : ''}</td></tr>) : <tr><td colSpan={7} className="pi-none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>

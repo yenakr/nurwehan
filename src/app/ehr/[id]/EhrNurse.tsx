@@ -1024,7 +1024,7 @@ export default function EhrNurse({
             {parts.map(({ label, items, kind }) => (
               <Fragment key={label}>
                 <tr className="ns-ocb"><td colSpan={COLS}>{label.replace(/ /g, '')}</td></tr>
-                {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">No data to display</td></tr>}
+                {items.length === 0 && <tr><td colSpan={COLS} className="ns-nnone">내용 없음</td></tr>}
                 {(kind === 'med' ? [...items].sort((a, b) => subOf(a.r) - subOf(b.r)) : items).map((it, idx, arr) => {
                   const r = it.r;
                   const subHead = kind === 'med' && (idx === 0 || subOf(arr[idx - 1].r) !== subOf(r)) ? <tr key={`sh${it.i}`} className="ns-subh"><td colSpan={COLS}>[{SUBS[subOf(r)]}]</td></tr> : null;
@@ -1110,7 +1110,7 @@ export default function EhrNurse({
               <thead><tr><th>항목</th><th>Checklist</th><th>위치</th><th>세부활동</th>{[1, 2, 3, 4, 5, 6].map(c => <th key={c}>{c}회</th>)}</tr></thead>
               <tbody>
                 {acts.map(a => <tr key={a.k}><td className="l">{a.n}</td><td>{a.c}</td><td>{a.w}</td><td className="l">{a.d}</td>{[1, 2, 3, 4, 5, 6].map(c => <td key={c} className="ns-ac" onClick={() => tog(a.k, c)}>{doneOf(a.k).includes(String(c)) ? (sigOf(a.k, c) ? <Sig v={sigOf(a.k, c)} /> : '/') : ''}</td>)}</tr>)}
-                {acts.length === 0 && <tr><td colSpan={10} className="ns-nnone">No data to display</td></tr>}
+                {acts.length === 0 && <tr><td colSpan={10} className="ns-nnone">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>
@@ -1175,7 +1175,7 @@ export default function EhrNurse({
             ) : (
             <div className={`ns-dd ${list.length > 14 && !list.some(x => x.sep) ? 'ns-dd2' : ''}`} style={{ left: list.length > 14 && !list.some(x => x.sep) ? Math.max(4, Math.min(ddPos.left, window.innerWidth - 600)) : ddPos.left, top: ddPos.top, zIndex: 9999, ...(list.length > 14 && !list.some(x => x.sep) ? { gridTemplateRows: `repeat(${Math.ceil(list.length / 2)}, auto)` } : {}) }}>
               {list.map(one)}
-              {list.length === 0 && <span className="ns-nnone">No data to display</span>}
+              {list.length === 0 && <span className="ns-nnone">내용 없음</span>}
             </div>
             )}
           </>,
@@ -1326,13 +1326,13 @@ export default function EhrNurse({
           {pcOn.docmemo && <div className="ns-nbox ns-mbox ns-mdoc">
             <button type="button" className="ns-gh" onClick={() => openMenu('docmemo')}>진료메모</button>
             {memoOf('진료메모').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('docmemo')}>{m.cat && <b className="ns-mc">[{catOf(m.cat, '진료메모')}] </b>}{m.title || (m.text || '').split('\n')[0]}</p>)}
-            {memoOf('진료메모').length === 0 && <p className="ns-nnone">No data to display</p>}
+            {memoOf('진료메모').length === 0 && <p className="ns-nnone">내용 없음</p>}
           </div>}
           {pcOn.nurcomm && <div className="ns-nbox ns-mbox ns-mnur">
             <button type="button" className="ns-gh" onClick={() => openMenu('comm')}>간호의사소통</button>
             {<>
               {memoOf('간호의사소통').slice(-3).reverse().map((m, k) => <p key={k} style={{ cursor: 'pointer' }} onClick={() => openMenu('comm')}><b className="ns-mc">[{catOf(m.cat)}] </b>{m.title || (m.text || '').split('\n')[0]}</p>)}
-              {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">No data to display</p>}
+              {memoOf('간호의사소통').length === 0 && <p className="ns-nnone">내용 없음</p>}
             </>}
           </div>}
           </>}
@@ -1356,7 +1356,7 @@ export default function EhrNurse({
                     <td>{r.bed}</td><td>{r.name}</td><td>{r.ptNo}</td><td>{r.doctor}</td>
                   </tr>
                 ))}
-                {panelRows.length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                {panelRows.length === 0 && <tr><td colSpan={4} className="ns-nnone">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>
@@ -1368,7 +1368,7 @@ export default function EhrNurse({
                 <div><b>{h.date.slice(5)}</b> <em className={`k_${h.kind}`}>{h.kind}</em> {h.dept}<br /><span>{h.dx}</span></div>
               </div>
             ))}
-            {data.history.length === 0 && !i.admit && <p className="ns-nnone">No data to display</p>}
+            {data.history.length === 0 && !i.admit && <p className="ns-nnone">내용 없음</p>}
           </div>
         </aside>
 
@@ -1386,20 +1386,20 @@ export default function EhrNurse({
               <div className="ns-nfs">
                 <section className="ns-nfsec dx">
                   <h4>간호진단 / 문제</h4>
-                  {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
+                  {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">내용 없음</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
                 </section>
                 <section className="ns-nfsec memo">
                   <div className="ns-nftab">
-                    <button type="button" className={nfTab === 'memo' ? 'on' : ''} onClick={() => setNfTab('memo')}>처방메모</button>
-                    <button type="button" className={nfTab === 'lab' ? 'on' : ''} onClick={() => setNfTab('lab')}>7일내 미실시 검사</button>
+                    <button type="button" className={nfTab === 'memo' ? 'on' : ''} onClick={() => setNfTab('memo')}>참고사항</button>
+                    <button type="button" className={nfTab === 'lab' ? 'on' : ''} onClick={() => setNfTab('lab')}>미실시 검사</button>
                   </div>
                   {nfTab === 'memo' ? (
-                  (() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o.replace(/^※\s*/, '')}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()
+                  (() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o.replace(/^※\s*/, '')}</li>)}</ul> : <p className="ns-nnone">내용 없음</p>; })()
                   ) : (
                   (() => {
                     const labs = g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료' && it.r.pri !== 'D/C');
                     const ap = data.appts.filter(a2 => a2.st !== '취소' && a2.st !== '진료완료');
-                    return labs.length + ap.length === 0 ? <p className="ns-nnone">No data to display</p> : (
+                    return labs.length + ap.length === 0 ? <p className="ns-nnone">내용 없음</p> : (
                       <table className="ns-rt">
                         <thead><tr><th>검사명</th><th>처방일</th><th>예약일시</th></tr></thead>
                         <tbody>
@@ -1479,7 +1479,7 @@ export default function EhrNurse({
           {rOpen && <>
           <div className="ns-nbox">
             <h4 className="ns-nch">체크리스트<span><button type="button" onClick={() => { setChkMode('set'); openMenu('chk'); }}>추가</button><button type="button" onClick={() => { setChkMode('hist'); openMenu('chk'); }}>이력</button></span></h4>
-            {(data.forms?.checklist || []).length === 0 && cl.length === 0 && <p className="ns-nnone">No data to display</p>}
+            {(data.forms?.checklist || []).length === 0 && cl.length === 0 && <p className="ns-nnone">내용 없음</p>}
             {(data.forms?.checklist || []).map((c, k) => (
               <div key={`f${c.name}${k}`} className="ns-ckg">
                 <div className="ns-ckh"><span>추가</span><b>{c.name}</b></div>
@@ -1507,7 +1507,7 @@ export default function EhrNurse({
               <thead><tr>{(rt === 'meal' ? ['구분', '식이', '시작일', '종료일'] : rt === 'sched' ? ['시간', '구분', '내용'] : rt === 'cons' ? ['의뢰일자', '희망과', '희망의', '실시일자'] : ['예약일', '진료과', '의사']).map(h => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>
                 {(rt === 'meal' ? [...data.dietord.map(r => [r.kind || '환자', r.type, r.start, r.end]), ...data.memos.filter(m => m.type === '식사발행').map(m => [m.who, `${m.meal} ${m.name}`, m.date, m.end])] : rt === 'sched' ? data.sched.map(r => [r.time, r.kind, r.name]) : rt === 'cons' ? data.consult.map(r => [r.date, r.rdept, r.rdoc, r.perf]) : data.appts.map(r => [r.date, r.dept, r.doc])).map((r, k) => <tr key={k} className={rt === 'meal' ? 'ns-rclk' : ''} onClick={rt === 'meal' ? () => openMenu('dietmgt') : undefined}>{r.map((c, j) => <td key={j}>{c || ''}</td>)}</tr>)}
-                {(rt === 'meal' ? [...data.dietord, ...data.memos.filter(m => m.type === '식사발행')] : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">No data to display</td></tr>}
+                {(rt === 'meal' ? [...data.dietord, ...data.memos.filter(m => m.type === '식사발행')] : rt === 'sched' ? data.sched : rt === 'cons' ? data.consult : data.appts).length === 0 && <tr><td colSpan={4} className="ns-nnone">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>
@@ -1759,7 +1759,7 @@ export default function EhrNurse({
                       <thead><tr>{['병실', '환자번호', '환자명', '종류', '투약구분', '처방명', '용량', '용법'].map(h => <th key={h}>{h}</th>)}</tr></thead>
                       <tbody>
                         {rows.map(([k, it], n) => <tr key={n}><td>{[i.ward, i.bed].filter(Boolean).join(' ')}</td><td>{i.ptNo}</td><td>{i.name}</td><td>{k}</td><td>{kindOf(it.r)}</td><td>{it.r.name}</td><td>{it.r.dose}{it.r.unit}</td><td>{[it.r.route, it.r.cnt || it.r.q].filter(Boolean).join(' ')}</td></tr>)}
-                        {rows.length === 0 && <tr><td colSpan={8} className="ns-nnone">No data to display</td></tr>}
+                        {rows.length === 0 && <tr><td colSpan={8} className="ns-nnone">내용 없음</td></tr>}
                       </tbody>
                     </table>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10, fontSize: 12.5 }}>
@@ -1959,7 +1959,7 @@ export default function EhrNurse({
                 {fTgtMg && (
                   <div className="ns-fl-cfg" style={{ left: 40, top: 80 }} onClick={e => e.stopPropagation()}>
                     <b>Target 설정관리</b>
-                    {data.memos.filter(m => m.type === 'ftgt').length === 0 ? <p>No data to display</p> : (
+                    {data.memos.filter(m => m.type === 'ftgt').length === 0 ? <p>내용 없음</p> : (
                       <table style={{ minWidth: 0, marginTop: 6 }}><tbody>{data.memos.filter(m => m.type === 'ftgt').map((m, k) => { const [lo, hi] = (m.text || '').split('|'); return <tr key={k}><td>{FLB[m.item || ''] || m.item}</td><td>{lo}~{hi}</td><td><button type="button" onClick={() => setTgt(m.item || '', '', '')}>삭제</button></td></tr>; })}</tbody></table>
                     )}
                     <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}><button type="button" className="ns-fl-cl" onClick={() => setFTgtMg(false)}>닫기</button></div>
@@ -1970,7 +1970,7 @@ export default function EhrNurse({
                     <b>이력조회, {fHist}</b>
                     {(() => {
                       const rows = data.memos.filter(m => m.type === 'flow' && m.item === fHist).sort((a, b) => `${b.date} ${b.hour}`.localeCompare(`${a.date} ${a.hour}`)).slice(0, 14);
-                      return rows.length ? <table style={{ minWidth: 0, marginTop: 6 }}><tbody>{rows.map((r, k) => <tr key={k}><td>{(r.date || '').slice(5)} {r.hour}시</td><td>{r.text}</td><td>{r.author}</td></tr>)}</tbody></table> : <p>No data to display</p>;
+                      return rows.length ? <table style={{ minWidth: 0, marginTop: 6 }}><tbody>{rows.map((r, k) => <tr key={k}><td>{(r.date || '').slice(5)} {r.hour}시</td><td>{r.text}</td><td>{r.author}</td></tr>)}</tbody></table> : <p>내용 없음</p>;
                     })()}
                     <button type="button" style={{ marginTop: 6 }} onClick={() => setFHist(null)}>닫기</button>
                   </div>
@@ -1981,14 +1981,14 @@ export default function EhrNurse({
                 </div>
                 {fTab === 'lab' && <div className="ns-fl-x">{data.labs.filter(l => l.value).length ? (
                   <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>검사명</th><th>결과</th><th>단위</th><th>일시</th></tr></thead><tbody>{data.labs.filter(l => l.value).map((l, k) => <tr key={k}><td>{l.name}</td><td>{l.value}</td><td>{l.unit}</td><td>{l.time}</td></tr>)}</tbody></table>
-                ) : <p className="ns-nnone">No data to display</p>}</div>}
+                ) : <p className="ns-nnone">내용 없음</p>}</div>}
                 {fTab === 'resp' && <div className="ns-fl-x">{(() => {
                   const rr = data.orders.filter(o => o.pri !== 'D/C' && o.st !== '취소' && /O2|산소|nebul|네뷸|흡입|inhal|suction|석션/i.test(o.name || ''));
-                  return rr.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{rr.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">No data to display</p>;
+                  return rr.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>처방명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{rr.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">내용 없음</p>;
                 })()}</div>}
                 {fTab === 'civ' && <div className="ns-fl-x">{(() => {
                   const cv = data.orders.filter(o => o.pri !== 'D/C' && o.st !== '취소' && /^(CIV|IVF)$/i.test((o.route || '').trim()));
-                  return cv.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>약명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{cv.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">No data to display</p>;
+                  return cv.length ? <table style={{ minWidth: 0, width: '100%' }}><thead><tr><th>약명</th><th>용량</th><th>경로</th><th>횟수</th></tr></thead><tbody>{cv.map((o, k) => <tr key={k}><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{o.route}</td><td>{o.cnt}</td></tr>)}</tbody></table> : <p className="ns-nnone">내용 없음</p>;
                 })()}</div>}
                 <div className="ns-fl-sc">
                   <button type="button" onClick={() => setFCfg(v => !v)}>환자별 항목설정 &rsaquo;</button>
@@ -2013,24 +2013,24 @@ export default function EhrNurse({
                       {data.care.filter(c => (c.st || '진행') === '진행').map((c, k) => <p key={k}>{c.dx}</p>)}
                       <h4>삽입물, 라인</h4>
                       {data.lines.map((l, li) => l.st === '제거' ? null : <p key={li} style={{ cursor: 'pointer' }} onClick={() => { setLf({ ins: l.ins || '', chg: l.chg || '' }); setLdlg(li); }}>{l.kind} {l.site} {l.ins && `(삽입 ${l.ins}${l.chg ? `, 교환 ${l.chg}` : ''})`}</p>)}
-                      {data.lines.filter(l => l.st !== '제거').length === 0 && <p className="ns-nnone">No data to display</p>}
+                      {data.lines.filter(l => l.st !== '제거').length === 0 && <p className="ns-nnone">내용 없음</p>}
                       <h4>상처, 욕창</h4>
                       {data.wounds.map((w, k) => <p key={k}>{w.kind} {w.site}</p>)}
-                      {data.wounds.length === 0 && <p className="ns-nnone">No data to display</p>}
+                      {data.wounds.length === 0 && <p className="ns-nnone">내용 없음</p>}
                     </div>
                   </div>
                   <div className="ns-ovd">
                     <h4>간호진단 / 문제</h4>
-                    {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">No data to display</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
+                    {data.care.filter(c => (c.st || '진행') === '진행').length === 0 ? <p className="ns-nnone">내용 없음</p> : <ul>{data.care.map((c, k) => ({ c, k })).filter(({ c }) => (c.st || '진행') === '진행').map(({ c, k }) => <li key={k}><button type="button" className="ns-dxl" title="간호계획 열기" onClick={() => { setCareHist(false); setCareSel(k); openMenu('care'); }}>{c.dx}</button></li>)}</ul>}
                     <h4>처방 메모</h4>
-                    {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o}</li>)}</ul> : <p className="ns-nnone">No data to display</p>; })()}
+                    {(() => { const ms = ordNotes; return ms.length ? <ul>{ms.map((o, k) => <li key={k}>{o}</li>)}</ul> : <p className="ns-nnone">내용 없음</p>; })()}
                     <h4>7일 내 미실시 검사</h4>
                     <table className="ns-rt">
                       <thead><tr><th>검사명</th><th>처방일</th><th>예약일시</th></tr></thead>
                       <tbody>
                         {g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료' && it.r.pri !== 'D/C').map((it, k) => <tr key={`l${k}`}><td>{it.r.name}</td><td>{date}</td><td>{it.r.t1 || ''}</td></tr>)}
                         {data.appts.filter(a2 => a2.st !== '취소' && a2.st !== '진료완료').map((a2, k) => <tr key={`a${k}`}><td>{a2.purpose || a2.dept}</td><td /><td>{a2.date} {a2.time}</td></tr>)}
-                        {g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료').length === 0 && data.appts.length === 0 && <tr><td colSpan={3} className="ns-nnone">No data to display</td></tr>}
+                        {g.lab.filter(it => it.r.st !== '완료' && it.r.st !== '집계완료').length === 0 && data.appts.length === 0 && <tr><td colSpan={3} className="ns-nnone">내용 없음</td></tr>}
                       </tbody>
                     </table>
                   </div>
@@ -2057,7 +2057,7 @@ export default function EhrNurse({
                       <thead><tr><th>병동</th><th>병상</th><th>환자명</th><th>환자번호</th><th>주치의</th></tr></thead>
                       <tbody>
                         {rows.slice().sort((a, b) => `${a.ward || ''}${a.bed || ''}`.localeCompare(`${b.ward || ''}${b.bed || ''}`, 'ko', { numeric: true })).map(r => <tr key={r.ptNo + t} style={{ cursor: r.id ? 'pointer' : 'default' }} onClick={() => r.id && router.push(`/ehr/${r.id}`)}><td>{r.ward}</td><td>{r.bed}</td><td>{r.name}</td><td>{r.ptNo}</td><td>{r.doctor}</td></tr>)}
-                        {rows.length === 0 && <tr><td colSpan={5} className="ns-nnone">No data to display</td></tr>}
+                        {rows.length === 0 && <tr><td colSpan={5} className="ns-nnone">내용 없음</td></tr>}
                       </tbody>
                     </table>
                   </div>
@@ -2115,7 +2115,7 @@ export default function EhrNurse({
                   <thead><tr><th style={{ width: 50 }}>No.</th><th style={{ width: 90 }}>입원일자</th><th>메모내용</th><th style={{ width: 80 }}>등록자</th><th style={{ width: 100 }}>등록IP</th><th style={{ width: 130 }}>등록일시</th></tr></thead>
                   <tbody>
                     {(() => { const all = data.memos.filter(m => m.type === '간호메모이력'); return all.map((m, k) => ({ m, n: k + 1 })).filter(({ m }) => (!mhF || (m.time || '').slice(0, 10) >= mhF) && (!mhT || (m.time || '').slice(0, 10) <= mhT)).reverse().map(({ m, n }) => <tr key={n}><td>{n}</td><td>{(data.info.admit || '').slice(0, 10)}</td><td className="t">{(m.text || '').replace(/\*\*|==/g, '')}</td><td>{m.author}</td><td>{m.ip || '10.21.' + (30 + (n % 9)) + '.' + (100 + ((n * 7) % 90))}</td><td>{m.time}</td></tr>); })()}
-                    {data.memos.every(m => m.type !== '간호메모이력') && <tr><td colSpan={6} className="ns-nnone">No data to display</td></tr>}
+                    {data.memos.every(m => m.type !== '간호메모이력') && <tr><td colSpan={6} className="ns-nnone">내용 없음</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -2136,7 +2136,7 @@ export default function EhrNurse({
                   <tbody>
                     {unauthOrders.map(({ i: oi, k, o }) => <tr key={`${oi}${k}`}><td>{todayStr} {(o[k] || '').slice(0, 5)}</td><td>병동 처방액팅(모바일)</td><td>{o.name}</td><td>{o.dose}{o.unit}</td><td>{(o[k] || '').split('/')[1] || ''}</td><td><button type="button" onClick={() => certify(oi, k)}>인증</button></td></tr>)}
                     {unauthMar.map((m, k) => <tr key={`m${k}`}><td>{m.time}</td><td>병동 처방액팅(모바일)</td><td>{m.name}</td><td>{m.dose}</td><td>{m.by}</td><td><button type="button" onClick={() => certifyMar(m)}>인증</button></td></tr>)}
-                    {unauthOrders.length + unauthMar.length === 0 && <tr><td colSpan={6} className="ns-nnone">No data to display</td></tr>}
+                    {unauthOrders.length + unauthMar.length === 0 && <tr><td colSpan={6} className="ns-nnone">내용 없음</td></tr>}
                   </tbody>
                 </table>
                 {unauthOrders.length + unauthMar.length > 0 && <button type="button" className="ns-fl-pb" style={{ marginTop: 8 }} onClick={() => { unauthOrders.forEach(u => certify(u.i, u.k)); unauthMar.forEach(certifyMar); }}>전체 인증</button>}
@@ -2304,12 +2304,12 @@ export default function EhrNurse({
         .ns-mact button.p { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
         .ns-mh table { width: 100%; border-collapse: collapse; min-width: 0 !important; } .ns-mh th, .ns-mh td { border: 1px solid var(--border); padding: 5px 8px; vertical-align: top; } .ns-mh td.t { white-space: pre-wrap; line-height: 1.5; } .ns-mh .q { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
         .ns-nftab { display: flex; gap: 4px; margin-bottom: 6px; }
-        .ns-nftab button { border: 1px solid var(--border); background: #f3f6fa; border-radius: 4px 4px 0 0; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        .ns-nftab button.on { background: #fff; color: var(--primary); }
-        .ns-nfsec { border: 1px solid var(--border); border-radius: 4px; background: #fff; padding: 7px 9px 8px; font-size: 12.5px; }
-        .ns-nfsec.memo { background: #fffcf5; }
+        .ns-nftab { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f2f4f6; margin-bottom: 10px; } .ns-nftab button { border: 0; background: transparent; border-radius: 8px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 600; color: #6b7684; cursor: pointer; white-space: nowrap; }
+        .ns-nftab button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+        .ns-nfsec { border: 1px solid #e5e8eb; border-radius: 16px; background: #fff; padding: 14px 16px 14px; font-size: 13px; }
+        
         .ns-nfsec h4 { margin: 0 0 5px !important; font-size: 12px !important; font-weight: 800; color: var(--text) !important; display: flex; justify-content: space-between; align-items: center; }
-        .ns-nfsec h4 b { font-size: 11px; background: #e8f0f9; color: var(--primary); border-radius: 999px; padding: 0 7px; }
+        .ns-nfsec h4 b { font-size: 11px; color: var(--primary); }
         .ns-nfsec ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
         .ns-nfsec li { line-height: 1.45; display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px solid #eef2f6; }
         .ns-nfsec li:first-child { border-top: 0; padding-top: 0; }

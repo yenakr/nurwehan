@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { ChartData, Row } from '../types';
 import { RW_CSS } from './RefWins';
 
-const NONE = 'No data to display';
+const NONE = '내용 없음';
 type Ev = { date: string; kind: string; dept: string; who: string; note: string };
 
 // 환자 요약(Patient Summary): 환자 패널 등록번호 옆 ">" 로 연다. 기록된 차트에서 연도별 진료 흐름과 이력을 모아 보여 준다.

@@ -72,7 +72,7 @@ export default function DxReg({ data, setData, userName, onClose }: { data: Char
                 <td>{(r.date || '').slice(0, 10)}</td><td>{r.doc}</td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={10} className="dr-none">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={10} className="dr-none">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -94,7 +94,7 @@ export default function DxReg({ data, setData, userName, onClose }: { data: Char
             <thead><tr><th>일자</th><th>구분</th><th>진료과</th><th>상병코드</th><th>상병명</th></tr></thead>
             <tbody>
               {hist.map((r, k) => <tr key={k}><td>{(r.date || '').slice(0, 10)}</td><td>{r.kind || '외래'}</td><td>{r.dept}</td><td>{r.code}</td><td className="l">{r.dx}</td></tr>)}
-              {hist.length === 0 && <tr><td colSpan={5} className="dr-none">No data to display</td></tr>}
+              {hist.length === 0 && <tr><td colSpan={5} className="dr-none">내용 없음</td></tr>}
             </tbody>
           </table>
         ) : (
@@ -102,7 +102,7 @@ export default function DxReg({ data, setData, userName, onClose }: { data: Char
             <thead><tr><th>일시</th><th>구분</th><th>전</th><th>후</th><th>사유</th></tr></thead>
             <tbody>
               {moves.map((r, k) => <tr key={k}><td>{r.time}</td><td>{r.type}</td><td>{r.from}</td><td>{r.to}</td><td className="l">{r.reason}</td></tr>)}
-              {moves.length === 0 && <tr><td colSpan={5} className="dr-none">No data to display</td></tr>}
+              {moves.length === 0 && <tr><td colSpan={5} className="dr-none">내용 없음</td></tr>}
             </tbody>
           </table>
         )}

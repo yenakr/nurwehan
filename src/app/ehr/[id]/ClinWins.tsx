@@ -19,7 +19,7 @@ const stamp = () => { const t = vnow(); return `${t.getFullYear()}-${p2(t.getMon
 const today = () => stamp().slice(0, 10);
 const rowsOf = (d: ChartData, k: string): Row[] => d.forms?.[k] || [];
 const putRows = (setData: SD, k: string, f: (r: Row[]) => Row[]) => setData(d => ({ ...d, forms: { ...d.forms, [k]: f(d.forms?.[k] || []) } }));
-const NONE = 'No data to display';
+const NONE = '내용 없음';
 
 // ─── Caution 관리 (감염병 caution, 격리 현황) ───
 const CAUTIONS = ['CRE', 'CPE', 'MRSA', 'VRE', 'C. difficile', '결핵(TB)', 'Influenza', 'COVID-19', '옴', '수두', '기타'];

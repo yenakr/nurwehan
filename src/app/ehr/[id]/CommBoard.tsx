@@ -55,7 +55,7 @@ export default function CommBoard({ data, setData, userName, duty, onJump, jumpM
       <table className="cb-t">
         <thead><tr><th style={{ width: 120 }}>분류</th><th>제목</th><th style={{ width: 90 }}>작성자</th><th style={{ width: 130 }}>작성일시</th></tr></thead>
         <tbody>
-          {rows.length === 0 && <tr><td colSpan={4} className="cb-none">No data to display</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={4} className="cb-none">내용 없음</td></tr>}
           {rows.map(({ m, k }) => [
             <tr key={k} className={open === k ? 'on' : ''} onClick={() => setOpen(k)}><td>{catOf(m.cat, kind)}</td><td className="l">{m.title || (m.text || '').slice(0, 40)}</td><td>{m.author}</td><td>{m.time}</td></tr>,
 

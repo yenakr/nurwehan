@@ -115,7 +115,7 @@ export default function OrderCompare({ data, today, onClose }: { data: ChartData
                   {cell(x.r, x.l)}
                 </tr>,
               ])}
-              {shown.length === 0 && <tr><td colSpan={11} className="none">No data to display</td></tr>}
+              {shown.length === 0 && <tr><td colSpan={11} className="none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>

@@ -88,7 +88,7 @@ export function AsmtTool({ roster, ward, caseId, data, onClose }: { roster: R[];
                   {x.vals.map((v, k) => <td key={k} className={v !== null && k === x.first ? 'y' : ''}>{v === null ? '' : risk(v) ? <b className="r">{v}</b> : v}</td>)}
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={3 + days.length} style={{ padding: 16, color: 'var(--sub-text)' }}>No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={3 + days.length} style={{ padding: 16, color: 'var(--sub-text)' }}>내용 없음</td></tr>}
             </tbody>
           </table>
         )}
@@ -140,7 +140,7 @@ export function LineTubeView({ data, onClose }: { data: ChartData; onClose?: () 
           <thead><tr>{['정규활동명', '정규활동항목명', '위치', '삽입일자'].map(h => <th key={h} style={{ background: '#f1f4f9', border: '1px solid var(--border)', padding: '4px 6px', fontWeight: 400, position: 'sticky', top: 0 }}>{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((r, k) => <tr key={k}><td style={{ border: '1px solid #e3e8ef', padding: '3px 6px' }}>{r.g}</td><td style={{ border: '1px solid #e3e8ef', padding: '3px 6px' }}>{r.item}</td><td style={{ border: '1px solid #e3e8ef', padding: '3px 6px', textAlign: 'center' }}>{r.pos}</td><td style={{ border: '1px solid #e3e8ef', padding: '3px 6px' }}>{r.at}</td></tr>)}
-            {rows.length === 0 && <tr><td colSpan={4} style={{ padding: 16, textAlign: 'center', color: 'var(--sub-text)' }}>No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={4} style={{ padding: 16, textAlign: 'center', color: 'var(--sub-text)' }}>내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -196,7 +196,7 @@ export function NarcMgmt({ data, setData, userName, onClose }: { data: ChartData
               </tr>
             );
           })}
-          {rows.length === 0 && <tr><td colSpan={7} className="none">No data to display</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={7} className="none">내용 없음</td></tr>}
         </tbody>
       </table></div>
       <div className="bar">

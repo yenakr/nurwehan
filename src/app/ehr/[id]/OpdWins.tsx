@@ -61,15 +61,15 @@ function Hist({ data, onClose }: Props) {
       {tab === '수혈' && <div className="ow-opt"><label>조회일자</label><input type="date" value={d1} max={d2} onChange={e => e.target.value && setD1(e.target.value)} />~<input type="date" value={d2} max={today} onChange={e => e.target.value && setD2(e.target.value)} /></div>}
       <div className="ow-sc">
         {tab === '수진' && <table className="ow-t"><thead><tr><th>순번</th><th>입원일자</th><th>퇴원일자</th><th>진료과</th><th>병동</th><th>주치의</th><th>지정의</th><th>퇴원결과</th><th>임상진단명</th></tr></thead>
-          <tbody>{visits.map((v, k) => <tr key={k}><td>{k + 1}</td><td>{v.admit}</td><td>{v.dc}</td><td>{v.dept}</td><td>{v.bed}</td><td>{v.att}</td><td>{v.doc}</td><td>{v.res}</td><td className="l">{v.dx}</td></tr>)}{visits.length === 0 && <tr><td colSpan={9} className="ow-no">No data to display</td></tr>}</tbody></table>}
+          <tbody>{visits.map((v, k) => <tr key={k}><td>{k + 1}</td><td>{v.admit}</td><td>{v.dc}</td><td>{v.dept}</td><td>{v.bed}</td><td>{v.att}</td><td>{v.doc}</td><td>{v.res}</td><td className="l">{v.dx}</td></tr>)}{visits.length === 0 && <tr><td colSpan={9} className="ow-no">내용 없음</td></tr>}</tbody></table>}
         {tab === '수술' && <table className="ow-t"><thead><tr><th>순번</th><th>수술일</th><th>수술명</th><th>진료과</th><th>마취</th><th>비고</th></tr></thead>
-          <tbody>{ops.map((s, k) => <tr key={k}><td>{k + 1}</td><td>{s.date}</td><td className="l">{s.name}</td><td>{s.dept}</td><td>{s.anes}</td><td className="l">{s.note}</td></tr>)}{ops.length === 0 && <tr><td colSpan={6} className="ow-no">No data to display</td></tr>}</tbody></table>}
+          <tbody>{ops.map((s, k) => <tr key={k}><td>{k + 1}</td><td>{s.date}</td><td className="l">{s.name}</td><td>{s.dept}</td><td>{s.anes}</td><td className="l">{s.note}</td></tr>)}{ops.length === 0 && <tr><td colSpan={6} className="ow-no">내용 없음</td></tr>}</tbody></table>}
         {tab === '수혈' && <table className="ow-t"><thead><tr><th>순번</th><th>진료일시</th><th>내원구분</th><th>처방명</th><th>진료과</th><th>병동</th><th>혈액번호</th><th>수혈기록</th></tr></thead>
-          <tbody>{tf.map((r, k) => <tr key={k}><td>{k + 1}</td><td>{r.time}</td><td>입원</td><td className="l">{r.blood}</td><td>{i.dept}</td><td>{i.ward}</td><td>{r.bno}</td><td>●</td></tr>)}{tf.length === 0 && <tr><td colSpan={8} className="ow-no">No data to display</td></tr>}</tbody></table>}
+          <tbody>{tf.map((r, k) => <tr key={k}><td>{k + 1}</td><td>{r.time}</td><td>입원</td><td className="l">{r.blood}</td><td>{i.dept}</td><td>{i.ward}</td><td>{r.bno}</td><td>●</td></tr>)}{tf.length === 0 && <tr><td colSpan={8} className="ow-no">내용 없음</td></tr>}</tbody></table>}
         {tab === '전과전동' && <table className="ow-t"><thead><tr><th>일시</th><th>구분</th><th>이전</th><th>전입</th><th>사유</th></tr></thead>
-          <tbody>{mv.map((m, k) => <tr key={k}><td>{m.time}</td><td>{m.type}</td><td>{m.from}</td><td>{m.to}</td><td className="l">{m.reason}</td></tr>)}{mv.length === 0 && <tr><td colSpan={5} className="ow-no">No data to display</td></tr>}</tbody></table>}
+          <tbody>{mv.map((m, k) => <tr key={k}><td>{m.time}</td><td>{m.type}</td><td>{m.from}</td><td>{m.to}</td><td className="l">{m.reason}</td></tr>)}{mv.length === 0 && <tr><td colSpan={5} className="ow-no">내용 없음</td></tr>}</tbody></table>}
         {tab === '입원예정' && <table className="ow-t"><thead><tr><th>순번</th><th>입원예정일</th><th>입원일</th><th>병동</th><th>지정의</th><th>경로</th><th>특기사항</th></tr></thead>
-          <tbody>{adm ? <tr><td>1</td><td>{adm}</td><td>{adm}</td><td>{i.bed ? `${i.ward} ${i.bed}` : i.ward}</td><td>{i.doctor}</td><td>{(data.moves || [])[0]?.from === '응급실' ? '응급' : '외래'}</td><td className="l" /></tr> : <tr><td colSpan={7} className="ow-no">No data to display</td></tr>}</tbody></table>}
+          <tbody>{adm ? <tr><td>1</td><td>{adm}</td><td>{adm}</td><td>{i.bed ? `${i.ward} ${i.bed}` : i.ward}</td><td>{i.doctor}</td><td>{(data.moves || [])[0]?.from === '응급실' ? '응급' : '외래'}</td><td className="l" /></tr> : <tr><td colSpan={7} className="ow-no">내용 없음</td></tr>}</tbody></table>}
       </div>
       <div className="ow-ft"><span style={{ flex: 1 }} /><button type="button" onClick={onClose}>종료(Esc)</button></div>
       <style>{CSS}</style>
@@ -121,7 +121,7 @@ function Cert({ data, setData, userName, onClose }: Props) {
               <div className="ow-ls">{list.map(c => <button key={c} type="button" className={name === c ? 'on' : ''} onClick={() => setName(c)}>{c}</button>)}</div>
             </>
           ) : (
-            <div className="ow-ls">{logs.length === 0 ? <div className="ow-no">No data to display</div> : logs.map((m, k) => <div key={k} className="ow-lg"><b>{m.text}</b><span>{m.no}, {m.date}, {m.author}</span></div>)}</div>
+            <div className="ow-ls">{logs.length === 0 ? <div className="ow-no">내용 없음</div> : logs.map((m, k) => <div key={k} className="ow-lg"><b>{m.text}</b><span>{m.no}, {m.date}, {m.author}</span></div>)}</div>
           )}
         </div>
         <div className="ow-cr">
@@ -156,7 +156,7 @@ function OpdRsv({ data, onClose }: Props) {
       <div className="ow-sec">예약현황</div>
       <div className="ow-sc">
         <table className="ow-t"><thead><tr><th>예약일자</th><th>예약시간</th><th>초재진</th><th>진료과</th><th>진료의</th><th>진료구분</th><th>진찰</th><th>수납</th><th>특기사항(예약)</th><th>취소일시</th><th>취소사유</th></tr></thead>
-          <tbody>{rows.map((r, k) => { const cx = r.st === '취소'; const dn = (r.date || '') <= ymd(vnow()); return <tr key={k}><td>{r.date}</td><td>{r.time}</td><td>재진</td><td>{r.dept}</td><td>{r.doc}</td><td>진료과</td><td>{dn && !cx ? 'Y' : ''}</td><td>{dn && !cx ? 'Y' : ''}</td><td className="l">{r.purpose}</td><td>{cx ? r.date : ''}</td><td className="l">{cx ? r.note : ''}</td></tr>; })}{rows.length === 0 && <tr><td colSpan={11} className="ow-no">No data to display</td></tr>}</tbody></table>
+          <tbody>{rows.map((r, k) => { const cx = r.st === '취소'; const dn = (r.date || '') <= ymd(vnow()); return <tr key={k}><td>{r.date}</td><td>{r.time}</td><td>재진</td><td>{r.dept}</td><td>{r.doc}</td><td>진료과</td><td>{dn && !cx ? 'Y' : ''}</td><td>{dn && !cx ? 'Y' : ''}</td><td className="l">{r.purpose}</td><td>{cx ? r.date : ''}</td><td className="l">{cx ? r.note : ''}</td></tr>; })}{rows.length === 0 && <tr><td colSpan={11} className="ow-no">내용 없음</td></tr>}</tbody></table>
       </div>
       <div className="ow-ft"><span style={{ flex: 1 }} /><button type="button" onClick={onClose}>종료 (Esc)</button></div>
       <style>{CSS}</style>
@@ -195,7 +195,7 @@ function OpdCal({ data, setData, onClose }: Props) {
       <div className="ow-sec">[{i.name} ({i.ptNo}) 님의 진료예약]</div>
       <div className="ow-sc ow-h1">
         <table className="ow-t"><thead><tr><th>예약일시</th><th>진료과</th><th>진료의</th><th>특기사항</th><th>상태</th><th /></tr></thead>
-          <tbody>{(data.appts || []).map((a, k) => <tr key={k}><td>{a.date} {a.time}</td><td>{a.dept}</td><td>{a.doc}</td><td className="l">{a.purpose}</td><td>{a.st}</td><td>{a.st !== '취소' && (a.date || '') >= ymd(now) ? <button type="button" onClick={() => cancel(a)}>예약취소</button> : ''}</td></tr>)}{(data.appts || []).length === 0 && <tr><td colSpan={6} className="ow-no">No data to display</td></tr>}</tbody></table>
+          <tbody>{(data.appts || []).map((a, k) => <tr key={k}><td>{a.date} {a.time}</td><td>{a.dept}</td><td>{a.doc}</td><td className="l">{a.purpose}</td><td>{a.st}</td><td>{a.st !== '취소' && (a.date || '') >= ymd(now) ? <button type="button" onClick={() => cancel(a)}>예약취소</button> : ''}</td></tr>)}{(data.appts || []).length === 0 && <tr><td colSpan={6} className="ow-no">내용 없음</td></tr>}</tbody></table>
       </div>
       <div className="ow-calw">
         <div className="ow-cal">
@@ -213,7 +213,7 @@ function OpdCal({ data, setData, onClose }: Props) {
           <div className="ow-f"><label>특기사항</label><input className="ow-w" value={note} onChange={e => setNote(e.target.value)} /></div>
           <div className="ow-sec">예약환자</div>
           <table className="ow-t"><thead><tr><th>No</th><th>환자명</th><th>환자번호</th><th>S/A</th><th>시간</th><th>특기사항</th></tr></thead>
-            <tbody>{byDay(sel).map((a, k) => <tr key={k}><td>{k + 1}</td><td>{i.name}</td><td>{i.ptNo}</td><td>{sa(data)}</td><td>{a.time}</td><td className="l">{a.purpose}</td></tr>)}{byDay(sel).length === 0 && <tr><td colSpan={6} className="ow-no">No data to display</td></tr>}</tbody></table>
+            <tbody>{byDay(sel).map((a, k) => <tr key={k}><td>{k + 1}</td><td>{i.name}</td><td>{i.ptNo}</td><td>{sa(data)}</td><td>{a.time}</td><td className="l">{a.purpose}</td></tr>)}{byDay(sel).length === 0 && <tr><td colSpan={6} className="ow-no">내용 없음</td></tr>}</tbody></table>
         </div>
       </div>
       <div className="ow-ft">{msg && <span className="ow-nt">{msg}</span>}<span style={{ flex: 1 }} /><button type="button" className="ow-b" onClick={save}>예약 (F9)</button><button type="button" onClick={onClose}>종료 (Esc)</button></div>
@@ -241,7 +241,7 @@ function UnauthW({ roster, ward, caseId, data, userName, onClose }: Props) {
         <label>조회조건</label><select value={fl} onChange={e => setFl(e.target.value)}><option>전체</option><option>임상관찰</option><option>병동</option></select><span style={{ flex: 1 }} /><button type="button" className="ow-b">조회</button></div>
       <div className="ow-sc">
         <table className="ow-t"><thead><tr><th>순번</th><th>작성일자</th><th>기준일자</th><th>등록번호</th><th>성명</th><th>S/A</th><th>기록종류</th><th>구분</th></tr></thead>
-          <tbody>{!pts && <tr><td colSpan={8} className="ow-no">불러오는 중</td></tr>}{rows.map((x, k) => <tr key={k}><td>{k + 1}</td><td>{x.date}</td><td>{x.date}(처방일)</td><td>{x.d.info.ptNo}</td><td>{x.r.name}</td><td>{(x.d.info.ageSex || '').split('/').reverse().join('/')}</td><td className="l">{x.kind}</td><td /></tr>)}{pts && rows.length === 0 && <tr><td colSpan={8} className="ow-no">No data to display</td></tr>}</tbody></table>
+          <tbody>{!pts && <tr><td colSpan={8} className="ow-no">불러오는 중</td></tr>}{rows.map((x, k) => <tr key={k}><td>{k + 1}</td><td>{x.date}</td><td>{x.date}(처방일)</td><td>{x.d.info.ptNo}</td><td>{x.r.name}</td><td>{(x.d.info.ageSex || '').split('/').reverse().join('/')}</td><td className="l">{x.kind}</td><td /></tr>)}{pts && rows.length === 0 && <tr><td colSpan={8} className="ow-no">내용 없음</td></tr>}</tbody></table>
       </div>
       <div className="ow-ft"><span style={{ flex: 1 }} /><button type="button" onClick={onClose}>종료</button></div>
       <style>{CSS}</style>
@@ -268,7 +268,7 @@ function CmnStat({ roster, ward, caseId, data, onClose }: Props) {
       <div className="ow-top"><label>시행일자</label><input type="date" value={d1} max={d2} onChange={e => e.target.value && setD1(e.target.value)} />~<input type="date" value={d2} min={d1} onChange={e => e.target.value && setD2(e.target.value)} /><label>병동</label><span className="ow-v" style={{ minWidth: 110 }}>{ward}</span><span style={{ flex: 1 }} /><button type="button" className="ow-b">조회 (F2)</button></div>
       <div className="ow-sc">
         <table className="ow-t"><thead><tr><th>순번</th><th>시행일자</th><th>요일</th><th>위치</th><th>진료과</th><th>환자명</th><th>환자번호</th><th>의뢰내용</th><th>진행상태</th><th>시행시간</th><th>의뢰시간</th><th>의뢰자</th><th>전달사항</th></tr></thead>
-          <tbody>{!pts && <tr><td colSpan={13} className="ow-no">불러오는 중</td></tr>}{rows.map(({ r, d, m }, k) => { const [rm, bd] = split(bedOf({ r, d })); return <tr key={k}><td>{k + 1}</td><td>{m.date}</td><td>{dowOf(m.date || '')}</td><td>{rm}-{bd}</td><td>{d.info.dept}</td><td>{r.name}</td><td>{d.info.ptNo}</td><td className="l">{m.text}</td><td>{stOf(m)}</td><td>{m.when}</td><td>{m.at}</td><td>{m.author}</td><td className="l">{m.note}</td></tr>; })}{pts && rows.length === 0 && <tr><td colSpan={13} className="ow-no">No data to display</td></tr>}</tbody></table>
+          <tbody>{!pts && <tr><td colSpan={13} className="ow-no">불러오는 중</td></tr>}{rows.map(({ r, d, m }, k) => { const [rm, bd] = split(bedOf({ r, d })); return <tr key={k}><td>{k + 1}</td><td>{m.date}</td><td>{dowOf(m.date || '')}</td><td>{rm}-{bd}</td><td>{d.info.dept}</td><td>{r.name}</td><td>{d.info.ptNo}</td><td className="l">{m.text}</td><td>{stOf(m)}</td><td>{m.when}</td><td>{m.at}</td><td>{m.author}</td><td className="l">{m.note}</td></tr>; })}{pts && rows.length === 0 && <tr><td colSpan={13} className="ow-no">내용 없음</td></tr>}</tbody></table>
       </div>
       <div className="ow-ft"><span style={{ flex: 1 }} /><button type="button" onClick={() => window.print()}>출력</button><button type="button" onClick={onClose}>종료</button></div>
       <style>{CSS}</style>

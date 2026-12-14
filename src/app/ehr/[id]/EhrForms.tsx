@@ -137,7 +137,7 @@ export default function FormPanel({ kind, rows, onChange, onPos, onWound }: { ki
           </div>
         </div>
       )}
-      {rows.length === 0 && <p className="none">No data to display</p>}
+      {rows.length === 0 && <p className="none">내용 없음</p>}
       {rows.map((r, i) => {
         const head = (
           <div className="fmt">

@@ -122,7 +122,7 @@ export default function Rules() {
       <aside>
         <input value={q} placeholder="검색" aria-label="규정 검색" onChange={e => setQ(e.target.value)} />
         <ul>{list.map(d => <li key={d.id}><button type="button" className={doc?.id === d.id ? 'on' : ''} onClick={() => setSel(d.id)}>{d.title}</button></li>)}
-          {list.length === 0 && <li className="ns-nnone">No data to display</li>}</ul>
+          {list.length === 0 && <li className="ns-nnone">내용 없음</li>}</ul>
       </aside>
       <article>
         {doc && <>

@@ -76,7 +76,7 @@ export default function ConsultView({ data }: { data: ChartData }) {
                   <td>{k + 1}</td><td>{r.kind || '진료협진'}</td><td>{r.st}</td><td>{[ymd(r.date), r.time].filter(Boolean).join(' ')}</td><td>{r.dept}</td><td>{r.doc}</td><td>{r.rdept}</td><td>{r.rdoc}</td><td>{r.perf}</td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={9} className="cv-none">No data to display</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={9} className="cv-none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>

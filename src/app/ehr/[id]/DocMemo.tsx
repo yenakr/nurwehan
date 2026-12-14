@@ -37,7 +37,7 @@ export default function DocMemo({ data, setData, userName, onClose }: { data: Ch
         <table className="dm-t">
           <thead><tr><th style={{ width: 150 }}>변경일시</th><th>메모내용</th><th style={{ width: 90 }}>수정자</th></tr></thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={3} className="dm-n">No data to display</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={3} className="dm-n">내용 없음</td></tr>}
             {rows.map(({ m, k }) => (
               <tr key={k} className={sel === k ? 'on' : ''} onClick={() => { setSel(k); setV(m.text || ''); }}>
                 <td>{m.time}</td><td className="l">{m.cat ? `[${catOf(m.cat, '진료메모')}] ` : ''}{m.title ? `${m.title} ` : ''}{(m.text || '').replace(/\s*\n\s*/g, ' ')}</td><td>{m.author}</td>

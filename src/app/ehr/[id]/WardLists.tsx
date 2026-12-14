@@ -32,7 +32,7 @@ export default function WardLists({ kind, roster, ward, caseId, data, onClose }:
     return () => { off = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ward, caseId]);
-  const none = (n: number) => <tr><td colSpan={n} className="wl-n">No data to display</td></tr>;
+  const none = (n: number) => <tr><td colSpan={n} className="wl-n">내용 없음</td></tr>;
   const vit = (d: ChartData) => [...d.vitals].filter(r => r.time).sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(-1)[0];
   const memo = (d: ChartData) => (d.memos.find(m => m.type === '간호메모')?.text || '').replace(/\*\*|==/g, '').split('\n')[0];
   const day = (data.info.vbase || '').slice(0, 10);

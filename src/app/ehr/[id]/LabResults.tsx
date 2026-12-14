@@ -126,7 +126,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                 <td>{x.n}</td><td style={{ textAlign: 'center' }}><span className={`pg ${x.ok ? 'ok' : 'wt'}`} /></td>
               </tr>
             ))))}
-            {items.length === 0 && <tr><td colSpan={4} className="lr-none">No data to display</td></tr>}
+            {items.length === 0 && <tr><td colSpan={4} className="lr-none">내용 없음</td></tr>}
           </tbody>
         </table>
       </div>
@@ -176,7 +176,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                   <td>{r.time ? `${md(r.time)} ${addMin(hmOf(r.time), -30)}` : ''}</td><td>{r.value ? '조회 가능' : ''}</td>
                 </tr>
               ))}
-              {data.labs.length === 0 && <tr><td colSpan={6} className="lr-none">No data to display</td></tr>}
+              {data.labs.length === 0 && <tr><td colSpan={6} className="lr-none">내용 없음</td></tr>}
             </tbody>
           </table>
         </div>
@@ -207,7 +207,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                     </tr>
                   );
                 })}
-                {rows.length === 0 && <tr><td colSpan={13} className="lr-none">No data to display</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={13} className="lr-none">내용 없음</td></tr>}
               </tbody>
             </table>
           </div>
@@ -231,7 +231,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                       <td>{d} {addMin(hm, -20)}</td><td>{d} {hm}</td><td>{r.result ? `${d} ${addMin(hm, 50)}` : ''}</td><td>{r.result ? 'PACS' : ''}</td><td>입원</td>
                     </tr>
                   ); })}
-                  {imgs.length === 0 && <tr><td colSpan={8} className="lr-none">No data to display</td></tr>}
+                  {imgs.length === 0 && <tr><td colSpan={8} className="lr-none">내용 없음</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -245,7 +245,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                   {r.result ? <><p className="f">【최종보고】 판독의 {reader(r.name || '')}</p><p className="t">{r.result}</p></> : <p className="t" style={{ color: 'var(--sub-text)' }}>판독 대기 중</p>}
                 </article>
               ); })}
-              {shown.length === 0 && <div className="lr-none">No data to display</div>}
+              {shown.length === 0 && <div className="lr-none">내용 없음</div>}
             </div>
           </>
         );
@@ -296,7 +296,7 @@ export default function LabResults({ data, setData, userName, onJump, jumpMsg }:
                   {[...new Set(data.imaging.filter(r => r.name && inSel(r.name)).map(r => r.name))].map(n => (
                     <tr key={`i${n}`}><td className="nm">{n}</td><td />{tRef && <td />}{dates.map(d => { const hit = data.imaging.find(r => r.name === n && md(r.time) === d); return <td key={d} className="ts">{hit ? <button type="button" className="lr-tx" onClick={() => { setTxtSel(`${d}|${n}`); setTab('txt'); }}>Text결과</button> : ''}</td>; })}</tr>
                   ))}
-                  {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="lr-none">No data to display</td></tr>}
+                  {shown.length === 0 && <tr><td colSpan={3 + dates.length} className="lr-none">내용 없음</td></tr>}
                 </tbody>
               </table>
             </div>
