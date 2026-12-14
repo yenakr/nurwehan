@@ -19,9 +19,9 @@ export default function StartBtn({ k, ai, going }: { k: string; ai: boolean; goi
     } catch { setErr('시작하지 못했어요'); }
     setBusy(false);
   };
-  const b = { padding: '10px 18px', border: 0, background: '#e8ebef', color: '#333d4b', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 700 } as const;
+  const b = { padding: '10px 18px', border: 0, background: '#e8ebef', color: '#333d4b', borderRadius: 12, cursor: 'pointer', fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', flex: '0 0 auto' } as const;
   return (
-    <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+    <span className="ph-btns" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
       <button type="button" disabled={busy} onClick={() => go(false)} style={{ ...b, background: 'var(--primary)', color: '#fff' }}>{going ? '이어서 하기' : '시작'}</button>
       {going && <button type="button" disabled={busy} onClick={() => go(true)} style={b}>처음부터</button>}
       {err && <span style={{ color: 'var(--sub-text)', fontSize: 12 }}>{err}</span>}
