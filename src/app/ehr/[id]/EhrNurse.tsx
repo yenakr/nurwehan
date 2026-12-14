@@ -498,7 +498,8 @@ export default function EhrNurse({
     return () => { window.removeEventListener('resize', upd); clearInterval(t); root.style.overflowY = ''; };
   }, []);
   const [cat, setCat] = useState('');
-  const [ddSub, setDdSub] = useState('');
+  const [ddSub, setDdSub] = useState<{ key: string; x: number; y: number } | null>(null);
+  useEffect(() => { setDdSub(null); }, [cat]);
   const [admW, setAdmW] = useState('');
   const [notifyDraft, setNotifyDraft] = useState('');
   const [orgSel, setOrgSel] = useState('순환기내과');
@@ -1158,15 +1159,14 @@ export default function EhrNurse({
             ? [...ms(CATS.find(c => c.name === '예약')?.items || []).map(m => ({ key: m.id, label: m.label, sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } })), ...(actions || []).filter(a => /^퇴원/.test(a.label)).map(a => ({ key: a.label, label: a.label, disabled: a.disabled, run: () => { a.run(); setCat(''); } }))]
             : (cat === '최근사용' ? ms(recent) : ms(CATS.find(c => c.name === cat)?.items || [])).map((m, k) => ({ key: m.id + k, kids: GROUPS[m.id]?.kids, label: m.label, disabled: dis(m.id), sep: m.id === '-', col: m.id === '|', sub: SUBM.includes(m.id), run: () => { openMenu(m.id); setCat(''); } }));
         const colAt = list.findIndex(x => x.col);
+        const showSub = (k: string, el: HTMLElement) => { const r = el.getBoundingClientRect(); setDdSub({ key: k, x: Math.min(r.right + 2, window.innerWidth - 190), y: r.top }); };
         const one = (x: DI) => x.sep ? <div key={x.key} className="ns-ddsep" /> : x.kids ? (
-          <Fragment key={x.key}>
-            <button type="button" aria-expanded={ddSub === x.key} onClick={() => setDdSub(ddSub === x.key ? '' : x.key)}>{x.label}<span className="ns-ddarw">{ddSub === x.key ? '\u25BE' : '\u25B8'}</span></button>
-            {ddSub === x.key && x.kids.map(([id, lb]) => <button key={id} type="button" className="ns-ddkid" onClick={() => { openMenu(id); setCat(''); setDdSub(''); }}>{lb}</button>)}
-          </Fragment>
-        ) : <button key={x.key} type="button" disabled={x.disabled} onClick={x.run}>{x.label}{x.sub && <span className="ns-ddarw">{'\u25B8'}</span>}</button>;
+          <button key={x.key} type="button" className={ddSub?.key === x.key ? 'ns-ddon' : ''} aria-haspopup="true" aria-expanded={ddSub?.key === x.key} onMouseEnter={e => showSub(x.key, e.currentTarget)} onClick={e => (ddSub?.key === x.key ? setDdSub(null) : showSub(x.key, e.currentTarget))}>{x.label}<span className="ns-ddarw">{'\u25B8'}</span></button>
+        ) : <button key={x.key} type="button" disabled={x.disabled} onMouseEnter={() => ddSub && setDdSub(null)} onClick={x.run}>{x.label}{x.sub && <span className="ns-ddarw">{'\u25B8'}</span>}</button>;
         return createPortal(
           <>
-            <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); }} />
+            <button type="button" className="ns-ddbk" style={{ top: 0, zIndex: 9998 }} aria-label="닫기" onClick={() => { setCat(''); setMq(''); setDdSub(null); }} />
+            {ddSub && (() => { const g = list.find(x => x.key === ddSub.key); return g?.kids ? <div className="ns-dd ns-ddfly" style={{ left: ddSub.x, top: ddSub.y, zIndex: 10000 }}>{g.kids.map(([id, lb]) => <button key={id} type="button" onClick={() => { openMenu(id); setCat(''); setDdSub(null); }}>{lb}</button>)}</div> : null; })()}
             {colAt >= 0 ? (
               <div className="ns-dd ns-dd3" style={{ left: Math.max(4, Math.min(ddPos.left, window.innerWidth - 640)), top: ddPos.top, zIndex: 9999 }}>
                 <div className="ns-ddc">{list.slice(0, colAt).map(one)}</div>
@@ -2277,7 +2277,7 @@ export default function EhrNurse({
         .ns-dd { position: fixed; z-index: 41; min-width: 170px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 4px; }
         .ns-dd.ns-dd2 { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(260px, auto)); max-height: none; overflow: visible; column-gap: 4px; }
         .ns-dd3 { flex-direction: row; max-height: 80vh; overflow: auto; } .ns-ddc { display: flex; flex-direction: column; min-width: 270px; } .ns-ddc + .ns-ddc { border-left: 1px solid var(--border); }
-        .ns-ddsep { height: 1px; background: var(--border); margin: 4px 6px; flex: none; } .ns-dd button { position: relative; } .ns-dd .ns-ddkid { padding-left: 26px; color: #4e5968; } .ns-ddarw { position: absolute; right: 10px; font-size: 10px; color: var(--sub-text); }
+        .ns-ddsep { height: 1px; background: var(--border); margin: 4px 6px; flex: none; } .ns-dd button { position: relative; } .ns-dd button.ns-ddon { background: #eaf0f7; } .ns-ddfly { min-width: 150px; } .ns-ddarw { position: absolute; right: 10px; font-size: 10px; color: var(--sub-text); }
         .ns-dd button { border: 0; background: transparent; text-align: left; font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: var(--text); }
         .ns-dd button:hover:not(:disabled) { background: #eaf0f7; }
         .ns-dd button:disabled { opacity: .4; cursor: default; }
