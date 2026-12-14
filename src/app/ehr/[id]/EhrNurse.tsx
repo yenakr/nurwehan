@@ -532,7 +532,7 @@ export default function EhrNurse({
   const [recent, setRecent] = useState<string[]>([]);
   const [srSeed, setSrSeed] = useState<{ time: string; line: string } | null>(null);
   // 간호과정: EHR 화면에서 기록을 우클릭하면 사정 자료로 가져간다
-  const [cm, setCm] = useState<{ x: number; y: number; text: string; src: string } | null>(null);
+  const [cm, setCm] = useState<{ x: number; y: number; text: string; src: string; inline?: boolean } | null>(null);
   const [cmMsg, setCmMsg] = useState('');
   const cellText = (el: Element) => { const inp = el.querySelector('input,textarea,select') as HTMLInputElement | null; return ((el as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim() || (inp ? inp.value.trim() : ''); };
   const onCtx = (e: React.MouseEvent) => {
@@ -552,7 +552,7 @@ export default function EhrNurse({
     e.preventDefault();
     const dlg = t.closest('[role=dialog]');
     const wid = dlg?.getAttribute('aria-label');
-    setCm({ x: Math.min(e.clientX, window.innerWidth - 190), y: Math.min(e.clientY, window.innerHeight - 160), text: text.slice(0, 300), src: wid ? winLabel(wid) || '' : '처방조회' });
+    setCm({ x: Math.min(e.clientX, window.innerWidth - 190), y: Math.min(e.clientY, window.innerHeight - 160), text: text.slice(0, 300), src: wid ? winLabel(wid) || '' : '처방조회', inline: e.defaultPrevented });
   };
   const editSheet = (fn: (sh: NonNullable<typeof data.proc>['work']) => NonNullable<typeof data.proc>['work']) => setData(d => {
     const pp = d.proc; if (!pp) return d;
@@ -1124,7 +1124,7 @@ export default function EhrNurse({
 
   return (
     <div className={`ns-nu ${win ? 'ns-hasw' : ''}`} onContextMenu={onCtx}>
-      {cm && <div className="ns-ccm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}>
+      {cm && !cm.inline && <div className="ns-ccm" style={{ left: cm.x, top: cm.y }} onClick={e => e.stopPropagation()}>
         <span className="ns-ccl">간호과정</span>
         <span className="ns-ccg">사정</span>
         <button type="button" className="ns-ccs" onClick={() => addCite('주관적')}>주관적 자료</button>
@@ -1444,7 +1444,7 @@ export default function EhrNurse({
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
-                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470))), position: 'fixed', zIndex: 41 }}>
+                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470) - (cm?.inline ? 200 : 0))), position: 'fixed', zIndex: 41 }}>
                     {dctx.lab ? <>
                       {!dctx.oth && <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>}
                       {!dctx.oth && <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>}
@@ -1455,6 +1455,17 @@ export default function EhrNurse({
                     <button type="button" onClick={() => { const nm = dctx.name.replace(/\s*\d.*$/, '').trim() || dctx.name; setDrugQ(nm); openMenu('druginfo'); setDctx(null); }}>상세조회</button>
                     {data.orders[dctx.idx]?.pri === '추가' && data.orders[dctx.idx]?.st === '추가' && <button type="button" onClick={() => { const at = dctx.idx; setData(d => ({ ...d, orders: d.orders.filter((_, k) => k !== at) })); setDctx(null); }}>1회추가 취소</button>}
                     {([['1회추가', 'add1'], ['투약용량(계산)', 'dose'], ['약품반납', 'ret'], ['구두처방입력(약)', 'verbal'], ['단독포장', ''], ['수가조회', 'fee'], ['투약일수조회', ''], ['약용법조회', 'usage'], ['처방통합조회(약/주사/검사)', ''], ['투약라벨출력(횟수별)', ''], ['투약라벨 출력', ''], ['투약설명서', 'guide'], ['약물반응이상보고', 'allergy'], ['약품 따른 발생보고', ''], ['투약이력조회', 'medrec'], ['환자안전사고보고 등록', '']] as const).map(([k, id]) => <button key={k} type="button" disabled={!id} onClick={() => { if (id === 'add1') setAddAsk(dctx.idx); else if (id === 'verbal') { setVf({ doc: '', text: '', at: hm(), rec: hm(), way: '구두' }); setVdlg({ idx: dctx.idx }); } else { if (id === 'usage') setUsageQ(usageOf(data.orders[dctx.idx] || {})); if (id) openMenu(id); } setDctx(null); }}>{k}</button>)}
+                    </>}
+                    {cm?.inline && <>
+                      <div className="ns-ddsep" />
+                      <span className="ns-ccl">간호과정</span>
+        <span className="ns-ccg">사정</span>
+        <button type="button" className="ns-ccs" onClick={() => { addCite('주관적'); setDctx(null); }}>주관적 자료</button>
+        <button type="button" className="ns-ccs" onClick={() => { addCite('객관적'); setDctx(null); }}>객관적 자료</button>
+        <span className="ns-ccg">수행</span>
+        <button type="button" className="ns-ccs" onClick={() => { addCite('수행'); setDctx(null); }}>수행 기록</button>
+        <span className="ns-ccg">평가</span>
+        <button type="button" className="ns-ccs" onClick={() => { addCite('평가'); setDctx(null); }}>평가 근거</button>
                     </>}
                   </div>
                 </>)}
@@ -2653,7 +2664,7 @@ export default function EhrNurse({
         .ns-nwin header button { color: #8b95a1; font-size: 20px; line-height: 1; padding: 4px 9px; border-radius: 8px; } .ns-nwin header button:hover { background: #f2f4f6; color: #191f28; }
         .ns-nwb .wbk { border: 0; padding: 0; margin: 0; }
         .ns-nwb { padding: 12px 14px 24px; overflow: auto; flex: 1; }
-        .ns-ccm span { display: block; } .ns-ccl { padding: 6px 12px 4px; font-size: 12px; font-weight: 800; color: var(--primary); border-bottom: 1px solid #e5e8eb; margin-bottom: 2px; } .ns-ccg { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: #8b95a1; } .ns-ccm button.ns-ccs { padding-left: 20px; } .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
+        .ns-ccl, .ns-ccg { display: block; } .ns-ccl { padding: 6px 12px 4px; font-size: 12px; font-weight: 800; color: var(--primary); border-bottom: 1px solid #e5e8eb; margin-bottom: 2px; } .ns-ccg { padding: 8px 12px 2px; font-size: 12px; font-weight: 700; color: #8b95a1; } .ns-ccm button.ns-ccs, .ns-fl-m button.ns-ccs { padding-left: 20px; } .ns-ccm { position: fixed; z-index: 9000; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 4px; min-width: 170px; box-shadow: none; } .ns-ccm button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; } .ns-ccm button:hover { background: #f2f4f6; } .ns-ccmm { position: fixed; z-index: 9000; left: 50%; bottom: 40px; transform: translateX(-50%); background: #191f28; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; }
         .ns-nwb:has(> .pp-win) { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
         .ns-nmenu .ns-pwb { margin-left: 8px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; } .ns-nmenu .ns-pwb.ns-on { box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); }
         .ns-nwb:has(> .ns-fl) { display: flex; flex-direction: column; overflow: hidden; }
