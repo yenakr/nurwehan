@@ -369,10 +369,10 @@ function Summary({ s }: { s: Sheet }) {
 function FbView({ fb }: { fb: NonNullable<Proc['fb']> }) {
   return (
     <div className="pp-fb">
-      {fb.good && <><b>잘 연결된 부분</b><p>{fb.good}</p></>}
-      {fb.checks.length > 0 && <b>제안</b>}
+      {fb.good && <><h4 className="pp-fbh">잘 연결된 부분</h4><p className="pp-fbg">{fb.good}</p></>}
+      {fb.checks.length > 0 && <h4 className="pp-fbh">제안</h4>}
       {fb.checks.map((k, i) => (
-        <div key={i} className="pp-fbi"><p><b>{i + 1}. {k.step}</b> {k.issue}</p><p className="pp-mute">제안: {k.recheck}</p></div>
+        <div key={i} className="pp-fbi"><span className="pp-fbs">{i + 1}. {k.step}</span><p>{k.issue}</p><p className="pp-fbr"><b>제안</b>{k.recheck}</p></div>
       ))}
     </div>
   );
@@ -442,7 +442,7 @@ const CSS = `
 .pp-rad{display:flex;gap:8px}.pp-rad label{flex:1;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;margin:0;padding:12px 4px;border-radius:12px;background:#f2f4f6;cursor:pointer;font-size:14px}
 .pp-rad label:has(input:checked){background:var(--primary);color:#fff}.pp-rad input{display:none}
 .pp-ol{margin:4px 0;padding-left:20px}.pp-ol li{margin:4px 0;overflow-wrap:anywhere;line-height:1.55}
-.pp-fb{margin:8px 0}.pp-fb p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}.pp-fbi{margin:10px 0;padding:12px 14px;border-radius:14px;background:#f7f8fa}
+.pp-fb{margin:0;font-size:15px}.pp-fb p{margin:0;overflow-wrap:anywhere;line-height:1.75;word-break:keep-all}.pp-fbh{margin:22px 0 10px;font-size:13px;font-weight:700;color:#6b7684;letter-spacing:0}.pp-fbh:first-child{margin-top:0}.pp-fbg{color:#191f28}.pp-fbi{margin:0 0 12px;padding:18px 20px;border-radius:16px;background:#f7f8fa}.pp-fbs{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--primary)}.pp-fbi p{color:#191f28}.pp-fbi .pp-fbr{margin-top:12px;padding-top:12px;border-top:1px solid #e5e8eb;color:#4e5968;font-size:14.5px}.pp-fbr b{display:block;margin-bottom:2px;font-size:12.5px;color:#6b7684}
 .pp-sm p{margin:6px 0;overflow-wrap:anywhere;line-height:1.6}
 .pp-f{display:flex;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid #f2f4f6}.pp-f .pp-mute{flex:1;margin:0;font-size:12px}
 `;
