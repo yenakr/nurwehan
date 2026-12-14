@@ -1141,7 +1141,7 @@ export default function EhrNurse({
       <div className="ns-nmenu">
         <b>홈</b>
         <button type="button" className={mOpen ? 'ns-on' : ''} onClick={() => { setMOpen(mOpen ? 0 : 2); setCat(''); setMq(''); }}>메뉴 ▾</button>
-        <input className="ns-mq" placeholder="메뉴찾기" aria-label="메뉴찾기" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
+        <input className="ns-mq" placeholder="메뉴 검색" aria-label="메뉴 검색" value={mq} onFocus={e => place(e.currentTarget)} onChange={e => { place(e.currentTarget); setMq(e.target.value); if (mOpen !== 2) setMOpen(2); }} />
         {procNode && <button type="button" className={`ns-pwb ${win === 'proc' ? 'ns-on' : ''}`} onClick={() => (win === 'proc' ? onClose() : openMenu('proc'))}>간호과정</button>}
         {mOpen === 2 && <span className="ns-sepv" />}
         {mOpen === 2 && CATS.map((c, ci) => <Fragment key={c.name}>{ci > 0 && <span className="ns-sepv" />}<button type="button" disabled={c.name === '최근사용' ? recent.length === 0 : c.items.length === 0} className={cat === c.name ? 'ns-on' : ''} onClick={e => { place(e.currentTarget); setMq(''); setCat(cat === c.name ? '' : c.name); }}>{c.name}</button></Fragment>)}
@@ -2261,7 +2261,7 @@ export default function EhrNurse({
         .ns-nmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px; padding: 0 12px; background: color-mix(in srgb, var(--primary) 9%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, #fff); }
         .ns-nmenu b { color: var(--primary); padding: 0 14px 0 6px; font-weight: 800; }
         .ns-nmenu button { border: 0; background: transparent; color: #333d4b; padding: 13px 12px; font: inherit; font-weight: 600; cursor: pointer; } .ns-nmenu button:hover { color: #191f28; }
-        .ns-mq { width: 110px; flex: none; padding: 3px 6px; font-size: 12.5px; margin-left: 4px; }
+        .ns-mq { width: 160px; flex: none; box-sizing: border-box; padding: 8px 14px 8px 34px; border: 0; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; font: inherit; font-size: 13px; margin-left: 6px; outline: none; } .ns-mq:focus { box-shadow: 0 0 0 2px var(--primary); }
         .ns-nmenu button:disabled { opacity: .45; cursor: default; }
         .ns-nmenu button { border-radius: 999px; margin: 6px 0; padding: 7px 13px; } .ns-nmenu button.ns-on { background: var(--primary); color: #fff; } .ns-nmenu button:hover:not(.ns-on):not(:disabled) { background: color-mix(in srgb, var(--primary) 14%, #fff); }
         .ns-nsub { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; background: #eaf0f7; border-bottom: 1px solid var(--border); }
