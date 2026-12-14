@@ -558,17 +558,19 @@ export default function EhrNurse({
     const pp = d.proc; if (!pp) return d;
     return { ...d, proc: pp.phase === 'rev' && pp.rev ? { ...pp, rev: { ...pp.rev, sheet: fn(pp.rev.sheet) } } : { ...pp, work: fn(pp.work) } };
   });
-  const addCite = (to: '주관적' | '객관적' | '수행' | '평가') => {
+  const addCite = (to: '주관적' | '객관적' | '진단' | '수행' | '평가') => {
     if (!cm) return;
     const p = data.proc;
     if (!p) return;
     const open = p.phase === 'rev' || p.phase === 'work';
     const planned = p.phase === 'rev' || p.locked;
-    if (!open || (to === '주관적' || to === '객관적' ? p.locked && p.phase === 'work' : !planned)) { setCmMsg(to === '수행' || to === '평가' ? '계획을 제출한 뒤에 추가할 수 있어요' : '지금은 사정을 고칠 수 없어요'); setCm(null); return; }
+    if (!open || (to === '주관적' || to === '객관적' || to === '진단' ? p.locked && p.phase === 'work' : !planned)) { setCmMsg(to === '수행' || to === '평가' ? '계획을 제출한 뒤에 추가할 수 있어요' : '지금은 사정을 고칠 수 없어요'); setCm(null); return; }
     const text = cm.text, src = cm.src;
     if (to === '수행') {
       const t = vnow();
       editSheet(sh => ({ ...sh, done: [...sh.done, { time: `${pad(t.getHours())}:${pad(t.getMinutes())}`, text: `${text} (${src})` }].slice(0, 20) }));
+    } else if (to === '진단') {
+      editSheet(sh => ({ ...sh, dx: { ...sh.dx, rel: `${sh.dx.rel}${sh.dx.rel ? ', ' : ''}${text}`.slice(0, 300) } }));
     } else if (to === '평가') {
       editSheet(sh => ({ ...sh, ev: { ...sh.ev, basis: `${sh.ev.basis}${sh.ev.basis ? '\n' : ''}${src}: ${text}` } }));
     } else {
@@ -576,7 +578,7 @@ export default function EhrNurse({
       const cite = { id: `c${(h >>> 0).toString(36)}`, src, text, g: to };
       editSheet(sh => (sh.assess.cites.some(x => x.id === cite.id) ? sh : { ...sh, assess: { ...sh.assess, cites: [...sh.assess.cites, cite] } }));
     }
-    setCmMsg(to === '수행' ? '수행 기록에 추가함' : to === '평가' ? '평가 근거에 추가함' : '사정에 추가함');
+    setCmMsg(to === '수행' ? '수행 기록에 추가함' : to === '진단' ? '관련 요인에 추가함' : to === '평가' ? '평가 근거에 추가함' : '사정에 추가함');
     setCm(null);
   };
   useEffect(() => { if (!cm) return; const f = () => setCm(null); window.addEventListener('click', f); window.addEventListener('scroll', f, true); return () => { window.removeEventListener('click', f); window.removeEventListener('scroll', f, true); }; }, [cm]);
@@ -1129,9 +1131,9 @@ export default function EhrNurse({
         <span className="ns-ccg">사정</span>
         <button type="button" className="ns-ccs" onClick={() => addCite('주관적')}>주관적 자료</button>
         <button type="button" className="ns-ccs" onClick={() => addCite('객관적')}>객관적 자료</button>
-        <span className="ns-ccg">수행</span>
+        <span className="ns-ccg">기록</span>
+        <button type="button" className="ns-ccs" onClick={() => addCite('진단')}>진단 관련 요인</button>
         <button type="button" className="ns-ccs" onClick={() => addCite('수행')}>수행 기록</button>
-        <span className="ns-ccg">평가</span>
         <button type="button" className="ns-ccs" onClick={() => addCite('평가')}>평가 근거</button>
       </div>}
       {cmMsg && <div className="ns-ccmm">{cmMsg}</div>}
@@ -1444,7 +1446,7 @@ export default function EhrNurse({
           {ocs()}
           {dctx && (<>
                   <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setDctx(null)} onContextMenu={e => { e.preventDefault(); setDctx(null); }} />
-                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470) - (cm?.inline ? 200 : 0))), position: 'fixed', zIndex: 41 }}>
+                  <div className="ns-fl-m" style={{ left: dctx.x, top: Math.max(4, Math.min(dctx.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - (dctx.lab ? 130 : 470) - (cm?.inline ? 230 : 0))), position: 'fixed', zIndex: 41 }}>
                     {dctx.lab ? <>
                       {!dctx.oth && <button type="button" onClick={() => { const n = dctx.name; printDoc('병동검사 안내지', `${head()}<h2>병동검사 안내지</h2><p>검사명: ${esc(n)}</p><p>검사일: ${esc(date)}</p><p>금식, 약 복용, 이동 방법 등은 담당 간호사 안내에 따릅니다.</p>`); setDctx(null); }}>병동검사 안내지 출력</button>}
                       {!dctx.oth && <button type="button" onClick={() => { setToName(dctx.name); openMenu('timeout'); setDctx(null); }}>시술전 타임아웃 체크리스트</button>}
@@ -1462,9 +1464,9 @@ export default function EhrNurse({
         <span className="ns-ccg">사정</span>
         <button type="button" className="ns-ccs" onClick={() => { addCite('주관적'); setDctx(null); }}>주관적 자료</button>
         <button type="button" className="ns-ccs" onClick={() => { addCite('객관적'); setDctx(null); }}>객관적 자료</button>
-        <span className="ns-ccg">수행</span>
+        <span className="ns-ccg">기록</span>
+        <button type="button" className="ns-ccs" onClick={() => { addCite('진단'); setDctx(null); }}>진단 관련 요인</button>
         <button type="button" className="ns-ccs" onClick={() => { addCite('수행'); setDctx(null); }}>수행 기록</button>
-        <span className="ns-ccg">평가</span>
         <button type="button" className="ns-ccs" onClick={() => { addCite('평가'); setDctx(null); }}>평가 근거</button>
                     </>}
                   </div>
