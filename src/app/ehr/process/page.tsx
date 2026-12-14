@@ -55,9 +55,10 @@ export default async function ProcessHome({ searchParams }: { searchParams: Prom
         .ph-lbls { display: flex; justify-content: space-between; font-size: 12px; color: #8b95a1; }
         .ph-lbls span.on { color: var(--primary); font-weight: 700; }
         .ph-h { font-size: 18px; font-weight: 800; color: #191f28; margin: 22px 0 10px; letter-spacing: -0.01em; }
-        .ph-case { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+        .ph-case { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px 0; }
+        .ph-case .ph-btns { display: flex !important; width: 100%; } .ph-case .ph-btns button { flex: 1; padding: 13px 0 !important; }
         .ph-case + .ph-case { border-top: 1px solid #f2f4f6; }
-        @media (max-width: 560px) { .ph-case { flex-direction: column; align-items: stretch; gap: 14px; } .ph-case .ph-btns { display: flex !important; } .ph-case .ph-btns button { flex: 1; padding: 13px 0 !important; } .ph-h { margin-top: 20px; } }
+        @media (max-width: 560px) { .ph-h { margin-top: 20px; } }
         .ph-case b { display: block; font-size: 17px; font-weight: 700; color: #191f28; }
         .ph-case span { font-size: 14px; color: #6b7684; }
         .ph-case .ph-st { color: var(--primary); font-weight: 700; margin-left: 6px; }
