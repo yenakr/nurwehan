@@ -30,6 +30,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
   const open = win || open0;
   const [tick, setTick] = useState(0);
   const [fbBusy, setFbBusy] = useState(false);
+  const [tried, setTried] = useState<number | null>(null);
   const [fbErr, setFbErr] = useState('');
   const asked = useRef(false);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -91,6 +92,14 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
     }
     return m;
   };
+  const B = (l: string, empty = true) => (empty && tried !== null && miss(sheet, tried).includes(l) ? ' bad' : '');
+  const attempt = (upto: number, fn: () => void) => {
+    const m = miss(sheet, upto);
+    if (!m.length) { setTried(null); fn(); return; }
+    setTried(upto);
+    const k = STEPS.findIndex(x => m[0].startsWith(x));
+    if (k >= 0 && k !== step) goStep(k);
+  };
   const stepDone = (k: number) => miss(sheet, k).filter(x => x.startsWith(STEPS[k])).length === 0;
 
   const goStep = (k: number) => { upd(p => ({ ...p, step: k })); bodyRef.current?.scrollTo({ top: 0 }); };
@@ -129,8 +138,8 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
   };
   const save = () => upd(p => ({ ...p, saved: nowIso() }));
 
-  const T = (v: string, f: (s: string) => void, rows = 3, ph = '') => <textarea className="pp-ta" rows={rows} value={v} placeholder={ph} readOnly={ro} onChange={e => f(e.target.value)} />;
-  const I = (v: string, f: (s: string) => void, ph = '') => <input className="pp-in" value={v} placeholder={ph} readOnly={ro} onChange={e => f(e.target.value)} />;
+  const T = (v: string, f: (s: string) => void, rows = 3, ph = '', lb = '') => <textarea className={`pp-ta${B(lb, !v.trim())}`} rows={rows} value={v} placeholder={ph} readOnly={ro} onChange={e => f(e.target.value)} />;
+  const I = (v: string, f: (s: string) => void, ph = '', lb = '') => <input className={`pp-in${B(lb, !v.trim())}`} value={v} placeholder={ph} readOnly={ro} onChange={e => f(e.target.value)} />;
   const a = sheet.assess, dx = sheet.dx, pl = sheet.plan;
   const flip = (list: string[], id2: string) => (list.includes(id2) ? list.filter(x => x !== id2) : [...list, id2]);
 
@@ -175,11 +184,11 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         {own ? (
           <>
             <label>사례 자료</label>
-            {T(a.caseText, v => setSheet(s => ({ ...s, assess: { ...s.assess, caseText: v } })), 6, '')}
+            {T(a.caseText, v => setSheet(s => ({ ...s, assess: { ...s.assess, caseText: v } })), 6, '', '사정: 사례 자료')}
           </>
         ) : (
           <>
-            <div className="pp-cited">
+            <div className={`pp-cited${B('사정: 자료 선택')}`}>
                 <b>사정 자료</b>
                 {a.cites.length === 0 && <p className="pp-mute">EHR 화면에서 기록을 우클릭해 추가</p>}
                 {a.cites.map(x => (
@@ -192,9 +201,9 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           </>
         )}
         <label>주관적 자료</label>
-        {T(a.subj, v => setSheet(s => ({ ...s, assess: { ...s.assess, subj: v } })), 3, '')}
+        {T(a.subj, v => setSheet(s => ({ ...s, assess: { ...s.assess, subj: v } })), 3, '', '사정: 자료 기록')}
         <label>객관적 자료</label>
-        {T(a.obj, v => setSheet(s => ({ ...s, assess: { ...s.assess, obj: v } })), 3, '')}
+        {T(a.obj, v => setSheet(s => ({ ...s, assess: { ...s.assess, obj: v } })), 3, '', '사정: 자료 기록')}
       </div>
     );
     if (step === 1) return (
@@ -203,7 +212,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         <p className="pp-lead">NANDA-I 진단명을 고르고 관련 요인과 근거 자료를 정해요. 진단명은 목록에서만 고를 수 있어요.</p>
         {Guide()}
         <label>간호진단 (NANDA-I)</label>
-        <button type="button" className={`pp-nd ${dx.text ? 'on' : ''}`} disabled={ro} onClick={() => { setNOpen(o => !o); setNQ(''); }}>{dx.text || '눌러서 간호진단 선택'}<span>{nOpen ? '닫기' : '선택'}</span></button>
+        <button type="button" className={`pp-nd ${dx.text ? 'on' : ''}${B('진단: 간호진단')}`} disabled={ro} onClick={() => { setNOpen(o => !o); setNQ(''); }}>{dx.text || '눌러서 간호진단 선택'}<span>{nOpen ? '닫기' : '선택'}</span></button>
         {nOpen && !ro && (
           <div className="pp-nl">
             <input className="pp-in" autoFocus value={nQ} placeholder="진단명 검색" onChange={e => setNQ(e.target.value)} />
@@ -215,17 +224,19 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
           </div>
         )}
         <label>관련 요인</label>
-        {I(dx.rel, v => setSheet(s => ({ ...s, dx: { ...s.dx, rel: v } })), '예: 수술 부위 조직 손상')}
+        {I(dx.rel, v => setSheet(s => ({ ...s, dx: { ...s.dx, rel: v } })), '예: 수술 부위 조직 손상', '진단: 관련 요인')}
         {!own && (
           <>
             <label>근거 자료</label>
+            <div className={`pp-grp${B('진단: 근거 자료')}`}>
             {picked.length ? picked.map(i => (
               <label key={i.id} className="pp-chk"><input type="checkbox" disabled={ro} checked={dx.basis.includes(i.id)} onChange={() => setSheet(s => ({ ...s, dx: { ...s.dx, basis: flip(s.dx.basis, i.id) } }))} /><span>{i.text}</span></label>
             )) : <p className="pp-mute">사정에서 고른 자료 없음</p>}
+            </div>
           </>
         )}
         <label>{own ? '근거 자료와 설명' : '근거 설명'}</label>
-        {T(dx.note, v => setSheet(s => ({ ...s, dx: { ...s.dx, note: v } })), 3)}
+        {T(dx.note, v => setSheet(s => ({ ...s, dx: { ...s.dx, note: v } })), 3, '', '진단: 근거 자료')}
       </div>
     );
     if (step === 2) return (
@@ -234,25 +245,24 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         <p className="pp-lead">목표를 측정할 수 있게 쓰고, 중재와 그 이유를 적어요.</p>
         {Guide()}
         <label>환자 목표</label>
-        {T(pl.goal, v => setSheet(s => ({ ...s, plan: { ...s.plan, goal: v } })), 2, '')}
+        {T(pl.goal, v => setSheet(s => ({ ...s, plan: { ...s.plan, goal: v } })), 2, '', '계획: 목표')}
         <div className="pp-two">
-          <div><label>측정 지표</label>{I(pl.indicator, v => setSheet(s => ({ ...s, plan: { ...s.plan, indicator: v } })), '예: 통증 점수')}</div>
-          <div><label>목표 수준</label>{I(pl.target, v => setSheet(s => ({ ...s, plan: { ...s.plan, target: v } })), '예: 3점 이하')}</div>
+          <div><label>측정 지표</label>{I(pl.indicator, v => setSheet(s => ({ ...s, plan: { ...s.plan, indicator: v } })), '예: 통증 점수', '계획: 측정 기준')}</div>
+          <div><label>목표 수준</label>{I(pl.target, v => setSheet(s => ({ ...s, plan: { ...s.plan, target: v } })), '예: 3점 이하', '계획: 측정 기준')}</div>
         </div>
         <label>평가 시각</label>
-        <input className="pp-in pp-time" type="time" value={pl.evalAt} readOnly={ro} disabled={ro} onChange={e => setSheet(s => ({ ...s, plan: { ...s.plan, evalAt: e.target.value } }))} />
+        <input className={`pp-in pp-time${B('계획: 평가 시각', !pl.evalAt)}`} type="time" value={pl.evalAt} readOnly={ro} disabled={ro} onChange={e => setSheet(s => ({ ...s, plan: { ...s.plan, evalAt: e.target.value } }))} />
         <label>간호중재</label>
         {pl.ivs.map((iv, k) => (
           <div key={k} className="pp-iv">
-            {T(iv.text, v => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: s.plan.ivs.map((x, j) => (j === k ? { ...x, text: v } : x)) } })), 2, '중재 내용')}
+            {T(iv.text, v => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: s.plan.ivs.map((x, j) => (j === k ? { ...x, text: v } : x)) } })), 2, '중재 내용', k === 0 ? '계획: 중재' : '')}
             {T(iv.why, v => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: s.plan.ivs.map((x, j) => (j === k ? { ...x, why: v } : x)) } })), 2, '이유')}
             {!ro && pl.ivs.length > 1 && <button type="button" className="pp-x" onClick={() => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: s.plan.ivs.filter((_, j) => j !== k) } }))}>삭제</button>}
           </div>
         ))}
         {!ro && pl.ivs.length < 8 && <button type="button" className="pp-b" onClick={() => setSheet(s => ({ ...s, plan: { ...s.plan, ivs: [...s.plan.ivs, { text: '', why: '' }] } }))}>중재 추가</button>}
         {!own && !proc.locked && !rev && (
-          <div className="pp-row"><button type="button" className="pp-b pri" disabled={miss(sheet, 2).length > 0} onClick={submitPlan}>진단과 계획 제출</button>
-            {miss(sheet, 2).length > 0 && <span className="pp-mute">빠진 곳: {miss(sheet, 2).join(', ')}</span>}</div>
+          <div className="pp-row"><button type="button" className="pp-b pri" onClick={() => attempt(2, submitPlan)}>진단과 계획 제출</button></div>
         )}
       </div>
     );
@@ -300,7 +310,7 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         {sheet.done.map((x, k) => (
           <div key={k} className="pp-dn">
             <input className="pp-in pp-time" type="time" value={x.time} readOnly={frozen} disabled={frozen} onChange={e => setSheet(s => ({ ...s, done: s.done.map((y, j) => (j === k ? { ...y, time: e.target.value } : y)) }))} />
-            <textarea className="pp-ta" rows={2} value={x.text} readOnly={frozen} placeholder="수행한 내용" onChange={e => setSheet(s => ({ ...s, done: s.done.map((y, j) => (j === k ? { ...y, text: e.target.value } : y)) }))} />
+            <textarea className={`pp-ta${B('수행: 수행 기록', !x.text.trim())}`} rows={2} value={x.text} readOnly={frozen} placeholder="수행한 내용" onChange={e => setSheet(s => ({ ...s, done: s.done.map((y, j) => (j === k ? { ...y, text: e.target.value } : y)) }))} />
             {!frozen && sheet.done.length > 1 && <button type="button" className="pp-x" onClick={() => setSheet(s => ({ ...s, done: s.done.filter((_, j) => j !== k) }))}>삭제</button>}
           </div>
         ))}
@@ -322,15 +332,14 @@ export default function ProcPanel({ data, setData, setClock, id, status, win }: 
         {!own && !shownSegs.some(s => s.kind === 're') && <p className="pp-mute">열린 재평가 자료 없음</p>}
         {!own && nextSeg && !rev && <div className="pp-row"><button type="button" className="pp-b" onClick={() => setClock(dayOf(nextSeg.at))}>시간 경과 ({nextSeg.at}까지)</button><span className="pp-mute">현재 {clockHM}</span></div>}
         <label>목표 달성 여부</label>
-        <div className="pp-rad">{(['달성', '부분 달성', '미달성'] as const).map(j => <label key={j}><input type="radio" name="pj" disabled={frozen} checked={sheet.ev.judge === j} onChange={() => setSheet(s => ({ ...s, ev: { ...s.ev, judge: j } }))} />{j}</label>)}</div>
+        <div className={`pp-rad${B('평가: 달성 여부')}`}>{(['달성', '부분 달성', '미달성'] as const).map(j => <label key={j}><input type="radio" name="pj" disabled={frozen} checked={sheet.ev.judge === j} onChange={() => setSheet(s => ({ ...s, ev: { ...s.ev, judge: j } }))} />{j}</label>)}</div>
         <label>{own ? '재평가 자료와 판단 근거' : '판단 근거 (처음 목표와 재평가 자료를 비교해요)'}</label>
-        {T(sheet.ev.basis, v => setSheet(s => ({ ...s, ev: { ...s.ev, basis: v } })), 4)}
+        {T(sheet.ev.basis, v => setSheet(s => ({ ...s, ev: { ...s.ev, basis: v } })), 4, '', '평가: 판단 근거')}
         <label>앞으로의 계획</label>
-        {T(sheet.ev.later, v => setSheet(s => ({ ...s, ev: { ...s.ev, later: v } })), 3)}
+        {T(sheet.ev.later, v => setSheet(s => ({ ...s, ev: { ...s.ev, later: v } })), 3, '', '평가: 앞으로의 계획')}
         {!frozen && (
           <div className="pp-row">
-            <button type="button" className="pp-b pri" disabled={miss(sheet, 4).length > 0} onClick={rev ? submitRev : submitDraft}>{post ? '제출' : rev ? '수정본 제출' : '초안 제출'}</button>
-            {miss(sheet, 4).length > 0 && <span className="pp-mute">빠진 곳: {miss(sheet, 4).join(', ')}</span>}
+            <button type="button" className="pp-b pri" onClick={() => attempt(4, rev ? submitRev : submitDraft)}>{post ? '제출' : rev ? '수정본 제출' : '초안 제출'}</button>
           </div>
         )}
       </div>
@@ -433,7 +442,7 @@ const CSS = `
 .pp-src{display:block;width:100%;text-align:left;padding:11px 14px;border:2px solid transparent;border-radius:14px;background:#f7f8fa;font:inherit;font-size:14px;line-height:1.5;color:#333d4b;cursor:pointer}
 .pp-src small,.pp-ci small{display:block;font-size:12px;color:#8b95a1;margin-bottom:2px}
 .pp-src:hover{background:#f2f4f6}.pp-src.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,white);color:#191f28}
-.pp-cited{margin:14px 0 4px}.pp-cited>b{display:block;font-size:15px;font-weight:800;margin-bottom:6px}
+.pp-sec .bad{outline:2px solid #f04452;outline-offset:-2px;border-radius:14px}.pp-grp{border-radius:14px}.pp-cited{margin:14px 0 4px}.pp-cited>b{display:block;font-size:15px;font-weight:800;margin-bottom:6px}
 .pp-ci{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f2f4f6}.pp-ci p{margin:0;font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
 .pp-seg2{display:flex;flex:none;background:#f2f4f6;border-radius:10px;padding:2px}.pp-seg2 button{border:0;background:none;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:600;color:#6b7684;cursor:pointer}.pp-seg2 button.on{background:#fff;color:#191f28}
 .pp-sum{margin:0 20px 8px;padding:12px 14px;border-radius:14px;background:#f2f4f6;display:flex;flex-direction:column;gap:4px;font-size:13px}
