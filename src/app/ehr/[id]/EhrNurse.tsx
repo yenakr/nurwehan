@@ -1276,7 +1276,7 @@ export default function EhrNurse({
                 {pcOn.body && <div className="ns-bpx">
                   <button type="button" className="ns-bph" onClick={() => setBodyOpen(o => !o)} aria-expanded={bodyOpen}>기본신체사항 및 활력징후<span>{bodyOpen ? '\u25B2' : '\u25BC'}</span></button>
                   {bodyOpen && (
-                    <dl>
+                    <dl className="ns-bdl" title="눌러서 신체계측 입력" onClick={() => openMenu('body')}>
                       <dt>신장</dt><dd>{i.height ? `${i.height} cm` : ''}</dd><dt>체중</dt><dd>{kg ? `${kg} kg` : ''}</dd>
                       <dt>혈압</dt><dd>{v?.sbp ? `${v.sbp}/${v.dbp} mmHg` : ''}</dd><dt>맥박</dt><dd>{v?.hr ? `${v.hr} 회/분` : ''}</dd>
                       <dt>체온</dt><dd>{v?.bt ? `${v.bt} \u2103` : ''}</dd><dt>환자반응</dt><dd>{v ? (i.cons || '명료(Alert)') : ''}</dd>
@@ -2354,6 +2354,7 @@ export default function EhrNurse({
         .ns-pcs { padding: 6px 12px; text-align: right; } .ns-pcb { border: 0; background: none; color: var(--sub-text); font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; }
         .ns-adl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; padding: 0 12px 10px; font-size: 12.5px; } .ns-adl dt { color: var(--sub-text); align-self: center; } .ns-adl dd { margin: 0; } .ns-adl input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--border); padding: 2px 0; font-size: 12.5px; background: transparent; }
         .ns-pcd { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; } .ns-pcd > div { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; width: 320px; max-width: 92vw; display: flex; flex-direction: column; gap: 8px; } .ns-pcd fieldset { border: 1px solid var(--border); border-radius: 4px; margin: 0; padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .ns-pcd legend { font-size: 12px; color: var(--sub-text); padding: 0 4px; } .ns-pcd label { display: flex; gap: 6px; align-items: center; } .ns-pcf { display: flex; gap: 6px; margin-top: 4px; } .ns-pcf span { flex: 1; } .ns-pcf button { padding: 4px 12px; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; } .ns-pcf .ns-pcy { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .ns-bdl { cursor: pointer; } .ns-bdl:hover { background: var(--muted-background, #f2f4f6); }
         .ns-bpx { border-top: 1px solid var(--border); } .ns-bph { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-weight: 700; color: var(--primary); cursor: pointer; font-size: 13px; } .ns-bph span { font-size: 10px; }
         .ns-bpx dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 10px; margin: 0; padding: 0 12px 10px; font-size: 12.5px; } .ns-bpx dt { color: var(--sub-text); } .ns-bpx dd { margin: 0; font-weight: 600; min-height: 1em; }
         .ns-nkv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 10px 12px; font-size: 13px; }
