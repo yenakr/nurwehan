@@ -61,7 +61,7 @@ const DEFS: Def[] = [
     situation: '빈혈(Hb 6.8)로 F-RBC 400cc 수혈 처방이 있습니다. 혈액 수령 후 2인 확인(환자, 혈액형, 혈액번호)을 하고 수혈을 시작하세요. 수혈 전, 시작 15분 후, 수혈 중 활력징후를 측정해 EHR에 기록하고, 수혈 반응 관찰 내용을 간호기록에 남기세요.',
     orders: [o('F-RBC(400cc)', '400', 'cc', 'IV', '1회', '10:30/', '2인 확인 후 수혈')],
     checks: ['수혈 동의서, 혈액형 확인', '2인 확인(환자, 혈액번호)', '수혈 전, 후 활력징후', '시작 15분 천천히 관찰', '수혈 반응 관찰, 기록'],
-    seed: d => { d.labs = [{ name: 'Hb', value: '6.8', unit: 'g/dL', min: '12', max: '16', sample: 'Blood', time: md(0, '06:00') }]; },
+    seed: d => { d.labs = [{ name: 'Hb', value: '6.8', unit: 'g/dL', min: '12', max: '16', sample: 'Blood', time: md(0, '06:00') }, ...d.labs.filter(l => l.name !== 'Hb' && l.name !== 'WBC' && l.name !== 'CRP')]; },
     guide: [WHO, '혈액 수령 후 2인 확인을 하고 수혈을 시작해요.', '수혈 전, 시작 15분 후, 중간 활력징후를 임상관찰에 기록해요.', '수혈 반응 관찰 내용을 간호기록에 적어요.'] },
   { key: 'ng', title: '간헐적 위관영양', goal: '위관 위치 확인 후 경관영양을 주입하고 기록해요.', ev: ['io', 'note'], vit: '128/76,74,18,36.6,97',
     patient: P('이정식', '81', 'M', 'Cerebral infarction (L-tube feeding)', '91병동', '905-2', 'NS', '정신경', '좌측 편마비', '무', '11:50'),
@@ -176,6 +176,52 @@ export function vary(cfg: Cfg, skill: string, seed: string): Cfg {
   return c;
 }
 
+
+// ---- 기본 차트 내용 (입원 정보, 이전 기록, 검사, 평가 등). 술기 기록 확인에는 영향이 없도록 시작 개수를 info.skBase에 남긴다 ----
+const at = (hm: string, back: number) => { const [h, m] = hm.split(':').map(Number); let t = h * 60 + m - back; let off = 0; while (t < 0) { t += 1440; off -= 1; } return { off, hm: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }; };
+function baseSeed(d: ChartData, cfg: Cfg, skill: string) {
+  const bp = (cfg.vit.split(',')[0] || '120/76').trim();
+  const hr0 = Number(cfg.vit.split(',')[1]) || 80;
+  const inf = /cellulitis|peritonitis|gastroenteritis|pneumonia|infection|abscess/i.test(cfg.dx);
+  const pt = `${cfg.name}(${cfg.age}/${cfg.sex})`;
+  Object.assign(d.info, {
+    hpi: `${cfg.cc}으로 내원하여 ${cfg.dx} 진단하에 입원함.`, pmh: '특이사항 없음', fh: '특이사항 없음', social: '가족과 거주', drink: '무', smoke: '무',
+    pe: `입원 시: 혈압 ${bp} (mmHg)  맥박 ${hr0} (/min)  체온 36.8 (℃)`, plan: `- ${cfg.dx} 치료 및 경과 관찰\n- 활력징후, 증상 변화 확인\n- 처방에 따른 투약과 간호`,
+    route: '외래', method: '도보', informant: '환자', job: '무직', religion: '무교', marital: '기혼', insight: '유', bedsore: '20', fall: '20', pain: 'NRS 2', onset: dt(-3),
+  });
+  const t1 = at(cfg.clock, 480), t2 = at(cfg.clock, 240), t3 = at(cfg.clock, 120);
+  const d0 = (o: { off: number; hm: string }) => full(o.off, o.hm);
+  const m0 = (o: { off: number; hm: string }) => md(o.off, o.hm);
+  d.progress = [
+    { time: full(0, '08:30'), dept: cfg.dept, text: `S) ${cfg.cc} 호소하나 지난밤보다 나아졌다고 함.\nO) BP ${bp}, HR ${hr0}. 전신 상태 양호.\nA) ${cfg.dx}, 경과 관찰 중\nP) 현 처방 유지, 증상 변화 시 보고.`, author: cfg.doctor },
+    { time: full(-1, '16:30'), dept: cfg.dept, text: `S) ${cfg.cc} 지속됨.\nO) 활력징후 안정적.\nA) ${cfg.dx}\nP) 처방 확인 및 경과 관찰.`, author: cfg.doctor },
+  ];
+  d.vitals = [
+    vit(d0(t1), bp, String(hr0 + 4), '18', '36.9', '97', '2'),
+    vit(d0(t2), bp, String(hr0 + 2), '18', inf ? '37.6' : '36.8', '98', '2'),
+    vit(d0(t3), bp, String(hr0), '18', inf ? '37.4' : '36.8', '98', '1'),
+    ...d.vitals,
+  ];
+  const days: [number, string][] = [[-1, 'E'], [-1, 'N'], [0, 'D']];
+  d.io = days.map(([o, sh], i) => ({ time: `${dt(o)} ${sh}`, intake: i === 2 ? 'PO 300' : 'PO 400', output: i === 2 ? '소변 350' : '소변 500', note: '' }));
+  const lab = (name: string, value: string, unit: string, min: string, max: string, back = 600) => ({ name, value, unit, min, max, sample: 'Blood', time: m0(at(cfg.clock, back)) });
+  d.labs = [lab('WBC', inf ? '13.2' : '7.4', '10^3/uL', '4.0', '10.0'), lab('Hb', '13.1', 'g/dL', '12.0', '16.0'), lab('Plt', '248', '10^3/uL', '150', '400'), lab('CRP', inf ? '5.8' : '0.4', 'mg/dL', '0', '0.5'), lab('Na', '140', 'mmol/L', '135', '145'), lab('K', '4.1', 'mmol/L', '3.5', '5.0'), lab('Cr', '0.8', 'mg/dL', '0.6', '1.2')];
+  d.specimen = [{ time: m0(at(cfg.clock, 600)), test: 'CBC, CRP, BMP', tube: 'EDTA', st: '결과', by: '병동' }];
+  d.notes = [
+    { time: m0(t1), focus: '입원 간호', text: `D)\n${cfg.cc} 호소함. ${pt}, 의식 명료하고 지남력 있음. BP ${bp}, HR ${hr0 + 4}.\n\nA)\n입원 오리엔테이션 및 낙상 예방 교육 시행함. 호출벨 위치 안내함.\n\nR)\n환자 설명 이해하고 질문 없음.` },
+    { time: m0(t3), focus: '상태 관찰', text: `D)\n${cfg.cc} 지속되나 견딜 만하다고 함. BP ${bp}, HR ${hr0}.\n\nA)\n활력징후 측정하고 증상 관찰함. 처방 확인함.\n\nR)\n특이 소견 없이 안정적임.` },
+  ];
+  d.care = [{ dx: '지식 부족', data: `${cfg.dx}에 대한 질문, 치료 과정 이해 부족`, goal: '입원 기간 중 치료 과정을 설명할 수 있음', plan: '치료 계획 설명, 질문 확인, 교육 후 이해도 확인', eval: '' }];
+  d.edu = [{ time: m0(t1), topic: '입원 생활 안내와 낙상 예방', target: '환자', method: '구두', under: '충분', by: '병동 간호사' }];
+  d.handover = [{ time: full(0, '07:00'), s: `${cfg.dx}로 입원 중, 밤새 안정적`, b: `${cfg.cc}으로 입원함`, a: `BP ${bp}, HR ${hr0}, 의식 명료`, r: '활력징후와 증상 변화 관찰, 처방 투약', author: '야간 간호사' }];
+  d.memos = [{ time: m0(t1), type: '간호메모', text: `${pt} 입원 시 오리엔테이션 시행함.`, author: '병동 간호사', shift: 'N' }];
+  d.nutrition = [{ time: full(-1, '10:00'), text: '식사량 양호하고 특이 소견 없음. 균형 잡힌 식사 유지 안내함.', author: '영양사' }];
+  d.history = [{ dept: cfg.dept, date: dt(-3), dx: cfg.dx.split(',')[0], code: '', kind: '외래' }];
+  d.consent = [{ name: '입원 동의서', date: dt(-3), st: '서명완료', doctor: cfg.doctor, signer: '본인', sig: cfg.name, ck: '0,1,2,3,4', chk: '5/5 확인' }];
+  d.forms = { ...d.forms, morse: [{ time: m0(t1), ...Object.fromEntries([0, 0, 0, 0, 0, 0].map((n, i) => [`q${i}`, String(n)])) }], braden: [{ time: m0(t1), ...Object.fromEntries([4, 4, 3, 4, 3, 3].map((n, i) => [`q${i}`, String(n)])) }] };
+  void skill;
+}
+
 // ---- 차트 ----
 const clockOf = (hm: string, back: number) => { const [h, m] = hm.split(':').map(Number); const t = (((h * 60 + m - back) % 1440) + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 export function buildChart(skill: string, cfg: Cfg): { title: string; data: ChartData } | null {
@@ -203,7 +249,9 @@ export function buildChart(skill: string, cfg: Cfg): { title: string; data: Char
   d.orders = orders;
   const m = cfg.vit.split(',').map(s => s.trim());
   if (m.length === 5 && m.every(Boolean)) d.vitals = [vit(full(0, clockOf(cfg.clock, 240)), m[0], m[1], m[2], m[3], m[4])];
+  baseSeed(d, cfg, skill);
   def.seed?.(d);
+  d.info.skBase = JSON.stringify({ vitals: d.vitals.length, io: d.io.length, notes: d.notes.length, lines: d.lines.length, iv: d.iv.length, transfusion: d.transfusion.length, cpr: d.cpr.length, preop: (d.forms.preop || []).length });
   return { title: `[술기] ${def.title}, ${cfg.name}`, data: shiftChart(migrate(d)) };
 }
 
@@ -217,18 +265,19 @@ export function briefOf(skill: string, cfg: Cfg): Tbl[] {
 }
 
 // ---- 기록 확인 (참고용, 채점은 교수가 직접) ----
+const baseOf = (d: ChartData, k: string, fb = 0): number => { try { const v = (JSON.parse(d.info.skBase || '{}') as Record<string, number>)[k]; return typeof v === 'number' ? v : fb; } catch { return fb; } };
 const userNotes = (d: ChartData) => d.notes.filter(n => !/\(PDA/.test(n.text || ''));
 const gaveAny = (d: ChartData) => d.pda.some(e => e.type === 'give') || d.orders.some(r => Object.keys(r).some(k => /^t\d+$/.test(k) && /\/\S+/.test(r[k] || '')));
 const EVL: Record<Ev, [string, string, (d: ChartData, seeded: number) => boolean]> = {
-  note: ['간호기록 작성', NOTE, d => userNotes(d).length > 0],
-  vital: ['임상관찰(활력징후) 기록', '임상관찰에 측정값을 기록해요.', (d, s) => d.vitals.length > s],
+  note: ['간호기록 작성', NOTE, d => userNotes(d).length > baseOf(d, 'notes')],
+  vital: ['임상관찰(활력징후) 기록', '임상관찰에 측정값을 기록해요.', (d, s) => d.vitals.length > baseOf(d, 'vitals', s)],
   give: ['투약 수행 기록 (PDA 스캔)', 'PDA로 환자 팔찌 → 약을 스캔해 투약해요.', d => gaveAny(d)],
-  io: ['I/O 기록', 'I/O에 양을 기록해요.', d => d.io.length > 0],
-  line: ['튜브, 라인 기록', '라인 기록에 삽입 정보를 남겨요.', d => d.lines.length > 0],
-  cpr: ['심폐소생술 기록', 'EHR 심폐소생술 기록에 시각과 내용을 남겨요.', d => d.cpr.length > 0],
-  preop: ['수술 전 확인서 작성', '수술 전 확인서(평가도구)를 작성해요.', d => (d.forms?.preop || []).length > 0],
-  transf: ['수혈 기록', '수혈 기록에 시작, 종료와 관찰을 남겨요.', d => d.transfusion.length > 0],
-  iv: ['IV 수액 기록', 'IV 기록에 수액 주입 정보를 남겨요.', d => d.iv.length > 0],
+  io: ['I/O 기록', 'I/O에 양을 기록해요.', d => d.io.length > baseOf(d, 'io')],
+  line: ['튜브, 라인 기록', '라인 기록에 삽입 정보를 남겨요.', d => d.lines.length > baseOf(d, 'lines')],
+  cpr: ['심폐소생술 기록', 'EHR 심폐소생술 기록에 시각과 내용을 남겨요.', d => d.cpr.length > baseOf(d, 'cpr')],
+  preop: ['수술 전 확인서 작성', '수술 전 확인서(평가도구)를 작성해요.', d => (d.forms?.preop || []).length > baseOf(d, 'preop')],
+  transf: ['수혈 기록', '수혈 기록에 시작, 종료와 관찰을 남겨요.', d => d.transfusion.length > baseOf(d, 'transfusion')],
+  iv: ['IV 수액 기록', 'IV 기록에 수액 주입 정보를 남겨요.', d => d.iv.length > baseOf(d, 'iv')],
 };
 export function gradeChart(skill: string, cfg: Cfg, d: ChartData): Item[] {
   const def = defOf(skill);
