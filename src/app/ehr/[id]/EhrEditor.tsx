@@ -1299,7 +1299,7 @@ export default function EhrEditor({
       <div className="bar">
         <Link href="/" className="home" aria-label="홈">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo-word.png" alt="NUR위한" style={{ display: 'block', height: 26, width: 'auto', background: '#fff', borderRadius: 6, padding: '1px 5px' }} /></Link>
         <span className="hsep">|</span>
-        <b className="hehr">EHR</b>
+        <Link href="/ehr" className="hehr" title="EHR 선택으로">EHR</Link>
         <span className="hwarn">
           <button type="button" aria-label="이용 안내" aria-expanded={warnOpen} onClick={() => setWarnOpen(o => !o)}>!</button>
           {warnOpen && <span className="hpop" role="note">실제 환자 정보(이름, 환자번호, 생년월일, 병실 등)는 쓰지 마세요. 가상 정보로 바꿔서 연습하세요.</span>}
@@ -1506,7 +1506,7 @@ export default function EhrEditor({
         .ehr .rfa button { border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 8px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
         .ehr .rfa .go { background: var(--primary); border-color: var(--primary); color: #fff; }
         .ehr .rfa .go:disabled { opacity: .4; }
-        .ehr .shell { border: 1px solid #94a3b8; background: #fff; border-radius: 4px; overflow: hidden; font-size: 12.5px; color: #1f2937; }
+        .ehr .shell { border: 1px solid #e5e8eb; background: #fff; border-radius: 14px; overflow: hidden; font-size: 12.5px; color: #1f2937; }
         .ehr .top { display: flex; align-items: stretch; background: #fff; border-bottom: 1px solid #e5e8eb; }
         .ehr .wardSel { position: relative; flex: 0 0 auto; display: flex; }
         .ehr .ward { border: 0; background: transparent; cursor: pointer; font-family: inherit; flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; color: #191f28; font-weight: 700; font-size: 13px; border-right: 1px solid #e5e8eb; }
@@ -1566,7 +1566,7 @@ export default function EhrEditor({
         .ehr .ncGrid.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .ehr .ncGrid.one { grid-template-columns: 1fr; }
         .ehr .hsep { color: var(--sub-text); }
-        .ehr .hehr { font-weight: 800; letter-spacing: .5px; }
+        .ehr .hehr { font-weight: 800; letter-spacing: .5px; color: inherit; text-decoration: none; } .ehr .hehr:hover { color: var(--primary); }
         .ehr .hwarn { position: relative; display: inline-flex; }
         .ehr .hwarn button { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #d97706; background: #fffbeb; color: #b45309; font-weight: 800; font-size: 12px; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .ehr .hpop { position: absolute; top: 28px; left: -8px; z-index: 50; width: 260px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 600; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
