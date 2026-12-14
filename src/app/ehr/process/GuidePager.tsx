@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { GStep } from './guide';
+import { BOOK, CH, critsOfStep } from './textbook';
 
 const hl = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((x, i) => (i % 2 ? <b key={i} className="gp-k">{x}</b> : x));
 
@@ -27,7 +28,23 @@ export default function GuidePager({ steps, start = 0 }: { steps: GStep[]; start
         <ul>{g.how.map((t, k) => <li key={k}>{hl(t)}</li>)}</ul>
         <div className="gp-no"><span>이런 실수를 조심해요</span><ul>{g.slip.map((t, k) => <li key={k}>{hl(t)}</li>)}</ul></div>
       </div>
+      <details className="gp-tb" key={n}>
+        <summary>교재 기준 <small>{BOOK}</small></summary>
+        <ul>{critsOfStep(n).map(c => <li key={c.id}><div><b>{c.topic}</b><span>{c.text}</span></div><code>{CH[c.ch]} p.{c.p}</code></li>)}</ul>
+      </details>
       <style>{`
+        .gp-tb { margin-top: 16px; padding-top: 12px; border-top: 1px solid #f2f4f6; }
+        .gp-tb summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: #4e5968; list-style: none; display: flex; align-items: baseline; gap: 8px; }
+        .gp-tb summary::-webkit-details-marker { display: none; }
+        .gp-tb summary::after { content: '\\25BE'; margin-left: auto; color: #8b95a1; }
+        .gp-tb[open] summary::after { content: '\\25B4'; }
+        .gp-tb summary small { font-weight: 500; color: #8b95a1; font-size: 12.5px; }
+        .gp-tb ul { list-style: none; margin: 10px 0 0; padding: 0; }
+        .gp-tb li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid #f2f4f6; }
+        .gp-tb li div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .gp-tb li b { font-size: 14px; color: #191f28; }
+        .gp-tb li span { font-size: 13.5px; line-height: 1.55; color: #4e5968; }
+        .gp-tb li code { flex: none; align-self: flex-start; padding: 3px 8px; border-radius: 8px; background: #f2f4f6; color: #6b7684; font: 600 12px inherit; white-space: nowrap; }
         .gp { background: #fff; border-radius: 22px; padding: 18px 22px 22px; margin-bottom: 14px; }
         .gp-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
         .gp-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }

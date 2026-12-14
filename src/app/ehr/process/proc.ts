@@ -8,7 +8,7 @@ export type Sheet = {
   done: Done[];
   ev: { judge: '' | '달성' | '부분 달성' | '미달성'; basis: string; later: string };
 };
-export type Fb = { at: string; good: string; checks: { step: string; issue: string; recheck: string }[] };
+export type Fb = { at: string; good: string; checks: { step: string; issue: string; recheck: string; ref?: string }[] };
 export type Proc = {
   key: string;
   ai: boolean; // AI 피드백 사용 여부 (같은 사례, 같은 절차에서 이것만 다르다)
@@ -69,7 +69,7 @@ export function cleanProc(raw: unknown): Proc | undefined {
   const dr = r.draft as { at?: string; sheet?: unknown; shown?: unknown } | undefined;
   if (dr && dr.sheet) out.draft = { at: String(dr.at || ''), sheet: cleanSheet(dr.sheet), shown: strs(dr.shown) };
   const fb = r.fb as Fb | undefined;
-  if (fb && typeof fb === 'object') out.fb = { at: String(fb.at || ''), good: String(fb.good || '').slice(0, 1500), checks: (Array.isArray(fb.checks) ? fb.checks : []).slice(0, 3).map(c => ({ step: String(c?.step || '').slice(0, 20), issue: String(c?.issue || '').slice(0, 800), recheck: String(c?.recheck || '').slice(0, 800) })) };
+  if (fb && typeof fb === 'object') out.fb = { at: String(fb.at || ''), good: String(fb.good || '').slice(0, 1500), checks: (Array.isArray(fb.checks) ? fb.checks : []).slice(0, 3).map(c => ({ step: String(c?.step || '').slice(0, 20), issue: String(c?.issue || '').slice(0, 800), recheck: String(c?.recheck || '').slice(0, 800), ...(c?.ref ? { ref: String(c.ref).slice(0, 8) } : {}) })) };
   const rv = r.rev as { sheet?: unknown; at?: string } | undefined;
   if (rv && rv.sheet) out.rev = { sheet: cleanSheet(rv.sheet), ...(rv.at ? { at: String(rv.at) } : {}) };
   if (typeof r.saved === 'string') out.saved = r.saved;
