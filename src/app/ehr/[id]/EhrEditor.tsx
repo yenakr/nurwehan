@@ -1474,8 +1474,8 @@ export default function EhrEditor({
         .ehr .bar .btn-outline { padding: 4px 10px !important; }
         .ehr .more { position: relative; }
         .ehr .mbtn { border: 0; background: transparent; color: var(--sub-text); font-size: 1.25rem; line-height: 1; letter-spacing: 1px; padding: 2px 8px; cursor: pointer; }
-        .ehr .mbk { position: fixed; inset: 0; background: transparent; border: 0; z-index: 30; cursor: default; }
-        .ehr .mm { position: absolute; right: 0; top: calc(100% + 4px); z-index: 31; min-width: 150px; background: var(--background, #fff); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.14); padding: 4px; display: flex; flex-direction: column; }
+        .ehr .mbk { position: fixed; inset: 0; background: transparent; border: 0; z-index: 95; cursor: default; }
+        .ehr .mm { position: absolute; right: 0; top: calc(100% + 4px); z-index: 96; min-width: 150px; background: var(--background, #fff); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.14); padding: 4px; display: flex; flex-direction: column; }
         .ehr .mm button { border: 0; background: transparent; color: var(--text); text-align: left; font: inherit; font-size: 0.875rem; padding: 9px 12px; border-radius: 7px; cursor: pointer; }
         .ehr .mm button:hover { background: var(--muted-background); }
         .ehr .mm button:disabled { opacity: .4; cursor: default; }
