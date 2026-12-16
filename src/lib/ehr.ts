@@ -57,7 +57,8 @@ export async function createCase(userId: string, title: string, subject: string 
 export async function saveCase(userId: string, id: string, title: string, subject: string | null, data: unknown) {
   try {
     const n = await prisma.$executeRaw`
-      UPDATE "EhrCase" SET "title" = ${title}, "subject" = ${subject}, "data" = ${JSON.stringify(data)}::jsonb,
+      UPDATE "EhrCase" SET "title" = ${title}, "subject" = ${subject},
+        "data" = (${JSON.stringify(data)}::jsonb - 'rv') || CASE WHEN jsonb_exists("data", 'rv') THEN jsonb_build_object('rv', "data"->'rv') ELSE '{}'::jsonb END,
         "updatedAt" = CURRENT_TIMESTAMP
       WHERE "userId" = ${userId} AND "id" = ${id} AND ("data"->'info'->>'submitted' IS NULL)`;
     return n > 0;
@@ -283,5 +284,17 @@ export async function findSkillCases(userId: string, sampleKey: string): Promise
     return rows.map(r => r.id);
   } catch {
     return [];
+  }
+}
+
+// 평가자별 채점 (간호과정 평가자용). 학생이 차트를 저장해도 지워지지 않게 최상위 rv에 둔다.
+export async function setProcScore(id: string, rater: string, rec: { s: number[]; c: string; at: string }): Promise<boolean> {
+  try {
+    const n = await prisma.$executeRaw`
+      UPDATE "EhrCase" SET "data" = jsonb_set(jsonb_set("data", '{rv}', COALESCE("data"->'rv', '{}'::jsonb), true), ARRAY['rv', ${rater}]::text[], ${JSON.stringify(rec)}::jsonb, true)
+      WHERE "id" = ${id} AND "data"->'proc' IS NOT NULL`;
+    return n > 0;
+  } catch {
+    return false;
   }
 }
