@@ -277,11 +277,12 @@ export default function UserList({ initialUsers, superAdmin = false }: { initial
                     <span className="sid">{user.studentId}</span>
                     {user.approvalStatus !== 'APPROVED' && <span className={`st ${user.approvalStatus.toLowerCase()}`}>{statusLabel(user.approvalStatus)}</span>}
                     {user.prof && (user.role === 'STUDENT' || !user.role) && <span className="bd pf">교수 신청</span>}
-                    {user.checklist && <span className="bd">체크</span>}
-                    {user.ehr && <span className="bd">EHR</span>}
+                    {user.role && user.role !== 'STUDENT' && <span className="bd pf">교수, 관리자</span>}
+                    {user.ehr && <span className="bd">EHR 사용</span>}
+                    {user.checklist && <span className="bd">체크리스트 사용</span>}
                     {user.tier === 1 && <span className="bd">일부공개</span>}
                   </div>
-                  <button type="button" className="rst" aria-expanded={openId === user.id} onClick={() => setOpenId(openId === user.id ? null : user.id)}>{openId === user.id ? '접기 ▲' : '설정 ▼'}</button>
+                  <button type="button" className="rst" aria-expanded={openId === user.id} onClick={() => setOpenId(openId === user.id ? null : user.id)}>{openId === user.id ? '접기' : '설정'}</button>
                   {openId === user.id && (
                     <div className="panel">
                       {superAdmin && (
