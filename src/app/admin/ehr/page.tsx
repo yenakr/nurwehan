@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { isAdminRole } from '@/lib/auth-core';
 import { prisma } from '@/lib/prisma';
-import { listSubmittedCases } from '@/lib/ehr';
+import { listSubmittedCases, listExamCases } from '@/lib/ehr';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +20,7 @@ export default async function AdminEhrPage({ searchParams }: { searchParams: Pro
   const inTab = all.filter(r => kindOf(r) === tab);
   const users = await prisma.user.findMany({ where: { id: { in: Array.from(new Set(inTab.map(r => r.userId))) } }, select: { id: true, name: true, studentId: true } }).catch(() => []);
   const nm = new Map(users.map(u => [u.id, u]));
+  const going = tab === 'exam' ? (await listExamCases()).filter(e => !e.submitted) : [];
   const q = (qq || '').trim().toLowerCase();
   const rows = inTab.filter(r => {
     if (rq === 'todo' && r.reviewed) return false;
@@ -41,7 +42,7 @@ export default async function AdminEhrPage({ searchParams }: { searchParams: Pro
         </div>
         <div style={{ display: 'inline-flex', background: '#f1f5f9', padding: 4, borderRadius: 12, marginBottom: 12 }}>
           {([['skill', '핵심술기 연습'], ['exam', '핵심술기 시험']] as const).map(([k, l]) => (
-            <Link key={k} href={`/admin/ehr?t=${k}`} style={{ padding: '8px 16px', borderRadius: 9, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', background: tab === k ? '#fff' : 'transparent', color: tab === k ? 'var(--primary)' : '#64748b', boxShadow: tab === k ? '0 1px 3px rgba(0,0,0,.12)' : 'none' }}>{l} {cnt[k]}</Link>
+            <Link key={k} href={`/admin/ehr?t=${k}`} style={{ padding: '8px 16px', borderRadius: 9, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', background: tab === k ? '#fff' : 'transparent', color: tab === k ? 'var(--primary)' : '#64748b', boxShadow: tab === k ? '0 1px 3px rgba(0,0,0,.12)' : 'none' }}>{l}</Link>
           ))}
         </div>
         <form method="get" style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
@@ -67,6 +68,19 @@ export default async function AdminEhrPage({ searchParams }: { searchParams: Pro
             );
           })}
         </div>
+        {going.length > 0 && (
+          <>
+            <h2 style={{ fontSize: '0.9375rem', fontWeight: 800, margin: '20px 0 8px' }}>응시 중</h2>
+            <div className="card" style={{ padding: 0 }}>
+              {going.map((e, i) => (
+                <div key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '14px 18px', borderBottom: i === going.length - 1 ? 'none' : '1px solid var(--border)' }}>
+                  <span><b>{e.examName || ''} ({e.examNo || ''})</b><span style={{ display: 'block', fontSize: '0.8125rem', color: 'var(--sub-text)' }}>{e.title}, {fmt(e.updatedAt.toISOString())} 마지막 저장</span></span>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--sub-text)', whiteSpace: 'nowrap' }}>진행 중</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </main>
   );

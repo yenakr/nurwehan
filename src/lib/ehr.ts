@@ -123,10 +123,10 @@ export async function getCaseAny(id: string) {
   }
 }
 
-export async function setReview(id: string, comment: string, score = ''): Promise<boolean> {
+export async function setReview(id: string, comment: string, score = '', chk = ''): Promise<boolean> {
   try {
     const n = await prisma.$executeRaw`
-      UPDATE "EhrCase" SET "data" = jsonb_set(jsonb_set(jsonb_set("data", '{info,comment}', to_jsonb(${comment}::text), true), '{info,profScore}', to_jsonb(${score}::text), true), '{info,reviewed}', to_jsonb(${new Date().toISOString()}::text), true)
+      UPDATE "EhrCase" SET "data" = jsonb_set(jsonb_set(jsonb_set(jsonb_set("data", '{info,profChk}', to_jsonb(${chk}::text), true), '{info,comment}', to_jsonb(${comment}::text), true), '{info,profScore}', to_jsonb(${score}::text), true), '{info,reviewed}', to_jsonb(${new Date().toISOString()}::text), true)
       WHERE "id" = ${id} AND "data"->'info'->>'submitted' IS NOT NULL`;
     return n > 0;
   } catch {
