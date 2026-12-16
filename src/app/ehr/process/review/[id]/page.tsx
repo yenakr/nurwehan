@@ -12,7 +12,7 @@ import PrintBtn from '../../PrintBtn';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: '간호과정 평가자용' };
 
-type Row = { name: string | null; studentId: string | null; proc: Record<string, unknown> | null; mar: unknown };
+type Row = { name: string | null; studentId: string | null; proc: Record<string, unknown> | null; mar: unknown; notes: unknown };
 const hm = (iso?: string) => (iso ? new Date(new Date(iso).getTime() + 9 * 3600 * 1000).toISOString().slice(5, 16).replace('T', ' ') : '');
 
 const RUBRIC: [string, string][] = [
@@ -29,14 +29,15 @@ export default async function ReviewOne({ params }: { params: Promise<{ id: stri
   if (!isAdminRole(user.role)) notFound();
   const { id } = await params;
   const rows = await prisma.$queryRaw<Row[]>`
-    SELECT u."name", u."studentId", c."data"->'proc' AS "proc", c."data"->'mar' AS "mar"
-    FROM "EhrCase" c LEFT JOIN "User" u ON u."id" = c."userId" WHERE c."id" = ${id} AND c."data"->'proc' IS NOT NULL LIMIT 1`;
+    SELECT u."name", u."studentId", c."data"->'proc' AS "proc", c."data"->'mar' AS "mar", c."data"->'notes' AS "notes"
+    FROM "EhrCase" c LEFT JOIN "User" u ON u."id" = c."userId" WHERE c."id" = ${id} LIMIT 1`;
   const r = rows[0];
-  if (!r || !r.proc) notFound();
-  const p = r.proc as { key?: string; ai?: boolean; post?: boolean; phase?: string; locked?: { at?: string; sheet?: unknown }; draft?: { at?: string; sheet?: unknown }; fb?: Fb; rev?: { at?: string; sheet?: unknown } };
+  if (!r) notFound();
+  const p = (r.proc || {}) as { key?: string; ai?: boolean; post?: boolean; phase?: string; locked?: { at?: string; sheet?: unknown }; draft?: { at?: string; sheet?: unknown }; fb?: Fb; rev?: { at?: string; sheet?: unknown } };
   const c = caseOf(String(p.key || ''));
   const sh = (x: unknown) => cleanSheet(x);
   const mar = studentMar(Array.isArray(r.mar) ? (r.mar as Array<Record<string, string>>) : []);
+  const notes = (Array.isArray(r.notes) ? (r.notes as Array<Record<string, string>>) : []).filter(n => n.author && n.author === r.name).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   const part = (t: string, at: string | undefined, body: React.ReactNode) => (
     <section className="rv-card"><div className="rv-h"><b>{t}</b><span>{hm(at)}</span></div>{body}</section>
   );
@@ -51,14 +52,15 @@ export default async function ReviewOne({ params }: { params: Promise<{ id: stri
         .rv-sh h4 { margin: 16px 0 4px; font-size: 13px; font-weight: 700; color: var(--primary); } .rv-l { margin: 4px 0; font-size: 14.5px; line-height: 1.6; color: #333d4b; white-space: pre-wrap; }
         .rv-l em { font-style: normal; font-weight: 700; color: #6b7684; margin-right: 10px; font-size: 13px; } .rv-c { margin: 3px 0; padding-left: 10px; border-left: 2px solid #e5e8eb; font-size: 13.5px; color: #6b7684; line-height: 1.55; } .rv-m { color: #8b95a1; }
         .rv-fb p { margin: 4px 0; font-size: 14.5px; line-height: 1.6; color: #333d4b; } .rv-fb small { color: #8b95a1; font-size: 12.5px; }
+        .rv-n { border-top: 1px solid #f2f4f6; padding: 10px 0; } .rv-ai { margin-top: 6px; padding: 8px 12px; background: #f7f8fa; border-radius: 10px; }
         .rv-t { width: 100%; border-collapse: collapse; font-size: 14px; } .rv-t td { padding: 10px 0; border-top: 1px solid #f2f4f6; vertical-align: top; } .rv-t td:first-child { width: 30%; font-weight: 700; color: #191f28; } .rv-t td:last-child { width: 90px; text-align: right; color: #8b95a1; }
       `}</style>
       <div className="rv">
         <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between' }}><Link href="/ehr/process/review" className="back">&larr; 목록</Link><PrintBtn /></div>
         <h1>{r.name || '이름 없음'} {r.studentId || ''}</h1>
-        <p className="rv-sub">{c?.title || p.key}{p.post ? ', 사후 평가' : p.ai ? ', AI 피드백' : ''}</p>
+        <p className="rv-sub">{r.proc ? c?.title || p.key : '핵심술기'}{p.post ? ', 사후 평가' : p.ai ? ', AI 피드백' : ''}</p>
         {p.locked && part('처음 목표', p.locked.at, <SheetView s={sh(p.locked.sheet)} c={c} />)}
-        {p.draft ? part(p.post ? '제출한 기록' : '초안', p.draft.at, <SheetView s={sh(p.draft.sheet)} c={c} />) : <section className="rv-card"><p className="rv-l">제출 전</p></section>}
+        {r.proc && (p.draft ? part(p.post ? '제출한 기록' : '초안', p.draft.at, <SheetView s={sh(p.draft.sheet)} c={c} />) : <section className="rv-card"><p className="rv-l">제출 전</p></section>)}
         {mar.length > 0 && part('차트에 기록한 투약', undefined, mar.map((m, i) => <p key={i} className="rv-l"><em>{(m.time || '').slice(11, 16)}</em>{m.name} {m.dose} {m.route}{m.slot ? `, ${m.slot}` : ''}</p>))}
         {p.fb && part('AI 피드백', p.fb.at, (
           <div className="rv-fb">
@@ -67,6 +69,24 @@ export default async function ReviewOne({ params }: { params: Promise<{ id: stri
           </div>
         ))}
         {p.rev && part('수정본', p.rev.at, <SheetView s={sh(p.rev.sheet)} c={c} />)}
+        {notes.length > 0 && (
+          <section className="rv-card">
+            <div className="rv-h"><b>간호기록</b><span>{notes.filter(n => n.ai).length ? `AI 도움 사용 ${notes.filter(n => n.ai).length}건` : 'AI 도움 사용 없음'}</span></div>
+            {notes.map((n, k) => (
+              <div key={k} className="rv-n">
+                <p className="rv-l"><em>{(n.time || '').slice(5, 16)}</em><b>{n.focus}</b></p>
+                <p className="rv-l">{n.text}</p>
+                {n.ai && (
+                  <div className="rv-ai">
+                    <p className="rv-l"><em>AI 도움 {n.ai}회</em>{n.ai1 ? `지적: ${n.ai1}` : '지적 없음'}</p>
+                    {n.ai0 && n.ai0 !== n.text && <p className="rv-l"><em>AI 도움 전 초안</em>{n.ai0}</p>}
+                    {n.ai0 && n.ai0 === n.text && <p className="rv-l"><em>초안 수정 없음</em></p>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
         <section className="rv-card">
           <div className="rv-h"><b>채점 항목</b><span>0~2점, 총 10점</span></div>
           <table className="rv-t"><tbody>{RUBRIC.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td><td>&nbsp;/ 2</td></tr>)}</tbody></table>
