@@ -114,6 +114,10 @@ const CSS = `
   .nr-pop-h { background: #f7f8fa; border-bottom: 1px solid #eceff3; padding: 10px 14px; }
   .nr-pop button { border-radius: 8px; border-color: #e0e4e9; }
   .nr-plan { border: 0; background: #f7f8fa; border-radius: 12px; padding: 8px 12px; }
+  .nr-cv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; } .nr-cv em { font-style: normal; font-size: 12px; font-weight: 700; color: #6b7684; margin-right: 2px; }
+  .nr-cv button { border: 1px solid #e0e4e9; background: #fff; border-radius: 999px; padding: 3px 11px; font: inherit; font-size: 12.5px; color: #4e5968; cursor: pointer; } .nr-cv button:hover { border-color: var(--primary); color: var(--primary); }
+  .nr-bh { display: flex; align-items: center; justify-content: space-between; } .nr-bh button { border: 1px solid #e0e4e9; background: #fff; border-radius: 8px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 600; color: #4e5968; cursor: pointer; } .nr-bh button.on { border-color: var(--primary); color: var(--primary); }
+  tr.grp td { background: #f7f8fa !important; font-weight: 800; color: #191f28; cursor: pointer; padding: 9px 10px; border-bottom: 1px solid #eceff3; }
   .nr-m button.ai { border-color: var(--primary); color: var(--primary); font-weight: 700; }
   .nr-ai { position: relative; background: #f7f8fa; border-radius: 12px; padding: 12px 40px 12px 14px; margin: 6px 0 8px; font-size: 13px; line-height: 1.6; color: #333d4b; }
   .nr-ai p { margin: 0 0 4px; } .nr-ai p:last-of-type { margin: 0; } .nr-ai b { display: block; color: #191f28; } .nr-ai .g { color: var(--primary); font-weight: 600; } .nr-ai .e { color: #d6283a; }
@@ -205,6 +209,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const [edit, setEdit] = useState<number | null>(null);
   const [aiFb, setAiFb] = useState<{ good: string; checks: { issue: string; tip: string }[] } | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiUse, setAiUse] = useState<{ n: number; first: string; last: string }>({ n: 0, first: '', last: '' });
   const [aiErr, setAiErr] = useState('');
   const askAi = async () => {
     if (!aiId || aiBusy) return;
@@ -213,7 +218,10 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     try {
       const r = await fetch(`/api/ehr/${aiId}/notefb`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, focus, time }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) setAiFb({ good: j.good || '', checks: j.checks || [] });
+      if (r.ok) {
+        setAiFb({ good: j.good || '', checks: j.checks || [] });
+        setAiUse(u => ({ n: u.n + 1, first: u.first || text.trim(), last: ((j.checks || []) as { issue: string }[]).map(c => c.issue).join(' | ') }));
+      }
       else setAiErr(j.error === 'limit' ? '오늘 사용할 수 있는 횟수를 모두 썼어요' : j.error === 'phi' ? '실제 환자 정보로 보이는 내용이 있어요. 가상 정보로 바꿔 주세요' : '지금은 불러오지 못했어요');
     } catch { setAiErr('지금은 불러오지 못했어요'); }
     setAiBusy(false);
@@ -288,6 +296,20 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     if (v) out.push({ key: 'v', text: `V/S ${v.time} BP ${v.sbp || '-'}/${v.dbp || '-'}mmHg, HR ${v.hr || '-'}, RR ${v.rr || '-'}, BT ${v.bt || '-'}℃, SpO2 ${v.spo2 || '-'}%${v.pain ? `, 통증 NRS ${v.pain}` : ''}` });
     return out;
   })();
+  const chartVals = (() => {
+    const out: { k: string; label: string; text: string }[] = [];
+    const v = [...data.vitals].filter(x => x.time).pop();
+    if (v) {
+      out.push({ k: 'vs', label: '활력징후', text: `${(v.time || '').slice(11, 16)} V/S BP ${v.sbp || '-'}/${v.dbp || '-'}mmHg, HR ${v.hr || '-'}회/분, RR ${v.rr || '-'}회/분, BT ${v.bt || '-'}℃, SpO2 ${v.spo2 || '-'}% 측정함.` });
+      if (v.pain) out.push({ k: 'pain', label: '통증 점수', text: `통증 NRS ${v.pain}점 호소함.` });
+    }
+    const io = [...data.io].filter(x => x.time).pop();
+    if (io) out.push({ k: 'io', label: '섭취 및 배설', text: `I/O 확인함. 섭취 ${io.intake || '-'}, 배설 ${io.output || '-'}.` });
+    [...(data.mar || [])].filter(m => m.name && m.st !== '미수행').slice(-2).reverse().forEach((m, k) => out.push({ k: `mar${k}`, label: `${m.name.split(/[ (]/)[0]} 투약`, text: `${(m.time || '').slice(11, 16)} ${m.name} ${m.dose || ''} ${m.route || ''} 투여함.`.replace(/\s+/g, ' ') }));
+    return out;
+  })();
+  const [byDx, setByDx] = useState(false);
+  const [shut, setShut] = useState<string[]>([]);
   const [dp, setDp] = useState(false);
   const [pick, setPick] = useState<string[]>([]);
   const draft = () => { setErr(''); setPick([]); setDp(v => !v); };
@@ -297,7 +319,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     setErr(''); setFocus(f => f || '수행 내역'); setText(t => `${t ? `${t}\n\n` : ''}D)\n${lines.join('\n')}`); setDp(false);
   };
 
-  const reset = () => { setFbMode(false); setCtx(null); setText(''); setFocus('SR'); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
+  const reset = () => { setAiUse({ n: 0, first: '', last: '' }); setAiFb(null); setAiErr(''); setFbMode(false); setCtx(null); setText(''); setFocus('SR'); setTime(stamp()); setErr(''); setEdit(null); setFree(false); };
   const flash = (m: string) => { setInfo(m); setTimeout(() => setInfo(''), 1800); };
   const save = () => {
     if (!text.trim()) { setErr('내용을 입력하세요'); return; }
@@ -307,7 +329,7 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
     const fbTag = `${userName} ${stamp()}`;
     const row: Row = orig
       ? { ...orig, focus: focus.trim(), text: text.trim(), fb: [...(orig.fb || '').split('|').filter(Boolean), fbTag].join('|') }
-      : { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift };
+      : { time: full(time.trim()), focus: focus.trim(), text: text.trim(), author: userName, shift: wshift, ...(aiUse.n ? { ai: String(aiUse.n), ai0: aiUse.first.slice(0, 1500), ai1: aiUse.last.slice(0, 400) } : {}) };
     setData(d => ({ ...d, notes: edit === null ? [...d.notes, row] : d.notes.map((n, k) => (k === edit ? row : n)) }));
     try { sessionStorage.removeItem(dkey); } catch {}
     reset();
@@ -351,6 +373,8 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
   const pickDx = (d: string) => { setDxSel(v => (v === d ? '' : d)); setFocus(d); setEvOpen(false); if ((data.care || []).some(c => c.dx === d)) setPlanOpen(true); };
 
   let lastDay = '';
+  let lastDx = '';
+  const view = byDx ? (() => { const order: string[] = []; rows.forEach(x => { const f = x.r.focus || '기타'; if (!order.includes(f)) order.push(f); }); return [...rows].sort((a, b) => order.indexOf(a.r.focus || '기타') - order.indexOf(b.r.focus || '기타')); })() : rows;
   return (
     <div className="nr">
       <style>{CSS}</style>
@@ -418,14 +442,18 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
           </ul>
         </div>
         <div className="tb">
-          <h4>기록조회</h4>
+          <h4 className="nr-bh">기록조회<button type="button" className={byDx ? 'on' : ''} onClick={() => setByDx(v => !v)}>진단별 보기</button></h4>
           <table>
             <colgroup><col style={{ width: 108 }} /><col style={{ width: 110 }} /><col /><col style={{ width: 70 }} /></colgroup>
             <thead><tr><th>일시</th><th>간호진단/문제</th><th>내용</th><th>작성자</th></tr></thead>
             <tbody>
-              {rows.flatMap(({ r, i, t }) => {
+              {view.flatMap(({ r, i, t }) => {
                 const day = t.slice(0, 10); const out = [];
-                if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={4}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
+                if (byDx) {
+                  const f = r.focus || '기타';
+                  if (f !== lastDx) { lastDx = f; out.push(<tr key={`g${f}${i}`} className="grp" onClick={() => setShut(a => (a.includes(f) ? a.filter(x => x !== f) : [...a, f]))}><td colSpan={4}>{shut.includes(f) ? '▸' : '▾'} {f}</td></tr>); }
+                  if (shut.includes(f)) return out;
+                } else if (day !== lastDay) { lastDay = day; out.push(<tr key={`d${day}`} className="day"><td colSpan={4}>{day}{day === today ? ' (오늘)' : ''}</td></tr>); }
                 out.push(<tr key={i} className={isRed(r) ? 'red' : ''} onClick={() => { setCtx(null); open(i); }} onContextMenu={e => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, i }); }} style={{ cursor: r.author === userName ? 'pointer' : 'default' }}><td>{t.slice(5)}</td><td>{r.focus}</td><td className="c">{r.text}{r.fb && <span className="nr-fb">피드백 {r.fb.split('|').slice(-1)[0]}</span>}</td><td>{r.author}{r.shift ? ` (${r.shift})` : ''}</td></tr>);
                 return out;
               })}
@@ -494,6 +522,9 @@ export default function NursingRecord({ data, setData, userName, duty, today, gr
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '150px minmax(0,1fr)', gap: 8, alignItems: 'start' }}>
           <input value={time} onChange={e => setTime(e.target.value)} aria-label="일시" style={{ width: '100%', padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 4, boxSizing: 'border-box' }} />
+          {chartVals.length > 0 && (
+            <div className="nr-cv"><em>차트 값 넣기</em>{chartVals.map(c => <button key={c.k} type="button" onClick={() => put(c.text, 'D')}>{c.label}</button>)}</div>
+          )}
           <textarea placeholder={'D)\nA)\nR)'} value={text} onChange={e => setText(e.target.value)} />
         </div>
       </div>

@@ -21,8 +21,8 @@ export default async function ReviewList() {
     SELECT c."id", u."name", u."studentId", c."data"->'proc'->>'key' AS "key", c."data"->'proc'->>'phase' AS "phase",
            c."data"->'proc'->>'step' AS "step", c."data"->'proc'->>'ai' AS "ai", c."data"->'proc'->'fb'->>'at' AS "fb", c."updatedAt" AS "at"
     FROM "EhrCase" c LEFT JOIN "User" u ON u."id" = c."userId"
-    WHERE c."data"->'proc' IS NOT NULL ORDER BY c."updatedAt" DESC LIMIT 500`;
-  const state = (r: R) => (r.phase === 'end' ? '제출 완료' : r.phase === 'rev' ? '수정본 작성 중' : r.phase === 'fb' ? '피드백 확인 중' : `${STEPS[Math.min(Number(r.step || 0), 4)]} 작성 중`);
+    WHERE (c."data"->'proc' IS NOT NULL OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(c."data"->'notes') = 'array' THEN c."data"->'notes' ELSE '[]'::jsonb END) n WHERE n->>'author' = u."name")) ORDER BY c."updatedAt" DESC LIMIT 500`;
+  const state = (r: R) => (!r.key ? '간호기록' : r.phase === 'end' ? '제출 완료' : r.phase === 'rev' ? '수정본 작성 중' : r.phase === 'fb' ? '피드백 확인 중' : `${STEPS[Math.min(Number(r.step || 0), 4)]} 작성 중`);
   return (
     <main style={{ flex: 1, background: '#f2f4f6', padding: '14px 0 48px' }}>
       <style>{`
@@ -42,7 +42,7 @@ export default async function ReviewList() {
           {rows.map(r => (
             <Link key={r.id} href={`/ehr/process/review/${r.id}`} className="rl-row">
               <b>{r.name || '이름 없음'}<span> {r.studentId || ''}</span></b>
-              <span>{caseOf(r.key || '')?.title || r.key}{r.ai === 'true' ? ', AI' : ''}</span>
+              <span>{r.key ? caseOf(r.key)?.title || r.key : '핵심술기'}{r.ai === 'true' ? ', AI' : ''}</span>
               <span className="st">{state(r)}</span>
               <span>{hm(r.at)}</span>
               <em>&rsaquo;</em>
