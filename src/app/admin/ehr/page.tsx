@@ -9,17 +9,25 @@ export const dynamic = 'force-dynamic';
 
 const fmt = (s: string) => new Date(s).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-export default async function AdminEhrPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
-  const { t: tq } = await searchParams;
+export default async function AdminEhrPage({ searchParams }: { searchParams: Promise<{ t?: string; q?: string; r?: string }> }) {
+  const { t: tq, q: qq, r: rq } = await searchParams;
   const user = await getCurrentUser();
   if (!user || !isAdminRole(user.role)) redirect('/login?redirect=/admin/ehr');
   const all = await listSubmittedCases();
   const kindOf = (r: { mode: string | null; exam: string | null }) => (r.mode === 'skill' ? (r.exam === '1' ? 'exam' : 'skill') : 'free');
   const tab = tq === 'exam' ? 'exam' : 'skill';
   const cnt = { free: all.filter(r => kindOf(r) === 'free').length, skill: all.filter(r => kindOf(r) === 'skill').length, exam: all.filter(r => kindOf(r) === 'exam').length };
-  const rows = all.filter(r => kindOf(r) === tab);
-  const users = await prisma.user.findMany({ where: { id: { in: Array.from(new Set(rows.map(r => r.userId))) } }, select: { id: true, name: true, studentId: true } }).catch(() => []);
+  const inTab = all.filter(r => kindOf(r) === tab);
+  const users = await prisma.user.findMany({ where: { id: { in: Array.from(new Set(inTab.map(r => r.userId))) } }, select: { id: true, name: true, studentId: true } }).catch(() => []);
   const nm = new Map(users.map(u => [u.id, u]));
+  const q = (qq || '').trim().toLowerCase();
+  const rows = inTab.filter(r => {
+    if (rq === 'todo' && r.reviewed) return false;
+    if (rq === 'done' && !r.reviewed) return false;
+    if (!q) return true;
+    const u = nm.get(r.userId);
+    return `${u?.name || ''} ${u?.studentId || ''} ${r.title || ''} ${r.examName || ''} ${r.examNo || ''}`.toLowerCase().includes(q);
+  });
 
   return (
     <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '32px 0' }}>
@@ -36,6 +44,14 @@ export default async function AdminEhrPage({ searchParams }: { searchParams: Pro
             <Link key={k} href={`/admin/ehr?t=${k}`} style={{ padding: '8px 16px', borderRadius: 9, fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', background: tab === k ? '#fff' : 'transparent', color: tab === k ? 'var(--primary)' : '#64748b', boxShadow: tab === k ? '0 1px 3px rgba(0,0,0,.12)' : 'none' }}>{l} {cnt[k]}</Link>
           ))}
         </div>
+        <form method="get" style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+          <input type="hidden" name="t" value={tab} />
+          <input name="q" defaultValue={qq || ''} placeholder="이름, 학번, 시나리오 검색" style={{ flex: 1, minWidth: 160, border: '1px solid var(--border)', borderRadius: 12, padding: '9px 14px', background: '#fff', font: 'inherit', fontSize: 14 }} />
+          <select name="r" defaultValue={rq || ''} style={{ border: '1px solid var(--border)', borderRadius: 12, padding: '9px 14px', background: '#fff', font: 'inherit', fontSize: 14 }}>
+            <option value="">전체</option><option value="todo">채점 전</option><option value="done">채점 완료</option>
+          </select>
+          <button type="submit" style={{ border: 0, borderRadius: 12, padding: '9px 18px', background: 'var(--primary)', color: '#fff', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>적용</button>
+        </form>
         <div className="card" style={{ padding: 0 }}>
           {rows.length === 0 && <p style={{ padding: 24, textAlign: 'center', color: 'var(--sub-text)' }}>제출된 차트가 없어요.</p>}
           {rows.map((r, i) => {

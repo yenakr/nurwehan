@@ -23,7 +23,7 @@ export default async function AdminPage() {
 
   return (
     <main style={{ flex: 1, backgroundColor: 'var(--muted-background)', padding: '40px 0' }}>
-      <div className="container">
+      <div className="container" style={{ maxWidth: 1000 }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text)', marginBottom: '20px' }}>
           관리자
         </h1>

@@ -33,9 +33,12 @@ export default function AdminDashboardClient({
     {
       title: '실습 · EHR',
       items: [
-        { label: '실습 배정표', desc: '학기별 배정 올리기', href: '/admin/clinical-assignments', badge: assignmentNeedsUpdate ? 1 : 0 },
-        { label: 'EHR', desc: '학생 제출 차트 보기', href: '/admin/ehr' },
-        { label: '핵심술기 출제', desc: '시나리오·시험 현황·채점', href: '/admin/ehr/skills' },
+        { label: '실습 배정표', desc: '학기별 배정 올리기', href: '/admin/clinical-assignments' },
+        { label: '간호과정 제출 현황', desc: '학생별 기록, 평가자용', href: '/ehr/process/review' },
+        { label: '핵심술기 제출 기록', desc: '연습, 시험 제출 차트', href: '/admin/ehr' },
+        { label: '핵심술기 출제', desc: '시나리오, 시험, 채점', href: '/admin/ehr/skills' },
+        { label: '분반 관리', desc: '분반과 학생 배정', href: '/admin/ehr/classes' },
+        { label: '가상환자 관리', desc: '연습용 환자 목록', href: '/admin/ehr/patients' },
       ],
     },
     {
@@ -93,27 +96,28 @@ export default function AdminDashboardClient({
       ))}
 
       <style jsx>{`
-        .dashboard-container { display: flex; flex-direction: column; gap: 22px; }
+        .dashboard-container { display: flex; flex-direction: column; gap: 26px; }
         .todo { display: flex; flex-direction: column; gap: 8px; }
         .todoItem {
           display: flex; justify-content: space-between; align-items: center; gap: 12px;
-          padding: 14px 16px; border-radius: 10px; border: 1px solid #FECACA;
-          background: #FEF2F2; color: #991B1B; cursor: pointer; font-size: 0.9375rem; text-align: left;
+          padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border);
+          background: var(--background); color: var(--text); cursor: pointer; font-size: 0.9375rem; text-align: left;
         }
-        .todoItem span { font-weight: 700; white-space: nowrap; }
-        .groupTitle { font-size: 0.8125rem; font-weight: 800; color: var(--sub-text); margin: 0 0 8px; letter-spacing: 0.02em; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+        .todoItem:hover { border-color: var(--primary); }
+        .todoItem span { font-weight: 700; white-space: nowrap; color: var(--primary); }
+        .groupTitle { font-size: 0.9375rem; font-weight: 800; color: var(--text); margin: 0 0 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
         .tile {
-          display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left;
-          background: var(--background); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+          display: flex; align-items: center; gap: 12px; padding: 16px 18px; text-align: left;
+          background: var(--background); border: 1px solid var(--border); border-radius: 16px; cursor: pointer;
           transition: border-color 0.15s, box-shadow 0.15s;
         }
         .tile:hover { border-color: var(--primary); box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 10%, transparent); }
         .tileIcon { font-size: 1.5rem; }
         .tileText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .tileLabel { font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
-        .tileDesc { font-size: 0.75rem; color: var(--sub-text); }
-        .badge { background: #EF4444; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; font-weight: 800; }
+        .tileDesc { font-size: 0.8125rem; color: var(--sub-text); }
+        .badge { color: var(--primary); font-weight: 800; font-size: 0.8125rem; }
         .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
         .seg button { padding: 8px 18px; border: none; background: #fff; cursor: pointer; font-weight: 600; color: var(--text); }
         .seg button.on { background: var(--primary); color: #fff; font-weight: 800; }

@@ -23,7 +23,8 @@ const RUBRIC: [string, string][] = [
   ['평가와 계획 조정', '환자 반응을 처음 목표와 비교하고 이후 계획의 근거를 적었는가'],
 ];
 
-export default async function ReviewOne({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReviewOne({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ blind?: string }> }) {
+  const blind = (await searchParams).blind === '1';
   const user = await getCurrentUser();
   if (!user) redirect('/login');
   if (!isAdminRole(user.role)) notFound();
@@ -56,13 +57,13 @@ export default async function ReviewOne({ params }: { params: Promise<{ id: stri
         .rv-t { width: 100%; border-collapse: collapse; font-size: 14px; } .rv-t td { padding: 10px 0; border-top: 1px solid #f2f4f6; vertical-align: top; } .rv-t td:first-child { width: 30%; font-weight: 700; color: #191f28; } .rv-t td:last-child { width: 90px; text-align: right; color: #8b95a1; }
       `}</style>
       <div className="rv">
-        <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between' }}><Link href="/ehr/process/review" className="back">&larr; 목록</Link><PrintBtn /></div>
-        <h1>{r.name || '이름 없음'} {r.studentId || ''}</h1>
-        <p className="rv-sub">{r.proc ? c?.title || p.key : '핵심술기'}{p.post ? ', 사후 평가' : p.ai ? ', AI 피드백' : ''}</p>
+        <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between' }}><Link href={`/ehr/process/review${blind ? '?blind=1' : ''}`} className="back">&larr; 목록</Link><PrintBtn /></div>
+        <h1>{blind ? `A-${id.replace(/-/g, '').slice(0, 4).toUpperCase()}` : `${r.name || '이름 없음'} ${r.studentId || ''}`}</h1>
+        <p className="rv-sub">{r.proc ? c?.title || p.key : '핵심술기'}{p.post ? ', 사후 평가' : !blind && p.ai ? ', AI 피드백' : ''}</p>
         {p.locked && part('처음 목표', p.locked.at, <SheetView s={sh(p.locked.sheet)} c={c} />)}
         {r.proc && (p.draft ? part(p.post ? '제출한 기록' : '초안', p.draft.at, <SheetView s={sh(p.draft.sheet)} c={c} />) : <section className="rv-card"><p className="rv-l">제출 전</p></section>)}
-        {mar.length > 0 && part('차트에 기록한 투약', undefined, mar.map((m, i) => <p key={i} className="rv-l"><em>{(m.time || '').slice(11, 16)}</em>{m.name} {m.dose} {m.route}{m.slot ? `, ${m.slot}` : ''}</p>))}
-        {p.fb && part('AI 피드백', p.fb.at, (
+        {!blind && mar.length > 0 && part('차트에 기록한 투약', undefined, mar.map((m, i) => <p key={i} className="rv-l"><em>{(m.time || '').slice(11, 16)}</em>{m.name} {m.dose} {m.route}{m.slot ? `, ${m.slot}` : ''}</p>))}
+        {!blind && p.fb && part('AI 피드백', p.fb.at, (
           <div className="rv-fb">
             {p.fb.good && <p>{p.fb.good}</p>}
             {p.fb.checks.map((k, i) => <p key={i}><b>{i + 1}. {k.step}</b> {k.issue}<br />{k.recheck}{k.ref && critOf(k.ref) ? <><br /><small>기준: {critOf(k.ref)!.topic}</small></> : null}</p>)}
@@ -71,12 +72,12 @@ export default async function ReviewOne({ params }: { params: Promise<{ id: stri
         {p.rev && part('수정본', p.rev.at, <SheetView s={sh(p.rev.sheet)} c={c} />)}
         {notes.length > 0 && (
           <section className="rv-card">
-            <div className="rv-h"><b>간호기록</b><span>{notes.filter(n => n.ai).length ? `AI 도움 사용 ${notes.filter(n => n.ai).length}건` : 'AI 도움 사용 없음'}</span></div>
+            <div className="rv-h"><b>간호기록</b><span>{blind ? '' : notes.filter(n => n.ai).length ? `AI 도움 사용 ${notes.filter(n => n.ai).length}건` : 'AI 도움 사용 없음'}</span></div>
             {notes.map((n, k) => (
               <div key={k} className="rv-n">
                 <p className="rv-l"><em>{(n.time || '').slice(5, 16)}</em><b>{n.focus}</b></p>
                 <p className="rv-l">{n.text}</p>
-                {n.ai && (
+                {!blind && n.ai && (
                   <div className="rv-ai">
                     <p className="rv-l"><em>AI 도움 {n.ai}회</em>{n.ai1 ? `지적: ${n.ai1}` : '지적 없음'}</p>
                     {n.ai0 && n.ai0 !== n.text && <p className="rv-l"><em>AI 도움 전 초안</em>{n.ai0}</p>}
